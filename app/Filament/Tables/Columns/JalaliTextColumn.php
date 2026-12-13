@@ -4,6 +4,8 @@ namespace App\Filament\Tables\Columns;
 
 use App\Support\JalaliDate;
 use Closure;
+use DateTimeInterface;
+use Filament\Support\Facades\FilamentTimezone;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -33,6 +35,29 @@ class JalaliTextColumn extends TextColumn
         });
 
         return $this;
+    }
+
+    /**
+     * A column that shows a date attribute without asking for a format would print the
+     * raw Gregorian value. In the Persian locale it is shown as a Jalali date instead, with
+     * the time only when the value carries one.
+     */
+    public function formatState(mixed $state, ?Model $relatedRecord = null): mixed
+    {
+        if (! ($state instanceof DateTimeInterface) || $this->hasStateFormatting() || ! JalaliDate::isActive()) {
+            return parent::formatState($state, $relatedRecord);
+        }
+
+        $date = Carbon::instance($state);
+        $hasTime = $date->format('H:i:s') !== '00:00:00';
+
+        if ($hasTime) {
+            $date = $date->setTimezone(FilamentTimezone::get());
+        }
+
+        return JalaliDate::format($date, $hasTime
+            ? $this->getTable()->getDefaultDateTimeDisplayFormat()
+            : $this->getTable()->getDefaultDateDisplayFormat());
     }
 
     protected static function formatDateState(TextColumn $column, mixed $state, ?Model $relatedRecord, string|Closure|null $format, string|Closure|null $timezone): ?string
