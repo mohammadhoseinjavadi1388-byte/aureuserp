@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Filament\Tables\Columns;
+
+use App\Support\JalaliDate;
+use Closure;
+use Filament\Tables\Columns\TextColumn;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * Bound in place of Filament's TextColumn (see AppServiceProvider), so every date()
+ * and dateTime() column shows a Jalali date in the Persian locale without touching
+ * the hundreds of places that call them.
+ */
+class JalaliTextColumn extends TextColumn
+{
+    public function date(string|Closure|null $format = null, string|Closure|null $timezone = null): static
+    {
+        $this->isDate = true;
+
+        $this->formatStateUsing(static function (TextColumn $column, $state, ?Model $relatedRecord) use ($format, $timezone): ?string {
+            return static::formatDateState($column, $state, $relatedRecord, $format, $timezone);
+        });
+
+        return $this;
+    }
+
+    public function dateTooltip(string|Closure|null $format = null, string|Closure|null $timezone = null): static
+    {
+        $this->tooltip(static function (TextColumn $column, mixed $state, ?Model $relatedRecord) use ($format, $timezone): ?string {
+            return static::formatDateState($column, $state, $relatedRecord, $format, $timezone);
+        });
+
+        return $this;
+    }
+
+    protected static function formatDateState(TextColumn $column, mixed $state, ?Model $relatedRecord, string|Closure|null $format, string|Closure|null $timezone): ?string
+    {
+        if (blank($state)) {
+            return null;
+        }
+
+        $parameters = ['state' => $state, 'relatedRecord' => $relatedRecord];
+
+        $date = Carbon::parse($state)
+            ->setTimezone($column->evaluate($timezone, $parameters) ?? $column->getTimezone($state, $relatedRecord));
+
+        $format = $column->evaluate($format, $parameters) ?? $column->getTable()->getDefaultDateDisplayFormat();
+
+        return JalaliDate::isActive()
+            ? JalaliDate::format($date, $format)
+            : $date->translatedFormat($format);
+    }
+}
