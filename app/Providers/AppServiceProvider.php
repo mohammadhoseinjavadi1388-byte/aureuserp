@@ -2,9 +2,13 @@
 
 namespace App\Providers;
 
+use App\Filament\Forms\Components\JalaliDatePicker;
+use App\Filament\Forms\Components\JalaliDateTimePicker;
 use App\Filament\Infolists\Components\JalaliTextEntry;
 use App\Filament\Support\View\Components\ButtonComponent;
 use App\Filament\Tables\Columns\JalaliTextColumn;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Support\View\Components\ButtonComponent as BaseButtonComponent;
 use Filament\Tables\Columns\TextColumn;
@@ -24,6 +28,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(TextColumn::class, JalaliTextColumn::class);
 
         $this->app->bind(TextEntry::class, JalaliTextEntry::class);
+
+        $this->app->bind(DatePicker::class, JalaliDatePicker::class);
+
+        $this->app->bind(DateTimePicker::class, JalaliDateTimePicker::class);
     }
 
     public function boot(): void

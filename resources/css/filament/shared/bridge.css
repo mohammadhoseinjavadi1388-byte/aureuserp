@@ -1169,3 +1169,190 @@ input[type='radio'].fi-radio-input:checked {
         backdrop-filter: none;
     }
 }
+
+/* Date picker --------------------------------------------------------------
+   Filament's own calendar panel (the Jalali one in Persian, the Gregorian one
+   elsewhere; both use these classes). A floating panel, so it may carry the
+   menu shadow. The chosen day is the ink fill, today carries an orange dot,
+   never an orange fill, and keyboard focus is the orange outline. */
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-panel {
+    border-radius: var(--bridge-radius-control);
+    background-color: var(--bridge-surface);
+    padding: 0.75rem;
+    box-shadow:
+        0 0 0 1px var(--bridge-border),
+        var(--bridge-shadow-menu);
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-panel-header {
+    gap: 0.5rem;
+    margin-block-end: 0.75rem;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-month-select,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-year-input,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-time-inputs {
+    height: 2rem;
+    border-radius: var(--bridge-radius-chip);
+    background-color: var(--bridge-surface);
+    box-shadow: inset 0 0 0 1px var(--bridge-border-control);
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-month-select,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-year-input,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-time-inputs input {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--bridge-tx);
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-month-select {
+    min-width: 0;
+    padding-inline: 0.625rem 0.375rem;
+    font-weight: 500;
+}
+
+/* A number input keeps room for its stepper at the end, so the same room is
+   added at the start and the digits sit in the middle of the box. */
+.fi-fo-date-time-picker .fi-fo-date-time-picker-year-input,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-time-inputs input {
+    padding-inline: 0.9375rem 0;
+    text-align: center;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-year-input {
+    width: 4.75rem;
+}
+
+/* Hours, minutes and seconds read as one field, like a clock. */
+.fi-fo-date-time-picker .fi-fo-date-time-picker-time-inputs {
+    gap: 0.125rem;
+    margin-inline: auto;
+    width: fit-content;
+    padding-inline: 0.25rem;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-time-inputs input {
+    width: 3.25rem;
+    height: 1.5rem;
+    border-radius: var(--bridge-radius-check);
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-month-select:focus-visible,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-year-input:focus-visible,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day:focus-visible {
+    outline: 2px solid var(--bridge-orange);
+    outline-offset: 1px;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-time-inputs input:focus-visible {
+    outline: 2px solid var(--bridge-orange);
+    outline-offset: -2px;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-header-day {
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--bridge-tx-low);
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar .fi-fo-date-time-picker-calendar-week {
+    grid-template-columns: repeat(7, minmax(2rem, 1fr));
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day {
+    position: relative;
+    border-radius: var(--bridge-radius-chip);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: 2rem;
+    color: var(--bridge-tx);
+    transition:
+        transform 150ms ease-out,
+        background-color 150ms ease-out,
+        color 150ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day:not(.fi-disabled):hover {
+    background-color: var(--bridge-surface-active);
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day:not(.fi-disabled):active {
+    transform: scale(0.97);
+    transition-duration: var(--bridge-press-duration);
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day.fi-selected,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day.fi-selected:hover {
+    background-color: var(--bridge-ink);
+    font-weight: 600;
+    color: var(--bridge-on-ink);
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day.fi-disabled {
+    cursor: not-allowed;
+    color: var(--bridge-tx-low);
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day-today::after {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0.1875rem;
+    margin-inline: auto;
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background-color: var(--bridge-orange);
+    content: '';
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar + .fi-fo-date-time-picker-time-inputs {
+    margin-block-start: 0.75rem;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-time-input-separator {
+    color: var(--bridge-tx-low);
+}
+
+@media (pointer: coarse) {
+    .fi-fo-date-time-picker .fi-fo-date-time-picker-month-select,
+    .fi-fo-date-time-picker .fi-fo-date-time-picker-year-input,
+    .fi-fo-date-time-picker .fi-fo-date-time-picker-time-inputs {
+        height: 2.75rem;
+    }
+
+    .fi-fo-date-time-picker .fi-fo-date-time-picker-time-inputs input {
+        height: 2.25rem;
+    }
+
+    .fi-fo-date-time-picker .fi-fo-date-time-picker-calendar .fi-fo-date-time-picker-calendar-week {
+        grid-template-columns: repeat(7, minmax(2.75rem, 1fr));
+    }
+
+    .fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day {
+        line-height: 2.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day {
+        transition:
+            background-color 150ms ease-out,
+            color 150ms ease-out,
+            opacity 150ms ease-out;
+    }
+
+    .fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day:not(.fi-disabled):active {
+        transform: none;
+        opacity: 0.7;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day-today {
+        box-shadow: inset 0 0 0 1px var(--bridge-border-focus);
+    }
+}
