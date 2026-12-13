@@ -106,13 +106,17 @@ return [
         'note'  => 'Só dão pontos os resultados que o sistema consegue verificar. Os pontos voltam se o resultado for desfeito.',
     ],
     'notifications' => [
-        'full'    => [
+        'full'     => [
             'title' => 'Hoje já tem :count coisas',
             'body'  => 'Conclua ou remova uma primeiro.',
         ],
-        'dropped' => [
+        'dropped'  => [
             'title' => 'Removido de hoje',
             'undo'  => 'Desfazer',
+        ],
+        'level-up' => [
+            'title' => 'Você chegou ao nível :level',
+            'body'  => ':name. Ele vem de resultados que o sistema verificou.',
         ],
     ],
 ];

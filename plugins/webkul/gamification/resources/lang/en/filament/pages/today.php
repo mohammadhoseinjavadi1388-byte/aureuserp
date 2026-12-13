@@ -106,13 +106,17 @@ return [
         'note'  => 'Only results the system can check earn points. Points go back if the result is undone.',
     ],
     'notifications' => [
-        'full'    => [
+        'full'     => [
             'title' => 'Today already has :count things',
             'body'  => 'Finish or remove one first.',
         ],
-        'dropped' => [
+        'dropped'  => [
             'title' => 'Removed from today',
             'undo'  => 'Undo',
+        ],
+        'level-up' => [
+            'title' => 'You reached level :level',
+            'body'  => ':name. It comes from results the system checked.',
         ],
     ],
 ];

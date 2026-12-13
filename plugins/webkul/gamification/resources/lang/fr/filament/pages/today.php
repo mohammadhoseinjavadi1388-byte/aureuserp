@@ -106,13 +106,17 @@ return [
         'note'  => 'Seuls les résultats vérifiables par le système rapportent des points. Ils sont retirés si le résultat est annulé.',
     ],
     'notifications' => [
-        'full'    => [
+        'full'     => [
             'title' => 'Aujourd\'hui compte déjà :count choses',
             'body'  => 'Terminez-en ou retirez-en une d\'abord.',
         ],
-        'dropped' => [
+        'dropped'  => [
             'title' => 'Retiré de la journée',
             'undo'  => 'Annuler',
+        ],
+        'level-up' => [
+            'title' => 'Vous avez atteint le niveau :level',
+            'body'  => ':name. Il vient de résultats vérifiés par le système.',
         ],
     ],
 ];

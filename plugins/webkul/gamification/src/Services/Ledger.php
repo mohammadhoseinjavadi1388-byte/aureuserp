@@ -15,7 +15,7 @@ class Ledger
 
     public const WITHHELD_DAILY_CAP = 'daily_cap';
 
-    public function __construct(protected Clock $clock) {}
+    public function __construct(protected Clock $clock, protected Milestones $milestones) {}
 
     /**
      * Credit one person for one verified outcome. Safe to call twice for the same
@@ -25,7 +25,7 @@ class Ledger
      */
     public function award(PointRule $rule, Model $subject, int $userId, array $context = []): ?PointEntry
     {
-        return DB::transaction(function () use ($rule, $subject, $userId, $context): ?PointEntry {
+        $entry = DB::transaction(function () use ($rule, $subject, $userId, $context): ?PointEntry {
             $alreadyStanding = PointEntry::query()
                 ->forSubject($rule, $subject)
                 ->where('user_id', $userId)
@@ -62,6 +62,12 @@ class Ledger
                 'meta'          => $meta ?: null,
             ]);
         });
+
+        if ($entry !== null) {
+            $this->milestones->afterAward($entry);
+        }
+
+        return $entry;
     }
 
     /**
