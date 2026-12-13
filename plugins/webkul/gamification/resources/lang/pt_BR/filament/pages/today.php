@@ -1,0 +1,118 @@
+<?php
+
+return [
+    'navigation'    => [
+        'title' => 'Hoje',
+    ],
+    'title'         => 'Hoje',
+    'heading'       => 'Olá, :name',
+    'three'         => [
+        'title'       => 'Minhas três coisas de hoje',
+        'hint'        => 'Escolha até três. Concluir uma mantém sua sequência.',
+        'all-done'    => 'As três estão feitas. Seu dia está completo.',
+        'progress'    => ':done de :total',
+        'verified'    => 'Registrado no sistema',
+        'open'        => 'Abrir',
+        'remove'      => 'Remover ":title" de hoje',
+        'add-label'   => 'Uma coisa para hoje',
+        'placeholder' => 'Escreva uma coisa para concluir hoje…',
+        'add'         => 'Adicionar',
+    ],
+    'suggestions'   => [
+        'title' => 'Esperando por você no sistema',
+        'add'   => 'Adicionar',
+        'pick'  => 'Adicionar ":title" a hoje',
+        'full'  => 'A lista de hoje está cheia. Conclua ou remova uma para adicionar outra.',
+        'kinds' => [
+            'leftover' => 'Pendente do último dia útil',
+            'activity' => 'Atividade planejada',
+            'task'     => 'Tarefa',
+        ],
+        'due'   => [
+            'leftover' => 'Continuar',
+            'today'    => 'Vence hoje',
+            'tomorrow' => 'Vence em breve',
+            'late'     => '{1} :count dia de atraso|[2,*] :count dias de atraso',
+        ],
+    ],
+    'goal'          => [
+        'title'     => 'Meta da equipe',
+        'percent'   => ':percent%',
+        'so-far'    => 'Até agora',
+        'of'        => ':value de :target',
+        'my-share'  => 'Minha parte',
+        'pace'      => 'Ritmo',
+        'reached'   => 'Meta atingida',
+        'behind'    => 'Atrás do plano (esperado: :percent%)',
+        'on-pace'   => 'No ritmo',
+        'ends'      => 'Termina',
+        'days-left' => '{0} Hoje (:date)|{1} Falta :count dia (:date)|[2,*] Faltam :count dias (:date)',
+        'empty'     => 'Não há meta da equipe em andamento. Um gestor pode definir uma em Configurações.',
+    ],
+    'progress'      => [
+        'label' => 'Meu progresso',
+    ],
+    'streak'        => [
+        'title'       => 'Sequência',
+        'days'        => '{0} :count dias|{1} :count dia|[2,*] :count dias',
+        'kept-today'  => 'Hoje está garantido.',
+        'open-today'  => 'Hoje ainda está aberto: conclua uma coisa para manter a sequência.',
+        'day-off'     => 'Hoje é dia de folga. Não quebra a sequência.',
+        'forgiveness' => '{0} Nenhum dia perdoado restante.|{1} :count dia perdoado restante.|[2,*] :count dias perdoados restantes.',
+        'weekdays'    => [
+            '0' => 'D',
+            '1' => 'S',
+            '2' => 'T',
+            '3' => 'Q',
+            '4' => 'Q',
+            '5' => 'S',
+            '6' => 'S',
+        ],
+        'states'      => [
+            'kept'     => 'cumprido',
+            'forgiven' => 'perdoado',
+            'open'     => 'ainda aberto',
+            'off'      => 'folga',
+            'missed'   => 'não cumprido',
+        ],
+    ],
+    'level'         => [
+        'title'   => 'Nível :level',
+        'points'  => '{0} :count pontos|{1} :count ponto|[2,*] :count pontos',
+        'to-next' => ':points pontos para o nível :level.',
+        'top'     => 'Você está no nível mais alto.',
+        'today'   => 'Hoje :points.',
+        'names'   => [
+            '1' => 'Começo',
+            '2' => 'Constante',
+            '3' => 'Confiável',
+            '4' => 'Impulsionador',
+            '5' => 'Pilar da equipe',
+            '6' => 'Mestre do ofício',
+            '7' => 'Referência',
+        ],
+    ],
+    'entries'       => [
+        'title' => 'Meus últimos pontos',
+        'empty' => 'Ainda sem pontos. Eles vêm de resultados que o sistema registra.',
+        'notes' => [
+            'reversed'      => 'retirado',
+            'self-recorded' => 'registrado por você; requer uma segunda pessoa',
+            'daily-cap'     => 'além do limite diário',
+        ],
+    ],
+    'rules'         => [
+        'title' => 'O que dá pontos',
+        'note'  => 'Só dão pontos os resultados que o sistema consegue verificar. Os pontos voltam se o resultado for desfeito.',
+    ],
+    'notifications' => [
+        'full'    => [
+            'title' => 'Hoje já tem :count coisas',
+            'body'  => 'Conclua ou remova uma primeiro.',
+        ],
+        'dropped' => [
+            'title' => 'Removido de hoje',
+            'undo'  => 'Desfazer',
+        ],
+    ],
+];

@@ -1,0 +1,567 @@
+/*
+ * The Today page (plugins/webkul/gamification). Bridge look, built only from the
+ * --bridge-* tokens in bridge.css: flat cards with a 1px ring, ink for progress,
+ * orange only where the design system allows it (the checked checkbox and focus).
+ */
+
+.bridge-today {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+@media (min-width: 64rem) {
+    .bridge-today {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+}
+
+.bridge-today__main,
+.bridge-today__side {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.bridge-today__card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border-radius: var(--bridge-radius-card);
+    background-color: var(--bridge-surface);
+    padding: 1.25rem;
+    box-shadow: 0 0 0 1px var(--bridge-border);
+}
+
+.bridge-today__card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.bridge-today__title {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 700;
+    color: var(--bridge-tx);
+}
+
+.bridge-today__subtitle {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--bridge-tx-low);
+}
+
+.bridge-today__hint,
+.bridge-today__empty {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--bridge-tx-low);
+}
+
+.bridge-today__figure {
+    flex-shrink: 0;
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--bridge-tx);
+}
+
+/* Three pips: how many of today's things are finished */
+
+.bridge-today__pips {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.bridge-today__pip {
+    width: 1.5rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--bridge-track);
+    transition: background-color 0.3s var(--bridge-ease);
+}
+
+.bridge-today__pip.is-done {
+    background-color: var(--bridge-ink);
+}
+
+.bridge-today__pips-text {
+    margin-inline-start: 0.25rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--bridge-tx-low);
+}
+
+/* The list of today's things */
+
+.bridge-today__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.bridge-today__item {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border: 1px solid var(--bridge-border);
+    border-radius: var(--bridge-radius-control);
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+    transition: background-color 0.2s var(--bridge-ease);
+}
+
+.bridge-today__item.is-done {
+    border-color: var(--bridge-hair);
+    background-color: var(--bridge-surface-hover);
+}
+
+.bridge-today__item.is-empty {
+    border-style: dashed;
+    padding: 0.25rem;
+}
+
+.bridge-today__check {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.bridge-today__item-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    color: var(--bridge-tx);
+}
+
+.bridge-today__item.is-done .bridge-today__item-title {
+    color: var(--bridge-tx-low);
+    text-decoration-line: line-through;
+    text-decoration-color: var(--bridge-tx-dim);
+}
+
+.bridge-today__item-meta {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.bridge-today__chip {
+    border-radius: var(--bridge-radius-chip);
+    background-color: var(--bridge-surface-active);
+    padding-block: 0.125rem;
+    padding-inline: 0.5rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--bridge-tx-mid);
+}
+
+.bridge-today__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: var(--bridge-radius-chip);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--bridge-tx-mid);
+}
+
+.bridge-today__link:hover {
+    color: var(--bridge-tx);
+    text-decoration-line: underline;
+}
+
+.bridge-today__icon,
+.bridge-today__link-icon,
+.bridge-today__chevron {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+[dir='rtl'] .bridge-today__link-icon {
+    transform: scaleX(-1);
+}
+
+.bridge-today__icon-btn {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--bridge-radius-chip);
+    color: var(--bridge-tx-dim);
+    transition:
+        transform var(--bridge-press-duration) var(--bridge-ease),
+        background-color 0.2s var(--bridge-ease);
+}
+
+.bridge-today__icon-btn:hover {
+    background-color: var(--bridge-surface-active);
+    color: var(--bridge-tx);
+}
+
+/* Adding a thing */
+
+.bridge-today__add {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.bridge-today__input {
+    min-width: 0;
+    flex: 1 1 auto;
+    border: 0;
+    border-radius: var(--bridge-radius-input);
+    background-color: transparent;
+    padding-block: 0.5rem;
+    padding-inline: 0.5rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--bridge-tx);
+    outline: none;
+    box-shadow: none;
+}
+
+.bridge-today__input::placeholder {
+    color: var(--bridge-tx-dim);
+}
+
+.bridge-today__input:focus {
+    box-shadow: none;
+}
+
+.bridge-today__item.is-empty:focus-within {
+    border-style: solid;
+    border-color: var(--bridge-border-focus);
+}
+
+.bridge-today__slot {
+    display: block;
+    height: 2.5rem;
+}
+
+/* Suggestions from the ERP */
+
+.bridge-today__suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-block-start: 1px solid var(--bridge-hair);
+    padding-block-start: 1rem;
+}
+
+.bridge-today__suggestion-list,
+.bridge-today__entries {
+    display: flex;
+    flex-direction: column;
+}
+
+.bridge-today__suggestion,
+.bridge-today__entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--bridge-tx);
+}
+
+.bridge-today__suggestion + .bridge-today__suggestion,
+.bridge-today__entry + .bridge-today__entry {
+    border-block-start: 1px solid var(--bridge-hair);
+}
+
+.bridge-today__suggestion-text,
+.bridge-today__entry-text {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.bridge-today__suggestion-title {
+    overflow-wrap: anywhere;
+    font-weight: 500;
+}
+
+.bridge-today__suggestion-context {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--bridge-tx-low);
+}
+
+.bridge-today__due {
+    flex-shrink: 0;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--bridge-tx-low);
+}
+
+.bridge-today__due.is-late {
+    color: var(--danger-600);
+}
+
+.dark .bridge-today__due.is-late {
+    color: var(--danger-400);
+}
+
+.bridge-today__pick {
+    display: inline-flex;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    border: 1px solid var(--bridge-border-control);
+    border-radius: var(--bridge-radius-control);
+    background-color: var(--bridge-surface);
+    padding-inline: 0.75rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--bridge-tx);
+    transition:
+        transform var(--bridge-press-duration) var(--bridge-ease),
+        background-color 0.2s var(--bridge-ease);
+}
+
+.bridge-today__pick:hover:not(:disabled) {
+    background-color: var(--bridge-surface-hover);
+}
+
+.bridge-today__pick:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.bridge-today__icon-btn:active,
+.bridge-today__pick:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.bridge-today__icon-btn:focus-visible,
+.bridge-today__pick:focus-visible,
+.bridge-today__link:focus-visible,
+.bridge-today__summary:focus-visible {
+    outline: 2px solid var(--bridge-orange);
+    outline-offset: 2px;
+}
+
+/* Progress bars: ink on a quiet track, with a tick where the team should be by today */
+
+.bridge-today__bar {
+    position: relative;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--bridge-track);
+}
+
+.bridge-today__bar-fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    max-width: 100%;
+    border-radius: 9999px;
+    background-color: var(--bridge-ink);
+    transition: inline-size 0.4s var(--bridge-ease);
+}
+
+.bridge-today__bar-pace {
+    position: absolute;
+    inset-block: -0.25rem;
+    width: 2px;
+    border-radius: 9999px;
+    background-color: var(--bridge-tx-dim);
+}
+
+.bridge-today__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+}
+
+@media (min-width: 40rem) {
+    .bridge-today__facts {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.bridge-today__facts dt {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--bridge-tx-low);
+}
+
+.bridge-today__facts dd {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--bridge-tx);
+}
+
+/* The chain: one dot per day, oldest first */
+
+.bridge-today__week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.25rem;
+}
+
+.bridge-today__day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.bridge-today__dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid var(--bridge-border);
+    border-radius: 9999px;
+    background-color: transparent;
+}
+
+.bridge-today__dot.is-kept {
+    border-color: var(--bridge-ink);
+    background-color: var(--bridge-ink);
+}
+
+.bridge-today__dot.is-forgiven {
+    border-style: dashed;
+    border-color: var(--bridge-ink);
+}
+
+.bridge-today__dot.is-open {
+    border-color: var(--bridge-ink);
+}
+
+.bridge-today__dot.is-off {
+    border-color: transparent;
+    background-color: var(--bridge-track);
+    transform: scale(0.4);
+}
+
+.bridge-today__day-letter {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--bridge-tx-low);
+}
+
+/* Closed by default: where the points came from */
+
+.bridge-today__details {
+    gap: 0;
+}
+
+.bridge-today__details[open] {
+    gap: 0.75rem;
+}
+
+.bridge-today__summary {
+    display: flex;
+    cursor: pointer;
+    list-style: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: var(--bridge-radius-chip);
+}
+
+.bridge-today__summary::-webkit-details-marker {
+    display: none;
+}
+
+.bridge-today__chevron {
+    color: var(--bridge-tx-low);
+    transition: transform 0.3s var(--bridge-ease);
+}
+
+.bridge-today__details[open] .bridge-today__chevron {
+    transform: rotate(180deg);
+}
+
+.bridge-today__entry-points {
+    flex-shrink: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+    .bridge-today__icon-btn,
+    .bridge-today__pick {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .bridge-today__item {
+        min-height: 3.5rem;
+    }
+
+    .bridge-today__summary {
+        min-height: 2.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bridge-today__pip,
+    .bridge-today__item,
+    .bridge-today__bar-fill,
+    .bridge-today__chevron,
+    .bridge-today__icon-btn,
+    .bridge-today__pick {
+        transition: none;
+    }
+
+    .bridge-today__icon-btn:active,
+    .bridge-today__pick:active:not(:disabled) {
+        transform: none;
+        opacity: 0.7;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .bridge-today__card {
+        box-shadow: 0 0 0 1px var(--bridge-tx);
+    }
+
+    .bridge-today__item,
+    .bridge-today__pick {
+        border-color: var(--bridge-tx);
+    }
+
+    .bridge-today__bar {
+        box-shadow: 0 0 0 1px var(--bridge-tx);
+    }
+
+    .bridge-today__dot {
+        border-color: var(--bridge-tx);
+    }
+}

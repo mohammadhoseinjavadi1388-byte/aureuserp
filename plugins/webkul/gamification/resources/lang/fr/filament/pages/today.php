@@ -1,0 +1,118 @@
+<?php
+
+return [
+    'navigation'    => [
+        'title' => 'Aujourd\'hui',
+    ],
+    'title'         => 'Aujourd\'hui',
+    'heading'       => 'Bonjour :name',
+    'three'         => [
+        'title'       => 'Mes trois choses du jour',
+        'hint'        => 'Choisissez-en jusqu\'à trois. En terminer une prolonge votre chaîne.',
+        'all-done'    => 'Les trois sont faites. Votre journée est complète.',
+        'progress'    => ':done sur :total',
+        'verified'    => 'Enregistré dans le système',
+        'open'        => 'Ouvrir',
+        'remove'      => 'Retirer « :title » de la journée',
+        'add-label'   => 'Une chose pour aujourd\'hui',
+        'placeholder' => 'Écrivez une chose à terminer aujourd\'hui…',
+        'add'         => 'Ajouter',
+    ],
+    'suggestions'   => [
+        'title' => 'Vous attend dans le système',
+        'add'   => 'Ajouter',
+        'pick'  => 'Ajouter « :title » à la journée',
+        'full'  => 'La liste du jour est pleine. Terminez-en ou retirez-en une pour en ajouter une autre.',
+        'kinds' => [
+            'leftover' => 'Reste du dernier jour ouvré',
+            'activity' => 'Activité planifiée',
+            'task'     => 'Tâche',
+        ],
+        'due'   => [
+            'leftover' => 'Reporter',
+            'today'    => 'Échéance aujourd\'hui',
+            'tomorrow' => 'Échéance proche',
+            'late'     => '{1} :count jour de retard|[2,*] :count jours de retard',
+        ],
+    ],
+    'goal'          => [
+        'title'     => 'Objectif de l\'équipe',
+        'percent'   => ':percent %',
+        'so-far'    => 'Jusqu\'ici',
+        'of'        => ':value sur :target',
+        'my-share'  => 'Ma part',
+        'pace'      => 'Rythme',
+        'reached'   => 'Objectif atteint',
+        'behind'    => 'En retard sur le plan (attendu : :percent %)',
+        'on-pace'   => 'Dans les temps',
+        'ends'      => 'Fin',
+        'days-left' => '{0} Aujourd\'hui (:date)|{1} :count jour restant (:date)|[2,*] :count jours restants (:date)',
+        'empty'     => 'Aucun objectif d\'équipe n\'est en cours. Un responsable peut en définir un dans les Paramètres.',
+    ],
+    'progress'      => [
+        'label' => 'Ma progression',
+    ],
+    'streak'        => [
+        'title'       => 'Chaîne',
+        'days'        => '{0} :count jour|{1} :count jour|[2,*] :count jours',
+        'kept-today'  => 'Aujourd\'hui est validé.',
+        'open-today'  => 'Aujourd\'hui est encore ouvert : terminez une chose pour garder la chaîne.',
+        'day-off'     => 'Aujourd\'hui est un jour de repos. Il ne rompt pas la chaîne.',
+        'forgiveness' => '{0} Plus de jour pardonné.|{1} :count jour pardonné restant.|[2,*] :count jours pardonnés restants.',
+        'weekdays'    => [
+            '0' => 'D',
+            '1' => 'L',
+            '2' => 'M',
+            '3' => 'M',
+            '4' => 'J',
+            '5' => 'V',
+            '6' => 'S',
+        ],
+        'states'      => [
+            'kept'     => 'validé',
+            'forgiven' => 'pardonné',
+            'open'     => 'encore ouvert',
+            'off'      => 'jour de repos',
+            'missed'   => 'non validé',
+        ],
+    ],
+    'level'         => [
+        'title'   => 'Niveau :level',
+        'points'  => '{0} :count point|{1} :count point|[2,*] :count points',
+        'to-next' => ':points points avant le niveau :level.',
+        'top'     => 'Vous êtes au niveau le plus élevé.',
+        'today'   => 'Aujourd\'hui :points.',
+        'names'   => [
+            '1' => 'Débuts',
+            '2' => 'Régulier',
+            '3' => 'Fiable',
+            '4' => 'Moteur',
+            '5' => 'Pilier de l\'équipe',
+            '6' => 'Maître du métier',
+            '7' => 'Modèle',
+        ],
+    ],
+    'entries'       => [
+        'title' => 'Mes derniers points',
+        'empty' => 'Pas encore de points. Ils viennent des résultats enregistrés par le système.',
+        'notes' => [
+            'reversed'      => 'retiré',
+            'self-recorded' => 'enregistré par vous ; une deuxième personne est requise',
+            'daily-cap'     => 'au-delà de la limite quotidienne',
+        ],
+    ],
+    'rules'         => [
+        'title' => 'Ce qui rapporte des points',
+        'note'  => 'Seuls les résultats vérifiables par le système rapportent des points. Ils sont retirés si le résultat est annulé.',
+    ],
+    'notifications' => [
+        'full'    => [
+            'title' => 'Aujourd\'hui compte déjà :count choses',
+            'body'  => 'Terminez-en ou retirez-en une d\'abord.',
+        ],
+        'dropped' => [
+            'title' => 'Retiré de la journée',
+            'undo'  => 'Annuler',
+        ],
+    ],
+];

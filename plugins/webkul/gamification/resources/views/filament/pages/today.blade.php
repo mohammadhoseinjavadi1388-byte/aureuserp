@@ -1,0 +1,338 @@
+<x-filament-panels::page>
+    <div class="bridge-today">
+        <div class="bridge-today__main">
+            {{-- My three things for today --}}
+            <section class="bridge-today__card" aria-labelledby="today-three-title">
+                <header class="bridge-today__card-head">
+                    <div>
+                        <h2 id="today-three-title" class="bridge-today__title">
+                            {{ __('gamification::filament/pages/today.three.title') }}
+                        </h2>
+
+                        <p class="bridge-today__hint">
+                            {{ $doneCount >= $capacity
+                                ? __('gamification::filament/pages/today.three.all-done')
+                                : __('gamification::filament/pages/today.three.hint') }}
+                        </p>
+                    </div>
+
+                    <div
+                        class="bridge-today__pips"
+                        role="img"
+                        aria-label="{{ __('gamification::filament/pages/today.three.progress', ['done' => $doneCount, 'total' => $capacity]) }}"
+                    >
+                        @for ($slot = 1; $slot <= $capacity; $slot++)
+                            <span @class(['bridge-today__pip', 'is-done' => $slot <= $doneCount])></span>
+                        @endfor
+
+                        <span class="bridge-today__pips-text" aria-hidden="true">
+                            {{ __('gamification::filament/pages/today.three.progress', ['done' => $doneCount, 'total' => $capacity]) }}
+                        </span>
+                    </div>
+                </header>
+
+                <ul class="bridge-today__list">
+                    @foreach ($commitments as $commitment)
+                        <li
+                            wire:key="commitment-{{ $commitment['id'] }}"
+                            @class(['bridge-today__item', 'is-done' => $commitment['is_done']])
+                        >
+                            <label class="bridge-today__check">
+                                <input
+                                    type="checkbox"
+                                    class="fi-checkbox-input"
+                                    wire:click="toggleCommitment({{ $commitment['id'] }})"
+                                    @checked($commitment['is_done'])
+                                />
+
+                                <span class="bridge-today__item-title">{{ $commitment['title'] }}</span>
+                            </label>
+
+                            <div class="bridge-today__item-meta">
+                                @if ($commitment['is_verified'])
+                                    <span class="bridge-today__chip">
+                                        {{ __('gamification::filament/pages/today.three.verified') }}
+                                    </span>
+                                @endif
+
+                                @if ($commitment['url'])
+                                    <a href="{{ $commitment['url'] }}" class="bridge-today__link">
+                                        <span>{{ __('gamification::filament/pages/today.three.open') }}</span>
+                                        <x-filament::icon icon="heroicon-m-arrow-up-right" class="bridge-today__link-icon" />
+                                    </a>
+                                @endif
+
+                                @unless ($commitment['is_done'])
+                                    <button
+                                        type="button"
+                                        class="bridge-today__icon-btn"
+                                        wire:click="dropCommitment({{ $commitment['id'] }})"
+                                        aria-label="{{ __('gamification::filament/pages/today.three.remove', ['title' => $commitment['title']]) }}"
+                                        title="{{ __('gamification::filament/pages/today.three.remove', ['title' => $commitment['title']]) }}"
+                                    >
+                                        <x-filament::icon icon="heroicon-m-x-mark" class="bridge-today__icon" />
+                                    </button>
+                                @endunless
+                            </div>
+                        </li>
+                    @endforeach
+
+                    @for ($slot = $commitments->count() + 1; $slot <= $capacity; $slot++)
+                        <li class="bridge-today__item is-empty" wire:key="empty-{{ $slot }}">
+                            @if ($slot === $commitments->count() + 1)
+                                <form wire:submit="addCommitment" class="bridge-today__add">
+                                    <label for="today-new-title" class="sr-only">
+                                        {{ __('gamification::filament/pages/today.three.add-label') }}
+                                    </label>
+
+                                    <input
+                                        id="today-new-title"
+                                        type="text"
+                                        class="bridge-today__input"
+                                        wire:model="newTitle"
+                                        maxlength="255"
+                                        autocomplete="off"
+                                        placeholder="{{ __('gamification::filament/pages/today.three.placeholder') }}"
+                                    />
+
+                                    <x-filament::button type="submit" size="sm">
+                                        {{ __('gamification::filament/pages/today.three.add') }}
+                                    </x-filament::button>
+                                </form>
+                            @else
+                                <span class="bridge-today__slot" aria-hidden="true"></span>
+                            @endif
+                        </li>
+                    @endfor
+                </ul>
+
+                @if ($isFull && $doneCount < $capacity)
+                    <p class="bridge-today__hint">
+                        {{ __('gamification::filament/pages/today.suggestions.full') }}
+                    </p>
+                @elseif (! $isFull && $suggestions->isNotEmpty())
+                    <div class="bridge-today__suggestions">
+                        <h3 class="bridge-today__subtitle">
+                            {{ __('gamification::filament/pages/today.suggestions.title') }}
+                        </h3>
+
+                        <ul class="bridge-today__suggestion-list">
+                            @foreach ($suggestions as $suggestion)
+                                <li class="bridge-today__suggestion" wire:key="suggestion-{{ $suggestion['key'] }}">
+                                    <div class="bridge-today__suggestion-text">
+                                        <span class="bridge-today__suggestion-title">{{ $suggestion['title'] }}</span>
+
+                                        <span class="bridge-today__suggestion-context">
+                                            {{ __('gamification::filament/pages/today.suggestions.kinds.'.$suggestion['kind']) }}@if ($suggestion['context']) · {{ $suggestion['context'] }}@endif
+                                        </span>
+                                    </div>
+
+                                    @if ($suggestion['due_label'])
+                                        <span @class(['bridge-today__due', 'is-late' => $suggestion['is_overdue']])>
+                                            {{ $suggestion['due_label'] }}
+                                        </span>
+                                    @endif
+
+                                    <button
+                                        type="button"
+                                        class="bridge-today__pick"
+                                        wire:click="pickSuggestion(@js($suggestion['key']))"
+                                        aria-label="{{ __('gamification::filament/pages/today.suggestions.pick', ['title' => $suggestion['title']]) }}"
+                                    >
+                                        <span>{{ __('gamification::filament/pages/today.suggestions.add') }}</span>
+                                        <x-filament::icon icon="heroicon-m-plus" class="bridge-today__icon" />
+                                    </button>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            </section>
+
+            {{-- The one goal shared with the team --}}
+            <section class="bridge-today__card" aria-labelledby="today-goal-title">
+                <header class="bridge-today__card-head">
+                    <div>
+                        <h2 id="today-goal-title" class="bridge-today__title">
+                            {{ __('gamification::filament/pages/today.goal.title') }}
+                        </h2>
+
+                        @if ($goal)
+                            <p class="bridge-today__hint">{{ $goal['title'] }} · {{ $goal['metric'] }}</p>
+                        @endif
+                    </div>
+
+                    @if ($goal)
+                        <span class="bridge-today__figure">
+                            {{ __('gamification::filament/pages/today.goal.percent', ['percent' => $goal['percent']]) }}
+                        </span>
+                    @endif
+                </header>
+
+                @if ($goal)
+                    <div
+                        class="bridge-today__bar"
+                        role="progressbar"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="{{ $goal['percent'] }}"
+                        aria-labelledby="today-goal-title"
+                    >
+                        <span class="bridge-today__bar-fill" style="inline-size: {{ $goal['percent'] }}%"></span>
+                        <span class="bridge-today__bar-pace" style="inset-inline-start: {{ $goal['expected_percent'] }}%"></span>
+                    </div>
+
+                    <dl class="bridge-today__facts">
+                        @if ($goal['shows_numbers'])
+                            <div>
+                                <dt>{{ __('gamification::filament/pages/today.goal.so-far') }}</dt>
+                                <dd>{{ __('gamification::filament/pages/today.goal.of', ['value' => $goal['value_label'], 'target' => $goal['target_label']]) }}</dd>
+                            </div>
+                        @endif
+
+                        <div>
+                            <dt>{{ __('gamification::filament/pages/today.goal.my-share') }}</dt>
+                            <dd>
+                                {{ $goal['shows_numbers']
+                                    ? $goal['share_label']
+                                    : __('gamification::filament/pages/today.goal.percent', ['percent' => $goal['share_percent']]) }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>{{ __('gamification::filament/pages/today.goal.pace') }}</dt>
+                            <dd>
+                                {{ match (true) {
+                                    $goal['is_reached'] => __('gamification::filament/pages/today.goal.reached'),
+                                    $goal['is_behind']  => __('gamification::filament/pages/today.goal.behind', ['percent' => $goal['expected_percent']]),
+                                    default             => __('gamification::filament/pages/today.goal.on-pace'),
+                                } }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>{{ __('gamification::filament/pages/today.goal.ends') }}</dt>
+                            <dd>
+                                {{ trans_choice('gamification::filament/pages/today.goal.days-left', $goal['days_left'], ['count' => $goal['days_left'], 'date' => $goal['ends_on']]) }}
+                            </dd>
+                        </div>
+                    </dl>
+                @else
+                    <p class="bridge-today__empty">
+                        {{ __('gamification::filament/pages/today.goal.empty') }}
+                    </p>
+                @endif
+            </section>
+        </div>
+
+        <aside class="bridge-today__side" aria-label="{{ __('gamification::filament/pages/today.progress.label') }}">
+            {{-- The chain of kept days --}}
+            <section class="bridge-today__card" aria-labelledby="today-streak-title">
+                <header class="bridge-today__card-head">
+                    <h2 id="today-streak-title" class="bridge-today__title">
+                        {{ __('gamification::filament/pages/today.streak.title') }}
+                    </h2>
+
+                    <span class="bridge-today__figure">
+                        {{ trans_choice('gamification::filament/pages/today.streak.days', $streak['days'], ['count' => $streak['days']]) }}
+                    </span>
+                </header>
+
+                <ol class="bridge-today__week">
+                    @foreach ($streak['week'] as $day)
+                        <li class="bridge-today__day" title="{{ $day['label'] }}">
+                            <span class="bridge-today__dot is-{{ $day['state'] }}" role="img" aria-label="{{ $day['label'] }}"></span>
+                            <span class="bridge-today__day-letter" aria-hidden="true">{{ $day['letter'] }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+
+                <p class="bridge-today__hint">
+                    {{ match (true) {
+                        $streak['is_kept_today']  => __('gamification::filament/pages/today.streak.kept-today'),
+                        ! $streak['is_work_day']  => __('gamification::filament/pages/today.streak.day-off'),
+                        default                   => __('gamification::filament/pages/today.streak.open-today'),
+                    } }}
+                    {{ trans_choice('gamification::filament/pages/today.streak.forgiveness', $streak['forgiveness_left'], ['count' => $streak['forgiveness_left']]) }}
+                </p>
+            </section>
+
+            {{-- Level and points --}}
+            <section class="bridge-today__card" aria-labelledby="today-level-title">
+                <header class="bridge-today__card-head">
+                    <div>
+                        <h2 id="today-level-title" class="bridge-today__title">
+                            {{ __('gamification::filament/pages/today.level.title', ['level' => $level['level']]) }}
+                        </h2>
+
+                        <p class="bridge-today__hint">
+                            {{ __('gamification::filament/pages/today.level.names.'.min($level['level'], 7)) }}
+                        </p>
+                    </div>
+
+                    <span class="bridge-today__figure">
+                        {{ trans_choice('gamification::filament/pages/today.level.points', $level['points'], ['count' => number_format($level['points'])]) }}
+                    </span>
+                </header>
+
+                <div
+                    class="bridge-today__bar"
+                    role="progressbar"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="{{ $level['percent'] }}"
+                    aria-labelledby="today-level-title"
+                >
+                    <span class="bridge-today__bar-fill" style="inline-size: {{ $level['percent'] }}%"></span>
+                </div>
+
+                <p class="bridge-today__hint">
+                    {{ $level['to_next'] === null
+                        ? __('gamification::filament/pages/today.level.top')
+                        : __('gamification::filament/pages/today.level.to-next', ['points' => number_format($level['to_next']), 'level' => $level['level'] + 1]) }}
+                    @if ($pointsToday !== 0)
+                        {{ __('gamification::filament/pages/today.level.today', ['points' => sprintf('%+d', $pointsToday)]) }}
+                    @endif
+                </p>
+            </section>
+
+            {{-- Where the points came from, and the rules. Closed by default: the page stays short. --}}
+            <details class="bridge-today__card bridge-today__details">
+                <summary class="bridge-today__summary">
+                    <span class="bridge-today__title">{{ __('gamification::filament/pages/today.entries.title') }}</span>
+                    <x-filament::icon icon="heroicon-m-chevron-down" class="bridge-today__chevron" />
+                </summary>
+
+                @if ($entries->isNotEmpty())
+                    <ul class="bridge-today__entries">
+                        @foreach ($entries as $entry)
+                            <li class="bridge-today__entry">
+                                <div class="bridge-today__entry-text">
+                                    <span>{{ $entry['label'] }}@if ($entry['subject']) · <bdi>{{ $entry['subject'] }}</bdi>@endif</span>
+                                    <span class="bridge-today__suggestion-context">{{ $entry['day'] }}@if ($entry['note']) · {{ $entry['note'] }}@endif</span>
+                                </div>
+
+                                <bdi class="bridge-today__entry-points">{{ sprintf('%+d', $entry['points']) }}</bdi>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="bridge-today__empty">{{ __('gamification::filament/pages/today.entries.empty') }}</p>
+                @endif
+
+                <h3 class="bridge-today__subtitle">{{ __('gamification::filament/pages/today.rules.title') }}</h3>
+
+                <ul class="bridge-today__entries">
+                    @foreach ($rules as $rule)
+                        <li class="bridge-today__entry">
+                            <span>{{ $rule['label'] }}</span>
+                            <bdi class="bridge-today__entry-points">{{ sprintf('%+d', $rule['points']) }}</bdi>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <p class="bridge-today__hint">{{ __('gamification::filament/pages/today.rules.note') }}</p>
+            </details>
+        </aside>
+    </div>
+</x-filament-panels::page>

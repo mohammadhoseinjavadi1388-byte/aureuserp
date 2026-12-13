@@ -1,0 +1,118 @@
+<?php
+
+return [
+    'navigation'    => [
+        'title' => 'Hoy',
+    ],
+    'title'         => 'Hoy',
+    'heading'       => 'Hola, :name',
+    'three'         => [
+        'title'       => 'Mis tres cosas de hoy',
+        'hint'        => 'Elige hasta tres. Terminar una mantiene tu cadena.',
+        'all-done'    => 'Las tres están hechas. Tu día está completo.',
+        'progress'    => ':done de :total',
+        'verified'    => 'Registrado en el sistema',
+        'open'        => 'Abrir',
+        'remove'      => 'Quitar ":title" de hoy',
+        'add-label'   => 'Una cosa para hoy',
+        'placeholder' => 'Escribe una cosa que terminarás hoy…',
+        'add'         => 'Añadir',
+    ],
+    'suggestions'   => [
+        'title' => 'Te espera en el sistema',
+        'add'   => 'Añadir',
+        'pick'  => 'Añadir ":title" a hoy',
+        'full'  => 'La lista de hoy está llena. Termina o quita una para añadir otra.',
+        'kinds' => [
+            'leftover' => 'Pendiente del último día laborable',
+            'activity' => 'Actividad planificada',
+            'task'     => 'Tarea',
+        ],
+        'due'   => [
+            'leftover' => 'Continuar',
+            'today'    => 'Vence hoy',
+            'tomorrow' => 'Vence pronto',
+            'late'     => '{1} :count día de retraso|[2,*] :count días de retraso',
+        ],
+    ],
+    'goal'          => [
+        'title'     => 'Objetivo del equipo',
+        'percent'   => ':percent %',
+        'so-far'    => 'Hasta ahora',
+        'of'        => ':value de :target',
+        'my-share'  => 'Mi parte',
+        'pace'      => 'Ritmo',
+        'reached'   => 'Objetivo alcanzado',
+        'behind'    => 'Por detrás del plan (esperado: :percent %)',
+        'on-pace'   => 'Al ritmo previsto',
+        'ends'      => 'Termina',
+        'days-left' => '{0} Hoy (:date)|{1} Queda :count día (:date)|[2,*] Quedan :count días (:date)',
+        'empty'     => 'Ahora no hay ningún objetivo de equipo en curso. Un responsable puede fijar uno en Ajustes.',
+    ],
+    'progress'      => [
+        'label' => 'Mi progreso',
+    ],
+    'streak'        => [
+        'title'       => 'Cadena',
+        'days'        => '{0} :count días|{1} :count día|[2,*] :count días',
+        'kept-today'  => 'Hoy está cumplido.',
+        'open-today'  => 'Hoy sigue abierto: termina una cosa para mantener la cadena.',
+        'day-off'     => 'Hoy es día libre. No rompe la cadena.',
+        'forgiveness' => '{0} No quedan días perdonados.|{1} Queda :count día perdonado.|[2,*] Quedan :count días perdonados.',
+        'weekdays'    => [
+            '0' => 'D',
+            '1' => 'L',
+            '2' => 'M',
+            '3' => 'X',
+            '4' => 'J',
+            '5' => 'V',
+            '6' => 'S',
+        ],
+        'states'      => [
+            'kept'     => 'cumplido',
+            'forgiven' => 'perdonado',
+            'open'     => 'aún abierto',
+            'off'      => 'día libre',
+            'missed'   => 'no cumplido',
+        ],
+    ],
+    'level'         => [
+        'title'   => 'Nivel :level',
+        'points'  => '{0} :count puntos|{1} :count punto|[2,*] :count puntos',
+        'to-next' => ':points puntos para el nivel :level.',
+        'top'     => 'Estás en el nivel más alto.',
+        'today'   => 'Hoy :points.',
+        'names'   => [
+            '1' => 'Comienzo',
+            '2' => 'Constante',
+            '3' => 'Fiable',
+            '4' => 'Impulsor',
+            '5' => 'Pilar del equipo',
+            '6' => 'Maestro del oficio',
+            '7' => 'Referente',
+        ],
+    ],
+    'entries'       => [
+        'title' => 'Mis últimos puntos',
+        'empty' => 'Aún no hay puntos. Vienen de resultados que registra el sistema.',
+        'notes' => [
+            'reversed'      => 'retirado',
+            'self-recorded' => 'registrado por ti; requiere una segunda persona',
+            'daily-cap'     => 'pasado el límite diario',
+        ],
+    ],
+    'rules'         => [
+        'title' => 'Qué da puntos',
+        'note'  => 'Solo dan puntos los resultados que el sistema puede comprobar. Los puntos se retiran si el resultado se deshace.',
+    ],
+    'notifications' => [
+        'full'    => [
+            'title' => 'Hoy ya tiene :count cosas',
+            'body'  => 'Termina o quita una primero.',
+        ],
+        'dropped' => [
+            'title' => 'Quitado de hoy',
+            'undo'  => 'Deshacer',
+        ],
+    ],
+];

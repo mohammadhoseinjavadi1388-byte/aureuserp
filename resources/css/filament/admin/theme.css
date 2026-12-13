@@ -2,6 +2,7 @@
 @import '../shared/theme.css';
 @import '../shared/compact.css';
 @import '../shared/bridge.css';
+@import '../shared/bridge-today.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';

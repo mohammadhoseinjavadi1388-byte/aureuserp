@@ -1,0 +1,118 @@
+<?php
+
+return [
+    'navigation'    => [
+        'title' => 'Today',
+    ],
+    'title'         => 'Today',
+    'heading'       => 'Hello, :name',
+    'three'         => [
+        'title'       => 'My three things for today',
+        'hint'        => 'Pick up to three. Finishing one keeps your chain going.',
+        'all-done'    => 'All three are done. Your day is complete.',
+        'progress'    => ':done of :total',
+        'verified'    => 'Recorded in the system',
+        'open'        => 'Open',
+        'remove'      => 'Remove ":title" from today',
+        'add-label'   => 'A thing for today',
+        'placeholder' => 'Write one thing to finish today…',
+        'add'         => 'Add',
+    ],
+    'suggestions'   => [
+        'title' => 'Waiting for you in the system',
+        'add'   => 'Add',
+        'pick'  => 'Add ":title" to today',
+        'full'  => 'Today\'s list is full. Finish or remove one to add another.',
+        'kinds' => [
+            'leftover' => 'Left from the last working day',
+            'activity' => 'Planned activity',
+            'task'     => 'Task',
+        ],
+        'due'   => [
+            'leftover' => 'Carry over',
+            'today'    => 'Due today',
+            'tomorrow' => 'Due soon',
+            'late'     => '{1} :count day late|[2,*] :count days late',
+        ],
+    ],
+    'goal'          => [
+        'title'     => 'Team goal',
+        'percent'   => ':percent%',
+        'so-far'    => 'So far',
+        'of'        => ':value of :target',
+        'my-share'  => 'My part',
+        'pace'      => 'Pace',
+        'reached'   => 'Goal reached',
+        'behind'    => 'Behind plan (:percent% expected)',
+        'on-pace'   => 'On pace',
+        'ends'      => 'Ends',
+        'days-left' => '{0} Today (:date)|{1} :count day left (:date)|[2,*] :count days left (:date)',
+        'empty'     => 'No team goal is running right now. A manager can set one in Settings.',
+    ],
+    'progress'      => [
+        'label' => 'My progress',
+    ],
+    'streak'        => [
+        'title'       => 'Chain',
+        'days'        => '{0} :count days|{1} :count day|[2,*] :count days',
+        'kept-today'  => 'Today is kept.',
+        'open-today'  => 'Today is still open: finish one thing to keep the chain.',
+        'day-off'     => 'Today is a day off. It does not break the chain.',
+        'forgiveness' => '{0} No forgiven days left.|{1} :count forgiven day left.|[2,*] :count forgiven days left.',
+        'weekdays'    => [
+            '0' => 'S',
+            '1' => 'M',
+            '2' => 'T',
+            '3' => 'W',
+            '4' => 'T',
+            '5' => 'F',
+            '6' => 'S',
+        ],
+        'states'      => [
+            'kept'     => 'kept',
+            'forgiven' => 'forgiven',
+            'open'     => 'still open',
+            'off'      => 'day off',
+            'missed'   => 'not kept',
+        ],
+    ],
+    'level'         => [
+        'title'   => 'Level :level',
+        'points'  => '{0} :count points|{1} :count point|[2,*] :count points',
+        'to-next' => ':points points to level :level.',
+        'top'     => 'You are at the highest level.',
+        'today'   => ':points today.',
+        'names'   => [
+            '1' => 'Starting out',
+            '2' => 'Steady',
+            '3' => 'Reliable',
+            '4' => 'Driver',
+            '5' => 'Pillar of the team',
+            '6' => 'Master of the craft',
+            '7' => 'Role model',
+        ],
+    ],
+    'entries'       => [
+        'title' => 'My latest points',
+        'empty' => 'No points yet. They come from results the system records.',
+        'notes' => [
+            'reversed'      => 'taken back',
+            'self-recorded' => 'recorded by you; needs a second person',
+            'daily-cap'     => 'past the daily limit',
+        ],
+    ],
+    'rules'         => [
+        'title' => 'What earns points',
+        'note'  => 'Only results the system can check earn points. Points go back if the result is undone.',
+    ],
+    'notifications' => [
+        'full'    => [
+            'title' => 'Today already has :count things',
+            'body'  => 'Finish or remove one first.',
+        ],
+        'dropped' => [
+            'title' => 'Removed from today',
+            'undo'  => 'Undo',
+        ],
+    ],
+];

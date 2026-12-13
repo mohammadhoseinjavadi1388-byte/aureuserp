@@ -147,6 +147,7 @@ class JalaliDate
         $namesMonth = (bool) preg_match('/[FMDl]/', $letters);
         $namesWeekday = (bool) preg_match('/[Dl]/', $letters);
         $hasSeconds = str_contains($letters, 's');
+        $hasYear = (bool) preg_match('/[YyocrU]/', $letters);
 
         $time = $hasTime ? $date->format($hasSeconds ? 'H:i:s' : 'H:i') : '';
 
@@ -157,7 +158,7 @@ class JalaliDate
         [$year, $month, $day] = static::fromGregorian($date->year, $date->month, $date->day);
 
         if ($namesMonth) {
-            $text = $day.' '.static::MONTHS[$month].' '.$year;
+            $text = $day.' '.static::MONTHS[$month].($hasYear ? ' '.$year : '');
 
             if ($namesWeekday) {
                 $text = static::WEEKDAYS[$date->dayOfWeek].' '.$text;
@@ -166,7 +167,7 @@ class JalaliDate
             return $hasTime ? $text.'، '.$time : $text;
         }
 
-        $text = sprintf('%04d/%02d/%02d', $year, $month, $day);
+        $text = $hasYear ? sprintf('%04d/%02d/%02d', $year, $month, $day) : sprintf('%02d/%02d', $month, $day);
 
         return $hasTime ? $text.' '.$time : $text;
     }

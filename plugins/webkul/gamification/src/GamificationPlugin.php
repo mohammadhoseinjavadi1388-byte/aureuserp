@@ -31,9 +31,13 @@ class GamificationPlugin implements Plugin
                         in: __DIR__.'/Filament/Pages',
                         for: 'Webkul\\Gamification\\Filament\\Pages'
                     )
-                    ->discoverClusters(
-                        in: __DIR__.'/Filament/Clusters',
-                        for: 'Webkul\\Gamification\\Filament\\Clusters'
+                    ->discoverResources(
+                        in: __DIR__.'/Filament/Clusters/Settings/Resources',
+                        for: 'Webkul\\Gamification\\Filament\\Clusters\\Settings\\Resources'
+                    )
+                    ->discoverPages(
+                        in: __DIR__.'/Filament/Clusters/Settings/Pages',
+                        for: 'Webkul\\Gamification\\Filament\\Clusters\\Settings\\Pages'
                     );
             });
     }
