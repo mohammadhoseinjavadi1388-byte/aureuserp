@@ -28,4 +28,8 @@ return [
         'label' => 'برنامه‌ها',
         'close' => 'بستن',
     ],
+
+    'date-picker' => [
+        'year-range' => 'سال باید بین :first و :last باشد.',
+    ],
 ];

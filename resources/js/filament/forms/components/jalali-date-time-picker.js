@@ -10,6 +10,10 @@
  * - The form state is still written as a Gregorian `YYYY-MM-DD HH:mm:ss` string, and the
  *   minimum, maximum and disabled dates are still compared in Gregorian.
  * - Month and weekday names arrive from PHP (App\Support\JalaliDate), not from Day.js locales.
+ * - Digits typed from a Persian or Arabic keyboard into the year and time boxes are taken
+ *   as Latin digits (see handleNumberBeforeInput).
+ * - Only the Jalali years PHP names (`calendar.firstYear` to `calendar.lastYear`) can be typed
+ *   or picked. A year outside them is refused with a message; it is never clamped.
  * - Fields without a date (time only) are not handled here; they keep Filament's own picker.
  *
  * Built by `npm run build:jalali-picker` into public/js/filament/forms/components.
@@ -30,14 +34,10 @@ import {
     setFieldAccessibilityAttributes,
 } from '../../../../../vendor/filament/forms/resources/js/utilities/field-accessibility.js'
 import { JalaliDateTime } from '../utilities/jalali-calendar.js'
+import { hasLocalDigits, toLatinDigits } from '../utilities/latin-digits.js'
 
 dayjs.extend(advancedFormat)
 dayjs.extend(utc)
-
-/**
- * Jalali 9377 ends in Gregorian 9999, the last year a four-digit date column can hold.
- */
-const MAX_JALALI_YEAR = 9377
 
 export default function jalaliDateTimePickerFormComponent({
     calendar,
@@ -79,6 +79,8 @@ export default function jalaliDateTimePickerFormComponent({
         positioningCleanup: null,
 
         accessibilityObserver: null,
+
+        inputListenersCleanup: null,
 
         focusedDate: null,
 
@@ -144,6 +146,8 @@ export default function jalaliDateTimePickerFormComponent({
                     ),
             )
 
+            this.inputListenersCleanup = this.listenToPanelInputs(this.$el)
+
             if (isAutofocused) {
                 this.$nextTick(() => {
                     if (!this.isDestroyed) {
@@ -163,11 +167,17 @@ export default function jalaliDateTimePickerFormComponent({
             })
 
             this.$watch('focusedYear', () => {
+                this.getYearInput()?.setCustomValidity('')
+
                 if (this.focusedYear?.length > 4) {
                     this.focusedYear = this.focusedYear.substring(0, 4)
                 }
 
                 if (!this.focusedYear || this.focusedYear?.length !== 4) {
+                    if (!this.yearInputHasFocus()) {
+                        this.restoreFocusedYear()
+                    }
+
                     return
                 }
 
@@ -179,13 +189,13 @@ export default function jalaliDateTimePickerFormComponent({
                     this.focusedYear = year
                 }
 
-                if (year > MAX_JALALI_YEAR) {
-                    year = MAX_JALALI_YEAR
-
-                    this.focusedYear = year
+                if (this.focusedDate.year() === year) {
+                    return
                 }
 
-                if (this.focusedDate.year() === year) {
+                if (!this.yearIsSupported(year)) {
+                    this.refuseFocusedYear()
+
                     return
                 }
 
@@ -336,6 +346,10 @@ export default function jalaliDateTimePickerFormComponent({
         },
 
         dateIsDisabled(date) {
+            if (!this.yearIsSupported(date.year())) {
+                return true
+            }
+
             if (
                 JSON.parse(this.$refs?.disabledDates?.value || '[]').some(
                     (disabledDate) => {
@@ -439,6 +453,10 @@ export default function jalaliDateTimePickerFormComponent({
         },
 
         handleFocusOut(event) {
+            if (event.target === this.getYearInput()) {
+                this.settleYearInput()
+            }
+
             const generation = this.panelGeneration
 
             if (
@@ -522,6 +540,13 @@ export default function jalaliDateTimePickerFormComponent({
 
             event.preventDefault()
             event.stopPropagation()
+
+            if (
+                !this.yearIsSupported(focusedDate.year()) &&
+                this.yearIsSupported(this.focusedDate.year())
+            ) {
+                return
+            }
 
             if (this.renderedMonth !== focusedDate.format('YYYY-MM')) {
                 // Keep keyboard events in the grid while Alpine replaces the focused row.
@@ -712,6 +737,7 @@ export default function jalaliDateTimePickerFormComponent({
             this.focusGeneration++
             this.positioningCleanup?.()
             this.positioningCleanup = null
+            this.restoreFocusedYear()
 
             if (
                 shouldRestoreFocus &&
@@ -863,9 +889,137 @@ export default function jalaliDateTimePickerFormComponent({
             return this.isPanelOpen
         },
 
+        /**
+         * A number input takes Latin digits only: Chromium drops Persian and Arabic digits as
+         * they are typed, and other browsers keep them on screen but report an empty value.
+         * So what a Persian keyboard types, pastes or drops into the year and time boxes is
+         * rewritten in Latin digits before the browser sees it, and the box keeps its stepper
+         * and its own validation. Where the browser has no editing command to insert text at
+         * the caret, the digits go at the end of the box.
+         */
+        handleNumberBeforeInput(event) {
+            const input = event.target
+
+            if (
+                !event.cancelable ||
+                !(input instanceof HTMLInputElement) ||
+                input.type !== 'number'
+            ) {
+                return
+            }
+
+            const text =
+                event.data ?? event.dataTransfer?.getData('text/plain') ?? ''
+
+            if (!hasLocalDigits(text)) {
+                return
+            }
+
+            event.preventDefault()
+
+            const latinText = toLatinDigits(text)
+
+            input.focus({ preventScroll: true })
+
+            if (document.execCommand('insertText', false, latinText)) {
+                return
+            }
+
+            input.value = `${input.value}${latinText}`
+            input.dispatchEvent(new Event('input', { bubbles: true }))
+        },
+
+        /**
+         * The year and time boxes are Filament's markup, so their listener is added here
+         * instead of in the template.
+         *
+         * @returns {() => void} removes the listener again
+         */
+        listenToPanelInputs(root) {
+            const handleBeforeInput = (event) =>
+                this.handleNumberBeforeInput(event)
+
+            root.addEventListener('beforeinput', handleBeforeInput)
+
+            return () =>
+                root.removeEventListener('beforeinput', handleBeforeInput)
+        },
+
+        /**
+         * Looked up through the panel's ref, which is the same from every element a method
+         * is called from (`$el` is the calling element, not always the picker).
+         */
+        getYearInput() {
+            return this.$refs.panel?.querySelector(
+                '.fi-fo-date-time-picker-year-input',
+            )
+        },
+
+        yearInputHasFocus() {
+            return document.activeElement === this.getYearInput()
+        },
+
+        yearIsSupported(year) {
+            return year >= calendar.firstYear && year <= calendar.lastYear
+        },
+
+        /**
+         * A typed year the calendar does not cover (a Gregorian year typed out of habit, a
+         * negative number) leaves the month on screen where it is. While the box has the
+         * keyboard it says why; once the keyboard has left, it goes back to the year shown.
+         */
+        refuseFocusedYear() {
+            if (!this.yearInputHasFocus()) {
+                this.restoreFocusedYear()
+
+                return
+            }
+
+            const input = this.getYearInput()
+
+            input.setCustomValidity(calendar.yearRangeMessage)
+            input.reportValidity()
+        },
+
+        /**
+         * Runs when the keyboard leaves the year box. A whole year the calendar covers is
+         * already on its way to the calendar through the box's (debounced) model, so it is
+         * left alone; anything else gives way to the year of the month on screen.
+         */
+        settleYearInput() {
+            const input = this.getYearInput()
+
+            input.setCustomValidity('')
+
+            if (
+                input.value.length === 4 &&
+                this.yearIsSupported(+input.value)
+            ) {
+                return
+            }
+
+            this.restoreFocusedYear()
+        },
+
+        /**
+         * Puts the year of the month on screen back in the year box, so a refused, emptied or
+         * half-typed year never stays behind, and never blocks the form from being sent.
+         */
+        restoreFocusedYear() {
+            this.getYearInput()?.setCustomValidity('')
+
+            if (
+                this.focusedDate &&
+                +this.focusedYear !== this.focusedDate.year()
+            ) {
+                this.focusedYear = this.focusedDate.year()
+            }
+        },
+
         destroy() {
             this.isDestroyed = true
             this.accessibilityObserver?.disconnect()
+            this.inputListenersCleanup?.()
 
             this.closePanel()
         },

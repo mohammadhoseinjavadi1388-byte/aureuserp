@@ -28,4 +28,8 @@ return [
         'label' => 'Apps',
         'close' => 'Close',
     ],
+
+    'date-picker' => [
+        'year-range' => 'Enter a year from :first to :last.',
+    ],
 ];

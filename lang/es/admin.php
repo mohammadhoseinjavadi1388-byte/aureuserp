@@ -28,4 +28,8 @@ return [
         'label' => 'Aplicaciones',
         'close' => 'Cerrar',
     ],
+
+    'date-picker' => [
+        'year-range' => 'Introduce un año entre :first y :last.',
+    ],
 ];

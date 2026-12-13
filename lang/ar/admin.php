@@ -28,4 +28,8 @@ return [
         'label' => 'التطبيقات',
         'close' => 'إغلاق',
     ],
+
+    'date-picker' => [
+        'year-range' => 'أدخل سنة بين :first و :last.',
+    ],
 ];

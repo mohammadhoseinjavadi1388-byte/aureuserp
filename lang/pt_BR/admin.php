@@ -28,4 +28,8 @@ return [
         'label' => 'Aplicativos',
         'close' => 'Fechar',
     ],
+
+    'date-picker' => [
+        'year-range' => 'Informe um ano entre :first e :last.',
+    ],
 ];
