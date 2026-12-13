@@ -1,0 +1,30 @@
+{
+    "name": "webkul/gamification",
+    "description": "A personal Today page, points for verified work, streaks, levels and one shared team goal",
+    "authors": [
+        {
+            "name": "Aureus ERP",
+            "email": "support@aureuserp.in"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Webkul\\Gamification\\GamificationServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Webkul\\Gamification\\": "src/",
+            "Webkul\\Gamification\\Database\\Factories\\": "database/factories/",
+            "Webkul\\Gamification\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Webkul\\Gamification\\Tests\\": "tests/"
+        }
+    }
+}
