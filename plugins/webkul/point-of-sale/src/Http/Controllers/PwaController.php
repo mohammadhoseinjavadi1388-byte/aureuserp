@@ -2,6 +2,7 @@
 
 namespace Webkul\PointOfSale\Http\Controllers;
 
+use App\Support\BridgePalette;
 use Filament\Facades\Filament;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -30,7 +31,7 @@ class PwaController extends Controller
             'display'                     => 'standalone',
             'orientation'                 => 'any',
             'background_color'            => '#ffffff',
-            'theme_color'                 => '#2563eb',
+            'theme_color'                 => BridgePalette::INK[600],
             'prefer_related_applications' => false,
             'icons'                       => $this->icons($config),
         ], 200, ['Content-Type' => 'application/manifest+json']);
@@ -57,7 +58,7 @@ class PwaController extends Controller
     {
         $logo = $config?->company?->logo;
 
-        $source = $logo ? Storage::url($logo) : asset('images/logo.svg');
+        $source = $logo ? Storage::url($logo) : asset(BridgePalette::LIGHT_LOGO);
 
         $type = str_ends_with($source, '.svg') ? 'image/svg+xml' : 'image/png';
 

@@ -256,7 +256,7 @@ Every UI change in this project (Filament panels, Blade views, the POS Vue app, 
 ## Where things live
 
 - `resources/css/filament/shared/bridge.css` — the Bridge layer (tokens, type, press feedback, chrome, panels, tables, tabs, buttons, inputs, selectors, badges, floating surfaces, accessibility). Imported last by `resources/css/filament/admin/theme.css` and `resources/css/filament/customer/theme.css`, so it wins over the upstream theme and over Filament's own component styles.
-- `app/Support/BridgePalette.php` — the panel colour palettes, the default logo, favicon and logo height. Panel providers and the branding settings page read their defaults from here. Change a brand default in this class only.
+- `app/Support/BridgePalette.php` — the panel colour palettes, the default logo, favicon and logo height. Panel providers and the branding settings page read their defaults from here. A changed default also needs a new settings migration next to `plugins/webkul/support/database/settings/2026_12_13_000001_apply_bridge_brand_defaults.php`, because the stored `branding.*` rows override this class through `ApplyBrandSettings`.
 - `app/Support/BridgeAvatarProvider.php` — the local placeholder avatar. Never send a person's name to an outside avatar service.
 - `plugins/webkul/support/resources/views/rtl/styles.blade.php` — font loading for right-to-left locales.
 - After any change to theme CSS run `npm run build:theme` and commit the rebuilt `public/css/filament/*/theme.css`. The panels load the built files, not the sources.
@@ -275,10 +275,10 @@ Every UI change in this project (Filament panels, Blade views, the POS Vue app, 
 ## Colour
 
 - Ink (`--bridge-ink`, `#27272a`) is the primary colour: filled buttons, the brand tile, the current step. The Filament `primary` palette is `BridgePalette::INK`.
-- Orange (`--bridge-orange`, `#f9681c`) is the accent and is used in exactly these places: checked checkbox, radio and toggle, the 3px underline of the active tab, the focus outline, the icon of the active navigation item, and count badges. Nowhere else.
+- Orange is the accent. Bridge has two exact values and both are tokens: `--bridge-orange` (`#f9681c`) for the checked radio and toggle, the focus outline, the icon of the active navigation item, and count badges; `--bridge-orange-fill` (`#f97316`) only for the checked checkbox fill and the 3px underline of the active tab. Orange is used nowhere else.
 - Orange is never used for body text or for a button background (its contrast on white is 3.0:1).
 - Canvas `--bridge-back`, surfaces `--bridge-surface`, borders `--bridge-border`, hairlines `--bridge-hair`, text `--bridge-tx` / `-mid` / `-low` / `-dim`. Status colours come from the Filament palettes (`danger`, `success`, `warning`, `info`).
-- No gradients. No colour that is not a token. No second orange.
+- No gradients. No colour that is not a token. No orange other than these two tokens.
 - Bridge defines the light theme. The dark theme in `bridge.css` is derived from the same zinc scale; keep both in step when a token changes.
 
 ## Shape, borders and shadows
@@ -302,7 +302,7 @@ Every UI change in this project (Filament panels, Blade views, the POS Vue app, 
 - Default spring: critically damped (no bounce), response `0.3–0.4s`. Add a little bounce (damping about `0.8`) only when the gesture itself carried momentum (a flick or throw).
 - Never block input while a transition runs. Animate from the value that is on screen now, not from the logical target.
 - Enter and exit along the same path. Popovers and menus grow from the control that opened them (`transform-origin` on the trigger).
-- For CSS-only state changes use `var(--bridge-ease)`; animate only `transform` and `opacity`.
+- For CSS-only state changes, hover, focus and press may fade `background-color`, `color`, `border-color`, `box-shadow` and `opacity` over 150ms `ease-out` (100ms on press), as `bridge.css` does. Anything that moves or enters (menus, modals, toasts, sheets) animates only `transform` and `opacity` and uses `var(--bridge-ease)`.
 - At a boundary, resist progressively (rubber-band). Never stop hard.
 
 ## Typography and digits

@@ -146,7 +146,9 @@
                     </div>
 
                     @if ($session?->user)
-                        <div class="mt-auto flex justify-end">
+                        <div class="mt-auto flex items-center justify-end gap-2">
+                            <span class="min-w-0 truncate text-xs text-gray-500 dark:text-gray-400">{{ $session->user->name }}</span>
+
                             <x-filament::avatar
                                 :src="filament()->getUserAvatarUrl($session->user)"
                                 :alt="$session->user->name"

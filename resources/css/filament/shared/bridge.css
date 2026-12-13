@@ -16,6 +16,7 @@
 :root {
     --bridge-orange: #f9681c;
     --bridge-orange-fill: #f97316;
+    --bridge-on-orange: #ffffff;
     --bridge-ink: #27272a;
     --bridge-on-ink: #ffffff;
 
@@ -23,6 +24,7 @@
     --bridge-surface: #ffffff;
     --bridge-surface-hover: #fafafa;
     --bridge-surface-active: #f4f4f5;
+    --bridge-pill-active: #ffffff;
     --bridge-border: #e4e4e7;
     --bridge-border-control: #d4d4d8;
     --bridge-border-focus: #a1a1aa;
@@ -42,6 +44,7 @@
 
     --bridge-shadow-control: 0 2px 12px rgb(0 0 0 / 0.06);
     --bridge-shadow-knob: 0 1px 3px rgb(0 0 0 / 0.1);
+    --bridge-shadow-check: inset 0 1px 2px rgb(0 0 0 / 0.12);
     --bridge-shadow-menu: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     --bridge-shadow-modal: 0 25px 50px -12px rgb(0 0 0 / 0.25);
     --bridge-scrim: rgb(0 0 0 / 0.32);
@@ -59,6 +62,7 @@
     --bridge-surface: #18181b;
     --bridge-surface-hover: #1f1f23;
     --bridge-surface-active: #27272a;
+    --bridge-pill-active: #3f3f46;
     --bridge-border: #2e2e33;
     --bridge-border-control: #3f3f46;
     --bridge-border-focus: #71717a;
@@ -228,6 +232,13 @@ label.fi-progress-stepper-step:not(.fi-disabled):active {
 
 /* Focus: one orange outline everywhere, no glow --------------------------- */
 
+/* Controls that are not in the list below keep Filament's own focus ring, so
+   the ring takes the accent too. This rule has to stay before the list: the
+   list switches the ring off again for the controls that get the outline. */
+.fi-body :focus-visible {
+    --tw-ring-color: var(--bridge-orange);
+}
+
 .fi-btn:focus-visible,
 .fi-icon-btn:focus-visible,
 .fi-link:focus-visible,
@@ -241,13 +252,20 @@ label.fi-progress-stepper-step:not(.fi-disabled):active {
 .fi-ta-header-cell-sort-btn:focus-visible,
 input[type='checkbox'].fi-checkbox-input:focus-visible,
 input[type='radio'].fi-radio-input:focus-visible,
-input:focus-visible + label.fi-progress-stepper-step {
+label.fi-progress-stepper-step:has(> input:focus-visible) {
     --tw-ring-color: transparent;
     outline: 2px solid var(--bridge-orange);
     outline-offset: 2px;
 }
 
 .fi-tabs-item:focus-visible {
+    outline-offset: -2px;
+}
+
+/* A select in a compact table repeater has no border of its own, so the
+   darker border of a focused input cannot show there. */
+.fi-fo-table-repeater.fi-compact .fi-input-wrp:has(:is(select, .fi-select-input-btn):focus-visible) {
+    outline: 2px solid var(--bridge-orange);
     outline-offset: -2px;
 }
 
@@ -297,9 +315,9 @@ input:focus-visible + label.fi-progress-stepper-step {
     color: var(--bridge-orange);
 }
 
-/* Search pill and the square top-bar buttons are small floating controls. */
-.fi-global-search-field .fi-input-wrp,
-.fi-topbar .fi-global-search-field .fi-input-wrp:focus-within {
+/* Search pill and the square top-bar buttons are small floating controls. The
+   focused pill keeps its shadow through a rule next to the input focus rule. */
+.fi-global-search-field .fi-input-wrp {
     border-radius: 9999px;
     box-shadow:
         inset 0 0 0 1px var(--bridge-border),
@@ -319,9 +337,21 @@ input:focus-visible + label.fi-progress-stepper-step {
     background-color: var(--bridge-surface-hover);
 }
 
+/* The count is 20px, 4px more than upstream. It grows towards the icon, so
+   its outer corner stays where it was and it does not hang over a panel edge. */
+.fi-icon-btn > .fi-icon-btn-badge-ctn {
+    margin-block-start: 0.125rem;
+    margin-inline-start: -0.125rem;
+}
+
 .fi-icon-btn > .fi-icon-btn-badge-ctn > .fi-badge {
+    min-width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
     background-color: var(--bridge-orange);
-    color: #ffffff;
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    color: var(--bridge-on-orange);
     box-shadow: 0 0 0 2px var(--bridge-surface);
 }
 
@@ -463,9 +493,40 @@ input:focus-visible + label.fi-progress-stepper-step {
     color: var(--bridge-tx-low);
 }
 
+/* The selection and actions header cells have no class of their own, so the
+   row carries the same fill and the header reads as one band. */
+.fi-ta-table > thead > tr {
+    background-color: var(--bridge-surface-hover);
+}
+
 .fi-ta-cell {
     font-size: var(--text-sm);
     color: var(--bridge-tx-mid);
+}
+
+/* In a right-to-left table a Latin value that starts with a digit ("90 Days")
+   would be reordered. Each value takes its direction from its own first
+   letter. `start` would then follow the value, so the side is named here and
+   the column alignment classes are repeated with the side they resolve to. */
+[dir='rtl'] .fi-ta-text-item {
+    unicode-bidi: plaintext;
+    text-align: right;
+}
+
+[dir='rtl'] .fi-ta-text.fi-align-center,
+[dir='rtl'] .fi-ta-text.fi-align-center .fi-ta-text-item {
+    text-align: center;
+}
+
+[dir='rtl'] .fi-ta-text:is(.fi-align-end, .fi-align-right),
+[dir='rtl'] .fi-ta-text:is(.fi-align-end, .fi-align-right) .fi-ta-text-item {
+    text-align: left;
+}
+
+[dir='rtl'] .fi-ta-text:is(.fi-align-justify, .fi-align-between),
+[dir='rtl'] .fi-ta-text:is(.fi-align-justify, .fi-align-between) .fi-ta-text-item {
+    text-align: justify;
+    text-align-last: right;
 }
 
 .fi-ta-table > thead > tr,
@@ -494,6 +555,15 @@ input:focus-visible + label.fi-progress-stepper-step {
     border-radius: var(--bridge-radius-control);
     background-color: var(--bridge-surface);
     box-shadow: 0 0 0 1px var(--bridge-border);
+}
+
+.fi-ta-content-grid .fi-ta-record.fi-clickable:not(.fi-ta-record-collapsed):hover,
+.fi-ta-content-grid .fi-ta-record.fi-selected:not(.fi-ta-record-collapsed) {
+    background-color: var(--bridge-surface-hover);
+}
+
+.fi-ta-content-grid .fi-ta-record.fi-selected:not(.fi-ta-record-collapsed) {
+    box-shadow: 0 0 0 1px var(--bridge-border-focus);
 }
 
 /* Tabs that sit on top of a table share its border and square the join. */
@@ -603,7 +673,7 @@ input:focus-visible + label.fi-progress-stepper-step {
 .fi-tabs.fi-page-sub-navigation-tabs .fi-tabs-item.fi-active,
 .fi-tabs.fi-chip-tabs .fi-tabs-item.fi-active,
 .fi-tabs.fi-record-navigation-tabs .fi-tabs-item.fi-active {
-    background-color: var(--bridge-surface);
+    background-color: var(--bridge-pill-active);
     box-shadow: var(--bridge-shadow-knob);
 }
 
@@ -611,12 +681,6 @@ input:focus-visible + label.fi-progress-stepper-step {
 .fi-tabs.fi-chip-tabs .fi-tabs-item.fi-active :is(.fi-tabs-item-label, .fi-icon),
 .fi-tabs.fi-record-navigation-tabs .fi-tabs-item.fi-active :is(.fi-tabs-item-label, .fi-icon) {
     color: var(--bridge-tx);
-}
-
-.dark .fi-tabs.fi-page-sub-navigation-tabs .fi-tabs-item.fi-active,
-.dark .fi-tabs.fi-chip-tabs .fi-tabs-item.fi-active,
-.dark .fi-tabs.fi-record-navigation-tabs .fi-tabs-item.fi-active {
-    background-color: #3f3f46;
 }
 
 /* Record state: the same segmented pill, the current step in ink. Order shows
@@ -648,19 +712,27 @@ label.fi-progress-stepper-step:not(.fi-disabled):hover {
     color: var(--bridge-tx-mid);
 }
 
+/* A read-only step does not react to the pointer either. */
+label.fi-progress-stepper-step.fi-disabled:not(:has(> input:checked)):hover {
+    background-color: transparent;
+}
+
 .fi-progress-stepper-step.fi-complete {
     color: var(--bridge-tx-mid);
 }
 
-.fi-progress-stepper-step.fi-current,
+/* The view page marks the current step with a class, the form with a checked
+   input. Both selectors have to outrank the upstream theme, at rest and on
+   hover, in light and in dark. */
+.fi-progress-stepper .fi-progress-stepper-step.fi-current,
+.fi-progress-stepper .fi-progress-stepper-step.fi-current:hover,
 .fi-progress-stepper-step:has(> input:checked),
-label.fi-progress-stepper-step.fi-current:hover,
 label.fi-progress-stepper-step:has(> input:checked):hover {
     background-color: var(--bridge-ink);
     color: var(--bridge-on-ink);
 }
 
-.fi-progress-stepper-step.fi-current .fi-progress-stepper-step-icon,
+.fi-progress-stepper .fi-progress-stepper-step.fi-current .fi-progress-stepper-step-icon,
 .fi-progress-stepper-step:has(> input:checked) .fi-progress-stepper-step-icon {
     color: var(--bridge-on-ink);
 }
@@ -711,6 +783,22 @@ label.fi-progress-stepper-step:has(> input:checked):hover {
     color: var(--bridge-tx-low);
 }
 
+/* Toggle buttons: the chosen option is the ink fill, at rest and on hover.
+   A single choice is a pressed button, a multiple choice a checked label. */
+.fi-btn:not(.fi-color)[aria-pressed='true'],
+.fi-btn:not(.fi-color)[aria-pressed='true']:not(.fi-disabled):not([disabled]):hover,
+input:checked + label.fi-btn:not(.fi-color),
+input:checked + label.fi-btn:not(.fi-color):not(.fi-disabled):not([disabled]):hover {
+    background-color: var(--bridge-ink);
+    color: var(--bridge-on-ink);
+    box-shadow: none;
+}
+
+.fi-btn:not(.fi-color)[aria-pressed='true'] > .fi-icon,
+input:checked + label.fi-btn:not(.fi-color) > .fi-icon {
+    color: var(--bridge-on-ink);
+}
+
 .fi-btn.fi-outlined.fi-color {
     box-shadow: inset 0 0 0 1px var(--color-300);
 }
@@ -750,6 +838,12 @@ label.fi-progress-stepper-step:has(> input:checked):hover {
     box-shadow: inset 0 0 0 1px var(--bridge-border-focus);
 }
 
+.fi-global-search-field .fi-input-wrp:not(.fi-disabled):not(.fi-invalid):not(:has(.fi-ac-action:focus)):focus-within {
+    box-shadow:
+        inset 0 0 0 1px var(--bridge-border-focus),
+        var(--bridge-shadow-control);
+}
+
 .fi-input-wrp.fi-invalid,
 .fi-input-wrp.fi-invalid:not(.fi-disabled):not(:has(.fi-ac-action:focus)):focus-within {
     box-shadow: inset 0 0 0 1px var(--danger-600);
@@ -787,10 +881,26 @@ label.fi-progress-stepper-step:has(> input:checked):hover {
 }
 
 /* IRANYekanX FaNum draws every digit as a Persian digit. An address a person
-   has to type somewhere else keeps Latin digits. */
-[lang='fa'] :is(input[type='email'], input[type='url'], input[type='password'], code, kbd, pre) {
-    font-family: 'Vazirmatn', ui-monospace, system-ui, sans-serif;
+   has to type somewhere else keeps Latin digits. A revealed password is a text
+   input, so the password field is also matched by the attributes it keeps in
+   both states. Put `bridge-latin` on any other value that has to stay Latin
+   (an email or a code shown as text). */
+[lang='fa'] :is(input[type='email'], input[type='url'], input[type='password'], input[x-bind\:type], input[autocomplete$='password'], .fi-fo-color-picker input, .bridge-latin) {
+    font-family: 'Vazirmatn', system-ui, sans-serif;
     font-feature-settings: normal;
+}
+
+/* Code keeps its fixed-width face. Vazirmatn comes after the whole stack and
+   is only reached for Persian letters. */
+[lang='fa'] :is(code, kbd, pre) {
+    font-family: var(--font-mono), 'Vazirmatn';
+    font-feature-settings: normal;
+}
+
+/* A colour code reads left to right, at the start side of its field. */
+[dir='rtl'] .fi-fo-color-picker input:not([type='email']):not([type='url']):not([type='tel']) {
+    direction: ltr;
+    text-align: end;
 }
 
 .fi-select-input .fi-select-input-placeholder {
@@ -800,9 +910,15 @@ label.fi-progress-stepper-step:has(> input:checked):hover {
     white-space: nowrap;
 }
 
-.fi-fo-field-wrp-helper-text,
-.fi-fo-field-wrp-hint {
+/* Helper text and hints are schema text under the field or beside its label.
+   A hint with a colour of its own keeps that colour. */
+.fi-fo-field-content-col > .fi-sc .fi-sc-text:not(.fi-badge),
+.fi-fo-field-label-ctn > .fi-sc .fi-sc-text:not(.fi-badge) {
     font-size: var(--text-xs);
+}
+
+.fi-fo-field-content-col > .fi-sc .fi-sc-text:not(.fi-badge):not(.fi-color),
+.fi-fo-field-label-ctn > .fi-sc .fi-sc-text:not(.fi-badge):not(.fi-color) {
     color: var(--bridge-tx-dim);
 }
 
@@ -824,7 +940,7 @@ input[type='checkbox'].fi-checkbox-input:hover {
 input[type='checkbox'].fi-checkbox-input:checked,
 input[type='checkbox'].fi-checkbox-input:indeterminate {
     background-color: var(--bridge-orange-fill);
-    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12);
+    box-shadow: var(--bridge-shadow-check);
 }
 
 input[type='checkbox'].fi-checkbox-input.fi-invalid:checked,
@@ -832,7 +948,8 @@ input[type='checkbox'].fi-checkbox-input.fi-invalid:indeterminate {
     background-color: var(--danger-600);
 }
 
-input[type='checkbox'].fi-checkbox-input:disabled {
+input[type='checkbox'].fi-checkbox-input:disabled,
+input[type='radio'].fi-radio-input:disabled {
     opacity: 0.5;
 }
 
@@ -844,8 +961,16 @@ input[type='radio'].fi-radio-input {
 
 input[type='radio'].fi-radio-input:checked {
     background-color: var(--bridge-surface);
+    /* the dot repeats --bridge-orange; a data URI cannot read a custom property */
     background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' fill='%23f9681c' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='4'/%3E%3C/svg%3E");
     box-shadow: inset 0 0 0 1px var(--bridge-orange);
+}
+
+/* An invalid box or dot carries the red border. This rule has to stay after
+   the checked radio rule, which has the same weight. */
+input[type='checkbox'].fi-checkbox-input.fi-invalid:not(:checked):not(:indeterminate),
+input[type='radio'].fi-radio-input.fi-invalid {
+    box-shadow: inset 0 0 0 1px var(--danger-600);
 }
 
 .fi-toggle {
@@ -906,6 +1031,10 @@ input[type='radio'].fi-radio-input:checked {
 
 .fi-dropdown-list-item-label {
     font-size: var(--text-sm);
+}
+
+/* A status-coloured item (delete is red) keeps its own label colour. */
+.fi-dropdown-list-item:is(:not(.fi-color), .fi-color-primary, .fi-color-gray) .fi-dropdown-list-item-label {
     color: var(--bridge-tx-mid);
 }
 
@@ -977,6 +1106,11 @@ input[type='radio'].fi-radio-input:checked {
     color: var(--bridge-orange);
 }
 
+/* The upstream arrow takes primary-500, which is near-black ink in both themes. */
+.fi-quick-nav-item.fi-active .fi-quick-nav-item-end {
+    color: var(--bridge-tx-mid);
+}
+
 /* Stat cards -------------------------------------------------------------- */
 
 .fi-wi-stats-overview-stat::before {
@@ -1006,6 +1140,12 @@ input[type='radio'].fi-radio-input:checked {
     padding-block: 1rem 2.25rem;
     padding-inline: 4.75rem 1rem;
     transition: none;
+}
+
+/* The primary accent is ink, which cannot be seen on a dark card. The text
+   token is the same ink in light and turns light in dark. */
+.fi-wi-stats-overview-stat.dashboard-stat--primary {
+    --stat-accent: var(--bridge-tx-mid);
 }
 
 .fi-wi-stats-overview-stat.dashboard-stat:hover,
@@ -1054,8 +1194,7 @@ input[type='radio'].fi-radio-input:checked {
     min-height: 2.75rem;
 }
 
-.fi-simple-main .fi-sc-actions .fi-btn,
-.fi-simple-main .fi-form-actions .fi-btn {
+.fi-simple-main .fi-sc-actions .fi-btn {
     min-height: 3rem;
     border-radius: var(--bridge-radius-card);
     font-size: 0.875rem;
@@ -1063,12 +1202,14 @@ input[type='radio'].fi-radio-input:checked {
 
 /* Touch: fingers need a 44px target; a mouse does not --------------------- */
 
+/* Only the buttons inside real table rows stay compact; the toolbar and the
+   record cards of a table are touch targets like any other. */
 @media (pointer: coarse) {
-    .fi-btn:not(.fi-ta .fi-btn) {
+    .fi-btn:not(.fi-ta-table .fi-btn) {
         min-height: 2.75rem;
     }
 
-    .fi-icon-btn:not(.fi-ta .fi-icon-btn) {
+    .fi-icon-btn:not(.fi-ta-table .fi-icon-btn) {
         min-width: 2.75rem;
         min-height: 2.75rem;
     }
@@ -1077,6 +1218,22 @@ input[type='radio'].fi-radio-input:checked {
     .fi-topbar-item-btn,
     .fi-sidebar-item-btn {
         min-height: 2.75rem;
+    }
+
+    .fi-input,
+    .fi-input-wrp select.fi-select-input,
+    .fi-select-input .fi-select-input-btn {
+        min-height: 2.75rem;
+    }
+
+    .fi-user-menu-trigger {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .fi-fo-radio-label {
+        min-height: 2.75rem;
+        align-items: center;
     }
 }
 
@@ -1164,9 +1321,47 @@ input[type='radio'].fi-radio-input:checked {
         box-shadow: inset 0 0 0 2px var(--bridge-border-focus);
     }
 
+    .fi-global-search-field .fi-input-wrp:not(.fi-disabled):not(.fi-invalid):not(:has(.fi-ac-action:focus)):focus-within {
+        box-shadow:
+            inset 0 0 0 2px var(--bridge-border-focus),
+            var(--bridge-shadow-control);
+    }
+
+    /* White on orange is 3:1, so the count takes the ink pair here. */
+    .fi-icon-btn > .fi-icon-btn-badge-ctn > .fi-badge {
+        background-color: var(--bridge-ink);
+        color: var(--bridge-on-ink);
+    }
+
     .fi-modal-close-overlay {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
+    }
+}
+
+/* Forced colours (Windows High Contrast) drop every box-shadow, and every
+   Bridge border is a box-shadow. An outline survives, so the edges come back
+   as outlines in the system text colour. The system colour keywords are the
+   only values that mode accepts; the tokens do not apply here. */
+@media (forced-colors: active) {
+    .fi-input-wrp,
+    .fi-btn,
+    .fi-toggle,
+    .fi-section:not(.fi-section-not-contained):not(.fi-aside),
+    .fi-ta-ctn,
+    .fi-dropdown-panel,
+    .fi-modal-window,
+    .fi-topbar-end .fi-icon-btn:not(:focus-visible),
+    input[type='checkbox'].fi-checkbox-input,
+    input[type='radio'].fi-radio-input {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+    }
+
+    input[type='checkbox'].fi-checkbox-input:checked,
+    input[type='checkbox'].fi-checkbox-input:indeterminate {
+        forced-color-adjust: none;
+        background-color: Highlight;
     }
 }
 
@@ -1249,6 +1444,12 @@ input[type='radio'].fi-radio-input:checked {
 .fi-fo-date-time-picker .fi-fo-date-time-picker-time-inputs input:focus-visible {
     outline: 2px solid var(--bridge-orange);
     outline-offset: -2px;
+}
+
+/* A year the calendar does not cover is refused while it is typed, and the box
+   carries the red border of an invalid field until it is corrected or left. */
+.fi-fo-date-time-picker .fi-fo-date-time-picker-year-input:invalid {
+    box-shadow: inset 0 0 0 1px var(--danger-600);
 }
 
 .fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-header-day {

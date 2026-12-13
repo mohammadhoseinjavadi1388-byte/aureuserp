@@ -12,7 +12,9 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
+use Filament\Support\Facades\FilamentColor;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -95,6 +97,10 @@ class PosPanelProvider extends PanelProvider
                 ]),
             )
             ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => $this->inkDarkModeStyles(),
+            )
+            ->renderHook(
                 PanelsRenderHook::GLOBAL_SEARCH_AFTER,
                 fn (): View => view('point-of-sale::filament.pos.partials.status-slot'),
             )
@@ -115,5 +121,21 @@ class PosPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /**
+     * The till loads no Bridge stylesheet. It marks selected states with primary 500 and fills buttons with
+     * primary 600, and with ink those are the colours of the dark borders and surfaces. In dark mode they
+     * borrow the grey shade of the same number instead. A brand colour chosen on the branding page is left alone.
+     */
+    protected function inkDarkModeStyles(): string
+    {
+        $primary = FilamentColor::getColors()['primary'][600] ?? null;
+
+        if ($primary === null || Color::convertToHex($primary) !== BridgePalette::INK[600]) {
+            return '';
+        }
+
+        return '<style>html.dark{--primary-500:var(--gray-500);--primary-600:var(--gray-600);--primary-700:var(--gray-700)}</style>';
     }
 }
