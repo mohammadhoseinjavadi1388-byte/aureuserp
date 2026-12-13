@@ -2,6 +2,7 @@
 
 namespace Webkul\Employee\Filament\Resources\EmployeeResource\Tables;
 
+use App\Support\BridgeAvatarProvider;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -11,7 +12,6 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
-use Filament\AvatarProviders\UiAvatarsProvider;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
@@ -46,7 +46,7 @@ class EmployeesTable
                         ImageColumn::make('partner.avatar')
                             ->circular()
                             ->imageSize(72)
-                            ->defaultImageUrl(fn (Employee $record): string => (new UiAvatarsProvider)->get($record))
+                            ->defaultImageUrl(fn (Employee $record): string => (new BridgeAvatarProvider)->get($record))
                             ->grow(false),
 
                         Stack::make([

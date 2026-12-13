@@ -86,6 +86,7 @@ class SupportServiceProvider extends PackageServiceProvider
             ->runsMigrations()
             ->hasSettings([
                 '2026_06_12_000001_create_brand_settings',
+                '2026_12_13_000001_apply_bridge_brand_defaults',
             ])
             ->runsSettings()
             ->hasSeeder('Webkul\\Support\\Database\\Seeders\\DatabaseSeeder');

@@ -1,9 +1,28 @@
 @if (in_array(app()->getLocale(), $rtlLocales))
     @if (app()->getLocale() === 'fa')
-        {{-- Persian: Vazirmatn is served from this app (public/fonts), so it also works where foreign font CDNs are slow or blocked. --}}
-        <link rel="preload" href="{{ asset('fonts/vazirmatn/Vazirmatn-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
+        {{--
+            Persian fonts are served from this app (public/fonts), so they also work where foreign font CDNs are slow or blocked.
+            IRANYekanX is the Bridge typeface. It is licensed, so the file is not shipped: place IRANYekanX-Variable.woff2 in
+            public/fonts/iranyekanx to switch it on. Without it the panel uses Vazirmatn. Both show Persian digits for Latin
+            digit characters (IRANYekanX FaNum by design, Vazirmatn through its ss01 feature), so stored values stay untouched.
+        --}}
+        @php
+            $hasBridgeTypeface = file_exists(public_path('fonts/iranyekanx/IRANYekanX-Variable.woff2'));
+        @endphp
+
+        <link rel="preload" href="{{ asset($hasBridgeTypeface ? 'fonts/iranyekanx/IRANYekanX-Variable.woff2' : 'fonts/vazirmatn/Vazirmatn-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
 
         <style>
+            @if ($hasBridgeTypeface)
+                @font-face {
+                    font-family: 'IRANYekanX';
+                    src: url('{{ asset('fonts/iranyekanx/IRANYekanX-Variable.woff2') }}') format('woff2');
+                    font-weight: 100 900;
+                    font-style: normal;
+                    font-display: swap;
+                }
+            @endif
+
             @font-face {
                 font-family: 'Vazirmatn';
                 src: url('{{ asset('fonts/vazirmatn/Vazirmatn-Variable.woff2') }}') format('woff2');
@@ -13,7 +32,12 @@
             }
 
             body, .fi-body {
-                font-family: 'Vazirmatn', 'Noto Sans Arabic', Tahoma, sans-serif !important;
+                @if ($hasBridgeTypeface)
+                    font-family: 'IRANYekanX', 'Vazirmatn', 'Noto Sans Arabic', Tahoma, sans-serif !important;
+                @else
+                    font-family: 'Vazirmatn', 'Noto Sans Arabic', Tahoma, sans-serif !important;
+                    font-feature-settings: 'ss01';
+                @endif
             }
         </style>
     @else

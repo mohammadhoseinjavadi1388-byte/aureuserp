@@ -4,11 +4,12 @@ namespace App\Providers\Filament;
 
 use App\Http\Middleware\ApplyBrandSettings;
 use App\Http\Middleware\SetLocale;
+use App\Support\BridgeAvatarProvider;
+use App\Support\BridgePalette;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -29,15 +30,15 @@ class CustomerPanelProvider extends PanelProvider
             ->homeUrl(url('/'))
             ->authPasswordBroker('customers')
             ->profile(isSimple: false)
-            ->favicon(asset('images/favicon.ico'))
-            ->brandLogo(asset('images/logo.svg'))
+            ->favicon(asset(BridgePalette::FAVICON))
+            ->brandLogo(asset(BridgePalette::LIGHT_LOGO))
+            ->darkModeBrandLogo(asset(BridgePalette::DARK_LOGO))
             ->darkMode(false)
             ->theme(asset('css/filament/customer/theme.css').'?v='.filemtime(public_path('css/filament/customer/theme.css')))
             ->simplePageMaxContentWidth(Width::Small)
-            ->brandLogoHeight('2rem')
-            ->colors([
-                'primary' => Color::Blue,
-            ])
+            ->brandLogoHeight(BridgePalette::LOGO_HEIGHT)
+            ->colors(BridgePalette::colors())
+            ->defaultAvatarProvider(BridgeAvatarProvider::class)
             ->topNavigation()
             ->renderHook(
                 PanelsRenderHook::GLOBAL_SEARCH_END,

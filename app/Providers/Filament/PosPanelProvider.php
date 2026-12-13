@@ -4,13 +4,14 @@ namespace App\Providers\Filament;
 
 use App\Http\Middleware\ApplyBrandSettings;
 use App\Http\Middleware\SetLocale;
+use App\Support\BridgeAvatarProvider;
+use App\Support\BridgePalette;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
@@ -34,12 +35,12 @@ class PosPanelProvider extends PanelProvider
             ->id('pos')
             ->path('pos')
             ->login()
-            ->favicon(asset('images/favicon.ico'))
-            ->brandLogo(asset('images/logo.svg'))
-            ->brandLogoHeight('2rem')
-            ->colors([
-                'primary' => Color::Blue,
-            ])
+            ->favicon(asset(BridgePalette::FAVICON))
+            ->brandLogo(asset(BridgePalette::LIGHT_LOGO))
+            ->darkModeBrandLogo(asset(BridgePalette::DARK_LOGO))
+            ->brandLogoHeight(BridgePalette::LOGO_HEIGHT)
+            ->colors(BridgePalette::colors())
+            ->defaultAvatarProvider(BridgeAvatarProvider::class)
             ->maxContentWidth(Width::Full)
             ->homeUrl(fn (): string => Pos::getUrl(panel: 'pos'))
             ->topbar(false)

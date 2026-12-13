@@ -3,6 +3,7 @@
 namespace Webkul\Support\Filament\Clusters\Settings\Pages;
 
 use App\Support\BrandPalette;
+use App\Support\BridgePalette;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
@@ -15,7 +16,6 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
-use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\Support\View\Components\ButtonComponent;
 use Illuminate\Contracts\Support\Htmlable;
@@ -375,13 +375,6 @@ class ManageBranding extends SettingsPage
 
     private function getDefaultColors(): array
     {
-        return [
-            'primary_color' => Color::convertToHex(Color::Blue[600]),
-            'gray_color'    => Color::convertToHex(Color::Zinc[600]),
-            'danger_color'  => Color::convertToHex(Color::Red[600]),
-            'info_color'    => Color::convertToHex(Color::Blue[600]),
-            'success_color' => Color::convertToHex(Color::Green[600]),
-            'warning_color' => Color::convertToHex(Color::Amber[600]),
-        ];
+        return BridgePalette::brandColorDefaults();
     }
 }

@@ -35,3 +35,6 @@ opencode.json
 # Credential files (keystores, private keys, etc.)
 /credentials/
 .playwright-mcp
+
+# Licensed font files are never committed (drop IRANYekanX-Variable.woff2 here on the server)
+/public/fonts/iranyekanx/*.woff2
