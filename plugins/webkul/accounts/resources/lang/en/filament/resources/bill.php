@@ -116,6 +116,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Amount Due',
             'bill-currency'    => 'Bill Currency',
+            'due-today'        => 'Today',
         ],
 
         'summarizers' => [
@@ -195,6 +196,7 @@ return [
 
                 'entries' => [
                     'vendor-invoice'    => 'Vendor Invoice',
+                    'payment-state'     => 'Payment Status',
                     'vendor'            => 'Vendor',
                     'bill-date'         => 'Bill Date',
                     'bill-reference'    => 'Bill Reference',

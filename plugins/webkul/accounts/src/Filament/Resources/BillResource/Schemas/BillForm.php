@@ -214,6 +214,7 @@ class BillForm
                                                     })
                                                     ->createOptionAction(
                                                         fn (Action $action, Get $get) => $action
+                                                            ->visible(fn (): bool => auth()->user()?->can('create', Journal::class) ?? false)
                                                             ->fillForm(fn () => [
                                                                 'type'                     => JournalType::PURCHASE,
                                                                 'invoice_reference_type'   => CommunicationType::INVOICE,
@@ -638,9 +639,13 @@ class BillForm
         return $fromUom->computeQuantity((float) ($quantity ?? 0), $referenceUom, false);
     }
 
+    /**
+     * The unit price of a vendor bill line: what the product costs us, not its sales
+     * price, converted to the chosen unit of measure.
+     */
     private static function calculateUnitPrice($uomId, $product)
     {
-        $price = $product->price ?? $product->cost;
+        $price = $product->cost ?? $product->price;
 
         if (! $uomId || ! $product->uom) {
             return $price;

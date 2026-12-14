@@ -49,4 +49,12 @@ class TaxGroupPolicy
     {
         return $user->can('delete_account_tax::group');
     }
+
+    /**
+     * Determine whether the user can bulk delete.
+     */
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('delete_any_account_tax::group');
+    }
 }

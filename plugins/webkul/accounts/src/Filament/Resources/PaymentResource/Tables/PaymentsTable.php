@@ -16,6 +16,8 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\DateConstraint;
 use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint;
 use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint\Operators\IsRelatedToOperator;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Support\Facades\Gate;
 use Webkul\Account\Filament\Exports\PaymentExporter;
 use Webkul\Account\Models\Payment;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
@@ -202,6 +204,7 @@ class PaymentsTable
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
+                    ->visible(fn (Payment $record): bool => $record->isDeletable())
                     ->successNotification(
                         Notification::make()
                             ->success()
@@ -212,6 +215,9 @@ class PaymentsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(fn (Payment $record): Response => $record->isDeletable()
+                            ? Gate::inspect('delete', $record)
+                            : Response::deny(__('accounts::models/payment.errors.delete-not-allowed', ['name' => $record->name])))
                         ->successNotification(
                             Notification::make()
                                 ->success()

@@ -188,6 +188,7 @@ class InvoiceForm
                                                     })
                                                     ->createOptionAction(
                                                         fn (Action $action, Get $get) => $action
+                                                            ->visible(fn (): bool => auth()->user()?->can('create', Journal::class) ?? false)
                                                             ->fillForm(fn () => [
                                                                 'type'                     => JournalType::SALE,
                                                                 'invoice_reference_type'   => CommunicationType::INVOICE,

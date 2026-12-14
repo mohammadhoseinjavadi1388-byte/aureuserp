@@ -126,6 +126,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Amount Due',
             'invoice-currency' => 'Invoice Currency',
+            'due-today'        => 'Today',
         ],
 
         'summarizers' => [
@@ -204,6 +205,7 @@ return [
                 'title'   => 'General',
                 'entries' => [
                     'customer-invoice' => 'Customer Invoice',
+                    'payment-state'    => 'Payment Status',
                     'customer'         => 'Customer',
                     'invoice-date'     => 'Invoice Date',
                     'due-date'         => 'Due Date',
@@ -291,6 +293,9 @@ return [
     ],
 
     'summary' => [
+        'paid-on'    => 'Paid on :date',
+        'amount-due' => 'Amount Due',
+
         'actions' => [
             'reconcile' => [
                 'label' => 'Add',

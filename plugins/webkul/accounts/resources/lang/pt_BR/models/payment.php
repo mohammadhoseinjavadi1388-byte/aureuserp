@@ -15,4 +15,8 @@ return [
         'payment-method'    => 'Método de pagamento',
         'currency'          => 'Moeda',
     ],
+
+    'errors' => [
+        'delete-not-allowed' => 'O pagamento :name não pode ser excluído porque já foi lançado. Retorne-o para rascunho primeiro.',
+    ],
 ];

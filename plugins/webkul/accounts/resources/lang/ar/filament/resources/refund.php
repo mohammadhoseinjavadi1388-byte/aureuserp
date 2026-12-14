@@ -93,7 +93,7 @@ return [
             'general' => [
                 'title'   => 'عام',
                 'entries' => [
-                    'vendor-invoice'    => 'فاتورة المورد',
+                    'vendor-invoice'    => 'مرتجع المشتريات',
                     'vendor'            => 'المورد',
                     'bill-date'         => 'تاريخ الفاتورة',
                     'bill-reference'    => 'مرجع الفاتورة',

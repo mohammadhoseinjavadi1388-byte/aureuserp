@@ -126,6 +126,7 @@ return [
             'total'            => 'الإجمالي',
             'amount-due'       => 'المبلغ المستحق',
             'invoice-currency' => 'عملة الفاتورة',
+            'due-today'        => 'اليوم',
         ],
 
         'summarizers' => [
@@ -204,6 +205,7 @@ return [
                 'title'   => 'عام',
                 'entries' => [
                     'customer-invoice' => 'فاتورة العميل',
+                    'payment-state'    => 'حالة الدفع',
                     'customer'         => 'العميل',
                     'invoice-date'     => 'تاريخ الفاتورة',
                     'due-date'         => 'تاريخ الاستحقاق',
@@ -291,6 +293,9 @@ return [
     ],
 
     'summary' => [
+        'paid-on'    => 'دُفع في :date',
+        'amount-due' => 'المبلغ المستحق',
+
         'actions' => [
             'reconcile' => [
                 'label' => 'إضافة',

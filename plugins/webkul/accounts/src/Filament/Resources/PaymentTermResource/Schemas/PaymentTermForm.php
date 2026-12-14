@@ -165,7 +165,7 @@ class PaymentTermForm
                                                             : $date->format('m/d/Y');
 
                                                         $html = '';
-                                                        $html .= '<div style="margin-bottom:0.75rem;font-size:0.9rem;color:#6b7280;">'.__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.example', ['amount' => number_format($total, 2), 'date' => $formatDate($start)]).'</div>';
+                                                        $html .= '<div style="margin-bottom:0.75rem;font-size:0.9rem;color:#6b7280;">'.__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.example', ['amount' => e(money($total, current_company()?->currency?->name)), 'date' => $formatDate($start)]).'</div>';
 
                                                         if (empty($dueTerms)) {
                                                             $html .= '<div style="padding:1rem;background:#f3f4f6;border-radius:4px;color:#374151;">'.__('No due terms defined to preview').'</div>';
@@ -203,7 +203,7 @@ class PaymentTermForm
 
                                                             $dueDate = $formatDate($start->copy()->addDays($days));
 
-                                                            $html .= '<div style="margin-bottom:0.5rem;"><strong>'.$i.'#</strong> '.__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.installment', ['amount' => '<strong>$'.number_format($amt, 2).'</strong>', 'date' => $dueDate]).'</div>';
+                                                            $html .= '<div style="margin-bottom:0.5rem;"><strong>'.$i.'#</strong> '.__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.installment', ['amount' => '<strong>'.e(money($amt, current_company()?->currency?->name)).'</strong>', 'date' => $dueDate]).'</div>';
                                                             $i++;
                                                         }
 

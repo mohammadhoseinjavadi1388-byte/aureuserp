@@ -8,6 +8,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Models\Move;
@@ -36,24 +37,15 @@ class PrintAndSendAction extends Action
                     || $record->state == MoveState::POSTED;
             });
 
-        $this->beforeFormFilled(function (Move $record, Action $action) {
-            $money = function ($amount, $currency) {
-                return money($amount, $currency);
-            };
-
-            $description = "
-                    <p>Dear {$record->partner->name},</p>
-                    <p>Your invoice <strong>{$record->name}</strong> from <strong>{$record->company->name}</strong> for <strong>{$money($record->amount_total, $record->currency->name)}</strong> is now available. Kindly arrange payment at your earliest convenience.</p>
-                    <p>When making the payment, please reference <strong>{$record->name}</strong> for account <strong>".($record->partnerBank->bank->name ?? 'N/A').'</strong>.</p>
-                    <p>If you have any questions, feel free to reach out.</p>
-                    <p><strong>Best regards,</strong><br>Administrator</p>
-                ';
-
+        $this->beforeFormFilled(function (Move $record, Action $action): void {
             $action->fillForm([
                 'files'       => $this->prepareInvoice($record),
                 'partners'    => [$record->partner_id],
-                'subject'     => $record->partner->name.' Invoice (Ref '.$record->name.')',
-                'description' => $description,
+                'subject'     => __('accounts::filament/resources/invoice/actions/print-and-send.email.subject', [
+                    'partner' => $record->partner?->name,
+                    'name'    => $record->name,
+                ]),
+                'description' => $this->composeEmailBody($record),
             ]);
         });
 
@@ -85,7 +77,8 @@ class PrintAndSendAction extends Action
                         ->downloadable()
                         ->openable()
                         ->multiple()
-                        ->disk('public')
+                        ->disk('local')
+                        ->visibility('private')
                         ->hiddenLabel(),
                 ]);
             }
@@ -101,11 +94,48 @@ class PrintAndSendAction extends Action
         });
     }
 
+    /**
+     * Render the invoice PDF to the private disk and return its path.
+     */
     private function prepareInvoice(Move $record): ?string
     {
         return $this->savePDF(
             view('accounts::invoice/actions/preview.index', compact('record'))->render(),
-            'invoice-'.$record->created_at->format('d-m-Y')
+            'invoice-'.str_replace('/', '-', (string) $record->name),
         );
+    }
+
+    /**
+     * The e-mail body in the application language, filled with the invoice's own
+     * data, the company's bank account when the invoice has one, and the name of
+     * the person who sends it.
+     */
+    private function composeEmailBody(Move $record): string
+    {
+        $prefix = 'accounts::filament/resources/invoice/actions/print-and-send.email';
+
+        $strong = fn (?string $value): string => '<strong>'.e((string) $value).'</strong>';
+
+        $bankAccount = $record->partnerBank;
+
+        $bank = trim(($bankAccount?->bank?->name ?? '').' '.($bankAccount?->account_number ?? ''));
+
+        $paragraphs = [
+            e(__($prefix.'.greeting', ['partner' => $record->partner?->name])),
+            __($prefix.'.body', [
+                'name'    => $strong($record->name),
+                'company' => $strong($record->company?->name),
+                'amount'  => $strong(money($record->amount_total, $record->currency?->name)),
+            ]),
+            $bank !== ''
+                ? __($prefix.'.bank', ['name' => $strong($record->name), 'bank' => $strong($bank)])
+                : __($prefix.'.reference', ['name' => $strong($record->name)]),
+            e(__($prefix.'.questions')),
+            '<strong>'.e(__($prefix.'.regards')).'</strong><br>'.e((string) Auth::user()?->name),
+        ];
+
+        return collect($paragraphs)
+            ->map(fn (string $paragraph): string => '<p>'.$paragraph.'</p>')
+            ->implode('');
     }
 }

@@ -126,6 +126,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Montant dû',
             'invoice-currency' => 'Devise de la facture',
+            'due-today'        => 'Aujourd\'hui',
         ],
 
         'summarizers' => [
@@ -204,6 +205,7 @@ return [
                 'title'   => 'Général',
                 'entries' => [
                     'customer-invoice' => 'Facture client',
+                    'payment-state'    => 'Statut du paiement',
                     'customer'         => 'Client',
                     'invoice-date'     => 'Date de facture',
                     'due-date'         => 'Date d\'échéance',
@@ -291,6 +293,9 @@ return [
     ],
 
     'summary' => [
+        'paid-on'    => 'Payé le :date',
+        'amount-due' => 'Montant dû',
+
         'actions' => [
             'reconcile' => [
                 'label' => 'Ajouter',

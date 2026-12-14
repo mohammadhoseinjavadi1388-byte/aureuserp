@@ -13,6 +13,11 @@ return [
             'recipient-bank-account' => 'Recipient Bank Account',
             'communication'          => 'Memo',
         ],
+
+        'actions' => [
+            'installments' => 'Pay in installments',
+            'full-amount'  => 'Pay full amount',
+        ],
     ],
 
     'notifications' => [

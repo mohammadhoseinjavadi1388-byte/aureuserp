@@ -92,11 +92,10 @@ class TaxGroupsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
+                        ->authorizeIndividualRecords('delete')
                         ->action(function (Collection $records, DeleteBulkAction $action) {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
-
-                                $action->success();
                             } catch (QueryException $e) {
                                 $action->failure();
 

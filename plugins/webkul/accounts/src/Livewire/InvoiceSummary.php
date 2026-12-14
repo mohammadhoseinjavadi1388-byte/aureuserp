@@ -2,11 +2,14 @@
 
 namespace Webkul\Account\Livewire;
 
+use App\Support\JalaliDate;
+use Carbon\CarbonInterface;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
+use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Facades\Account as AccountFacade;
@@ -104,6 +107,22 @@ class InvoiceSummary extends Component implements HasActions, HasSchemas
             MoveType::IN_REFUND   => RefundResource::getUrl('view', ['record' => $record['move_id']]),
             MoveType::ENTRY       => PaymentResource::getUrl('view', ['record' => $record['account_payment_id']]),
         };
+    }
+
+    /**
+     * The date of a payment line in the summary: «23 آذر 1405» in Persian, «Dec 14, 2026» elsewhere.
+     */
+    public function formatPaymentDate(CarbonInterface|string|null $date): string
+    {
+        if (blank($date)) {
+            return '';
+        }
+
+        $date = $date instanceof CarbonInterface ? $date : Carbon::parse($date);
+
+        return JalaliDate::isActive()
+            ? JalaliDate::format($date, 'j F Y')
+            : $date->translatedFormat('M j, Y');
     }
 
     public function render()

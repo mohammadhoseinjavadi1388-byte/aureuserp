@@ -13,6 +13,11 @@ return [
             'recipient-bank-account' => 'الحساب البنكي للمستلم',
             'communication'          => 'البيان',
         ],
+
+        'actions' => [
+            'installments' => 'الدفع على أقساط',
+            'full-amount'  => 'دفع المبلغ كاملاً',
+        ],
     ],
 
     'notifications' => [

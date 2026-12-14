@@ -126,6 +126,7 @@ return [
             'total'            => 'جمع کل',
             'amount-due'       => 'مبلغ قابل پرداخت',
             'invoice-currency' => 'ارز فاکتور',
+            'due-today'        => 'امروز',
         ],
 
         'summarizers' => [
@@ -204,6 +205,7 @@ return [
                 'title'   => 'عمومی',
                 'entries' => [
                     'customer-invoice' => 'فاکتور مشتری',
+                    'payment-state'    => 'وضعیت پرداخت',
                     'customer'         => 'مشتری',
                     'invoice-date'     => 'تاریخ فاکتور',
                     'due-date'         => 'تاریخ سررسید',
@@ -291,6 +293,9 @@ return [
     ],
 
     'summary' => [
+        'paid-on'    => 'پرداخت‌شده در :date',
+        'amount-due' => 'مبلغ باقی‌مانده',
+
         'actions' => [
             'reconcile' => [
                 'label' => 'افزودن',

@@ -13,6 +13,11 @@ return [
             'recipient-bank-account' => 'Cuenta bancaria del destinatario',
             'communication'          => 'Nota',
         ],
+
+        'actions' => [
+            'installments' => 'Pagar a plazos',
+            'full-amount'  => 'Pagar el importe total',
+        ],
     ],
 
     'notifications' => [

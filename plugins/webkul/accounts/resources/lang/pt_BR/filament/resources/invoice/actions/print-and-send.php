@@ -26,4 +26,14 @@ return [
             ],
         ],
     ],
+
+    'email' => [
+        'subject'   => 'Fatura de :partner (Ref. :name)',
+        'greeting'  => 'Prezado(a) :partner,',
+        'body'      => 'Sua fatura :name de :company no valor de :amount já está disponível. Por favor, efetue o pagamento assim que possível.',
+        'bank'      => 'Ao efetuar o pagamento, informe a referência :name para a conta :bank.',
+        'reference' => 'Ao efetuar o pagamento, informe a referência :name.',
+        'questions' => 'Se tiver alguma dúvida, entre em contato conosco.',
+        'regards'   => 'Atenciosamente,',
+    ],
 ];

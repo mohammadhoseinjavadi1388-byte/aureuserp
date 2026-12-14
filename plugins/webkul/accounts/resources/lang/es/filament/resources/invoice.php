@@ -126,6 +126,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Importe pendiente',
             'invoice-currency' => 'Moneda de la factura',
+            'due-today'        => 'Hoy',
         ],
 
         'summarizers' => [
@@ -204,6 +205,7 @@ return [
                 'title'   => 'General',
                 'entries' => [
                     'customer-invoice' => 'Factura de cliente',
+                    'payment-state'    => 'Estado del pago',
                     'customer'         => 'Cliente',
                     'invoice-date'     => 'Fecha de factura',
                     'due-date'         => 'Fecha de vencimiento',
@@ -291,6 +293,9 @@ return [
     ],
 
     'summary' => [
+        'paid-on'    => 'Pagado el :date',
+        'amount-due' => 'Importe pendiente',
+
         'actions' => [
             'reconcile' => [
                 'label' => 'Agregar',

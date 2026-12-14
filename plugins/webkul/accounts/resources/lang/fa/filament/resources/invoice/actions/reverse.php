@@ -3,6 +3,8 @@
 return [
     'title' => 'برگشت',
 
+    'reference' => 'برگشت :name، :reason',
+
     'modal' => [
         'heading' => 'ایجاد سند برگشتی',
 

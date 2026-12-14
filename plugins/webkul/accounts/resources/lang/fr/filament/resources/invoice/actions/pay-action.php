@@ -13,6 +13,11 @@ return [
             'recipient-bank-account' => 'Compte bancaire du bénéficiaire',
             'communication'          => 'Mémo',
         ],
+
+        'actions' => [
+            'installments' => 'Payer en plusieurs fois',
+            'full-amount'  => 'Payer le montant total',
+        ],
     ],
 
     'notifications' => [

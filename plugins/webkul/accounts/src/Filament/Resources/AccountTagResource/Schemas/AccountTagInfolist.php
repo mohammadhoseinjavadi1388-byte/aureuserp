@@ -6,6 +6,7 @@ use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Schema;
+use Webkul\Account\Enums\Applicability;
 
 class AccountTagInfolist
 {
@@ -26,6 +27,7 @@ class AccountTagInfolist
                             ->placeholder('—'),
                         TextEntry::make('applicability')
                             ->label(__('accounts::filament/resources/account-tag.infolist.entries.applicability'))
+                            ->formatStateUsing(fn (?string $state): ?string => Applicability::labelFor($state))
                             ->placeholder('—'),
                         TextEntry::make('country.name')
                             ->label(__('accounts::filament/resources/account-tag.infolist.entries.country'))

@@ -30,17 +30,23 @@ trait PDFHandler
     /**
      * Save the generated PDF to storage and return its path.
      *
+     * The file goes to the private `local` disk by default, in a folder named by a
+     * random UUID, so it can neither be opened through the public /storage URL nor
+     * guessed, and two documents never overwrite each other. The readable file name
+     * is kept for e-mail attachments and downloads.
+     *
      * @param  string  $html  HTML content to convert to PDF.
      * @param  string|null  $fileName  Optional filename (without extension).
+     * @param  string  $disk  The storage disk to write to.
      * @return string Returns the file path relative to the storage disk.
      */
-    protected function savePDF(string $html, ?string $fileName = null): string
+    protected function savePDF(string $html, ?string $fileName = null, string $disk = 'local'): string
     {
-        $fileName = $fileName ? Str::slug($fileName).'.pdf' : Str::uuid().'.pdf';
-        $filePath = "pdfs/{$fileName}";
+        $fileName = ($fileName ? Str::slug($fileName) : null) ?: 'document';
+        $filePath = 'pdfs/'.Str::uuid().'/'.$fileName.'.pdf';
 
         $pdf = $this->generatePDF($html);
-        Storage::disk('public')->put($filePath, $pdf->output());
+        Storage::disk($disk)->put($filePath, $pdf->output());
 
         return $filePath;
     }

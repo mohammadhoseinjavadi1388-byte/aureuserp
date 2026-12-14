@@ -69,7 +69,7 @@ class BillsTable
                         }
 
                         if ($record->invoice_date_due->isToday()) {
-                            return 'Today';
+                            return __('accounts::filament/resources/bill.table.columns.due-today');
                         }
 
                         return $record->invoice_date_due->diffForHumans();

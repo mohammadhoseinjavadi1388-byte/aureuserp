@@ -116,6 +116,7 @@ return [
             'total'            => 'الإجمالي',
             'amount-due'       => 'المبلغ المستحق',
             'bill-currency'    => 'عملة الفاتورة',
+            'due-today'        => 'اليوم',
         ],
 
         'summarizers' => [
@@ -195,6 +196,7 @@ return [
 
                 'entries' => [
                     'vendor-invoice'    => 'فاتورة المورد',
+                    'payment-state'     => 'حالة الدفع',
                     'vendor'            => 'المورد',
                     'bill-date'         => 'تاريخ الفاتورة',
                     'bill-reference'    => 'مرجع الفاتورة',

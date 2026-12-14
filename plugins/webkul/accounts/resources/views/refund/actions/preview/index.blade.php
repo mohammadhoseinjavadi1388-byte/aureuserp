@@ -284,7 +284,7 @@
                 @if ($record->invoice_date)
                     <td width="33%">
                         <strong>{{ __('accounts::account-manager.documents.labels.refund-date') }}</strong><br>
-                        {{ $record->invoice_date }}
+                        {{ \App\Support\JalaliDate::isActive() ? \App\Support\JalaliDate::format($record->invoice_date, 'Y/m/d') : $record->invoice_date->format('Y-m-d') }}
                     </td>
                 @endif
 
@@ -298,7 +298,7 @@
                 @if ($record->invoice_date_due)
                     <td width="33%">
                         <strong>{{ __('accounts::account-manager.documents.labels.due-date') }}</strong><br>
-                        {{ $record->invoice_date_due?->format('Y-m-d') }}
+                        {{ \App\Support\JalaliDate::isActive() ? \App\Support\JalaliDate::format($record->invoice_date_due, 'Y/m/d') : $record->invoice_date_due->format('Y-m-d') }}
                     </td>
                 @endif
             </tr>

@@ -15,4 +15,8 @@ return [
         'payment-method'    => 'Payment Method',
         'currency'          => 'Currency',
     ],
+
+    'errors' => [
+        'delete-not-allowed' => 'The payment :name cannot be deleted because it is already posted. Reset it to draft first.',
+    ],
 ];

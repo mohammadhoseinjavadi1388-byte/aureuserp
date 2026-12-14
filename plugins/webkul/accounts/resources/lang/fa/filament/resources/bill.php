@@ -116,6 +116,7 @@ return [
             'total'            => 'جمع کل',
             'amount-due'       => 'مبلغ قابل پرداخت',
             'bill-currency'    => 'ارز صورت‌حساب خرید',
+            'due-today'        => 'امروز',
         ],
 
         'summarizers' => [
@@ -194,7 +195,8 @@ return [
                 'title'   => 'عمومی',
 
                 'entries' => [
-                    'vendor-invoice'    => 'فاکتور تأمین‌کننده',
+                    'vendor-invoice'    => 'صورت‌حساب خرید',
+                    'payment-state'     => 'وضعیت پرداخت',
                     'vendor'            => 'تأمین‌کننده',
                     'bill-date'         => 'تاریخ صورت‌حساب خرید',
                     'bill-reference'    => 'مرجع صورت‌حساب خرید',

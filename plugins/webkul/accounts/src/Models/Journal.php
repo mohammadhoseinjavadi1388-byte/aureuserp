@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Schema;
 use Spatie\EloquentSortable\Sortable;
 use Spatie\EloquentSortable\SortableTrait;
@@ -227,15 +228,30 @@ class Journal extends Model implements Sortable
         return $variants;
     }
 
+    /**
+     * Defaults for a new sequence of this journal. The variant suffix of the name
+     * («برگشت», «پرداخت») is written in the application language.
+     *
+     * @return array<string, mixed>
+     */
     public function sequenceDefaults(string $variant = ''): array
     {
+        $parts = array_filter(explode('-', $variant));
+
         $flag = implode('', array_map(
             fn (string $part): string => strtoupper($part[0]),
-            array_filter(explode('-', $variant)),
+            $parts,
+        ));
+
+        $variantLabel = implode('-', array_map(
+            fn (string $part): string => Lang::has('accounts::models/journal.sequence-variants.'.$part)
+                ? __('accounts::models/journal.sequence-variants.'.$part)
+                : ucwords($part),
+            $parts,
         ));
 
         return [
-            'name'            => $variant ? "{$this->name} (".ucwords($variant, '-').')' : $this->name,
+            'name'            => $variant ? "{$this->name} ({$variantLabel})" : $this->name,
             'prefix'          => $flag.$this->code.'/%(year)/',
             'reset_frequency' => SequenceResetFrequency::YEARLY,
             'initial_from'    => Move::withoutGlobalScopes()->where('journal_id', $this->id),

@@ -3,6 +3,7 @@
 namespace Webkul\Account\Filament\Resources\TaxResource\Schemas;
 
 use Closure;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -26,6 +27,7 @@ use Webkul\Account\Exceptions\InvalidTaxFormulaException;
 use Webkul\Account\Filament\Resources\TaxGroupResource;
 use Webkul\Account\Filament\Resources\TaxResource;
 use Webkul\Account\Models\Tax;
+use Webkul\Account\Models\TaxGroup;
 use Webkul\Account\Services\TaxFormulaEvaluator;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
@@ -163,6 +165,7 @@ class TaxForm
                                     ->required()
                                     ->native(false)
                                     ->createOptionForm(fn (Schema $schema): Schema => TaxGroupResource::form($schema))
+                                    ->createOptionAction(fn (Action $action): Action => $action->visible(fn (): bool => auth()->user()?->can('create', TaxGroup::class) ?? false))
                                     ->label(__('accounts::filament/resources/tax.form.sections.field-set.advanced-options.fields.tax-group')),
                                 Select::make('country_id')
                                     ->searchable()

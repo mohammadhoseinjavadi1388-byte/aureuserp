@@ -3,7 +3,9 @@
 namespace Webkul\Account\Filament\Resources\InvoiceResource\Actions;
 
 use Filament\Actions\Action;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Models\Move;
 use Webkul\Support\Traits\PDFHandler;
@@ -55,22 +57,23 @@ class PreviewAction extends Action
                         ->label(__('accounts::filament/resources/invoice/actions/preview.modal.action.print.title'))
                         ->icon('heroicon-o-printer')
                         ->color('primary')
-                        ->action(function (Move $record) {
-                            $pdfPath = $this->prepareInvoice($record);
-
-                            if ($pdfPath) {
-                                return response()->download(storage_path('app/public/'.$pdfPath));
-                            }
-                        }),
+                        ->action(fn (Move $record): StreamedResponse => $this->streamInvoice($record)),
                 ];
             });
     }
 
-    private function prepareInvoice(Move $record): ?string
+    /**
+     * Send the invoice PDF straight to the browser. Nothing is written to a public
+     * disk, so the document is only reachable by the user who may see the invoice.
+     */
+    private function streamInvoice(Move $record): StreamedResponse
     {
-        return $this->savePDF(
-            view($this->getTemplate(), ['record' => $record])->render(),
-            'invoice-'.$record->created_at->format('d-m-Y')
-        );
+        $pdf = $this->generatePDF(view($this->getTemplate(), ['record' => $record])->render());
+
+        $fileName = (Str::slug('invoice-'.str_replace('/', '-', (string) $record->name)) ?: 'invoice').'.pdf';
+
+        return response()->streamDownload(function () use ($pdf): void {
+            echo $pdf->output();
+        }, $fileName, ['Content-Type' => 'application/pdf']);
     }
 }

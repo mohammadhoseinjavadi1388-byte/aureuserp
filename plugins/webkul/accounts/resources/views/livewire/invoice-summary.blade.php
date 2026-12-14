@@ -42,6 +42,33 @@
             flex-shrink: 0;
         }
 
+        .invoice-payment {
+            flex-wrap: wrap;
+            align-items: center;
+            column-gap: 8px;
+            row-gap: 2px;
+        }
+
+        .invoice-payment-reference {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .invoice-payment-reference-text {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .invoice-payment-amount {
+            margin-inline-start: auto;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
         .divider {
             border-bottom: 1px solid #ddd;
             margin: 6px 0;
@@ -101,24 +128,24 @@
                 <div class="divider"></div>
                 
                 @foreach ($reconciledPayments['lines'] ?? [] as $line)
-                    <div class="invoice-item items-center">
-                        <div class="flex items-center gap-2">
+                    <div class="invoice-item invoice-payment">
+                        <div class="invoice-payment-reference">
                             {{ ($this->unReconcileAction())(['partial_id' => $line['partial_id']]) }}
 
-                            <div class="flex-1">
+                            <div class="invoice-payment-reference-text">
                                 <x-filament::link :href="$this->getResourceUrl($line)">
                                     {{ $line['ref'] }}
                                 </x-filament::link>
-                                
+
                                 @if (isset($line['date']))
                                     <div class="text-xs text-gray-500 dark:text-gray-400">
-                                        Paid on {{ $line['date']->format('M D, Y') }}
+                                        {{ __('accounts::filament/resources/invoice.summary.paid-on', ['date' => $this->formatPaymentDate($line['date'])]) }}
                                     </div>
                                 @endif
                             </div>
                         </div>
 
-                        <span class="font-semibold">
+                        <span class="invoice-payment-amount font-semibold">
                             {{ $line['amount_currency'] }}
                         </span>
                     </div>
@@ -134,22 +161,22 @@
                 </div>
 
                 @foreach ($reconcilablePayments['lines'] ?? [] as $line)
-                    <div class="invoice-item items-center">
-                        <div class="flex items-center gap-2">
+                    <div class="invoice-item invoice-payment">
+                        <div class="invoice-payment-reference">
                             {{ ($this->reconcileAction())(['lineId' => $line['id']]) }}
 
-                            <div class="flex-1">
+                            <div class="invoice-payment-reference-text">
                                 <x-filament::link :href="$this->getResourceUrl($line)">
                                     {{ $line['journal_name'] }}
                                 </x-filament::link>
-                                
+
                                 @if (isset($line['date']))
-                                    <div class="text-xs text-gray-500 dark:text-gray-400">{{ $line['date'] }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">{{ $this->formatPaymentDate($line['date']) }}</div>
                                 @endif
                             </div>
                         </div>
-                        
-                        <span class="font-semibold">
+
+                        <span class="invoice-payment-amount font-semibold">
                             {{ money($line['amount'], $currency?->name) }}
                         </span>
                     </div>
@@ -162,7 +189,7 @@
 
                 <div class="invoice-item total font-bold">
                     <span>
-                        Amount Due
+                        {{ __('accounts::filament/resources/invoice.summary.amount-due') }}
                     </span>
 
                     <span>

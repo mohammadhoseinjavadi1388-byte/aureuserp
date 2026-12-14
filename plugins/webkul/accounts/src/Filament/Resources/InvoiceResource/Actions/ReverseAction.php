@@ -100,7 +100,7 @@ class ReverseAction extends Action
 
                 $reversedMoves = AccountFacade::reverseMoves(
                     collect([$record]),
-                    $defaultValues,
+                    [$defaultValues],
                     $isCancelNeeded
                 )->each(function (Move $move) use ($moveReversal) {
                     $moveReversal->newMoves()->attach($move->id);
@@ -122,11 +122,19 @@ class ReverseAction extends Action
         });
     }
 
+    /**
+     * The values the reversal entry takes over from the reverse dialog.
+     *
+     * @return array<string, mixed>
+     */
     private function prepareMoveValues(Move $move, MoveReversal $moveReversal): array
     {
         return [
             'reference'         => Str::limit(
-                "Reversal of: {$move->name}, {$moveReversal->reason}",
+                __('accounts::filament/resources/invoice/actions/reverse.reference', [
+                    'name'   => $move->name,
+                    'reason' => $moveReversal->reason,
+                ]),
                 250
             ),
             'date'              => $moveReversal->date,

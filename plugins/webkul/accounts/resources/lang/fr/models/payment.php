@@ -15,4 +15,8 @@ return [
         'payment-method'    => 'Mode de paiement',
         'currency'          => 'Devise',
     ],
+
+    'errors' => [
+        'delete-not-allowed' => 'Le paiement :name ne peut pas être supprimé car il est déjà comptabilisé. Remettez-le d\'abord en brouillon.',
+    ],
 ];

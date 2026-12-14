@@ -93,7 +93,7 @@ return [
             'general' => [
                 'title'   => 'عمومی',
                 'entries' => [
-                    'vendor-invoice'    => 'فاکتور تأمین‌کننده',
+                    'vendor-invoice'    => 'برگشت از خرید',
                     'vendor'            => 'تأمین‌کننده',
                     'bill-date'         => 'تاریخ صورت‌حساب خرید',
                     'bill-reference'    => 'مرجع صورت‌حساب خرید',

@@ -13,6 +13,8 @@ use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Webkul\Account\Enums\Applicability;
+use Webkul\Account\Models\Tag;
 
 class AccountTagsTable
 {
@@ -31,6 +33,7 @@ class AccountTagsTable
                     ->sortable(),
                 TextColumn::make('applicability')
                     ->label(__('accounts::filament/resources/account-tag.table.columns.applicability'))
+                    ->formatStateUsing(fn (?string $state): ?string => Applicability::labelFor($state))
                     ->searchable(),
                 TextColumn::make('name')
                     ->label(__('accounts::filament/resources/account-tag.table.columns.name'))
@@ -58,6 +61,7 @@ class AccountTagsTable
                     ->collapsible(),
                 Tables\Grouping\Group::make('applicability')
                     ->label(__('accounts::filament/resources/account-tag.table.groups.applicability'))
+                    ->getTitleFromRecordUsing(fn (Tag $record): string => (string) Applicability::labelFor($record->applicability))
                     ->collapsible(),
                 Tables\Grouping\Group::make('name')
                     ->label(__('accounts::filament/resources/account-tag.table.groups.name'))
@@ -81,6 +85,7 @@ class AccountTagsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
+                        ->authorizeIndividualRecords('delete')
                         ->successNotification(
                             Notification::make()
                                 ->title(__('accounts::filament/resources/account-tag.table.bulk-actions.delete.notification.title'))

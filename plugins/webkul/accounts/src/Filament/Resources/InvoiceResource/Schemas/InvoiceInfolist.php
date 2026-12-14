@@ -15,6 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Webkul\Account\Enums\MoveState;
+use Webkul\Account\Enums\MoveType;
 use Webkul\Field\Filament\Infolists\Components\ProgressStepper as InfolistProgressStepper;
 use Webkul\Product\Settings\ProductSettings;
 use Webkul\Support\Filament\Infolists\Components\RepeatableEntry;
@@ -45,6 +46,7 @@ class InvoiceInfolist
                 Section::make()
                     ->schema([
                         TextEntry::make('payment_state')
+                            ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.payment-state'))
                             ->badge(),
                     ])
                     ->compact(),
@@ -56,7 +58,9 @@ class InvoiceInfolist
                             ->schema([
                                 TextEntry::make('name')
                                     ->placeholder('-')
-                                    ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.customer-invoice'))
+                                    ->label(fn ($record): string => $record?->move_type === MoveType::OUT_REFUND
+                                        ? __('accounts::filament/resources/credit-note.infolist.section.general.entries.customer-invoice')
+                                        : __('accounts::filament/resources/invoice.infolist.section.general.entries.customer-invoice'))
                                     ->icon('heroicon-o-document')
                                     ->weight('bold')
                                     ->size(TextSize::Large),
@@ -121,6 +125,7 @@ class InvoiceInfolist
                             ->icon('heroicon-o-list-bullet')
                             ->schema([
                                 RepeatableEntry::make('invoiceLines')
+                                    ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.title'))
                                     ->hiddenLabel()
                                     ->columnManager()
                                     ->live()
@@ -156,20 +161,26 @@ class InvoiceInfolist
                                     ])
                                     ->schema([
                                         TextEntry::make('name')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.product'))
                                             ->placeholder('-'),
                                         TextEntry::make('quantity')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.quantity'))
                                             ->placeholder('-'),
                                         TextEntry::make('uom')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.unit'))
                                             ->placeholder('-')
                                             ->formatStateUsing(fn ($state) => $state['name'])
                                             ->visible(fn (ProductSettings $settings) => $settings->enable_uom),
                                         TextEntry::make('price_unit')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.unit-price'))
                                             ->placeholder('-')
                                             ->money(fn ($record) => $record->currency?->name),
                                         TextEntry::make('discount')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.discount-percentage'))
                                             ->placeholder('-')
                                             ->suffix('%'),
                                         TextEntry::make('taxes')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.taxes'))
                                             ->badge()
                                             ->state(function ($record): array {
                                                 return $record->taxes->map(fn ($tax) => [
@@ -181,6 +192,7 @@ class InvoiceInfolist
                                             ->placeholder('-')
                                             ->weight(FontWeight::Bold),
                                         TextEntry::make('price_subtotal')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.sub-total'))
                                             ->placeholder('-')
                                             ->money(fn ($record) => $record->currency?->name),
                                     ])->columns(5),
@@ -203,6 +215,7 @@ class InvoiceInfolist
                             ->icon('heroicon-o-list-bullet')
                             ->schema([
                                 RepeatableEntry::make('lines')
+                                    ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.title'))
                                     ->hiddenLabel()
                                     ->columnManager()
                                     ->live()
@@ -242,20 +255,26 @@ class InvoiceInfolist
                                     ])
                                     ->schema([
                                         TextEntry::make('account')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.account'))
                                             ->placeholder('-')
                                             ->formatStateUsing(fn ($state) => $state['name'] ?? '-'),
                                         TextEntry::make('partner')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.partner'))
                                             ->placeholder('-')
                                             ->formatStateUsing(fn ($state) => $state ? ($state['name'] ?? '-') : '-'),
                                         TextEntry::make('name')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.label'))
                                             ->placeholder('-'),
                                         TextEntry::make('currency')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.currency'))
                                             ->placeholder('-')
                                             ->formatStateUsing(fn ($state) => $state['name'] ?? '-'),
                                         TextEntry::make('date_maturity')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.due-date'))
                                             ->placeholder('-')
                                             ->date(),
                                         TextEntry::make('taxes')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.taxes'))
                                             ->badge()
                                             ->state(function ($record): array {
                                                 return $record->taxes->map(fn ($tax) => [
@@ -266,9 +285,11 @@ class InvoiceInfolist
                                             ->placeholder('-')
                                             ->weight(FontWeight::Bold),
                                         TextEntry::make('debit')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.debit'))
                                             ->placeholder('-')
                                             ->money(fn ($record) => $record->currency?->name),
                                         TextEntry::make('credit')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.credit'))
                                             ->placeholder('-')
                                             ->money(fn ($record) => $record->currency?->name),
                                     ])->columns(5),

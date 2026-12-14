@@ -47,7 +47,8 @@ class InvoiceEmail extends Mailable
     }
 
     /**
-     * Get the attachments for the message.
+     * Get the attachments for the message. Files are read from the private `local`
+     * disk unless an attachment names another disk.
      *
      * @return array<int, Attachment>
      */
@@ -57,7 +58,7 @@ class InvoiceEmail extends Mailable
 
         foreach ($this->attachmentData as $attachment) {
             if (isset($attachment['path'])) {
-                $attachments[] = Attachment::fromStorageDisk('public', $attachment['path'])
+                $attachments[] = Attachment::fromStorageDisk($attachment['disk'] ?? 'local', $attachment['path'])
                     ->as($attachment['name'] ?? null)
                     ->withMime($attachment['mime'] ?? null);
             } elseif (isset($attachment['data'])) {

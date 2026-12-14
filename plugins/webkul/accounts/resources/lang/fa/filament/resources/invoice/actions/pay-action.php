@@ -13,6 +13,11 @@ return [
             'recipient-bank-account' => 'حساب بانکی گیرنده',
             'communication'          => 'شرح پرداخت',
         ],
+
+        'actions' => [
+            'installments' => 'پرداخت قسطی',
+            'full-amount'  => 'پرداخت کل مبلغ',
+        ],
     ],
 
     'notifications' => [

@@ -116,6 +116,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Importe pendiente',
             'bill-currency'    => 'Moneda de la factura',
+            'due-today'        => 'Hoy',
         ],
 
         'summarizers' => [
@@ -195,6 +196,7 @@ return [
 
                 'entries' => [
                     'vendor-invoice'    => 'Factura de proveedor',
+                    'payment-state'     => 'Estado del pago',
                     'vendor'            => 'Proveedor',
                     'bill-date'         => 'Fecha de la factura',
                     'bill-reference'    => 'Referencia de la factura',

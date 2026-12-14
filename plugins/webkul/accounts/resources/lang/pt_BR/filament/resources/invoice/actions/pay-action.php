@@ -13,6 +13,11 @@ return [
             'recipient-bank-account' => 'Conta bancária do destinatário',
             'communication'          => 'Memorando',
         ],
+
+        'actions' => [
+            'installments' => 'Pagar em parcelas',
+            'full-amount'  => 'Pagar o valor total',
+        ],
     ],
 
     'notifications' => [

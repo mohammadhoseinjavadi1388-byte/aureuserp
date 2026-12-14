@@ -127,6 +127,7 @@ class AccountServiceProvider extends PackageServiceProvider
                 '2026_07_30_120000_create_products_category_company_accounts_table',
                 '2026_07_30_120001_create_partners_partner_company_properties_table',
                 '2026_08_03_130000_seed_accounts_sequences',
+                '2026_12_14_000001_normalize_account_tag_applicability',
             ])
             ->runsMigrations()
             ->hasSettings([

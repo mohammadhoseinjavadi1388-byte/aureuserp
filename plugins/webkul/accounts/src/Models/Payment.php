@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\JournalType;
+use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Enums\PaymentState;
 use Webkul\Account\Enums\PaymentStatus;
@@ -237,6 +238,12 @@ class Payment extends Model
             $move->save();
         });
 
+        static::deleting(function (Payment $payment): void {
+            if (! $payment->isDeletable()) {
+                throw new Exception(__('accounts::models/payment.errors.delete-not-allowed', ['name' => $payment->name]));
+            }
+        });
+
         static::saving(function ($payment) {
             $payment->computeState();
 
@@ -256,6 +263,20 @@ class Payment extends Model
 
             $payment->computeReconciliationStatus();
         });
+    }
+
+    /**
+     * A payment can be deleted only while it is a draft or after it was cancelled, and only when
+     * its journal entry is not posted. A posted or reconciled payment is first reset to draft,
+     * which takes its entry off the books and undoes its reconciliation.
+     */
+    public function isDeletable(): bool
+    {
+        if (! in_array($this->state, [PaymentStatus::DRAFT, PaymentStatus::CANCELED], true)) {
+            return false;
+        }
+
+        return $this->move?->state !== MoveState::POSTED;
     }
 
     public function computeName()
@@ -511,6 +532,7 @@ class Payment extends Model
 
         parent::updateQuietly([
             'move_id' => $move->id,
+            'name'    => $move->name ?: $this->name,
             'state'   => PaymentStatus::IN_PROCESS,
         ]);
     }
