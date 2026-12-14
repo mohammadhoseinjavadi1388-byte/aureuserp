@@ -6,6 +6,8 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Illuminate\Translation\TranslationServiceProvider;
+use ReflectionClass;
 use RuntimeException;
 use Throwable;
 
@@ -64,7 +66,7 @@ class FindMissingTranslations extends Command
         $this->displayHeader($targetLocale, $targetPlugin);
 
         if (! $targetPlugin) {
-            $this->processLangFolder('Root', base_path(self::ROOT_LANG_DIRECTORY), $targetLocale);
+            $this->processLangFolder('Root', base_path(self::ROOT_LANG_DIRECTORY), $targetLocale, $this->frameworkEnglishPath());
         }
 
         $this->processPlugins($targetPlugin, $targetLocale);
@@ -115,7 +117,17 @@ class FindMissingTranslations extends Command
             });
     }
 
-    protected function processLangFolder(string $name, string $langRoot, ?string $targetLocale): void
+    /**
+     * The folder of Laravel's own English translations (auth, pagination, passwords, validation).
+     * A locale in the root lang folder may override these files; they are then checked against
+     * this English copy. Leaving them out is fine, because Laravel falls back to English.
+     */
+    protected function frameworkEnglishPath(): string
+    {
+        return dirname((new ReflectionClass(TranslationServiceProvider::class))->getFileName()).'/lang/'.self::BASE_LOCALE;
+    }
+
+    protected function processLangFolder(string $name, string $langRoot, ?string $targetLocale, ?string $frameworkEnPath = null): void
     {
         $langRoot = str_replace('\\', '/', $langRoot);
 
@@ -133,6 +145,10 @@ class FindMissingTranslations extends Command
 
         $enFilesRel = $enFiles->map(fn ($f) => Str::after($f, $enPath.'/'));
 
+        $frameworkFilesRel = $frameworkEnPath
+            ? $this->getPhpFiles($frameworkEnPath)->map(fn ($f) => Str::after($f, $frameworkEnPath.'/'))->diff($enFilesRel)->values()
+            : collect();
+
         $locales = collect(self::supportedLocales())
             ->reject(fn ($d) => $d === self::BASE_LOCALE)
             ->when($targetLocale, fn ($collection) => $collection->filter(
@@ -145,7 +161,7 @@ class FindMissingTranslations extends Command
             return;
         }
 
-        $locales->each(function ($locale) use ($name, $langRoot, $enPath, $enFilesRel) {
+        $locales->each(function ($locale) use ($name, $langRoot, $enPath, $enFilesRel, $frameworkEnPath, $frameworkFilesRel) {
             $localePath = "{$langRoot}/{$locale}";
 
             if (! File::isDirectory($localePath)) {
@@ -168,7 +184,7 @@ class FindMissingTranslations extends Command
                 return;
             }
 
-            $result = $this->checkLocale($name, $langRoot, $enPath, $enFilesRel, $locale);
+            $result = $this->checkLocale($name, $langRoot, $enPath, $enFilesRel, $locale, $frameworkEnPath, $frameworkFilesRel);
 
             $this->results->push($result);
 
@@ -183,8 +199,12 @@ class FindMissingTranslations extends Command
         string $langRoot,
         string $enPath,
         Collection $enFilesRel,
-        string $locale
+        string $locale,
+        ?string $frameworkEnPath = null,
+        ?Collection $frameworkFilesRel = null
     ): array {
+        $frameworkFilesRel ??= collect();
+
         $localePath = "{$langRoot}/{$locale}";
 
         $issues = [];
@@ -208,7 +228,7 @@ class FindMissingTranslations extends Command
 
         $localeFilesRel = $localeFiles->map(fn ($f) => Str::after($f, $localePath.'/'));
 
-        $extraFiles = $localeFilesRel->diff($enFilesRel)->values();
+        $extraFiles = $localeFilesRel->diff($enFilesRel)->diff($frameworkFilesRel)->values();
 
         if ($extraFiles->isNotEmpty()) {
             $issues['extra_files'] = $extraFiles->all();
@@ -226,9 +246,10 @@ class FindMissingTranslations extends Command
         $orderIssues = [];
         $structureIssues = [];
 
-        $enFilesRel->each(function ($relFile) use ($enPath, $localePath, &$missingKeys, &$extraKeys, &$orderIssues, &$structureIssues, &$issues) {
-            $enFile = "{$enPath}/{$relFile}";
+        $canonicalFiles = $enFilesRel->mapWithKeys(fn ($relFile) => [$relFile => "{$enPath}/{$relFile}"])
+            ->merge($frameworkFilesRel->mapWithKeys(fn ($relFile) => [$relFile => "{$frameworkEnPath}/{$relFile}"]));
 
+        $canonicalFiles->each(function ($enFile, $relFile) use ($localePath, &$missingKeys, &$extraKeys, &$orderIssues, &$structureIssues, &$issues) {
             $localeFile = "{$localePath}/{$relFile}";
 
             if (! File::exists($localeFile)) {
