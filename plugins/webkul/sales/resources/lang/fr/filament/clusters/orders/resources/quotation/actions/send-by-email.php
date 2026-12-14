@@ -17,6 +17,11 @@ return [
             'description' => 'Description',
             'attachment'  => 'Pièce jointe',
         ],
+
+        'defaults' => [
+            'subject'     => 'Devis :partner (Réf. :name)',
+            'description' => 'Cher/Chère :partner,<br/><br/>Votre devis <strong>:name</strong> d\'un montant de <strong>:amount</strong> est prêt à être examiné.<br/><br/>Pour toute question ou si vous avez besoin d\'aide, n\'hésitez pas à nous contacter.',
+        ],
     ],
 
     'actions' => [
@@ -44,6 +49,11 @@ return [
                 ],
 
                 'failure_item' => ':partner (:reason)',
+
+                'failure-reasons' => [
+                    'no-email-address' => 'Aucune adresse e-mail',
+                    'service-error'    => 'Erreur du service d\'e-mail : :message',
+                ],
             ],
         ],
     ],

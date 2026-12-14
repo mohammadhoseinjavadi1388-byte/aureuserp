@@ -17,6 +17,11 @@ return [
             'description' => 'توضیحات',
             'attachment'  => 'پیوست',
         ],
+
+        'defaults' => [
+            'subject'     => 'پیش‌فاکتور :partner (مرجع :name)',
+            'description' => ':partner گرامی،<br/><br/>پیش‌فاکتور شما به شماره <strong>:name</strong> و به مبلغ <strong>:amount</strong> آماده بررسی است.<br/><br/>در صورت داشتن هرگونه پرسش یا نیاز به راهنمایی، با ما در تماس باشید.',
+        ],
     ],
 
     'actions' => [
@@ -44,6 +49,11 @@ return [
                 ],
 
                 'failure_item' => ':partner (:reason)',
+
+                'failure-reasons' => [
+                    'no-email-address' => 'نشانی ایمیل ثبت نشده است',
+                    'service-error'    => 'خطای سرویس ایمیل: :message',
+                ],
             ],
         ],
     ],

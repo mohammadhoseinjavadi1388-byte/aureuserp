@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'تیم‌های فروش',
+    'title'       => 'تیم‌های فروش',
+    'model-label' => 'تیم فروش',
 
     'navigation' => [
         'title' => 'تیم‌های فروش',

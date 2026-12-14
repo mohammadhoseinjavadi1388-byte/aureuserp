@@ -10,9 +10,12 @@ use Filament\Support\Facades\FilamentView;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\OrderResource;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\AuthorizesOrderUpdate;
 
 class ConfirmAction extends Action
 {
+    use AuthorizesOrderUpdate;
+
     protected bool|Closure $hasDatabaseTransactions = true;
 
     public static function getDefaultName(): ?string
@@ -28,6 +31,7 @@ class ConfirmAction extends Action
             ->color(fn (): string => $this->getRecord()->state === OrderState::DRAFT ? 'gray' : 'primary')
             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/confirm.title'))
             ->hidden(fn ($record) => in_array($record->state, [OrderState::SALE, OrderState::CANCEL]))
+            ->authorizeOrderUpdate()
             ->action(function ($record, $livewire) {
                 try {
                     $record = SaleOrder::confirmSaleOrder($record);

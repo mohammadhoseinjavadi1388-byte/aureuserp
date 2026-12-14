@@ -6,6 +6,7 @@ use Filament\Resources\Pages\Page;
 use Filament\Resources\ParentResourceRegistration;
 use Webkul\Invoice\Filament\Clusters\Customers\Resources\InvoiceResource as BaseInvoiceResource;
 use Webkul\Sale\Filament\Clusters\Orders;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\Concerns\AuthorizesSalesInvoices;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\SaleCustomerInvoiceResource\Pages\EditInvoice;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\SaleCustomerInvoiceResource\Pages\ManagePayments;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\SaleCustomerInvoiceResource\Pages\ViewInvoice;
@@ -13,6 +14,8 @@ use Webkul\Sale\Models\Invoice;
 
 class SaleCustomerInvoiceResource extends BaseInvoiceResource
 {
+    use AuthorizesSalesInvoices;
+
     protected static ?string $model = Invoice::class;
 
     protected static ?string $parentResource = CustomerResource::class;
@@ -28,6 +31,11 @@ class SaleCustomerInvoiceResource extends BaseInvoiceResource
     public static function canAccess(): bool
     {
         return parent::canAccess() && static::$parentResource::canAccess();
+    }
+
+    public static function getSalesInvoicePermissionSubject(): string
+    {
+        return 'sale_sale::customer::invoice';
     }
 
     public static function getParentResourceRegistration(): ?ParentResourceRegistration

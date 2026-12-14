@@ -17,6 +17,11 @@ return [
             'description' => 'الوصف',
             'attachment'  => 'المرفق',
         ],
+
+        'defaults' => [
+            'subject'     => 'عرض سعر :partner (المرجع :name)',
+            'description' => 'عزيزنا :partner،<br/><br/>عرض السعر <strong>:name</strong> بمبلغ <strong>:amount</strong> جاهز للمراجعة.<br/><br/>إذا كانت لديك أي أسئلة أو احتجت إلى مساعدة، فلا تتردد في التواصل معنا.',
+        ],
     ],
 
     'actions' => [
@@ -44,6 +49,11 @@ return [
                 ],
 
                 'failure_item' => ':partner (:reason)',
+
+                'failure-reasons' => [
+                    'no-email-address' => 'لا يوجد عنوان بريد إلكتروني',
+                    'service-error'    => 'خطأ في خدمة البريد الإلكتروني: :message',
+                ],
             ],
         ],
     ],

@@ -13,7 +13,22 @@ class PaymentResource extends BasePaymentResource
 {
     protected static bool $shouldRegisterNavigation = false;
 
+    /**
+     * Payments are searched in the Invoices module. This copy only opens a payment from a
+     * CRM quotation's invoice, so it stays out of the global search.
+     */
+    protected static bool $isGloballySearchable = false;
+
     protected static ?string $cluster = Sales::class;
+
+    /**
+     * A payment opens inside CRM only for users who may use CRM quotations. Without this,
+     * payment permissions alone made the CRM app visible to roles that have no CRM access.
+     */
+    public static function canAccess(): bool
+    {
+        return parent::canAccess() && QuotationResource::canAccess();
+    }
 
     public static function getIndexUrl(array $parameters = [], bool $isAbsolute = true, ?string $panel = null, ?Model $tenant = null, bool $shouldGuessMissingParameters = false): string
     {

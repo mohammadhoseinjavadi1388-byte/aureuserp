@@ -5,10 +5,13 @@ namespace Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actio
 use Filament\Actions\Action;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\AuthorizesOrderUpdate;
 use Webkul\Sale\Models\Order;
 
 class LockAndUnlockAction extends Action
 {
+    use AuthorizesOrderUpdate;
+
     public static function getDefaultName(): ?string
     {
         return 'purchases.orders.lock';
@@ -25,6 +28,7 @@ class LockAndUnlockAction extends Action
             ->action(function (Order $record): void {
                 SaleOrder::lockAndUnlock($record);
             })
-            ->visible(fn () => $this->getRecord()->state === OrderState::SALE);
+            ->visible(fn () => $this->getRecord()->state === OrderState::SALE)
+            ->authorizeOrderUpdate();
     }
 }

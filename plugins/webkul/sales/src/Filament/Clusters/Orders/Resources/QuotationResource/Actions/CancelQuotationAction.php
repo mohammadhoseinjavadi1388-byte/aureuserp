@@ -14,10 +14,13 @@ use Livewire\Component;
 use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder as SaleManagerFacade;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\AuthorizesOrderUpdate;
 use Webkul\Sale\Models\Order;
 
 class CancelQuotationAction extends Action
 {
+    use AuthorizesOrderUpdate;
+
     protected bool|Closure $hasDatabaseTransactions = true;
 
     public static function getDefaultName(): ?string
@@ -115,6 +118,7 @@ class CancelQuotationAction extends Action
                     ]);
                 }
             )
-            ->hidden(fn ($record) => ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT, OrderState::SALE]));
+            ->hidden(fn ($record) => ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT, OrderState::SALE]))
+            ->authorizeOrderUpdate();
     }
 }

@@ -17,6 +17,11 @@ return [
             'description' => 'Description',
             'attachment'  => 'Attachment',
         ],
+
+        'defaults' => [
+            'subject'     => ':partner Quotation (Ref :name)',
+            'description' => 'Dear :partner,<br/><br/>Your quotation <strong>:name</strong> amounting to <strong>:amount</strong> is ready for review.<br/><br/>Should you have any questions or require further assistance, please feel free to reach out to us.',
+        ],
     ],
 
     'actions' => [
@@ -44,6 +49,11 @@ return [
                 ],
 
                 'failure_item' => ':partner (:reason)',
+
+                'failure-reasons' => [
+                    'no-email-address' => 'No email address',
+                    'service-error'    => 'Email service error: :message',
+                ],
             ],
         ],
     ],

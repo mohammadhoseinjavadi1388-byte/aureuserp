@@ -30,7 +30,7 @@ class TeamResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('sales::filament/clusters/configurations/resources/team.title');
+        return __('sales::filament/clusters/configurations/resources/team.model-label');
     }
 
     public static function getPluralModelLabel(): string

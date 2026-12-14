@@ -21,9 +21,12 @@ class OrderToInvoiceResource extends QuotationResource
 
     protected static ?string $cluster = ToInvoice::class;
 
+    /**
+     * Names one record of this list: a single sales order, not the list itself.
+     */
     public static function getModelLabel(): string
     {
-        return __('sales::filament/clusters/to-invoice/resources/order-to-invoice.title');
+        return __('sales::filament/clusters/orders/resources/order.title');
     }
 
     public static function getPluralModelLabel(): string

@@ -15,10 +15,13 @@ use Livewire\Component;
 use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\AuthorizesOrderUpdate;
 use Webkul\Sale\Models\Order;
 
 class SendByEmailAction extends Action
 {
+    use AuthorizesOrderUpdate;
+
     public static function getDefaultName(): ?string
     {
         return 'orders.sales.send-by-email';
@@ -43,8 +46,15 @@ class SendByEmailAction extends Action
                 $action->fillForm([
                     'file'        => $filePath,
                     'partners'    => [$record->partner_id],
-                    'subject'     => $record->partner->name.' Quotation (Ref '.$record->name.')',
-                    'description' => 'Dear '.$record->partner->name.', <br/><br/>Your quotation <strong>'.$record->name.'</strong> amounting in <strong>'.$record->currency->symbol.' '.$record->amount_total.'</strong> is ready for review.<br/><br/>Should you have any questions or require further assistance, please feel free to reach out to us.',
+                    'subject'     => __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.defaults.subject', [
+                        'partner' => $record->partner->name,
+                        'name'    => $record->name,
+                    ]),
+                    'description' => __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.defaults.description', [
+                        'partner' => e($record->partner->name),
+                        'name'    => e($record->name),
+                        'amount'  => e(money((float) $record->amount_total, $record->currency?->name)),
+                    ]),
                 ]);
             })
             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.title'))
@@ -83,6 +93,7 @@ class SendByEmailAction extends Action
             ->modalIcon('heroicon-s-envelope')
             ->modalHeading(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.modal.heading'))
             ->hidden(fn (Order $record) => in_array($record->state, [OrderState::SALE, OrderState::CANCEL]))
+            ->authorizeOrderUpdate()
             ->action(function (Order $record, array $data, Component $livewire) {
                 $result = SaleOrder::sendQuotationOrOrderByEmail($record, $data);
 

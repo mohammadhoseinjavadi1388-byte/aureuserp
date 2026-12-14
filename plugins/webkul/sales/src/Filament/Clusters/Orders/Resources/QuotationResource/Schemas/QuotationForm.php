@@ -2,6 +2,7 @@
 
 namespace Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Schemas;
 
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
@@ -59,6 +60,7 @@ class QuotationForm
         return $schema
             ->components([
                 FormProgressStepper::make('state')
+                    ->label(__('sales::filament/clusters/orders/resources/quotation.table.columns.status'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -94,6 +96,7 @@ class QuotationForm
                                                 'name',
                                                 modifyQueryUsing: fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
                                                     ->where(hide_deleted_unless_selected($state))
+                                                    ->where(static::ownedPartnersUnlessSelected($state))
                                             )
                                             ->searchable()
                                             ->preload()
@@ -297,6 +300,7 @@ class QuotationForm
                             ->icon('heroicon-o-clipboard-document-list')
                             ->schema([
                                 RichEditor::make('note')
+                                    ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.term-and-conditions.title'))
                                     ->hiddenLabel(),
                             ]),
                     ]),
@@ -721,6 +725,7 @@ class QuotationForm
             ->mutateRelationshipDataBeforeSaveUsing(fn (array $data, $record, $livewire) => static::mutateProductRelationship($data, $record, $livewire))
             ->extraItemActions([
                 Action::make('openProduct')
+                    ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.actions.open-product.tooltip'))
                     ->tooltip(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.actions.open-product.tooltip'))
                     ->icon('heroicon-m-arrow-top-right-on-square')
                     ->url(
@@ -1322,6 +1327,24 @@ class QuotationForm
         }
 
         return PriceList::find($priceListId);
+    }
+
+    /**
+     * Offers a user with individual or group record access only the customers the customer
+     * list shows them. The customer already on the quotation stays selectable, so an older
+     * quotation still shows its customer. Users with global access still see every customer.
+     */
+    protected static function ownedPartnersUnlessSelected(mixed $state): Closure
+    {
+        return function (Builder $query) use ($state): void {
+            $query->ownership();
+
+            if (blank($state) || blank($query->getQuery()->wheres)) {
+                return;
+            }
+
+            $query->orWhereKey($state);
+        };
     }
 
     private static function applyPartnerPriceList(?Partner $partner, Set $set, Get $get): void

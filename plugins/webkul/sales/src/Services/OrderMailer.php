@@ -20,7 +20,7 @@ class OrderMailer
 
         foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
             if (empty($partner->email)) {
-                $failed[$partner->name] = 'No email address';
+                $failed[$partner->name] = __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.actions.notification.email.failure-reasons.no-email-address');
 
                 continue;
             }
@@ -30,7 +30,9 @@ class OrderMailer
 
                 $sent[] = $partner->name;
             } catch (Exception $exception) {
-                $failed[$partner->name] = 'Email service error: '.$exception->getMessage();
+                $failed[$partner->name] = __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.actions.notification.email.failure-reasons.service-error', [
+                    'message' => $exception->getMessage(),
+                ]);
             }
         }
 
@@ -73,7 +75,7 @@ class OrderMailer
         $view = 'sales::mails.sale-order-cancel-quotation';
 
         foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
-            $payload = $this->payload($record, $partner, $data, 'Quotation');
+            $payload = $this->payload($record, $partner, $data, __('sales::filament/clusters/orders/resources/quotation.title'));
 
             app(EmailService::class)->send(
                 mailClass: SaleOrderCancelQuotation::class,

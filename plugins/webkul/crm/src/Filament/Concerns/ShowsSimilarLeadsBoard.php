@@ -104,6 +104,8 @@ trait ShowsSimilarLeadsBoard
     {
         $table = $this->configureSimilarTable($table)
             ->query(fn (): Builder => $this->modifyQueryWithActiveTab($this->getSimilarQuery()))
+            ->modelLabel(__('crm::filament/clusters/leads/resources/lead.model-label'))
+            ->pluralModelLabel(__('crm::filament/clusters/leads/resources/lead.plural-model-label'))
             ->recordUrl(fn (Lead $record): ?string => LeadResourceResolver::viewUrl($record))
             ->recordActions([])
             ->toolbarActions($this->isViewLayout(ViewLayout::LIST) ? [

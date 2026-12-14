@@ -6,6 +6,7 @@ use Filament\Resources\Pages\Page;
 use Filament\Resources\ParentResourceRegistration;
 use Webkul\Invoice\Filament\Clusters\Customers\Resources\InvoiceResource as BaseInvoiceResource;
 use Webkul\Sale\Filament\Clusters\Orders;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\Concerns\AuthorizesSalesInvoices;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationInvoiceResource\Pages\EditInvoice;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationInvoiceResource\Pages\ManagePayments;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationInvoiceResource\Pages\ViewInvoice;
@@ -13,6 +14,8 @@ use Webkul\Sale\Models\Invoice;
 
 class QuotationInvoiceResource extends BaseInvoiceResource
 {
+    use AuthorizesSalesInvoices;
+
     protected static ?string $model = Invoice::class;
 
     protected static ?string $parentResource = QuotationResource::class;
@@ -29,7 +32,12 @@ class QuotationInvoiceResource extends BaseInvoiceResource
     {
         $parentResource = static::$parentResource;
 
-        return $parentResource::canAccess();
+        return $parentResource::canAccess() && static::canViewAny();
+    }
+
+    public static function getSalesInvoicePermissionSubject(): string
+    {
+        return 'sale_quotation::invoice';
     }
 
     public static function getParentResourceRegistration(): ?ParentResourceRegistration

@@ -14,6 +14,11 @@ class OrderInvoiceResource extends QuotationInvoiceResource
 
     protected static ?string $parentResource = OrderResource::class;
 
+    public static function getSalesInvoicePermissionSubject(): string
+    {
+        return 'sale_order::invoice';
+    }
+
     public static function getParentResourceRegistration(): ?ParentResourceRegistration
     {
         return OrderResource::asParent()

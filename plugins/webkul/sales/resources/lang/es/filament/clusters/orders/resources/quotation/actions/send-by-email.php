@@ -17,6 +17,11 @@ return [
             'description' => 'Descripción',
             'attachment'  => 'Adjunto',
         ],
+
+        'defaults' => [
+            'subject'     => 'Presupuesto de :partner (Ref. :name)',
+            'description' => 'Estimado/a :partner:<br/><br/>Su presupuesto <strong>:name</strong> por un importe de <strong>:amount</strong> está listo para su revisión.<br/><br/>Si tiene alguna pregunta o necesita ayuda, no dude en ponerse en contacto con nosotros.',
+        ],
     ],
 
     'actions' => [
@@ -44,6 +49,11 @@ return [
                 ],
 
                 'failure_item' => ':partner (:reason)',
+
+                'failure-reasons' => [
+                    'no-email-address' => 'Sin dirección de correo electrónico',
+                    'service-error'    => 'Error del servicio de correo electrónico: :message',
+                ],
             ],
         ],
     ],

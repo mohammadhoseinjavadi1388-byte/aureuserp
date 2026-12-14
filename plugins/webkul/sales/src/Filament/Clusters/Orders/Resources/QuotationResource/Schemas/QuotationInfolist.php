@@ -30,6 +30,7 @@ class QuotationInfolist
         return $schema
             ->components([
                 InfolistProgressStepper::make('state')
+                    ->label(__('sales::filament/clusters/orders/resources/quotation.table.columns.status'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -86,6 +87,7 @@ class QuotationInfolist
                             ->icon('heroicon-o-list-bullet')
                             ->schema([
                                 RepeatableEntry::make('lines')
+                                    ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.title'))
                                     ->hiddenLabel()
                                     ->live()
                                     ->columnManager()
@@ -238,6 +240,7 @@ class QuotationInfolist
                                     ])
                                     ->extraItemActions([
                                         Action::make('viewProduct')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.actions.open-product.tooltip'))
                                             ->tooltip(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.actions.open-product.tooltip'))
                                             ->size(fn () => 'sm') // problematic if not evaluated
                                             ->iconButton()
@@ -289,6 +292,7 @@ class QuotationInfolist
                                 || ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT]))
                             ->schema([
                                 RepeatableEntry::make('optionalLines')
+                                    ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.product-optional.title'))
                                     ->hiddenLabel()
                                     ->columnManager()
                                     ->table([
@@ -427,6 +431,7 @@ class QuotationInfolist
                             ->icon('heroicon-o-clipboard-document-list')
                             ->schema([
                                 TextEntry::make('note')
+                                    ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.term-and-conditions.title'))
                                     ->html()
                                     ->placeholder('-')
                                     ->hiddenLabel(),

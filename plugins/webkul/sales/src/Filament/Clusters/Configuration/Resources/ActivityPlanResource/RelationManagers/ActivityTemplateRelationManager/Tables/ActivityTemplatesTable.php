@@ -16,6 +16,9 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Webkul\Support\Enums\ActivityDelayInterval;
+use Webkul\Support\Enums\ActivityDelayUnit;
+use Webkul\Support\Enums\ActivityResponsibleType;
 use Webkul\Support\Models\ActivityType;
 
 class ActivityTemplatesTable
@@ -34,6 +37,7 @@ class ActivityTemplatesTable
                     ->searchable(),
                 TextColumn::make('responsible_type')
                     ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.assignment'))
+                    ->formatStateUsing(fn (?string $state): ?string => ActivityResponsibleType::options()[$state] ?? $state)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('responsible.name')
@@ -46,10 +50,12 @@ class ActivityTemplatesTable
                     ->searchable(),
                 TextColumn::make('delay_unit')
                     ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.delay-unit'))
+                    ->formatStateUsing(fn (?string $state): ?string => ActivityDelayUnit::options()[$state] ?? $state)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('delay_from')
                     ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.delay-from'))
+                    ->formatStateUsing(fn (?string $state): ?string => ActivityDelayInterval::options()[$state] ?? $state)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('creator.name')

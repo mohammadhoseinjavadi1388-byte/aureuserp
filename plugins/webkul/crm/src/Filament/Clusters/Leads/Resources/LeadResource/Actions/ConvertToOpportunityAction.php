@@ -44,7 +44,7 @@ class ConvertToOpportunityAction extends Action
             ->visible(fn (Lead $record): bool => $record->isLead() && ! $record->trashed() && LeadResource::canEdit($record))
             ->fillForm(fn (Lead $record): array => [
                 'action'        => LeadConversionAction::CONVERT,
-                'duplicate_ids' => static::mergeableDuplicates($record)->modelKeys(),
+                'duplicate_ids' => static::mergeableDuplicates($record)->map(fn (Lead $duplicate): int|string => $duplicate->getKey())->values()->all(),
                 'customer'      => match (true) {
                     filled($record->partner_id)                                     => LeadConversionCustomer::LINK,
                     filled($record->company_name) || filled($record->contact_name)  => LeadConversionCustomer::CREATE,

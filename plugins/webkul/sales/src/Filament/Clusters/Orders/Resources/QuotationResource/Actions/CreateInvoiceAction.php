@@ -11,6 +11,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Arr;
+use Webkul\Invoice\Filament\Clusters\Customers\Resources\InvoiceResource;
 use Webkul\Sale\Enums\AdvancedPayment;
 use Webkul\Sale\Enums\InvoiceStatus;
 use Webkul\Sale\Facades\SaleOrder as SalesFacade;
@@ -67,6 +68,7 @@ class CreateInvoiceAction extends Action
                     ]),
             ])
             ->hidden(fn ($record) => $record->invoice_status != InvoiceStatus::TO_INVOICE)
+            ->authorize(fn (): bool => InvoiceResource::canCreate())
             ->action(function (Order $record, $data) {
                 if ($record->qty_to_invoice == 0) {
                     Notification::make()

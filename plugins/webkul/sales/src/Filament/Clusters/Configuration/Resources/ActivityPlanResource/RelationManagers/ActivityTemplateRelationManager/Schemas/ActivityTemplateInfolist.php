@@ -8,6 +8,8 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Webkul\Support\Enums\ActivityDelayInterval;
+use Webkul\Support\Enums\ActivityDelayUnit;
+use Webkul\Support\Enums\ActivityResponsibleType;
 
 class ActivityTemplateInfolist
 {
@@ -38,6 +40,7 @@ class ActivityTemplateInfolist
                                             ->icon('heroicon-o-clock'),
                                         TextEntry::make('delay_unit')
                                             ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.infolist.sections.delay-information.entries.delay-unit'))
+                                            ->formatStateUsing(fn (?string $state): ?string => ActivityDelayUnit::options()[$state] ?? $state)
                                             ->placeholder('—')
                                             ->icon('heroicon-o-calendar'),
                                         TextEntry::make('delay_from')
@@ -58,6 +61,7 @@ class ActivityTemplateInfolist
                                 ->schema([
                                     TextEntry::make('responsible_type')
                                         ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.infolist.sections.assignment.entries.assignment'))
+                                        ->formatStateUsing(fn (?string $state): ?string => ActivityResponsibleType::options()[$state] ?? $state)
                                         ->placeholder('—')
                                         ->icon('heroicon-o-user-circle'),
                                     TextEntry::make('responsible.name')
