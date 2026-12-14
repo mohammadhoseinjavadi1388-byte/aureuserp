@@ -9,6 +9,7 @@
         <x-filament::section>
             @php
                 $data = $this->generalLedgerData;
+                $currency = $this->reportCurrencyCode();
                 $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
                     ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
                     : \Carbon\Carbon::parse($date)->format($format);
@@ -106,17 +107,17 @@
                                         <td class="px-3 py-2"></td>
                                         <td class="px-3 py-2 text-right whitespace-nowrap">
                                             <span class="text-gray-900 dark:text-white">
-                                                {{ number_format($account->period_debit, 2) }}
+                                                {{ money((float) $account->period_debit, $currency) }}
                                             </span>
                                         </td>
                                         <td class="px-3 py-2 text-right whitespace-nowrap">
                                             <span class="text-gray-900 dark:text-white">
-                                                {{ number_format($account->period_credit, 2) }}
+                                                {{ money((float) $account->period_credit, $currency) }}
                                             </span>
                                         </td>
                                         <td class="px-3 py-2 text-right whitespace-nowrap font-semibold">
                                             <span class="text-gray-900 dark:text-white">
-                                                {{ number_format($account->ending_balance, 2) }}
+                                                {{ money((float) $account->ending_balance, $currency) }}
                                             </span>
                                         </td>
                                     </tr>
@@ -137,16 +138,16 @@
                                             <td class="px-3 py-1.5"></td>
                                             <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
                                                 <span class="text-gray-600 dark:text-gray-400">
-                                                    {{ $account->opening_balance > 0 ? number_format($account->opening_balance, 2) : '' }}
+                                                    {{ $account->opening_balance > 0 ? money((float) $account->opening_balance, $currency) : '' }}
                                                 </span>
                                             </td>
                                             <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
                                                 <span class="text-gray-600 dark:text-gray-400">
-                                                    {{ $account->opening_balance < 0 ? number_format(abs($account->opening_balance), 2) : '' }}
+                                                    {{ $account->opening_balance < 0 ? money((float) abs($account->opening_balance), $currency) : '' }}
                                                 </span>
                                             </td>
                                             <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
-                                                <span class="font-semibold text-gray-600 dark:text-gray-400">{{ number_format($account->opening_balance, 2) }}</span>
+                                                <span class="font-semibold text-gray-600 dark:text-gray-400">{{ money((float) $account->opening_balance, $currency) }}</span>
                                             </td>
                                         </tr>
                                     @endif
@@ -185,17 +186,17 @@
                                             </td>
                                             <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
                                                 <span class="text-gray-600 dark:text-gray-400">
-                                                    {{ $move['debit'] > 0 ? number_format($move['debit'], 2) : '' }}
+                                                    {{ $move['debit'] > 0 ? money((float) $move['debit'], $currency) : '' }}
                                                 </span>
                                             </td>
                                             <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
                                                 <span class="text-gray-600 dark:text-gray-400">
-                                                    {{ $move['credit'] > 0 ? number_format($move['credit'], 2) : '' }}
+                                                    {{ $move['credit'] > 0 ? money((float) $move['credit'], $currency) : '' }}
                                                 </span>
                                             </td>
                                             <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
                                                 <span class="font-medium text-gray-600 dark:text-gray-400">
-                                                    {{ number_format($runningBalance, 2) }}
+                                                    {{ money((float) $runningBalance, $currency) }}
                                                 </span>
                                             </td>
                                         </tr>
@@ -215,10 +216,10 @@
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                        {{ number_format($totalDebit, 2) }}
+                                        {{ money((float) $totalDebit, $currency) }}
                                     </td>
                                     <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                        {{ number_format($totalCredit, 2) }}
+                                        {{ money((float) $totalCredit, $currency) }}
                                     </td>
                                     <td class="px-3 py-2"></td>
                                 </tr>

@@ -9,6 +9,7 @@
         <x-filament::section>
             @php
                 $data = $this->profitLossData;
+                $currency = $this->reportCurrencyCode();
                 $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
                     ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
                     : \Carbon\Carbon::parse($date)->format($format);
@@ -49,7 +50,7 @@
                                             {{ $account['code'] ? $account['code'] . ' - ' : '' }}{{ $account['name'] }}
                                         </td>
                                         <td class="px-3 py-1.5 text-right text-sm {{ isset($section['is_expense']) && $section['is_expense'] ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-gray-100!' }}">
-                                            {{ number_format($account['balance'], 2) }}
+                                            {{ money((float) $account['balance'], $currency) }}
                                         </td>
                                     </tr>
                                 @endforeach
@@ -58,7 +59,7 @@
                                 <tr class="border-t border-gray-200 font-semibold bg-gray-50/50 dark:border-gray-700 dark:bg-gray-900/50">
                                     <td class="px-3 py-1.5 text-gray-900 dark:text-white">{{ $section['total_label'] }}</td>
                                     <td class="px-3 py-1.5 text-right {{ isset($section['is_expense']) && $section['is_expense'] ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                        {{ number_format($section['total'], 2) }}
+                                        {{ money((float) $section['total'], $currency) }}
                                     </td>
                                 </tr>
                             @else
@@ -74,7 +75,7 @@
                         <tr class="border-t-2 border-gray-300 font-bold bg-gray-100/80 dark:border-white/5! dark:bg-white/5">
                             <td class="px-3 py-2 text-gray-900 dark:text-white">{{ $data['is_profit'] ? __('accounting::filament/clusters/reporting.common.net-profit') : __('accounting::filament/clusters/reporting.common.net-loss') }}</td>
                             <td class="px-3 py-2 text-right {{ $data['is_profit'] ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' }}">
-                                {{ number_format(abs($data['net_income']), 2) }}
+                                {{ money((float) abs($data['net_income']), $currency) }}
                             </td>
                         </tr>
                     </tbody>

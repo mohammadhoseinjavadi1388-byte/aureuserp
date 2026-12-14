@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'آرتیکل‌های سند',
+    'title' => 'آرتیکل سند',
 
     'navigation' => [
         'title' => 'آرتیکل‌های سند',

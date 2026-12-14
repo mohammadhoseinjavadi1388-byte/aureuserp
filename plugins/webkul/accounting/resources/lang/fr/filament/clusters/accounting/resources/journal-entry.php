@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'Écritures comptables',
+    'title' => 'Écriture comptable',
 
     'navigation' => [
         'title' => 'Écritures comptables',

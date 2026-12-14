@@ -2,6 +2,7 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     @php
+        $currency ??= null;
         $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
             ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
             : \Carbon\Carbon::parse($date)->format($format);
@@ -153,23 +154,23 @@
                 @foreach($data['accounts'] as $account)
                     <tr>
                         <td class="text-left">{{ $account->code ? $account->code . ' ' : '' }}{{ $account->name }}</td>
-                        <td class="text-right">{{ $account->initial_debit > 0 ? number_format($account->initial_debit, 2) : '0.00' }}</td>
-                        <td class="text-right">{{ $account->initial_credit > 0 ? number_format($account->initial_credit, 2) : '0.00' }}</td>
-                        <td class="text-right">{{ $account->period_debit > 0 ? number_format($account->period_debit, 2) : '0.00' }}</td>
-                        <td class="text-right">{{ $account->period_credit > 0 ? number_format($account->period_credit, 2) : '0.00' }}</td>
-                        <td class="text-right">{{ $account->end_debit > 0 ? number_format($account->end_debit, 2) : '0.00' }}</td>
-                        <td class="text-right">{{ $account->end_credit > 0 ? number_format($account->end_credit, 2) : '0.00' }}</td>
+                        <td class="text-right">{{ $account->initial_debit > 0 ? money((float) $account->initial_debit, $currency) : '' }}</td>
+                        <td class="text-right">{{ $account->initial_credit > 0 ? money((float) $account->initial_credit, $currency) : '' }}</td>
+                        <td class="text-right">{{ $account->period_debit > 0 ? money((float) $account->period_debit, $currency) : '' }}</td>
+                        <td class="text-right">{{ $account->period_credit > 0 ? money((float) $account->period_credit, $currency) : '' }}</td>
+                        <td class="text-right">{{ $account->end_debit > 0 ? money((float) $account->end_debit, $currency) : '' }}</td>
+                        <td class="text-right">{{ $account->end_credit > 0 ? money((float) $account->end_credit, $currency) : '' }}</td>
                     </tr>
                 @endforeach
 
                 <tr class="total-row">
                     <td>{{ __('accounting::filament/clusters/reporting.common.total') }}</td>
-                    <td class="text-right">{{ number_format($data['totals']['initial_debit'], 2) }}</td>
-                    <td class="text-right">{{ number_format($data['totals']['initial_credit'], 2) }}</td>
-                    <td class="text-right">{{ number_format($data['totals']['period_debit'], 2) }}</td>
-                    <td class="text-right">{{ number_format($data['totals']['period_credit'], 2) }}</td>
-                    <td class="text-right">{{ number_format($data['totals']['end_debit'], 2) }}</td>
-                    <td class="text-right">{{ number_format($data['totals']['end_credit'], 2) }}</td>
+                    <td class="text-right">{{ money((float) $data['totals']['initial_debit'], $currency) }}</td>
+                    <td class="text-right">{{ money((float) $data['totals']['initial_credit'], $currency) }}</td>
+                    <td class="text-right">{{ money((float) $data['totals']['period_debit'], $currency) }}</td>
+                    <td class="text-right">{{ money((float) $data['totals']['period_credit'], $currency) }}</td>
+                    <td class="text-right">{{ money((float) $data['totals']['end_debit'], $currency) }}</td>
+                    <td class="text-right">{{ money((float) $data['totals']['end_credit'], $currency) }}</td>
                 </tr>
             </tbody>
         </table>

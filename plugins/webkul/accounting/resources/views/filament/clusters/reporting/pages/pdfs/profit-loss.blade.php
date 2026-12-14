@@ -2,6 +2,7 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     @php
+        $currency ??= null;
         $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
             ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
             : \Carbon\Carbon::parse($date)->format($format);
@@ -135,13 +136,13 @@
                         <td class="account-line">
                             {{ $account['code'] ? $account['code'] . ' - ' : '' }}{{ $account['name'] }}
                         </td>
-                        <td class="account-line amount">{{ number_format($account['balance'], 2) }}</td>
+                        <td class="account-line amount">{{ money((float) $account['balance'], $currency) }}</td>
                     </tr>
                 @endforeach
 
                 <tr>
                     <td class="total-line">{{ $section['total_label'] }}</td>
-                    <td class="total-line amount">{{ number_format($section['total'], 2) }}</td>
+                    <td class="total-line amount">{{ money((float) $section['total'], $currency) }}</td>
                 </tr>
             @else
                 <tr>
@@ -154,7 +155,7 @@
 
         <tr>
             <td class="net-income">{{ $data['is_profit'] ? __('accounting::filament/clusters/reporting.common.net-profit') : __('accounting::filament/clusters/reporting.common.net-loss') }}</td>
-            <td class="net-income amount">{{ number_format(abs($data['net_income']), 2) }}</td>
+            <td class="net-income amount">{{ money((float) abs($data['net_income']), $currency) }}</td>
         </tr>
     </table>
 

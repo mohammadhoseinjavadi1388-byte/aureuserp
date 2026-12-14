@@ -13,13 +13,13 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Livewire\Attributes\Computed;
 use Maatwebsite\Excel\Facades\Excel;
-use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Journal;
 use Webkul\Account\Models\MoveLine;
 use Webkul\Accounting\Filament\Clusters\Reporting;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NamesExportFiles;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NormalizeDateFilter;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\ShowsCurrencyNotice;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Exports\ProfitAndLossExport;
@@ -28,7 +28,7 @@ use Webkul\Accounting\Support\CompanyRateMap;
 class ProfitLoss extends Page implements HasForms
 {
     use HasPageShield, InteractsWithForms, NormalizeDateFilter;
-    use ShowsCurrencyNotice;
+    use NamesExportFiles, ShowsCurrencyNotice;
 
     protected string $view = 'accounting::filament.clusters.reporting.pages.profit-loss';
 
@@ -71,26 +71,29 @@ class ProfitLoss extends Page implements HasForms
             Action::make('excel')
                 ->label(__('accounting::filament/clusters/reporting.pages.profit-loss.actions.export-excel'))
                 ->icon('heroicon-o-document-arrow-down')
-                ->color('success')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->profitLossData;
                     $dateFrom = Carbon::parse($data['date_from']);
                     $dateTo = Carbon::parse($data['date_to']);
-                    $filename = 'profit-loss-'.$dateFrom->format('Y-m-d').'-to-'.$dateTo->format('Y-m-d').'.xlsx';
+                    $filename = 'profit-loss-'.$this->exportFileDate($dateFrom).'-to-'.$this->exportFileDate($dateTo).'.xlsx';
 
                     return Excel::download(new ProfitAndLossExport($data, $dateFrom, $dateTo), $filename);
                 }),
             Action::make('pdf')
                 ->label(__('accounting::filament/clusters/reporting.pages.profit-loss.actions.export-pdf'))
                 ->icon('heroicon-o-document-arrow-down')
-                ->color('danger')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->profitLossData;
                     $dateFrom = Carbon::parse($data['date_from']);
                     $dateTo = Carbon::parse($data['date_to']);
-                    $filename = 'profit-loss-'.$dateFrom->format('Y-m-d').'-to-'.$dateTo->format('Y-m-d').'.pdf';
+                    $filename = 'profit-loss-'.$this->exportFileDate($dateFrom).'-to-'.$this->exportFileDate($dateTo).'.pdf';
 
-                    $pdf = Pdf::loadView('accounting::filament.clusters.reporting.pages.pdfs.profit-loss', ['data' => $data]);
+                    $pdf = Pdf::loadView('accounting::filament.clusters.reporting.pages.pdfs.profit-loss', [
+                        'data'     => $data,
+                        'currency' => $this->reportCurrencyCode(),
+                    ]);
 
                     return response()->streamDownload(function () use ($pdf) {
                         echo $pdf->output();
@@ -108,22 +111,7 @@ class ProfitLoss extends Page implements HasForms
                     'sm'      => 2,
                 ])
                 ->schema([
-                    DateRangePicker::make('date_range')
-                        ->label(__('accounting::filament/clusters/reporting.pages.profit-loss.filters.date-range'))
-                        ->suffixIcon('heroicon-o-calendar')
-                        ->defaultThisMonth()
-                        ->ranges([
-                            'Today'        => [now()->startOfDay(), now()->endOfDay()],
-                            'Yesterday'    => [now()->subDay()->startOfDay(), now()->subDay()->endOfDay()],
-                            'This Month'   => [now()->startOfMonth(), now()->endOfMonth()],
-                            'Last Month'   => [now()->subMonth()->startOfMonth(), now()->subMonth()->endOfMonth()],
-                            'This Quarter' => [now()->startOfQuarter(), now()->endOfQuarter()],
-                            'Last Quarter' => [now()->subQuarter()->startOfQuarter(), now()->subQuarter()->endOfQuarter()],
-                            'This Year'    => [now()->startOfYear(), now()->endOfYear()],
-                            'Last Year'    => [now()->subYear()->startOfYear(), now()->subYear()->endOfYear()],
-                        ])
-                        ->alwaysShowCalendar()
-                        ->live()
+                    $this->reportDateRangePicker(__('accounting::filament/clusters/reporting.pages.profit-loss.filters.date-range'))
                         ->afterStateUpdated(fn () => null),
                     Select::make('journals')
                         ->label(__('accounting::filament/clusters/reporting.pages.profit-loss.filters.journals'))
@@ -147,8 +135,9 @@ class ProfitLoss extends Page implements HasForms
     public function profitLossData(): array
     {
         $dateRange = $this->parseDateRange();
-        $dateFrom = $dateRange ? Carbon::parse($dateRange[0]) : now()->startOfMonth();
-        $dateTo = $dateRange ? Carbon::parse($dateRange[1]) : now()->endOfMonth();
+        [$dateFrom, $dateTo] = $dateRange
+            ? [Carbon::parse($dateRange[0]), Carbon::parse($dateRange[1])]
+            : $this->defaultReportPeriod();
 
         $rateMap = CompanyRateMap::make(date: $dateTo->toDateString());
         $journalIds = $this->data['journals'] ?? [];

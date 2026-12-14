@@ -2,6 +2,7 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     @php
+        $currency ??= null;
         $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
             ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
             : \Carbon\Carbon::parse($date)->format($format);
@@ -156,25 +157,25 @@
                     @endphp
                     <tr>
                         <td>{{ $partner['partner_name'] }}</td>
-                        <td>{{ number_format($partner['at_date'], 2) }}</td>
-                        <td>{{ number_format($partner['period_1'], 2) }}</td>
-                        <td>{{ number_format($partner['period_2'], 2) }}</td>
-                        <td>{{ number_format($partner['period_3'], 2) }}</td>
-                        <td>{{ number_format($partner['period_4'], 2) }}</td>
-                        <td>{{ number_format($partner['older'], 2) }}</td>
-                        <td>{{ number_format($partner['total'], 2) }}</td>
+                        <td>{{ money((float) $partner['at_date'], $currency) }}</td>
+                        <td>{{ money((float) $partner['period_1'], $currency) }}</td>
+                        <td>{{ money((float) $partner['period_2'], $currency) }}</td>
+                        <td>{{ money((float) $partner['period_3'], $currency) }}</td>
+                        <td>{{ money((float) $partner['period_4'], $currency) }}</td>
+                        <td>{{ money((float) $partner['older'], $currency) }}</td>
+                        <td>{{ money((float) $partner['total'], $currency) }}</td>
                     </tr>
                     
                     @if(in_array($partner['id'], $expandedPartners ?? []) && isset($partnerLines[$partner['id']]))
                         @foreach($partnerLines[$partner['id']] as $line)
                             <tr class="line-row">
                                 <td style="padding-{{ $isRtl ? 'right' : 'left' }}: 20px; font-weight: 400;">{{ $line['move_name'] }}</td>
-                                <td>{{ $line['at_date'] != 0 ? number_format($line['at_date'], 2) : '' }}</td>
-                                <td>{{ $line['period_1'] != 0 ? number_format($line['period_1'], 2) : '' }}</td>
-                                <td>{{ $line['period_2'] != 0 ? number_format($line['period_2'], 2) : '' }}</td>
-                                <td>{{ $line['period_3'] != 0 ? number_format($line['period_3'], 2) : '' }}</td>
-                                <td>{{ $line['period_4'] != 0 ? number_format($line['period_4'], 2) : '' }}</td>
-                                <td>{{ $line['older'] != 0 ? number_format($line['older'], 2) : '' }}</td>
+                                <td>{{ $line['at_date'] != 0 ? money((float) $line['at_date'], $currency) : '' }}</td>
+                                <td>{{ $line['period_1'] != 0 ? money((float) $line['period_1'], $currency) : '' }}</td>
+                                <td>{{ $line['period_2'] != 0 ? money((float) $line['period_2'], $currency) : '' }}</td>
+                                <td>{{ $line['period_3'] != 0 ? money((float) $line['period_3'], $currency) : '' }}</td>
+                                <td>{{ $line['period_4'] != 0 ? money((float) $line['period_4'], $currency) : '' }}</td>
+                                <td>{{ $line['older'] != 0 ? money((float) $line['older'], $currency) : '' }}</td>
                                 <td></td>
                             </tr>
                         @endforeach
@@ -183,13 +184,13 @@
 
                 <tr class="total-row">
                     <td>{{ __('accounting::filament/clusters/reporting.common.total') }}</td>
-                    <td>{{ number_format($totalAtDate, 2) }}</td>
-                    <td>{{ number_format($totalPeriod1, 2) }}</td>
-                    <td>{{ number_format($totalPeriod2, 2) }}</td>
-                    <td>{{ number_format($totalPeriod3, 2) }}</td>
-                    <td>{{ number_format($totalPeriod4, 2) }}</td>
-                    <td>{{ number_format($totalOlder, 2) }}</td>
-                    <td>{{ number_format($grandTotal, 2) }}</td>
+                    <td>{{ money((float) $totalAtDate, $currency) }}</td>
+                    <td>{{ money((float) $totalPeriod1, $currency) }}</td>
+                    <td>{{ money((float) $totalPeriod2, $currency) }}</td>
+                    <td>{{ money((float) $totalPeriod3, $currency) }}</td>
+                    <td>{{ money((float) $totalPeriod4, $currency) }}</td>
+                    <td>{{ money((float) $totalOlder, $currency) }}</td>
+                    <td>{{ money((float) $grandTotal, $currency) }}</td>
                 </tr>
             </tbody>
         </table>

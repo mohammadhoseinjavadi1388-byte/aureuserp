@@ -9,6 +9,7 @@
         <x-filament::section>
             @php
                 $data = $this->trialBalanceData;
+                $currency = $this->reportCurrencyCode();
                 $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
                     ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
                     : \Carbon\Carbon::parse($date)->format($format);
@@ -74,22 +75,22 @@
                                         {{ $account->code ? $account->code . ' ' : '' }}{{ $account->name }}
                                     </td>
                                     <td class="px-3 py-2 text-right whitespace-nowrap text-sm text-gray-900 dark:text-gray-100!">
-                                        {{ $account->initial_debit > 0 ? number_format($account->initial_debit, 2) : '0.00' }}
+                                        {{ $account->initial_debit > 0 ? money((float) $account->initial_debit, $currency) : '' }}
                                     </td>
                                     <td class="px-3 py-2 text-right whitespace-nowrap text-sm text-gray-900 dark:text-gray-100!">
-                                        {{ $account->initial_credit > 0 ? number_format($account->initial_credit, 2) : '0.00' }}
+                                        {{ $account->initial_credit > 0 ? money((float) $account->initial_credit, $currency) : '' }}
                                     </td>
                                     <td class="px-3 py-2 text-right whitespace-nowrap text-sm text-gray-900 dark:text-gray-100!">
-                                        {{ $account->period_debit > 0 ? number_format($account->period_debit, 2) : '0.00' }}
+                                        {{ $account->period_debit > 0 ? money((float) $account->period_debit, $currency) : '' }}
                                     </td>
                                     <td class="px-3 py-2 text-right whitespace-nowrap text-sm text-gray-900 dark:text-gray-100!">
-                                        {{ $account->period_credit > 0 ? number_format($account->period_credit, 2) : '0.00' }}
+                                        {{ $account->period_credit > 0 ? money((float) $account->period_credit, $currency) : '' }}
                                     </td>
                                     <td class="px-3 py-2 text-right whitespace-nowrap text-sm text-gray-900 dark:text-gray-100!">
-                                        {{ $account->end_debit > 0 ? number_format($account->end_debit, 2) : '0.00' }}
+                                        {{ $account->end_debit > 0 ? money((float) $account->end_debit, $currency) : '' }}
                                     </td>
                                     <td class="px-3 py-2 text-right whitespace-nowrap text-sm text-gray-900 dark:text-gray-100!">
-                                        {{ $account->end_credit > 0 ? number_format($account->end_credit, 2) : '0.00' }}
+                                        {{ $account->end_credit > 0 ? money((float) $account->end_credit, $currency) : '' }}
                                     </td>
                                 </tr>
                             @endforeach
@@ -100,22 +101,22 @@
                                     {{ __('accounting::filament/clusters/reporting.common.total') }}
                                 </td>
                                 <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                    {{ number_format($data['totals']['initial_debit'], 2) }}
+                                    {{ money((float) $data['totals']['initial_debit'], $currency) }}
                                 </td>
                                 <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                    {{ number_format($data['totals']['initial_credit'], 2) }}
+                                    {{ money((float) $data['totals']['initial_credit'], $currency) }}
                                 </td>
                                 <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                    {{ number_format($data['totals']['period_debit'], 2) }}
+                                    {{ money((float) $data['totals']['period_debit'], $currency) }}
                                 </td>
                                 <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                    {{ number_format($data['totals']['period_credit'], 2) }}
+                                    {{ money((float) $data['totals']['period_credit'], $currency) }}
                                 </td>
                                 <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                    {{ number_format($data['totals']['end_debit'], 2) }}
+                                    {{ money((float) $data['totals']['end_debit'], $currency) }}
                                 </td>
                                 <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                    {{ number_format($data['totals']['end_credit'], 2) }}
+                                    {{ money((float) $data['totals']['end_credit'], $currency) }}
                                 </td>
                             </tr>
                         @else

@@ -6,6 +6,7 @@ use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Webkul\Account\Enums\PaymentState;
 use Webkul\Invoice\Filament\Widgets\Concerns\HasInvoiceDashboardFilters;
 
 class BillStatsWidget extends BaseWidget
@@ -44,13 +45,13 @@ class BillStatsWidget extends BaseWidget
                 __('invoices::filament/widgets/invoice-dashboard.bill-stats.paid'),
                 'heroicon-o-check-circle',
                 'success',
-                fn (?Carbon $start, ?Carbon $end): Builder => $this->stateScope('paid', $start, $end),
+                fn (?Carbon $start, ?Carbon $end): Builder => $this->stateScope([PaymentState::PAID], $start, $end),
             ),
             $this->buildStat(
                 __('invoices::filament/widgets/invoice-dashboard.bill-stats.unpaid'),
                 'heroicon-o-exclamation-circle',
                 'danger',
-                fn (?Carbon $start, ?Carbon $end): Builder => $this->stateScope('not_paid', $start, $end),
+                fn (?Carbon $start, ?Carbon $end): Builder => $this->stateScope([PaymentState::NOT_PAID, PaymentState::PARTIAL], $start, $end),
             ),
         ];
     }
@@ -60,10 +61,16 @@ class BillStatsWidget extends BaseWidget
         return $this->vendorBills($start, $end);
     }
 
-    protected function stateScope(string $state, ?Carbon $start = null, ?Carbon $end = null): Builder
+    /**
+     * Documents in any of the given payment states. A partially paid document is still open,
+     * so the unpaid count asks for not paid and partially paid together.
+     *
+     * @param  array<int, PaymentState>  $states
+     */
+    protected function stateScope(array $states, ?Carbon $start = null, ?Carbon $end = null): Builder
     {
         $query = $this->scope($start, $end);
 
-        return $query->where($query->qualifyColumn('payment_state'), $state);
+        return $query->whereIn($query->qualifyColumn('payment_state'), array_map(fn (PaymentState $state): string => $state->value, $states));
     }
 }

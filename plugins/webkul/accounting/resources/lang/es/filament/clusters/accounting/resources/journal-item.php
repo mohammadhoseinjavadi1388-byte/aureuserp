@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'Apuntes contables',
+    'title' => 'Apunte contable',
 
     'navigation' => [
         'title' => 'Apuntes contables',

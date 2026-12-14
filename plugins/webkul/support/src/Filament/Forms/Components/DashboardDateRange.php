@@ -2,6 +2,7 @@
 
 namespace Webkul\Support\Filament\Forms\Components;
 
+use App\Support\JalaliDate;
 use Carbon\Carbon;
 use Exception;
 use Filament\Forms\Components\Hidden;
@@ -16,6 +17,10 @@ use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
  * The picker keeps a single string state (`01/01/2026 - 31/12/2026`), but the widgets
  * read two separate filter keys. The hidden fields below mirror the picked range into
  * those keys so widgets keep working unchanged.
+ *
+ * In Persian the periods follow the Jalali calendar: «this month» is the current Jalali
+ * month, «this year» starts on 1 Farvardin. The state itself stays Gregorian, so queries
+ * and the widgets read it as before.
  */
 class DashboardDateRange
 {
@@ -29,13 +34,8 @@ class DashboardDateRange
         string $name = 'date_range',
     ): array {
         return [
-            DateRangePicker::make($name)
+            static::picker($name, 'year')
                 ->label($label)
-                ->suffixIcon('heroicon-o-calendar')
-                ->defaultThisYear()
-                ->ranges(static::ranges())
-                ->alwaysShowCalendar()
-                ->live()
                 ->afterStateHydrated(function ($state, Get $get, Set $set) use ($name, $startKey, $endKey) {
                     if (filled($state)) {
                         return;
@@ -58,30 +58,118 @@ class DashboardDateRange
                 }),
 
             Hidden::make($startKey)
-                ->default(now()->startOfYear()->toDateString()),
+                ->default(fn (): string => static::period('year')[0]->toDateString()),
 
             Hidden::make($endKey)
-                ->default(now()->endOfYear()->toDateString()),
+                ->default(fn (): string => static::period('year')[1]->toDateString()),
         ];
     }
 
     /**
-     * Selectable presets, matching the ones already used on the General Ledger report.
+     * A range picker with the presets of {@see ranges()}, opened on the current month or
+     * year of the calendar the user reads. A picked preset shows its name in the field, and
+     * in Persian the picked range is written out in Jalali dates under it, because the
+     * picker's own calendar is Gregorian.
      *
-     * @return array<string, array<int, Carbon>>
+     * @param  'month'|'quarter'|'year'  $defaultPeriod
+     */
+    public static function picker(string $name = 'date_range', string $defaultPeriod = 'year'): DateRangePicker
+    {
+        return DateRangePicker::make($name)
+            ->suffixIcon('heroicon-o-calendar')
+            ->startDate(fn (): Carbon => static::period($defaultPeriod)[0])
+            ->endDate(fn (): Carbon => static::period($defaultPeriod)[1])
+            ->ranges(fn (): array => static::ranges())
+            ->useRangeLabels()
+            ->alwaysShowCalendar()
+            ->helperText(fn (mixed $state): ?string => static::jalaliSummary($state))
+            ->live();
+    }
+
+    /**
+     * Selectable presets, matching the ones already used on the General Ledger report. The
+     * names come from the translations of the picker and of Filament's query builder.
+     *
+     * @return array<string, array{0: Carbon, 1: Carbon}>
      */
     public static function ranges(): array
     {
+        $yesterday = now()->subDay();
+
         return [
-            'Today'        => [now()->startOfDay(), now()->endOfDay()],
-            'Yesterday'    => [now()->subDay()->startOfDay(), now()->subDay()->endOfDay()],
-            'This Month'   => [now()->startOfMonth(), now()->endOfMonth()],
-            'Last Month'   => [now()->subMonth()->startOfMonth(), now()->subMonth()->endOfMonth()],
-            'This Quarter' => [now()->startOfQuarter(), now()->endOfQuarter()],
-            'Last Quarter' => [now()->subQuarter()->startOfQuarter(), now()->subQuarter()->endOfQuarter()],
-            'This Year'    => [now()->startOfYear(), now()->endOfYear()],
-            'Last Year'    => [now()->subYear()->startOfYear(), now()->subYear()->endOfYear()],
+            __('filament-daterangepicker-filter::message.today')                            => [now()->startOfDay(), now()->endOfDay()],
+            __('filament-daterangepicker-filter::message.yesterday')                        => [$yesterday->copy()->startOfDay(), $yesterday->copy()->endOfDay()],
+            __('filament-daterangepicker-filter::message.this_month')                       => static::period('month'),
+            __('filament-daterangepicker-filter::message.last_month')                       => static::period('month', -1),
+            __('filament-query-builder::query-builder.operators.date.presets.this_quarter') => static::period('quarter'),
+            __('filament-query-builder::query-builder.operators.date.presets.past_quarter') => static::period('quarter', -1),
+            __('filament-daterangepicker-filter::message.this_year')                        => static::period('year'),
+            __('filament-daterangepicker-filter::message.last_year')                        => static::period('year', -1),
         ];
+    }
+
+    /**
+     * The first and last moment of the current month, quarter or year, or of an earlier one
+     * for a negative offset. In Persian these are Jalali months, seasons and years; in every
+     * other locale Gregorian ones.
+     *
+     * @param  'month'|'quarter'|'year'  $unit
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    public static function period(string $unit, int $offset = 0): array
+    {
+        $length = match ($unit) {
+            'month'   => 1,
+            'quarter' => 3,
+            default   => 12,
+        };
+
+        if (! JalaliDate::isActive()) {
+            $start = match ($unit) {
+                'month'   => now()->startOfMonth(),
+                'quarter' => now()->startOfQuarter(),
+                default   => now()->startOfYear(),
+            };
+
+            $start->addMonthsNoOverflow($offset * $length);
+
+            return [$start, $start->copy()->addMonthsNoOverflow($length)->subDay()->endOfDay()];
+        }
+
+        $today = now();
+
+        [$year, $month] = JalaliDate::fromGregorian($today->year, $today->month, $today->day);
+
+        $firstMonth = match ($unit) {
+            'month'   => $month,
+            'quarter' => (intdiv($month - 1, 3) * 3) + 1,
+            default   => 1,
+        };
+
+        $monthIndex = ($year * 12) + ($firstMonth - 1) + ($offset * $length);
+
+        return [
+            static::jalaliMonthStart($monthIndex),
+            static::jalaliMonthStart($monthIndex + $length)->subDay()->endOfDay(),
+        ];
+    }
+
+    /**
+     * The picked range in Jalali dates («1 آذر 1405 – 30 آذر 1405»), or null outside Persian.
+     */
+    public static function jalaliSummary(mixed $state): ?string
+    {
+        if (! JalaliDate::isActive()) {
+            return null;
+        }
+
+        [$start, $end] = static::split($state);
+
+        if (blank($start) || blank($end)) {
+            return null;
+        }
+
+        return JalaliDate::format(Carbon::parse($start), 'j F Y').' – '.JalaliDate::format(Carbon::parse($end), 'j F Y');
     }
 
     /**
@@ -108,6 +196,16 @@ class DashboardDateRange
         }
 
         return [null, null];
+    }
+
+    /**
+     * The first day of a Jalali month, counted as months since the start of year 0.
+     */
+    protected static function jalaliMonthStart(int $monthIndex): Carbon
+    {
+        [$year, $month, $day] = JalaliDate::toGregorian(intdiv($monthIndex, 12), ($monthIndex % 12) + 1, 1);
+
+        return now()->setDate($year, $month, $day)->startOfDay();
     }
 
     /**

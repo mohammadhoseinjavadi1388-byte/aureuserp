@@ -19,6 +19,7 @@ use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Models\Journal;
 use Webkul\Account\Models\MoveLine;
 use Webkul\Accounting\Filament\Clusters\Reporting;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NamesExportFiles;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\ShowsCurrencyNotice;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Exports\AgedReceivableExport;
 use Webkul\Accounting\Support\CompanyRateMap;
@@ -27,7 +28,7 @@ use Webkul\Partner\Models\Partner;
 class AgedReceivable extends Page implements HasForms
 {
     use HasPageShield, InteractsWithForms;
-    use ShowsCurrencyNotice;
+    use NamesExportFiles, ShowsCurrencyNotice;
 
     protected string $view = 'accounting::filament.clusters.reporting.pages.aged-receivable';
 
@@ -80,7 +81,7 @@ class AgedReceivable extends Page implements HasForms
             Action::make('excel')
                 ->label(__('accounting::filament/clusters/reporting.pages.aged-receivable.actions.export-excel'))
                 ->icon('heroicon-o-arrow-down-tray')
-                ->color('success')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->agedReceivableData;
                     $partners = $data['partners'];
@@ -97,14 +98,14 @@ class AgedReceivable extends Page implements HasForms
 
                     return Excel::download(
                         new AgedReceivableExport($partners, $asOfDate, $period, $basis, $this->expandedPartners),
-                        'aged-receivable-'.$asOfDate.'.xlsx'
+                        'aged-receivable-'.$this->exportFileDate($data['as_of_date']).'.xlsx'
                     );
                 }),
 
             Action::make('pdf')
                 ->label(__('accounting::filament/clusters/reporting.pages.aged-receivable.actions.export-pdf'))
                 ->icon('heroicon-o-arrow-down-tray')
-                ->color('danger')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->agedReceivableData;
                     $partners = $data['partners'];
@@ -125,11 +126,12 @@ class AgedReceivable extends Page implements HasForms
                         'period'           => $period,
                         'expandedPartners' => $this->expandedPartners,
                         'partnerLines'     => $partnerLines,
+                        'currency'         => $this->reportCurrencyCode(),
                     ])->setPaper('a4', 'landscape');
 
                     return response()->streamDownload(function () use ($pdf) {
                         echo $pdf->output();
-                    }, 'aged-receivable-'.$asOfDate.'.pdf');
+                    }, 'aged-receivable-'.$this->exportFileDate($data['as_of_date']).'.pdf');
                 }),
         ];
     }
@@ -296,7 +298,7 @@ class AgedReceivable extends Page implements HasForms
                 ? Carbon::parse($line->invoice_date_due)
                 : Carbon::parse($line->invoice_date);
 
-            $daysOverdue = $referenceDate->diffInDays($asOfDate, false);
+            $daysOverdue = (int) $referenceDate->startOfDay()->diffInDays($asOfDate->copy()->startOfDay(), false);
             $amount = (float) $line->amount_residual * $rateMap->rateFor((int) $line->move_company_id);
 
             $lineData = [
@@ -314,7 +316,7 @@ class AgedReceivable extends Page implements HasForms
                 'older'            => 0,
             ];
 
-            if ($daysOverdue < 0) {
+            if ($daysOverdue <= 0) {
                 $lineData['at_date'] = $amount;
             } elseif ($daysOverdue <= $period) {
                 $lineData['period_1'] = $amount;
@@ -406,10 +408,10 @@ class AgedReceivable extends Page implements HasForms
                 ? Carbon::parse($line->invoice_date_due)
                 : Carbon::parse($line->invoice_date);
 
-            $daysOverdue = $referenceDate->diffInDays($asOfDate, false);
+            $daysOverdue = (int) $referenceDate->startOfDay()->diffInDays($asOfDate->copy()->startOfDay(), false);
             $amount = (float) $line->amount_residual * $rateMap->rateFor((int) $line->move_company_id);
 
-            if ($daysOverdue < 0) {
+            if ($daysOverdue <= 0) {
                 $partnerData[$partnerId]['at_date'] += $amount;
             } elseif ($daysOverdue <= $period) {
                 $partnerData[$partnerId]['period_1'] += $amount;

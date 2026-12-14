@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'پرداخت‌ها',
+    'title' => 'پرداخت',
 
     'navigation' => [
         'title' => 'پرداخت‌ها',

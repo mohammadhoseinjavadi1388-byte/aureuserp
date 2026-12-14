@@ -2,6 +2,7 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     @php
+        $currency ??= null;
         $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
             ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
             : \Carbon\Carbon::parse($date)->format($format);
@@ -184,14 +185,14 @@
                                     <td class="account-row">
                                         {{ $account['code'] ? $account['code'] . ' - ' : '' }}{{ $account['name'] }}
                                     </td>
-                                    <td class="text-right">{{ number_format($account['balance'], 2) }}</td>
+                                    <td class="text-right">{{ money((float) $account['balance'], $currency) }}</td>
                                 </tr>
                             @endforeach
 
                             {{-- Subsection Total --}}
                             <tr class="subsection-total">
                                 <td>{{ $subsection['total_label'] }}</td>
-                                <td class="text-right">{{ number_format($subsection['total'], 2) }}</td>
+                                <td class="text-right">{{ money((float) $subsection['total'], $currency) }}</td>
                             </tr>
                         @endif
                     @endif
@@ -200,14 +201,14 @@
                 {{-- Section Total --}}
                 <tr class="section-total">
                     <td>{{ $section['total_label'] }}</td>
-                    <td class="text-right">{{ number_format($section['total'], 2) }}</td>
+                    <td class="text-right">{{ money((float) $section['total'], $currency) }}</td>
                 </tr>
             @endforeach
 
             {{-- Grand Total --}}
             <tr class="grand-total">
                 <td>{{ $data['grand_total_label'] }}</td>
-                <td class="text-right">{{ number_format($data['grand_total'], 2) }}</td>
+                <td class="text-right">{{ money((float) $data['grand_total'], $currency) }}</td>
             </tr>
         </tbody>
     </table>

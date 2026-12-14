@@ -6,6 +6,7 @@ use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\Toggle;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Schema;
+use Webkul\PluginManager\Package;
 use Webkul\Product\Settings\ProductSettings;
 use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
@@ -45,6 +46,18 @@ class Products extends SettingsPage
     public static function getNavigationLabel(): string
     {
         return __('Manage Products');
+    }
+
+    /**
+     * Accounting has its own product settings page that edits the same settings, so with
+     * Accounting installed this page leaves the navigation to it and the setting is listed
+     * once.
+     */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return ! Package::isPluginInstalled('accounting')
+            && static::canAccess()
+            && parent::shouldRegisterNavigation();
     }
 
     public function form(Schema $schema): Schema

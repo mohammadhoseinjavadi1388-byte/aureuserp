@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'القيود اليومية',
+    'title' => 'قيد يومية',
 
     'navigation' => [
         'title' => 'القيود اليومية',

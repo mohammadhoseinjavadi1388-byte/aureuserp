@@ -2,6 +2,7 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     @php
+        $currency ??= null;
         $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
             ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
             : \Carbon\Carbon::parse($date)->format($format);
@@ -165,9 +166,9 @@
                     <td></td>
                     <td></td>
                     <td></td>
-                    <td class="text-right">{{ number_format($partner->period_debit, 2) }}</td>
-                    <td class="text-right">{{ number_format($partner->period_credit, 2) }}</td>
-                    <td class="text-right">{{ number_format($partner->ending_balance, 2) }}</td>
+                    <td class="text-right">{{ money((float) $partner->period_debit, $currency) }}</td>
+                    <td class="text-right">{{ money((float) $partner->period_credit, $currency) }}</td>
+                    <td class="text-right">{{ money((float) $partner->ending_balance, $currency) }}</td>
                 </tr>
 
                 {{-- Opening Balance --}}
@@ -180,7 +181,7 @@
                         <td></td>
                         <td></td>
                         <td></td>
-                        <td class="text-right">{{ number_format($partner->opening_balance, 2) }}</td>
+                        <td class="text-right">{{ money((float) $partner->opening_balance, $currency) }}</td>
                     </tr>
                 @endif
 
@@ -196,9 +197,9 @@
                             <td>@if($move['account_code']){{ $move['account_code'] }} @endif{{ $move['account_name'] ?? '' }}</td>
                             <td>{{ $reportDate($move['invoice_date'], 'm/d/Y') }}</td>
                             <td>{{ $reportDate($move['invoice_date_due'], 'm/d/Y') }}</td>
-                            <td class="text-right">{{ $move['debit'] > 0 ? number_format($move['debit'], 2) : '' }}</td>
-                            <td class="text-right">{{ $move['credit'] > 0 ? number_format($move['credit'], 2) : '' }}</td>
-                            <td class="text-right">{{ number_format($runningBalance, 2) }}</td>
+                            <td class="text-right">{{ $move['debit'] > 0 ? money((float) $move['debit'], $currency) : '' }}</td>
+                            <td class="text-right">{{ $move['credit'] > 0 ? money((float) $move['credit'], $currency) : '' }}</td>
+                            <td class="text-right">{{ money((float) $runningBalance, $currency) }}</td>
                         </tr>
                     @endforeach
                 @endif
@@ -211,8 +212,8 @@
                 <td></td>
                 <td></td>
                 <td></td>
-                <td class="text-right">{{ number_format($totalDebit, 2) }}</td>
-                <td class="text-right">{{ number_format($totalCredit, 2) }}</td>
+                <td class="text-right">{{ money((float) $totalDebit, $currency) }}</td>
+                <td class="text-right">{{ money((float) $totalCredit, $currency) }}</td>
                 <td></td>
             </tr>
         </tbody>

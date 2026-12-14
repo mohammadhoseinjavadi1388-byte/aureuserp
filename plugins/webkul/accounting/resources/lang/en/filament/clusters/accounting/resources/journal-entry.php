@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'Journal Entries',
+    'title' => 'Journal Entry',
 
     'navigation' => [
         'title' => 'Journal Entries',

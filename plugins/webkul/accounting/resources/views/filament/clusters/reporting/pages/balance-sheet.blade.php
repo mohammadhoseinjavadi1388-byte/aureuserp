@@ -9,6 +9,7 @@
         <x-filament::section>
             @php
                 $data = $this->balanceSheetData;
+                $currency = $this->reportCurrencyCode();
                 $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
                     ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
                     : \Carbon\Carbon::parse($date)->format($format);
@@ -65,7 +66,7 @@
                                                     {{ $account['code'] ? $account['code'] . ' - ' : '' }}{{ $account['name'] }}
                                                 </td>
                                                 <td class="px-3 py-1.5 text-right text-sm text-gray-900 dark:text-gray-100!">
-                                                    {{ number_format($account['balance'], 2) }}
+                                                    {{ money((float) $account['balance'], $currency) }}
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -76,7 +77,7 @@
                                                 {{ $subsection['total_label'] }}
                                             </td>
                                             <td class="px-3 py-1.5 text-right text-gray-900 dark:text-white">
-                                                {{ number_format($subsection['total'], 2) }}
+                                                {{ money((float) $subsection['total'], $currency) }}
                                             </td>
                                         </tr>
                                     @endif
@@ -89,7 +90,7 @@
                                     {{ $section['total_label'] }}
                                 </td>
                                 <td class="px-3 py-2 text-right text-gray-900 dark:text-white">
-                                    {{ number_format($section['total'], 2) }}
+                                    {{ money((float) $section['total'], $currency) }}
                                 </td>
                             </tr>
                         @endforeach
@@ -100,7 +101,7 @@
                                 {{ $data['grand_total_label'] }}
                             </td>
                             <td class="px-3 py-2 text-right text-gray-900 dark:text-white">
-                                {{ number_format($data['grand_total'], 2) }}
+                                {{ money((float) $data['grand_total'], $currency) }}
                             </td>
                         </tr>
                     </tbody>

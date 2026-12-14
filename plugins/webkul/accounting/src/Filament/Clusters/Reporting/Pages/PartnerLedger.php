@@ -14,12 +14,12 @@ use Filament\Schemas\Components\Section;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Maatwebsite\Excel\Facades\Excel;
-use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Models\Journal;
 use Webkul\Account\Models\MoveLine;
 use Webkul\Accounting\Filament\Clusters\Reporting;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NamesExportFiles;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NormalizeDateFilter;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\ShowsCurrencyNotice;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Exports\PartnerLedgerExport;
@@ -29,7 +29,7 @@ use Webkul\Partner\Models\Partner;
 class PartnerLedger extends Page implements HasForms
 {
     use HasPageShield, InteractsWithForms, NormalizeDateFilter;
-    use ShowsCurrencyNotice;
+    use NamesExportFiles, ShowsCurrencyNotice;
 
     protected string $view = 'accounting::filament.clusters.reporting.pages.partner-ledger';
 
@@ -78,7 +78,7 @@ class PartnerLedger extends Page implements HasForms
             Action::make('excel')
                 ->label(__('accounting::filament/clusters/reporting.pages.partner-ledger.actions.export-excel'))
                 ->icon('heroicon-o-arrow-down-tray')
-                ->color('success')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->partnerLedgerData;
                     $partners = $data['partners'];
@@ -91,14 +91,14 @@ class PartnerLedger extends Page implements HasForms
 
                     return Excel::download(
                         new PartnerLedgerExport($partners, $dateFrom, $dateTo, fn ($id) => $this->getPartnerMoves($id), $this->expandedPartners),
-                        'partner-ledger-'.$dateFrom.'-to-'.$dateTo.'.xlsx'
+                        'partner-ledger-'.$this->exportFileDate($dateFrom).'-to-'.$this->exportFileDate($dateTo).'.xlsx'
                     );
                 }),
 
             Action::make('pdf')
                 ->label(__('accounting::filament/clusters/reporting.pages.partner-ledger.actions.export-pdf'))
                 ->icon('heroicon-o-arrow-down-tray')
-                ->color('danger')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->partnerLedgerData;
                     $getPartnerMoves = fn ($partnerId) => $this->getPartnerMoves($partnerId);
@@ -107,11 +107,12 @@ class PartnerLedger extends Page implements HasForms
                         'data'             => $data,
                         'getPartnerMoves'  => $getPartnerMoves,
                         'expandedPartners' => $this->expandedPartners,
+                        'currency'         => $this->reportCurrencyCode(),
                     ])->setPaper('a4', 'landscape');
 
                     return response()->streamDownload(function () use ($pdf) {
                         echo $pdf->output();
-                    }, 'partner-ledger-'.$data['date_from'].'-to-'.$data['date_to'].'.pdf');
+                    }, 'partner-ledger-'.$this->exportFileDate($data['date_from']).'-to-'.$this->exportFileDate($data['date_to']).'.pdf');
                 }),
         ];
     }
@@ -125,22 +126,7 @@ class PartnerLedger extends Page implements HasForms
                     'sm'      => 3,
                 ])
                 ->schema([
-                    DateRangePicker::make('date_range')
-                        ->label(__('accounting::filament/clusters/reporting.pages.partner-ledger.filters.date-range'))
-                        ->suffixIcon('heroicon-o-calendar')
-                        ->defaultThisMonth()
-                        ->ranges([
-                            'Today'        => [now()->startOfDay(), now()->endOfDay()],
-                            'Yesterday'    => [now()->subDay()->startOfDay(), now()->subDay()->endOfDay()],
-                            'This Month'   => [now()->startOfMonth(), now()->endOfMonth()],
-                            'Last Month'   => [now()->subMonth()->startOfMonth(), now()->subMonth()->endOfMonth()],
-                            'This Quarter' => [now()->startOfQuarter(), now()->endOfQuarter()],
-                            'Last Quarter' => [now()->subQuarter()->startOfQuarter(), now()->subQuarter()->endOfQuarter()],
-                            'This Year'    => [now()->startOfYear(), now()->endOfYear()],
-                            'Last Year'    => [now()->subYear()->startOfYear(), now()->subYear()->endOfYear()],
-                        ])
-                        ->alwaysShowCalendar()
-                        ->live()
+                    $this->reportDateRangePicker(__('accounting::filament/clusters/reporting.pages.partner-ledger.filters.date-range'))
                         ->afterStateUpdated(fn () => $this->resetExpandedState()),
 
                     Select::make('partners')
@@ -172,7 +158,7 @@ class PartnerLedger extends Page implements HasForms
     public function partnerLedgerData(): array
     {
         $dateRange = $this->parseDateRange();
-        $dateFrom = $dateRange ? Carbon::parse($dateRange[0]) : now()->startOfYear();
+        $dateFrom = $dateRange ? Carbon::parse($dateRange[0]) : $this->defaultReportPeriod('year')[0];
         $dateTo = $dateRange ? Carbon::parse($dateRange[1]) : now();
 
         $partnerIds = $this->form->getState()['partners'] ?? [];
@@ -276,7 +262,7 @@ class PartnerLedger extends Page implements HasForms
     protected function fetchPartnerMoves($partnerId): array
     {
         $dateRange = $this->parseDateRange();
-        $dateFrom = $dateRange ? Carbon::parse($dateRange[0]) : now()->startOfYear();
+        $dateFrom = $dateRange ? Carbon::parse($dateRange[0]) : $this->defaultReportPeriod('year')[0];
         $dateTo = $dateRange ? Carbon::parse($dateRange[1]) : now();
         $journalIds = $this->form->getState()['journals'] ?? [];
         $rateMap = CompanyRateMap::make(date: $dateTo->toDateString());
