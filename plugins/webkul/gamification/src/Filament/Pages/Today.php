@@ -9,10 +9,14 @@ use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Support\Enums\Width;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Throwable;
+use Webkul\Chatter\Models\Message;
 use Webkul\Gamification\Enums\CommitmentStatus;
 use Webkul\Gamification\Enums\PointRule;
 use Webkul\Gamification\Models\Commitment;
@@ -24,6 +28,9 @@ use Webkul\Gamification\Services\Ledger;
 use Webkul\Gamification\Services\Progress;
 use Webkul\Gamification\Services\Suggestions;
 use Webkul\Gamification\Settings\GamificationSettings;
+use Webkul\PluginManager\Package;
+use Webkul\Project\Filament\Resources\TaskResource;
+use Webkul\Project\Models\Task;
 use Webkul\Support\Enums\NavigationGroup;
 
 /**
@@ -39,6 +46,11 @@ class Today extends Page
     protected string $view = 'gamification::filament.pages.today';
 
     protected static ?int $navigationSort = -100;
+
+    /**
+     * One calm column of about 42rem, centred, so the greeting and the card line up.
+     */
+    protected Width|string|null $maxContentWidth = Width::TwoExtraLarge;
 
     public string $newTitle = '';
 
@@ -236,6 +248,9 @@ class Today extends Page
         $suggestions = app(Suggestions::class);
 
         $commitments = app(Commitments::class)->forDay($userId);
+        $links = $this->linksFor($commitments);
+        $doneCount = $commitments->filter->isDone()->count();
+        $streak = $progress->streak($userId);
         $today = $clock->today();
         $total = $progress->totalPoints($userId);
         $pointsToday = $progress->pointsBetween($userId, $today, $today);
@@ -248,22 +263,152 @@ class Today extends Page
                 'is_done'     => $commitment->isDone(),
                 'is_verified' => $commitment->is_verified,
                 'is_linked'   => $commitment->source_table !== null,
-                'url'         => $suggestions->urlFor($commitment->source_table, $commitment->source_id),
+                'url'         => $links[$commitment->getKey()] ?? null,
             ]),
-            'doneCount'    => $commitments->filter->isDone()->count(),
+            'doneCount'    => $doneCount,
+            'dayState'     => $this->dayState($commitments->count(), $doneCount, $streak['is_kept_today']),
             'capacity'     => Commitments::MAX_PER_DAY,
             'isFull'       => $commitments->count() >= Commitments::MAX_PER_DAY,
             'suggestions'  => $suggestions->for($userId, $commitments)->map(fn (array $suggestion): array => $suggestion + [
                 'due_label' => $this->dueLabel($suggestion, $today),
             ]),
-            'streak'       => $this->streakForView($progress->streak($userId)),
+            'streak'       => $this->streakForView($streak),
             'level'        => $progress->level($total),
             'pointsToday'  => $pointsToday === 0 ? null : $this->isolated(sprintf('%+d', $pointsToday)),
             'goal'         => $this->goalForView($userId),
             'entries'      => $this->recentEntries($userId),
             'rules'        => $rules,
             'waitMinutes'  => $this->waitMinutesForView($rules),
+            'checkedRule'  => settings(GamificationSettings::class)->two_person_rule ? 'checked' : 'checked-self',
         ];
+    }
+
+    /**
+     * Where each linked thing's ERP record can be opened, resolved for the whole list at once:
+     * one query for the activities, one for each kind of record they hang on, and one for the
+     * tasks, instead of two queries per thing. The rules are those of Suggestions::urlFor():
+     * a record that still exists, has a page and that the ERP itself would show to the person
+     * signed in (it is read through its own model's scopes). Otherwise there is no link.
+     *
+     * @param  Collection<int, Commitment>  $commitments
+     * @return array<int, string> link by commitment id; a thing without a link is left out
+     */
+    protected function linksFor(Collection $commitments): array
+    {
+        $activityTable = (new Message)->getTable();
+        $taskTable = Package::isPluginInstalled('projects') ? (new Task)->getTable() : null;
+
+        $idsOf = fn (?string $table): array => $table === null ? [] : $commitments
+            ->filter(fn (Commitment $commitment): bool => $commitment->source_table === $table && $commitment->source_id !== null)
+            ->pluck('source_id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        $urls = [
+            $activityTable => $this->activityLinks($idsOf($activityTable)),
+        ];
+
+        if ($taskTable !== null) {
+            $urls[$taskTable] = $this->taskLinks($idsOf($taskTable));
+        }
+
+        $links = [];
+
+        foreach ($commitments as $commitment) {
+            $url = $urls[$commitment->source_table][(int) $commitment->source_id] ?? null;
+
+            if ($url !== null) {
+                $links[(int) $commitment->getKey()] = $url;
+            }
+        }
+
+        return $links;
+    }
+
+    /**
+     * @param  array<int, int>  $activityIds
+     * @return array<int, string> link by activity id
+     */
+    protected function activityLinks(array $activityIds): array
+    {
+        if ($activityIds === []) {
+            return [];
+        }
+
+        $activities = Message::query()
+            ->withoutGlobalScopes()
+            ->whereKey($activityIds)
+            ->get(['id', 'messageable_type', 'messageable_id']);
+
+        $links = [];
+
+        foreach ($activities->groupBy('messageable_type') as $type => $group) {
+            $class = Relation::getMorphedModel($type) ?? $type;
+
+            if (! $class || ! class_exists($class)) {
+                continue;
+            }
+
+            $records = $this->safely(fn () => $class::query()->whereKey($group->pluck('messageable_id')->all())->get()->keyBy(fn ($record): string => (string) $record->getKey()));
+
+            foreach ($group as $activity) {
+                $record = $records?->get((string) $activity->messageable_id);
+
+                if (! $record || ! method_exists($record, 'getChatterResourceUrl')) {
+                    continue;
+                }
+
+                $url = $this->safely(fn (): string => (string) $record->getChatterResourceUrl());
+
+                if (filled($url)) {
+                    $links[(int) $activity->getKey()] = $url;
+                }
+            }
+        }
+
+        return $links;
+    }
+
+    /**
+     * @param  array<int, int>  $taskIds
+     * @return array<int, string> link by task id
+     */
+    protected function taskLinks(array $taskIds): array
+    {
+        if ($taskIds === []) {
+            return [];
+        }
+
+        $links = [];
+
+        foreach (Task::query()->whereKey($taskIds)->get() as $task) {
+            $url = $this->safely(fn (): string => TaskResource::getUrl('view', ['record' => $task]));
+
+            if (filled($url)) {
+                $links[(int) $task->getKey()] = $url;
+            }
+        }
+
+        return $links;
+    }
+
+    /**
+     * A missing page or a deleted record must not break the Today page: the link is simply left out.
+     *
+     * @template TValue
+     *
+     * @param  callable(): TValue  $callback
+     * @return TValue|null
+     */
+    protected function safely(callable $callback): mixed
+    {
+        try {
+            return $callback();
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     protected function findOwn(int $id): ?Commitment
@@ -318,6 +463,24 @@ class Today extends Page
             $due->equalTo($today)     => __('gamification::filament/pages/today.suggestions.due.today'),
             $due->greaterThan($today) => __('gamification::filament/pages/today.suggestions.due.tomorrow'),
             default                   => trans_choice('gamification::filament/pages/today.suggestions.due.late', $days, ['count' => $days]),
+        };
+    }
+
+    /**
+     * Which sentence the header shows: nothing picked yet (an invitation), picked but nothing
+     * finished (the first finished thing adds today to the chain), today already in the chain,
+     * or all three finished (enough for today). A day kept by points from the ERP is in the
+     * chain even before a thing on the list is ticked.
+     *
+     * @return 'empty'|'open'|'kept'|'done'
+     */
+    protected function dayState(int $picked, int $done, bool $isKeptToday): string
+    {
+        return match (true) {
+            $done >= Commitments::MAX_PER_DAY => 'done',
+            $picked === 0                     => 'empty',
+            $done > 0 || $isKeptToday         => 'kept',
+            default                           => 'open',
         };
     }
 

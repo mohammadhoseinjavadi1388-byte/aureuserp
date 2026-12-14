@@ -27,14 +27,26 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
+     *
+     * Once the unique key on reverses_id exists, the database lets the foreign key on that
+     * column use it and drops the plain index it had. So the foreign key goes first, then the
+     * unique keys and the cycle column, and then the foreign key comes back as it was created.
      */
     public function down(): void
     {
+        Schema::table('gamification_point_entries', function (Blueprint $table) {
+            $table->dropForeign(['reverses_id']);
+        });
+
         Schema::table('gamification_point_entries', function (Blueprint $table) {
             $table->dropUnique('gamification_point_entries_award_unique');
             $table->dropUnique('gamification_point_entries_reverses_unique');
 
             $table->dropColumn('cycle');
+        });
+
+        Schema::table('gamification_point_entries', function (Blueprint $table) {
+            $table->foreign('reverses_id')->references('id')->on('gamification_point_entries')->cascadeOnDelete();
         });
     }
 };

@@ -95,7 +95,7 @@ class EventRegistrar
             $deadlineDay = $this->dayOf($model->deadline);
             $madeById = $model->creator_id ? (int) $model->creator_id : null;
 
-            $this->afterCommit(fn () => app(RecordMemory::class)->remember($model, [$deadlineDay], $madeById));
+            $this->afterCommit(fn () => app(RecordMemory::class)->remember($model, $deadlineDay, madeById: $madeById));
 
             return;
         }
@@ -125,7 +125,7 @@ class EventRegistrar
             return;
         }
 
-        if ($this->has('crm') && $model instanceof Lead && $model->wasChanged('stage_id')) {
+        if ($this->has('crm') && $model instanceof Lead && $model->wasChanged(['stage_id', 'user_id'])) {
             $this->syncLead((int) $model->getKey());
 
             return;
@@ -138,12 +138,10 @@ class EventRegistrar
         }
 
         if ($model instanceof Message && $model->type === 'activity' && $model->wasChanged('date_deadline')) {
-            $days = [
-                $this->dayString($model->getOriginal('date_deadline')),
-                $this->dayString($model->date_deadline),
-            ];
+            $previousDay = $this->dayString($model->getOriginal('date_deadline'));
+            $currentDay = $this->dayString($model->date_deadline);
 
-            $this->afterCommit(fn () => app(RecordMemory::class)->remember($model, $days));
+            $this->afterCommit(fn () => app(RecordMemory::class)->remember($model, $currentDay, $previousDay));
         }
     }
 
@@ -190,11 +188,23 @@ class EventRegistrar
         $moveId = (int) $move->getKey();
 
         if ($move->move_type === MoveType::OUT_REFUND && $move->reversed_entry_id && $move->wasChanged('state')) {
-            $this->afterCommit(function () use ($moveId): void {
+            $invoiceId = (int) $move->reversed_entry_id;
+
+            $this->afterCommit(function () use ($moveId, $invoiceId): void {
                 $creditNote = $this->freshMove($moveId);
 
                 if ($creditNote !== null) {
                     app(InvoiceScorer::class)->creditNoteChanged($creditNote);
+                }
+
+                if (! $this->has('sales')) {
+                    return;
+                }
+
+                $invoice = $this->freshMove($invoiceId);
+
+                if ($invoice !== null) {
+                    app(SaleOrderScorer::class)->invoiceChanged($invoice, null);
                 }
             });
 
@@ -224,17 +234,16 @@ class EventRegistrar
 
     /**
      * A task moved in or out of "done", or its deadline moved. Every deadline the task ever
-     * had is noted before the task is judged, so moving it later just before closing changes nothing.
+     * had is noted before the task is judged, so moving it later just before closing changes
+     * nothing, and a deadline typed in just before closing is known to be one.
      */
     protected function taskSaved(Task $task): void
     {
         if ($task->wasChanged('deadline')) {
-            $days = [
-                $this->dayOf($task->getOriginal('deadline')),
-                $this->dayOf($task->deadline),
-            ];
+            $previousDay = $this->dayOf($task->getOriginal('deadline'));
+            $currentDay = $this->dayOf($task->deadline);
 
-            $this->afterCommit(fn () => app(RecordMemory::class)->remember($task, $days));
+            $this->afterCommit(fn () => app(RecordMemory::class)->remember($task, $currentDay, $previousDay));
         }
 
         if (! $task->wasChanged('state')) {
@@ -280,10 +289,10 @@ class EventRegistrar
             return;
         }
 
-        $days = [$this->dayString($message->date_deadline)];
+        $day = $this->dayString($message->date_deadline);
         $scheduledById = $message->causer_id ? (int) $message->causer_id : null;
 
-        $this->afterCommit(fn () => app(RecordMemory::class)->remember($message, $days, $scheduledById));
+        $this->afterCommit(fn () => app(RecordMemory::class)->remember($message, $day, madeById: $scheduledById));
     }
 
     /**
@@ -311,24 +320,29 @@ class EventRegistrar
 
     /**
      * A sales order was confirmed, set back to quotation, cancelled, deleted or restored.
-     * Its own award follows its invoices; an opportunity it is linked to may be won or lost by it.
+     * Its own award follows its invoices, and the opportunity it was made from follows that
+     * award. An order that is gone for good can only take its opportunity's award back.
      */
     protected function orderChanged(Order $order): void
     {
         $orderId = (int) $order->getKey();
         $leadId = $this->has('crm') ? (int) $order->getAttribute('opportunity_id') : 0;
 
-        $this->afterCommit(function () use ($orderId): void {
+        $this->afterCommit(function () use ($orderId, $leadId): void {
             $order = Order::query()->withoutGlobalScopes()->find($orderId);
 
             if ($order !== null) {
                 app(SaleOrderScorer::class)->sync($order);
+
+                return;
+            }
+
+            $lead = $leadId === 0 ? null : $this->freshLead($leadId);
+
+            if ($lead !== null) {
+                app(OpportunityScorer::class)->sync($lead);
             }
         });
-
-        if ($leadId !== 0) {
-            $this->syncLead($leadId);
-        }
     }
 
     protected function syncInvoice(int $moveId): void

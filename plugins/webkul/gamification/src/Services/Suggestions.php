@@ -82,7 +82,7 @@ class Suggestions
     {
         $today = $this->clock->today()->toDateString();
 
-        return Message::query()
+        $activities = Message::query()
             ->withoutGlobalScopes()
             ->with('activityType')
             ->where('type', 'activity')
@@ -91,9 +91,13 @@ class Suggestions
             ->orderByRaw('date_deadline is null')
             ->orderBy('date_deadline')
             ->limit(self::LIMIT)
-            ->get()
-            ->map(function (Message $activity) use ($today): array {
-                $record = $this->recordOf($activity);
+            ->get();
+
+        $records = $this->recordsOf($activities);
+
+        return $activities
+            ->map(function (Message $activity) use ($today, $records): array {
+                $record = $records[$this->recordKeyOf($activity)] ?? null;
 
                 return [
                     'key'             => $activity->getTable().':'.$activity->getKey(),
@@ -177,7 +181,7 @@ class Suggestions
 
         if ($sourceTable === (new Message)->getTable()) {
             $activity = Message::query()->withoutGlobalScopes()->find($sourceId);
-            $record = $activity ? $this->recordOf($activity) : null;
+            $record = $activity ? ($this->recordsOf(collect([$activity]))[$this->recordKeyOf($activity)] ?? null) : null;
 
             return $record ? $this->urlOf($record) : null;
         }
@@ -192,18 +196,38 @@ class Suggestions
     }
 
     /**
-     * The record an activity hangs on, read through that model's own scopes: null when the
-     * ERP would not show it to the person signed in.
+     * The records the activities hang on, one query per kind of record, each read through that
+     * model's own scopes: a record the ERP would not show to the person signed in is left out.
+     *
+     * @param  Collection<int, Message>  $activities
+     * @return array<string, object> keyed by recordKeyOf()
      */
-    protected function recordOf(Message $activity): ?object
+    protected function recordsOf(Collection $activities): array
     {
-        $class = Relation::getMorphedModel($activity->messageable_type) ?? $activity->messageable_type;
+        $records = [];
 
-        if (! $class || ! class_exists($class)) {
-            return null;
+        foreach ($activities->groupBy('messageable_type') as $type => $group) {
+            $class = Relation::getMorphedModel($type) ?? $type;
+
+            if (! $class || ! class_exists($class)) {
+                continue;
+            }
+
+            $found = $this->safely(fn () => $class::query()
+                ->whereKey($group->pluck('messageable_id')->unique()->values()->all())
+                ->get()) ?? collect();
+
+            foreach ($found as $record) {
+                $records[$type.'#'.$record->getKey()] = $record;
+            }
         }
 
-        return $this->safely(fn () => $class::query()->find($activity->messageable_id));
+        return $records;
+    }
+
+    protected function recordKeyOf(Message $activity): string
+    {
+        return $activity->messageable_type.'#'.$activity->messageable_id;
     }
 
     protected function urlOfTask(Task $task): ?string

@@ -9,7 +9,7 @@ return [
         ],
         'fair-play' => [
             'title'       => 'Fair-play',
-            'description' => 'Rien de ce qu\'une personne peut créer et terminer seule ne rapporte de points : chaque résultat demande un travail confié par quelqu\'un d\'autre, ou une preuve enregistrée par quelqu\'un d\'autre. Ces réglages ajustent ces contrôles.',
+            'description' => 'Chaque résultat demande quelqu\'un d\'autre que la personne qui marque : un travail confié par quelqu\'un d\'autre (tâches et activités), une première facture comptabilisée par quelqu\'un d\'autre (commandes client et, à travers elles, opportunités) ou de l\'argent enregistré par quelqu\'un d\'autre (factures payées, tant que l\'interrupteur ci-dessous est actif). Deux collègues qui travaillent ensemble peuvent encore se faire gagner des points, c\'est pourquoi chaque règle a aussi une limite quotidienne par personne. Ces réglages ajustent ces contrôles.',
         ],
         'chain'     => [
             'title'       => 'Chaîne de jours',
@@ -21,9 +21,9 @@ return [
     ],
     'form'     => [
         'two-person-rule'               => 'Les résultats financiers exigent une deuxième personne',
-        'two-person-rule-helper-text'   => 'Une facture payée ne compte que si le vendeur n\'a pas enregistré lui-même plus de la moitié de l\'argent payé dessus. L\'argent rapproché depuis un relevé bancaire compte comme enregistré par quelqu\'un d\'autre. Une commande client exige toujours que sa première facture soit comptabilisée par quelqu\'un d\'autre que son vendeur, quel que soit ce réglage.',
+        'two-person-rule-helper-text'   => 'Une facture payée ne compte que si le vendeur n\'a pas enregistré lui-même plus de la moitié de l\'argent payé dessus. L\'argent rapproché depuis un relevé bancaire compte comme enregistré par quelqu\'un d\'autre. Une commande client exige toujours que sa première facture soit comptabilisée par quelqu\'un d\'autre que son vendeur, quel que soit ce réglage, et une opportunité ne marque qu\'à travers une telle commande. Les limites quotidiennes s\'appliquent dans les deux cas.',
         'self-made-delay'               => 'Délai pour un travail confié par quelqu\'un d\'autre (minutes)',
-        'self-made-delay-helper-text'   => 'Une tâche ou activité ne compte que si quelqu\'un d\'autre l\'a créée pour la personne, et seulement une fois qu\'elle existe depuis ce délai ; sur une tâche, la personne doit aussi y être affectée depuis ce délai. Les tâches et activités que chacun crée pour soi ne rapportent jamais de points ; la cocher comme l\'une de ses trois choses du jour garde toutefois sa chaîne.',
+        'self-made-delay-helper-text'   => 'Une tâche ou activité ne compte que si quelqu\'un d\'autre l\'a créée pour la personne, et seulement une fois qu\'elle existe depuis ce délai ; sur une tâche, la personne doit aussi y être affectée depuis ce délai, et la tâche ne rapporte rien si sa première échéance a été fixée par la personne elle-même ou moins de ce délai avant sa fin. Les tâches et activités que chacun crée pour soi ne rapportent jamais de points ; la cocher comme l\'une de ses trois choses du jour garde toutefois sa chaîne.',
         'daily-cap'                     => 'Limite quotidienne : :rule',
         'work-days'                     => 'Jours ouvrés',
         'forgiveness'                   => 'Jours pardonnés par période de 30 jours',

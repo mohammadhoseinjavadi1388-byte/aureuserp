@@ -4,9 +4,11 @@ namespace Webkul\Gamification\Scoring;
 
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Models\Move;
+use Webkul\Crm\Models\Lead;
 use Webkul\Gamification\Enums\PointRule;
 use Webkul\Gamification\Models\PointEntry;
 use Webkul\Gamification\Services\Ledger;
+use Webkul\PluginManager\Package;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Models\Order;
 
@@ -20,6 +22,9 @@ use Webkul\Sale\Models\Order;
  *
  * When the salesperson posts that first invoice themselves the order is written down
  * with no points, and it stays that way until the invoice is taken back and posted again.
+ *
+ * An opportunity linked to the order scores only through this award, so the opportunity
+ * is looked at again every time the order is.
  */
 class SaleOrderScorer
 {
@@ -53,6 +58,16 @@ class SaleOrderScorer
      */
     public function sync(Order $order, ?int $postedById = null): void
     {
+        $this->syncAward($order, $postedById);
+
+        rescue(fn () => $this->syncOpportunity($order));
+    }
+
+    /**
+     * @param  int|null  $postedById  who posted an invoice of this order just now, if anyone
+     */
+    protected function syncAward(Order $order, ?int $postedById): void
+    {
         if (! $this->isInvoicedOrder($order)) {
             $this->ledger->reverse(PointRule::OrderConfirmed, $order);
 
@@ -75,6 +90,24 @@ class SaleOrderScorer
             'label'            => $order->name,
             'is_self_recorded' => $postedById === null ? null : $postedById === $userId,
         ]);
+    }
+
+    /**
+     * The opportunity this order was made from follows the order's award both ways.
+     */
+    protected function syncOpportunity(Order $order): void
+    {
+        $leadId = (int) $order->getAttribute('opportunity_id');
+
+        if ($leadId === 0 || ! Package::isPluginInstalled('crm')) {
+            return;
+        }
+
+        $lead = Lead::query()->withoutGlobalScopes()->find($leadId);
+
+        if ($lead !== null) {
+            app(OpportunityScorer::class)->sync($lead);
+        }
     }
 
     protected function isInvoicedOrder(Order $order): bool

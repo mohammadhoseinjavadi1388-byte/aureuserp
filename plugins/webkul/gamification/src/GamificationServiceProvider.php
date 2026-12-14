@@ -28,10 +28,12 @@ class GamificationServiceProvider extends PackageServiceProvider
                 '2026_12_13_100020_add_unique_keys_to_gamification_point_entries_table',
                 '2026_12_13_100021_create_gamification_first_seen_table',
                 '2026_12_13_100030_stamp_company_on_gamification_goals_table',
+                '2026_12_14_100040_add_deadline_stamp_to_gamification_first_seen_table',
             ])
             ->runsMigrations()
             ->hasSettings([
                 '2026_12_13_100010_create_gamification_settings',
+                '2026_12_14_100041_add_money_daily_caps_to_gamification_settings',
             ])
             ->runsSettings()
             ->hasInstallCommand(function (InstallCommand $command) {

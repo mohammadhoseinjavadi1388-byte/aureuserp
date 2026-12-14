@@ -8,8 +8,12 @@ return [
     'heading'       => 'Hola, :name',
     'three'         => [
         'title'       => 'Mis tres cosas de hoy',
-        'hint'        => 'Elige hasta tres. Terminar una mantiene tu cadena.',
-        'all-done'    => 'Las tres están hechas. Tu día está completo.',
+        'state'       => [
+            'empty' => 'Escribe o elige hasta tres cosas que terminarás hoy.',
+            'open'  => 'La primera cosa que termines suma hoy a tu cadena.',
+            'kept'  => 'Hoy ya está en tu cadena.',
+            'done'  => 'Las tres están hechas. Es suficiente por hoy.',
+        ],
         'progress'    => ':done de :total',
         'verified'    => 'Registrado en el sistema',
         'open'        => 'Abrir',
@@ -50,12 +54,14 @@ return [
         'empty'       => 'Ahora no hay ningún objetivo de equipo en curso. Un responsable puede fijar uno en Ajustes.',
         'small-group' => 'Las cifras se muestran cuando al menos tres personas tienen una parte en este objetivo, para que no se pueda deducir de ellas el resultado de nadie.',
     ],
-    'progress'      => [
-        'label' => 'Mi progreso',
+    'more'          => [
+        'title' => 'Cadena, nivel y puntos',
     ],
     'streak'        => [
         'title'       => 'Cadena',
         'days'        => '{0} :count días|{1} :count día|[2,*] :count días',
+        'line'        => 'Cadena de :chain · Nivel :level',
+        'week'        => 'Los últimos siete días',
         'kept-today'  => 'Hoy está cumplido.',
         'open-today'  => 'Hoy sigue abierto: termina una cosa para mantener la cadena.',
         'day-off'     => 'Hoy es día libre. No rompe la cadena.',
@@ -104,10 +110,15 @@ return [
         ],
     ],
     'rules'         => [
-        'title'     => 'Qué da puntos',
-        'note'      => 'Solo dan puntos los resultados que el sistema puede comprobar, y cada uno necesita trabajo que otra persona te asignó o una prueba que otra persona registró. Tus tres cosas de hoy mantienen tu cadena, pero marcarlas no da puntos. Los días libres, las ausencias aprobadas y los festivos nunca rompen la cadena. Si un resultado se deshace, sus puntos se retiran, pero un día cumplido sigue cumplido.',
-        'daily-cap' => 'Límite diario: :count.',
-        'waiting'   => 'Tiempo de espera (minutos): :minutes.',
+        'title'       => 'Qué da puntos',
+        'private'     => 'Los puntos son solo para ti y nunca afectan al sueldo ni a las primas.',
+        'checked'     => 'Solo dan puntos los resultados que el sistema puede comprobar, y cada uno necesita trabajo que otra persona te asignó o una prueba que otra persona registró.',
+        'checked-self' => 'Solo dan puntos los resultados que el sistema puede comprobar. Las tareas, actividades y oportunidades necesitan trabajo o una prueba de otra persona; una factura pagada también puntúa cuando registraste tú mismo su pago.',
+        'commitments' => 'Tus tres cosas de hoy mantienen tu cadena, pero marcarlas no da puntos.',
+        'days-off'    => 'Los días libres semanales, las ausencias aprobadas o que no necesitan aprobación y los festivos nunca rompen la cadena.',
+        'kept'        => 'Si un resultado se deshace, sus puntos se retiran, pero un día cumplido sigue cumplido.',
+        'daily-cap'   => 'Límite diario: :count.',
+        'waiting'     => 'Tiempo de espera (minutos): :minutes.',
     ],
     'notifications' => [
         'full'     => [

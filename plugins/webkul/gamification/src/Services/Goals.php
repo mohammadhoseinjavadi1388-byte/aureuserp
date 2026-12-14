@@ -93,12 +93,29 @@ class Goals
     }
 
     /**
+     * The goal's number so far against its target, without the share and group details:
+     * one ledger query, for lists that show many goals at once.
+     *
+     * @return array{value: float, target: float, percent: int}
+     */
+    public function summary(Goal $goal): array
+    {
+        $value = $this->measure($goal);
+        $target = (float) $goal->target;
+
+        return [
+            'value'   => $value,
+            'target'  => $target,
+            'percent' => $target > 0 ? (int) min(100, floor($value * 100 / $target)) : 0,
+        ];
+    }
+
+    /**
      * @return array{value: float, target: float, percent: int, expected_percent: int, days_left: int, is_reached: bool, my_share: float, population: int, is_small_group: bool}
      */
     public function progress(Goal $goal, ?int $userId = null): array
     {
-        $value = $this->measure($goal);
-        $target = (float) $goal->target;
+        ['value' => $value, 'target' => $target, 'percent' => $percent] = $this->summary($goal);
         $population = $this->population($goal);
 
         $today = $this->clock->today();
@@ -111,7 +128,7 @@ class Goals
         return [
             'value'            => $value,
             'target'           => $target,
-            'percent'          => $target > 0 ? (int) min(100, floor($value * 100 / $target)) : 0,
+            'percent'          => $percent,
             'expected_percent' => (int) floor($elapsed * 100 / $length),
             'days_left'        => max(0, (int) $today->diffInDays($end)),
             'is_reached'       => $target > 0 && $value >= $target,

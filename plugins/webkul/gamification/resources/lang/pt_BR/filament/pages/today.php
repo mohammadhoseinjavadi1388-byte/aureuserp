@@ -8,8 +8,12 @@ return [
     'heading'       => 'Olá, :name',
     'three'         => [
         'title'       => 'Minhas três coisas de hoje',
-        'hint'        => 'Escolha até três. Concluir uma mantém sua sequência.',
-        'all-done'    => 'As três estão feitas. Seu dia está completo.',
+        'state'       => [
+            'empty' => 'Escreva ou escolha até três coisas para concluir hoje.',
+            'open'  => 'A primeira coisa que você concluir soma hoje à sua sequência.',
+            'kept'  => 'Hoje já está na sua sequência.',
+            'done'  => 'As três estão feitas. Por hoje, é o bastante.',
+        ],
         'progress'    => ':done de :total',
         'verified'    => 'Registrado no sistema',
         'open'        => 'Abrir',
@@ -50,12 +54,14 @@ return [
         'empty'       => 'Não há meta da equipe em andamento. Um gestor pode definir uma em Configurações.',
         'small-group' => 'Os números aparecem quando pelo menos três pessoas têm parte nesta meta, para que o resultado de ninguém possa ser deduzido a partir deles.',
     ],
-    'progress'      => [
-        'label' => 'Meu progresso',
+    'more'          => [
+        'title' => 'Sequência, nível e pontos',
     ],
     'streak'        => [
         'title'       => 'Sequência',
         'days'        => '{0} :count dias|{1} :count dia|[2,*] :count dias',
+        'line'        => 'Sequência de :chain · Nível :level',
+        'week'        => 'Os últimos sete dias',
         'kept-today'  => 'Hoje está garantido.',
         'open-today'  => 'Hoje ainda está aberto: conclua uma coisa para manter a sequência.',
         'day-off'     => 'Hoje é dia de folga. Não quebra a sequência.',
@@ -104,10 +110,15 @@ return [
         ],
     ],
     'rules'         => [
-        'title'     => 'O que dá pontos',
-        'note'      => 'Só dão pontos os resultados que o sistema consegue verificar, e cada um precisa de um trabalho que outra pessoa passou para você ou de uma prova que outra pessoa registrou. Suas três coisas de hoje mantêm sua sequência, mas marcá-las não dá pontos. Folgas, ausências aprovadas e feriados nunca quebram a sequência. Se um resultado for desfeito, os pontos voltam, mas um dia cumprido continua cumprido.',
-        'daily-cap' => 'Limite diário: :count.',
-        'waiting'   => 'Tempo de espera (minutos): :minutes.',
+        'title'       => 'O que dá pontos',
+        'private'     => 'Os pontos são só para você e nunca afetam salário nem bônus.',
+        'checked'     => 'Só dão pontos os resultados que o sistema consegue verificar, e cada um precisa de um trabalho que outra pessoa passou para você ou de uma prova que outra pessoa registrou.',
+        'checked-self' => 'Só dão pontos os resultados que o sistema consegue verificar. Tarefas, atividades e oportunidades precisam de trabalho ou de uma prova de outra pessoa; uma fatura paga também pontua quando você mesmo registrou o pagamento.',
+        'commitments' => 'Suas três coisas de hoje mantêm sua sequência, mas marcá-las não dá pontos.',
+        'days-off'    => 'Folgas semanais, ausências aprovadas ou que não precisam de aprovação e feriados nunca quebram a sequência.',
+        'kept'        => 'Se um resultado for desfeito, os pontos voltam, mas um dia cumprido continua cumprido.',
+        'daily-cap'   => 'Limite diário: :count.',
+        'waiting'     => 'Tempo de espera (minutos): :minutes.',
     ],
     'notifications' => [
         'full'     => [

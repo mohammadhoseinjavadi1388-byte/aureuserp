@@ -48,21 +48,31 @@ class OrderInvoices
     }
 
     /**
-     * Whether a customer invoice of this order is posted and asks for money. An invoice
-     * for nothing is no proof of a sale, so it does not count.
+     * Whether a customer invoice of this order is posted and still asks for money. An
+     * invoice for nothing is no proof of a sale, and neither is one that posted credit
+     * notes have taken back in full.
      */
     public function hasPostedInvoice(Order $order): bool
     {
         $invoiceIds = $this->invoiceIdsOf($order);
 
-        return $invoiceIds !== []
-            && Move::query()
-                ->withoutGlobalScopes()
-                ->whereIn('id', $invoiceIds)
-                ->where('move_type', MoveType::OUT_INVOICE->value)
-                ->where('state', MoveState::POSTED->value)
-                ->where('amount_total', '>', 0)
-                ->exists();
+        if ($invoiceIds === []) {
+            return false;
+        }
+
+        $table = (new Move)->getTable();
+
+        return Move::query()
+            ->withoutGlobalScopes()
+            ->whereIn('id', $invoiceIds)
+            ->where('move_type', MoveType::OUT_INVOICE->value)
+            ->where('state', MoveState::POSTED->value)
+            ->where('amount_total', '>', 0)
+            ->whereRaw(
+                "{$table}.amount_total > COALESCE((SELECT ABS(SUM(credit_notes.amount_total)) FROM {$table} AS credit_notes WHERE credit_notes.reversed_entry_id = {$table}.id AND credit_notes.move_type = ? AND credit_notes.state = ?), 0) + 0.005",
+                [MoveType::OUT_REFUND->value, MoveState::POSTED->value],
+            )
+            ->exists();
     }
 
     /**

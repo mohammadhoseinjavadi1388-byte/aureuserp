@@ -23,6 +23,16 @@ class GamificationSettings extends Settings
     public int $daily_cap_task_done;
 
     /**
+     * How many different invoices can score for one person in one day.
+     */
+    public int $daily_cap_invoice_paid;
+
+    /**
+     * How many different sales orders can score for one person in one day.
+     */
+    public int $daily_cap_order_confirmed;
+
+    /**
      * Minutes that work given by someone else must exist before finishing it can score; on a task the
      * person must also have been on it this long. Work a person makes for themselves never scores.
      * The property keeps its old name so stored settings stay valid.
@@ -49,7 +59,8 @@ class GamificationSettings extends Settings
 
     /**
      * A paid invoice scores only when the salesperson recorded no more than half of the money paid on it.
-     * The sales order rule always needs its first invoice posted by someone else, whatever this says.
+     * The sales order rule always needs its first invoice posted by someone else, whatever this says,
+     * and an opportunity scores only through an order that scored for the same salesperson.
      */
     public bool $two_person_rule;
 

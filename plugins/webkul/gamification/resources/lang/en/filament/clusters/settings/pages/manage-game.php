@@ -9,7 +9,7 @@ return [
         ],
         'fair-play' => [
             'title'       => 'Fair play',
-            'description' => 'Nothing a person can create and finish alone ever scores: each result needs work someone else gave, or proof someone else recorded. These settings tune those checks.',
+            'description' => 'Each result needs someone other than the person who scores: work someone else gave (tasks and activities), a first invoice someone else posted (sales orders, and through them opportunities), or money someone else recorded (paid invoices, while the switch below is on). Two colleagues who work together can still earn points for each other, so every rule also has a daily limit per person. These settings tune those checks.',
         ],
         'chain'     => [
             'title'       => 'Chain of kept days',
@@ -21,9 +21,9 @@ return [
     ],
     'form'     => [
         'two-person-rule'               => 'Money results need a second person',
-        'two-person-rule-helper-text'   => 'A paid invoice scores only when the salesperson recorded no more than half of the money paid on it. Money matched from a bank statement counts as recorded by someone else. A sales order always needs its first invoice posted by someone other than its salesperson, whatever this switch says.',
+        'two-person-rule-helper-text'   => 'A paid invoice scores only when the salesperson recorded no more than half of the money paid on it. Money matched from a bank statement counts as recorded by someone else. A sales order always needs its first invoice posted by someone other than its salesperson, whatever this switch says, and an opportunity scores only through such an order. The daily limits apply either way.',
         'self-made-delay'               => 'Waiting time for work given by someone else (minutes)',
-        'self-made-delay-helper-text'   => 'A task or activity scores only when someone else made it for the person, and only once it has existed this long; on a task, the person must also have been on it this long. Tasks and activities people make for themselves never score; ticking one as one of their three things for today still keeps their chain.',
+        'self-made-delay-helper-text'   => 'A task or activity scores only when someone else made it for the person, and only once it has existed this long; on a task, the person must also have been on it this long, and the task does not score when its earliest deadline was set by the person themselves or less than this long before the task is finished. Tasks and activities people make for themselves never score; ticking one as one of their three things for today still keeps their chain.',
         'daily-cap'                     => 'Daily limit: :rule',
         'work-days'                     => 'Working days',
         'forgiveness'                   => 'Forgiven days in any 30 days',

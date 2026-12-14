@@ -48,14 +48,12 @@ enum PointRule: string implements HasLabel
     }
 
     /**
-     * Name of the settings property that caps how many times a day this rule scores, if it is capped.
+     * Name of the settings property that caps how many different records of this rule can score
+     * for one person in one day. Every rule is capped: a second person can be a willing colleague.
      */
     public function dailyCapSetting(): ?string
     {
-        return match ($this) {
-            self::ActivityDone, self::TaskDone, self::OpportunityWon => 'daily_cap_'.$this->value,
-            default => null,
-        };
+        return 'daily_cap_'.$this->value;
     }
 
     /**

@@ -19,6 +19,11 @@ use Webkul\Project\Models\Task;
  * deadline cannot be "on time", so it does not score either. The deadline that counts is
  * the earliest one the task ever had, compared as a calendar day in the game time zone:
  * a task due today is on time all day, and moving the deadline later changes nothing.
+ *
+ * That earliest deadline counts as no deadline for a person who set it themselves, or when
+ * it was written down less than the waiting time before the task was finished: a date typed
+ * in just before closing proves nothing. A deadline the game did not see being set (one from
+ * before it noted who set deadlines) is judged as before.
  */
 class TaskScorer
 {
@@ -38,11 +43,13 @@ class TaskScorer
 
         $madeById = $this->memory->madeBy($task) ?? ($task->creator_id ? (int) $task->creator_id : null);
         $oldEnough = now()->subMinutes((int) settings(GamificationSettings::class)->self_made_delay_minutes);
-        $isOnTime = $this->isOnTime($task);
+        $deadline = $this->deadlineOf($task);
+        $isOnTime = $this->isOnTime($deadline['day']);
 
         foreach ($this->assignments($task) as $userId => $assignedAt) {
-            rescue(function () use ($task, $userId, $assignedAt, $madeById, $oldEnough, $isOnTime): void {
+            rescue(function () use ($task, $userId, $assignedAt, $madeById, $oldEnough, $deadline, $isOnTime): void {
                 $isEarned = $isOnTime
+                    && $this->isDeadlineGiven($deadline, $userId, $oldEnough)
                     && $madeById !== $userId
                     && $this->isOldEnough($task->created_at, $oldEnough)
                     && $this->isOldEnough($assignedAt, $oldEnough);
@@ -59,18 +66,38 @@ class TaskScorer
     }
 
     /**
-     * Late only once the game's calendar day is past the day of the earliest deadline.
+     * The earliest deadline the task ever had, with when the game noted it and who set it.
+     *
+     * @return array{day: string|null, noted_at: CarbonInterface|null, set_by_id: int|null}
      */
-    protected function isOnTime(Task $task): bool
+    protected function deadlineOf(Task $task): array
     {
         $currentDay = $task->deadline
             ? $this->clock->dayOf($task->deadline)->toDateString()
             : null;
 
-        $deadlineDay = $this->memory->earliestDeadline($task, $currentDay);
+        return $this->memory->deadlineNote($task, $currentDay);
+    }
 
+    /**
+     * Late only once the game's calendar day is past the day of the earliest deadline.
+     */
+    protected function isOnTime(?string $deadlineDay): bool
+    {
         return $deadlineDay !== null
             && $this->clock->today()->toDateString() <= $deadlineDay;
+    }
+
+    /**
+     * Whether the earliest deadline is one the person was given: not set by the person, and
+     * written down at least the waiting time before the task was finished.
+     *
+     * @param  array{day: string|null, noted_at: CarbonInterface|null, set_by_id: int|null}  $deadline
+     */
+    protected function isDeadlineGiven(array $deadline, int $userId, CarbonInterface $oldEnough): bool
+    {
+        return $deadline['set_by_id'] !== $userId
+            && $this->isOldEnough($deadline['noted_at'], $oldEnough);
     }
 
     /**

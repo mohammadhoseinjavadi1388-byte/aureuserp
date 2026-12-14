@@ -8,8 +8,12 @@ return [
     'heading'       => 'Hello, :name',
     'three'         => [
         'title'       => 'My three things for today',
-        'hint'        => 'Pick up to three. Finishing one keeps your chain going.',
-        'all-done'    => 'All three are done. Your day is complete.',
+        'state'       => [
+            'empty' => 'Write or pick up to three things you will finish today.',
+            'open'  => 'The first thing you finish adds today to your chain.',
+            'kept'  => 'Today is in your chain.',
+            'done'  => 'All three are done. That is enough for today.',
+        ],
         'progress'    => ':done of :total',
         'verified'    => 'Recorded in the system',
         'open'        => 'Open',
@@ -50,12 +54,14 @@ return [
         'empty'       => 'No team goal is running right now. A manager can set one in Settings.',
         'small-group' => 'Numbers are shown once three or more people have a part in this goal, so no one\'s own result can be worked out from them.',
     ],
-    'progress'      => [
-        'label' => 'My progress',
+    'more'          => [
+        'title' => 'Chain, level and points',
     ],
     'streak'        => [
         'title'       => 'Chain',
         'days'        => '{0} :count days|{1} :count day|[2,*] :count days',
+        'line'        => 'Chain of :chain · Level :level',
+        'week'        => 'The last seven days',
         'kept-today'  => 'Today is kept.',
         'open-today'  => 'Today is still open: finish one thing to keep the chain.',
         'day-off'     => 'Today is a day off. It does not break the chain.',
@@ -104,10 +110,15 @@ return [
         ],
     ],
     'rules'         => [
-        'title'     => 'What earns points',
-        'note'      => 'Only results the system can check earn points, and each one needs work someone else gave you or proof someone else recorded. Your three things for today keep your chain, but ticking them earns no points. Days off, approved leave and public holidays never break the chain. If a result is undone its points go back, but a day you kept stays kept.',
-        'daily-cap' => 'Daily limit: :count.',
-        'waiting'   => 'Waiting time (minutes): :minutes.',
+        'title'       => 'What earns points',
+        'private'     => 'Points are only for you. They never affect pay or bonuses.',
+        'checked'     => 'Only results the system can check earn points, and each one needs work someone else gave you or proof someone else recorded.',
+        'checked-self' => 'Only results the system can check earn points. Tasks, activities and opportunities need work or proof from someone else; a paid invoice also scores when you recorded its payment yourself.',
+        'commitments' => 'Your three things for today keep your chain, but ticking them earns no points.',
+        'days-off'    => 'Weekly days off, leave that is approved or needs no approval, and public holidays never break the chain.',
+        'kept'        => 'If a result is undone its points go back, but a day you kept stays kept.',
+        'daily-cap'   => 'Daily limit: :count.',
+        'waiting'     => 'Waiting time (minutes): :minutes.',
     ],
     'notifications' => [
         'full'     => [

@@ -128,7 +128,7 @@ class GoalResource extends Resource
                 TextColumn::make('progress')
                     ->label(__('gamification::filament/clusters/settings/resources/goal.table.columns.progress'))
                     ->state(function (Goal $record): string {
-                        $progress = app(Goals::class)->progress($record);
+                        $progress = app(Goals::class)->summary($record);
 
                         return __('gamification::filament/clusters/settings/resources/goal.table.progress', [
                             'value'   => number_format($progress['value']),
@@ -145,7 +145,7 @@ class GoalResource extends Resource
                     ->date()
                     ->sortable(),
             ])
-            ->modifyQueryUsing(fn (Builder $query): Builder => Package::isPluginInstalled('sales') ? $query->with('team') : $query)
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(static::eagerRelations()))
             ->defaultSort('starts_on', 'desc')
             ->recordActions([
                 EditAction::make(),
@@ -202,6 +202,17 @@ class GoalResource extends Resource
         }
 
         return $goal->team?->name ?? (string) $goal->team_id;
+    }
+
+    /**
+     * The relations the list prints on every row, loaded with the page of goals in one query
+     * each instead of one query per row: the company always, the team while sales is installed.
+     *
+     * @return array<int, string>
+     */
+    protected static function eagerRelations(): array
+    {
+        return Package::isPluginInstalled('sales') ? ['company', 'team'] : ['company'];
     }
 
     /**

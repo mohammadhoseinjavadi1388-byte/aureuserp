@@ -8,8 +8,12 @@ return [
     'heading'       => 'Bonjour :name',
     'three'         => [
         'title'       => 'Mes trois choses du jour',
-        'hint'        => 'Choisissez-en jusqu\'à trois. En terminer une prolonge votre chaîne.',
-        'all-done'    => 'Les trois sont faites. Votre journée est complète.',
+        'state'       => [
+            'empty' => 'Écrivez ou choisissez jusqu\'à trois choses à terminer aujourd\'hui.',
+            'open'  => 'La première chose terminée ajoute aujourd\'hui à votre chaîne.',
+            'kept'  => 'Aujourd\'hui fait partie de votre chaîne.',
+            'done'  => 'Les trois sont faites. C\'est assez pour aujourd\'hui.',
+        ],
         'progress'    => ':done sur :total',
         'verified'    => 'Enregistré dans le système',
         'open'        => 'Ouvrir',
@@ -50,12 +54,14 @@ return [
         'empty'       => 'Aucun objectif d\'équipe n\'est en cours. Un responsable peut en définir un dans les Paramètres.',
         'small-group' => 'Les chiffres s\'affichent dès qu\'au moins trois personnes ont une part dans cet objectif, afin que le résultat de personne ne puisse en être déduit.',
     ],
-    'progress'      => [
-        'label' => 'Ma progression',
+    'more'          => [
+        'title' => 'Chaîne, niveau et points',
     ],
     'streak'        => [
         'title'       => 'Chaîne',
         'days'        => '{0} :count jour|{1} :count jour|[2,*] :count jours',
+        'line'        => 'Chaîne de :chain · Niveau :level',
+        'week'        => 'Les sept derniers jours',
         'kept-today'  => 'Aujourd\'hui est validé.',
         'open-today'  => 'Aujourd\'hui est encore ouvert : terminez une chose pour garder la chaîne.',
         'day-off'     => 'Aujourd\'hui est un jour de repos. Il ne rompt pas la chaîne.',
@@ -104,10 +110,15 @@ return [
         ],
     ],
     'rules'         => [
-        'title'     => 'Ce qui rapporte des points',
-        'note'      => 'Seuls les résultats vérifiables par le système rapportent des points, et chacun exige un travail confié par une autre personne ou une preuve enregistrée par une autre personne. Vos trois choses du jour entretiennent votre chaîne, mais les cocher ne rapporte aucun point. Les jours de repos, les congés approuvés et les jours fériés ne rompent jamais la chaîne. Si un résultat est annulé, ses points sont retirés, mais un jour validé reste validé.',
-        'daily-cap' => 'Limite quotidienne : :count.',
-        'waiting'   => 'Délai d\'attente (minutes) : :minutes.',
+        'title'       => 'Ce qui rapporte des points',
+        'private'     => 'Les points ne servent qu\'à vous et n\'ont aucun effet sur le salaire ni sur les primes.',
+        'checked'     => 'Seuls les résultats vérifiables par le système rapportent des points, et chacun exige un travail confié par une autre personne ou une preuve enregistrée par une autre personne.',
+        'checked-self' => 'Seuls les résultats vérifiables par le système rapportent des points. Les tâches, activités et opportunités exigent un travail ou une preuve d\'une autre personne ; une facture payée compte aussi quand vous avez enregistré vous-même son paiement.',
+        'commitments' => 'Vos trois choses du jour entretiennent votre chaîne, mais les cocher ne rapporte aucun point.',
+        'days-off'    => 'Les jours de repos hebdomadaires, les congés approuvés ou sans approbation requise et les jours fériés ne rompent jamais la chaîne.',
+        'kept'        => 'Si un résultat est annulé, ses points sont retirés, mais un jour validé reste validé.',
+        'daily-cap'   => 'Limite quotidienne : :count.',
+        'waiting'     => 'Délai d\'attente (minutes) : :minutes.',
     ],
     'notifications' => [
         'full'     => [
