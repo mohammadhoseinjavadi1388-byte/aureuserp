@@ -69,7 +69,7 @@ class ProjectsTable
                         TextColumn::make('planned_date')
                             ->icon('heroicon-o-calendar')
                             ->tooltip(__('projects::filament/resources/project.table.columns.planned-date'))
-                            ->state(fn (Project $record): string => $record->start_date->format('d M Y').' - '.$record->end_date->format('d M Y')),
+                            ->state(fn (Project $record): ?string => ProjectResource::formatPlannedDate($record)),
                     ])
                         ->visible(fn (Project $record) => filled($record->start_date) && filled($record->end_date)),
                     Stack::make([
@@ -78,7 +78,7 @@ class ProjectsTable
                             ->badge()
                             ->color('success')
                             ->color(fn (Project $record): string => $record->remaining_hours < 0 ? 'danger' : 'success')
-                            ->state(fn (Project $record): string => $record->remaining_hours.' Hours')
+                            ->state(fn (Project $record): string => $record->remaining_hours.__('projects::filament/resources/project.infolist.sections.additional.entries.remaining-hours-suffix'))
                             ->tooltip(__('projects::filament/resources/project.table.columns.remaining-hours')),
                     ])
                         ->visible(fn (Project $record) => ProjectResource::getTimeSettings()->enable_timesheets && $record->allow_milestones && $record->remaining_hours),

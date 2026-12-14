@@ -173,12 +173,18 @@ class Project extends Model implements Sortable
         return $this->belongsToMany(Tag::class, 'projects_project_tag', 'project_id', 'tag_id');
     }
 
+    /**
+     * A project is in scope for its creator, its manager, its followers and everyone
+     * assigned to one of its tasks, so assignees can open the project of their own tasks
+     * and pick it on the task form. What they may change is still decided by the policy.
+     */
     public function ownershipSources(): array
     {
         return [
             OwnerSource::column('creator_id'),
             OwnerSource::column('user_id'),
             OwnerSource::followers(),
+            OwnerSource::relation('tasks.users'),
         ];
     }
 

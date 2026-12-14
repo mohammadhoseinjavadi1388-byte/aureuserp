@@ -83,6 +83,7 @@ class TopProjectsWidget extends BaseWidget
             ->defaultKeySort(false)
             ->recordClasses('dashboard-table-row')
             ->paginated(false)
+            ->emptyStateHeading(__('projects::filament/widgets/top-projects.empty-state.heading'))
             ->columns([
                 TextColumn::make('project_name')
                     ->label(__('projects::filament/widgets/top-projects.table-columns.project-name'))

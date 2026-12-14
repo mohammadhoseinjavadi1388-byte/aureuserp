@@ -121,7 +121,7 @@ class TaskInfolist
                                         TextEntry::make('allocated_hours')
                                             ->label(__('projects::filament/resources/task.infolist.sections.time-tracking.entries.allocated-time'))
                                             ->icon('heroicon-o-clock')
-                                            ->suffix(' Hours')
+                                            ->suffix(__('projects::filament/resources/task.infolist.sections.time-tracking.entries.allocated-time-suffix'))
                                             ->placeholder('—')
                                             ->formatStateUsing(function ($state) {
                                                 $hours = floor($state);

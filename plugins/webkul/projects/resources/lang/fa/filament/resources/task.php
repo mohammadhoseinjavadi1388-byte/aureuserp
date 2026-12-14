@@ -31,6 +31,7 @@ return [
                     'project'           => 'پروژه',
                     'state'             => 'وضعیت',
                     'status'            => 'وضعیت',
+                    'stage'             => 'مرحله',
                     'start_date'        => 'تاریخ شروع',
                     'end_date'          => 'تاریخ پایان',
                 ],
@@ -198,6 +199,7 @@ return [
 
                 'entries' => [
                     'allocated-time'        => 'زمان تخصیص‌یافته',
+                    'allocated-time-suffix' => ' ساعت',
                     'time-spent'            => 'زمان صرف‌شده',
                     'time-spent-suffix'     => ' ساعت',
                     'time-remaining'        => 'زمان باقی‌مانده',

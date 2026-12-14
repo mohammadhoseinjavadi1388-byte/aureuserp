@@ -2,6 +2,7 @@
 
 namespace Webkul\Project\Filament\Resources\TaskResource\Schemas;
 
+use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Hidden;
@@ -20,6 +21,8 @@ use Illuminate\Database\Eloquent\Model;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 use Webkul\Project\Enums\TaskState;
+use Webkul\Project\Filament\Clusters\Configurations\Resources\MilestoneResource;
+use Webkul\Project\Filament\Clusters\Configurations\Resources\TagResource;
 use Webkul\Project\Filament\Resources\ProjectResource;
 use Webkul\Project\Filament\Resources\TaskResource;
 use Webkul\Project\Models\Project;
@@ -36,6 +39,7 @@ class TaskForm
                 Group::make()
                     ->schema([
                         FormProgressStepper::make('stage_id')
+                            ->label(__('projects::filament/resources/task.form.sections.general.fields.stage'))
                             ->hiddenLabel()
                             ->inline()
                             ->required()
@@ -77,7 +81,8 @@ class TaskForm
                                                     ->hexColor()
                                                     ->label(__('projects::filament/resources/task.form.sections.general.fields.color')),
                                             ])->columns(2),
-                                    ]),
+                                    ])
+                                    ->createOptionAction(fn (Action $action): Action => $action->authorize(fn (): bool => TagResource::canCreate())),
                                 RichEditor::make('description')
                                     ->label(__('projects::filament/resources/task.form.sections.general.fields.description')),
                             ]),
@@ -106,6 +111,7 @@ class TaskForm
                                     ->preload()
                                     ->live()
                                     ->createOptionForm(fn (Schema $schema): Schema => ProjectResource::form($schema))
+                                    ->createOptionAction(fn (Action $action): Action => $action->authorize(fn (): bool => ProjectResource::canCreate()))
                                     ->afterStateUpdated(function (Set $set, $state) {
                                         $set('milestone_id', null);
                                         $set('stage_id', TaskResource::getDefaultStageId($state));
@@ -137,6 +143,7 @@ class TaskForm
                                         Hidden::make('project_id')
                                             ->default($get('project_id')),
                                     ])
+                                    ->createOptionAction(fn (Action $action): Action => $action->authorize(fn (): bool => MilestoneResource::canCreate()))
                                     ->hidden(function (Get $get) {
                                         $project = Project::find($get('project_id'));
 
@@ -164,7 +171,8 @@ class TaskForm
                                     ->searchable()
                                     ->multiple()
                                     ->preload()
-                                    ->createOptionForm(fn (Schema $schema) => UserResource::form($schema)),
+                                    ->createOptionForm(fn (Schema $schema) => UserResource::form($schema))
+                                    ->createOptionAction(fn (Action $action): Action => $action->authorize(fn (): bool => UserResource::canCreate())),
                                 DateTimePicker::make('deadline')
                                     ->label(__('projects::filament/resources/task.form.sections.settings.fields.deadline'))
                                     ->native(false)

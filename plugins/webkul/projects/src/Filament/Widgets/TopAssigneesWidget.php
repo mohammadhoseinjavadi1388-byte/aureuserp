@@ -77,6 +77,7 @@ class TopAssigneesWidget extends BaseWidget
             ->defaultKeySort(false)
             ->recordClasses('dashboard-table-row')
             ->paginated(false)
+            ->emptyStateHeading(__('projects::filament/widgets/top-assignees.empty-state.heading'))
             ->columns([
                 TextColumn::make('user_name')
                     ->label(__('projects::filament/widgets/top-assignees.table-columns.user'))

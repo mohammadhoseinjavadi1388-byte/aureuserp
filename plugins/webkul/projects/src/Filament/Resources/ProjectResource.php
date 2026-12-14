@@ -2,6 +2,8 @@
 
 namespace Webkul\Project\Filament\Resources;
 
+use App\Support\JalaliDate;
+use Carbon\CarbonInterface;
 use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
@@ -82,6 +84,23 @@ class ProjectResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return ProjectInfolist::configure($schema, static::getCustomInfolistEntries());
+    }
+
+    /**
+     * The planned period of a project as one line, «22 آذر 1405 - 20 دی 1405» in the
+     * Persian locale and «14 Dec 2026 - 10 Jan 2027» elsewhere. Null when a date is missing.
+     */
+    public static function formatPlannedDate(Project $record): ?string
+    {
+        if (! $record->start_date || ! $record->end_date) {
+            return null;
+        }
+
+        $format = fn (CarbonInterface $date): string => JalaliDate::isActive()
+            ? JalaliDate::format($date, 'j F Y')
+            : $date->translatedFormat('d M Y');
+
+        return $format($record->start_date).' - '.$format($record->end_date);
     }
 
     public static function getTaskSettings(): TaskSettings

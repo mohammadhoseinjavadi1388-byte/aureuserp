@@ -44,7 +44,7 @@ class TaskPolicy
             return false;
         }
 
-        return $this->hasAccess($user, $task, 'users');
+        return $this->ownsTask($user, $task);
     }
 
     /**
@@ -56,7 +56,7 @@ class TaskPolicy
             return false;
         }
 
-        return $this->hasAccess($user, $task, 'users');
+        return $this->ownsTask($user, $task);
     }
 
     /**
@@ -76,7 +76,7 @@ class TaskPolicy
             return false;
         }
 
-        return $this->hasAccess($user, $task, 'users');
+        return $this->ownsTask($user, $task);
     }
 
     /**
@@ -96,7 +96,7 @@ class TaskPolicy
             return false;
         }
 
-        return $this->hasAccess($user, $task, 'users');
+        return $this->ownsTask($user, $task);
     }
 
     /**
@@ -113,5 +113,19 @@ class TaskPolicy
     public function reorder(User $user): bool
     {
         return $user->can('reorder_project_task');
+    }
+
+    /**
+     * A task belongs to its assignees and to the person who created it, the same owners
+     * the task ownership scope lists, so a user can still edit a task they created for
+     * someone else or before assigning it.
+     */
+    protected function ownsTask(User $user, Task $task): bool
+    {
+        if ($this->hasAccess($user, $task, 'users')) {
+            return true;
+        }
+
+        return (int) $task->creator_id === $user->id;
     }
 }

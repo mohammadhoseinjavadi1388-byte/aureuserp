@@ -31,6 +31,7 @@ return [
                     'project'           => 'Project',
                     'state'             => 'State',
                     'status'            => 'Status',
+                    'stage'             => 'Stage',
                     'start_date'        => 'Start Date',
                     'end_date'          => 'End Date',
                 ],
@@ -198,6 +199,7 @@ return [
 
                 'entries' => [
                     'allocated-time'        => 'Allocated Time',
+                    'allocated-time-suffix' => ' Hours',
                     'time-spent'            => 'Time Spent',
                     'time-spent-suffix'     => ' Hours',
                     'time-remaining'        => 'Time Remaining',
