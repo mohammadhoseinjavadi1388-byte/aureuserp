@@ -5,6 +5,10 @@ namespace App\Providers;
 use App\Filament\Forms\Components\JalaliDatePicker;
 use App\Filament\Forms\Components\JalaliDateTimePicker;
 use App\Filament\Infolists\Components\JalaliTextEntry;
+use App\Filament\QueryBuilder\Operators\JalaliIsAfterOperator;
+use App\Filament\QueryBuilder\Operators\JalaliIsBeforeOperator;
+use App\Filament\QueryBuilder\Operators\JalaliIsDateOperator;
+use App\Filament\Support\CreateOptionAuthorization;
 use App\Filament\Support\View\Components\ButtonComponent;
 use App\Filament\Tables\Columns\JalaliTextColumn;
 use App\Filament\Tables\Columns\Summarizers\PersianAverage;
@@ -13,9 +17,13 @@ use App\Filament\Tables\Grouping\JalaliGroup;
 use App\Support\JalaliDate;
 use App\Support\Pdf\RtlPdf;
 use App\Support\PersianMoney;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Infolists\Components\TextEntry;
+use Filament\QueryBuilder\Constraints\DateConstraint\Operators\IsAfterOperator;
+use Filament\QueryBuilder\Constraints\DateConstraint\Operators\IsBeforeOperator;
+use Filament\QueryBuilder\Constraints\DateConstraint\Operators\IsDateOperator;
 use Filament\Schemas\Schema;
 use Filament\Support\View\Components\ButtonComponent as BaseButtonComponent;
 use Filament\Tables\Columns\Summarizers\Average;
@@ -56,6 +64,12 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(Average::class, PersianAverage::class);
 
+        $this->app->bind(IsAfterOperator::class, JalaliIsAfterOperator::class);
+
+        $this->app->bind(IsBeforeOperator::class, JalaliIsBeforeOperator::class);
+
+        $this->app->bind(IsDateOperator::class, JalaliIsDateOperator::class);
+
         $this->app->scoped(PersianMoney::class);
 
         $this->app->bind('dompdf.wrapper', fn (Application $app): RtlPdf => new RtlPdf($app['dompdf'], $app['config'], $app['files'], $app['view']));
@@ -74,6 +88,8 @@ class AppServiceProvider extends ServiceProvider
         Schema::configureUsing(fn (Schema $schema) => $schema
             ->defaultNumberLocale(fn (): ?string => $this->numberLocale())
             ->defaultDateTimeDisplayFormat(self::DATE_TIME_DISPLAY_FORMAT));
+
+        Action::configureUsing(fn (Action $action) => CreateOptionAuthorization::apply($action));
     }
 
     /**

@@ -35,7 +35,9 @@ class AttributeForm
                 Section::make(__('products::filament/resources/attribute.form.sections.options.title'))
                     ->schema([
                         Repeater::make(__('products::filament/resources/attribute.form.sections.options.title'))
+                            ->label(__('products::filament/resources/attribute.form.sections.options.title'))
                             ->hiddenLabel()
+                            ->addActionLabel(__('products::filament/resources/attribute.form.sections.options.add'))
                             ->compact()
                             ->relationship('options')
                             ->schema([

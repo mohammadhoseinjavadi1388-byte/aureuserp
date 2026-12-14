@@ -9,6 +9,7 @@ use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Webkul\Security\Filament\Resources\RoleResource;
+use Webkul\Security\Support\GrantableAccess;
 
 class EditRole extends EditRecord
 {
@@ -81,9 +82,14 @@ class EditRole extends EditRecord
         ];
     }
 
+    /**
+     * Permissions the editor does not hold keep the state they had on the role.
+     */
     protected function afterSave(): void
     {
-        $this->record->syncPermissionsByNames($this->permissions);
+        $this->record->syncPermissionsByNames(
+            GrantableAccess::resolveRolePermissions($this->permissions, $this->record),
+        );
         $this->permissions = collect();
         $this->compactFormData();
     }

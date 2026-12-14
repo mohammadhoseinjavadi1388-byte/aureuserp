@@ -59,7 +59,7 @@ class ChatterNotificationService
             $payload = [
                 'record_url'  => $recordUrl,
                 'record_name' => $recordName,
-                'model_name'  => class_basename($record),
+                'model_name'  => $this->resolveModelLabel($record),
                 'subject'     => __('chatter::filament/resources/actions/chatter/message-action.setup.actions.mail.subject', [
                     'record_name' => $recordName,
                 ]),
@@ -369,6 +369,18 @@ class ChatterNotificationService
             ?? ($attribute ? $record->getAttribute($attribute) : null)
             ?? $record->title
             ?? $record->getKey());
+    }
+
+    /**
+     * The translated name of the record's kind, for the «View :model_name» button. Records without chatter resource lookup fall back to a readable class name.
+     */
+    protected function resolveModelLabel(Model $record): string
+    {
+        if (method_exists($record, 'getChatterModelLabel')) {
+            return $record->getChatterModelLabel();
+        }
+
+        return Str::headline(class_basename($record));
     }
 
     protected function resolveRecordUrl(mixed $record): string

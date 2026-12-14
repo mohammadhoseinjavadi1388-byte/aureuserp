@@ -22,6 +22,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\QueryException;
 use Webkul\Support\Enums\ActivityDelayFrom;
+use Webkul\Support\Enums\ActivityDelayUnit;
 use Webkul\Support\Enums\ActivityTypeAction;
 use Webkul\Support\Models\ActivityType;
 
@@ -42,8 +43,14 @@ class ActivityTypesTable
                     ->sortable(),
                 TextColumn::make('delay_count')
                     ->label(__('support::filament/resources/activity-type.table.columns.planned-in'))
-                    ->formatStateUsing(function ($record) {
-                        return $record->delay_count ? "{$record->delay_count} {$record->delay_unit}" : 'No Delay';
+                    ->formatStateUsing(function (ActivityType $record): string {
+                        if (! $record->delay_count) {
+                            return __('support::filament/resources/activity-type.table.columns.no-delay');
+                        }
+
+                        $unit = ActivityDelayUnit::options()[$record->delay_unit] ?? $record->delay_unit;
+
+                        return "{$record->delay_count} {$unit}";
                     }),
                 TextColumn::make('delay_from')
                     ->label(__('support::filament/resources/activity-type.table.columns.type'))

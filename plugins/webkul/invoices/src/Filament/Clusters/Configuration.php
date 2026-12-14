@@ -4,9 +4,12 @@ namespace Webkul\Invoice\Filament\Clusters;
 
 use Filament\Clusters\Cluster;
 use Webkul\Support\Enums\NavigationGroup;
+use Webkul\Support\Filament\Concerns\GuardsClusterAccess;
 
 class Configuration extends Cluster
 {
+    use GuardsClusterAccess;
+
     protected static ?string $slug = 'invoices/configurations';
 
     protected static ?int $navigationSort = 0;

@@ -4,21 +4,13 @@ namespace Webkul\Support\Filament\Clusters;
 
 use Filament\Clusters\Cluster;
 use Webkul\Support\Enums\NavigationGroup;
+use Webkul\Support\Filament\Concerns\GuardsClusterAccess;
 
 class Settings extends Cluster
 {
+    use GuardsClusterAccess;
+
     protected static ?int $navigationSort = 1000;
-
-    public static function canAccessClusteredComponents(): bool
-    {
-        foreach (static::getClusteredComponents() as $component) {
-            if ($component::shouldRegisterNavigation() && $component::canAccess()) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     public static function getNavigationLabel(): string
     {

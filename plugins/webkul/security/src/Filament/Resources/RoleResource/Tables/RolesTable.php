@@ -24,7 +24,12 @@ class RolesTable
                     ->formatStateUsing(fn ($state): string => Str::headline($state))
                     ->searchable(),
                 TextColumn::make('guard_name')
-                    ->label(__('filament-shield::filament-shield.column.guard_name')),
+                    ->label(__('filament-shield::filament-shield.column.guard_name'))
+                    ->formatStateUsing(fn (?string $state): ?string => match ($state) {
+                        'web'     => __('security::filament/resources/role.form.fields.web'),
+                        'sanctum' => __('security::filament/resources/role.form.fields.sanctum'),
+                        default   => $state,
+                    }),
                 TextColumn::make('permissions_count')
                     ->badge()
                     ->label(__('filament-shield::filament-shield.column.permissions'))

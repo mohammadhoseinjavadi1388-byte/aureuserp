@@ -58,6 +58,7 @@ class PartnerForm
                                     })
                                     ->live(),
                                 TextInput::make('name')
+                                    ->label(__('partners::filament/resources/partner.form.sections.general.fields.name'))
                                     ->hiddenLabel()
                                     ->required()
                                     ->maxLength(255)

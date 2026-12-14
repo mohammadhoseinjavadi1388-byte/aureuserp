@@ -44,7 +44,7 @@ return [
 
             'rates' => [
                 'title'       => 'Currency Rates',
-                'description' => 'Manage historic exchange rates for this currency relative to the base currency (USD).',
+                'description' => 'Manage historic exchange rates for this currency relative to your company currency.',
 
                 'fields' => [
                     'name'              => 'Date',

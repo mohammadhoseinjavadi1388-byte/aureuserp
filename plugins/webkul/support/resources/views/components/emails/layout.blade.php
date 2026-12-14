@@ -1,5 +1,9 @@
+@php
+    $mailLocale = app()->getLocale();
+    $mailDirection = config("app.supported_locales.{$mailLocale}.rtl") ? 'rtl' : 'ltr';
+@endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', $mailLocale) }}" dir="{{ $mailDirection }}">
 
 <head>
     <meta charset="UTF-8">
@@ -30,8 +34,8 @@
     </style>
 </head>
 
-<body class='body'>
-    <div>
+<body class='body' dir="{{ $mailDirection }}">
+    <div dir="{{ $mailDirection }}">
         {{ $slot }}
 
 

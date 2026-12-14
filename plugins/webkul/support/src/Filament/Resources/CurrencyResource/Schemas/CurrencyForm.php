@@ -86,6 +86,7 @@ class CurrencyForm
                     ->schema([
                         Repeater::make('rates')
                             ->relationship('rates')
+                            ->label(__('support::filament/resources/currency.form.sections.rates.title'))
                             ->hiddenLabel()
                             ->compact()
                             ->minItems(1)

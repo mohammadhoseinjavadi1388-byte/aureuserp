@@ -51,6 +51,7 @@ class CurrenciesTable
                     ->sortable(),
                 ToggleColumn::make('active')
                     ->label(__('support::filament/resources/currency.table.columns.status'))
+                    ->disabled(fn (Currency $record): bool => ! (auth()->user()?->can('update', $record) ?? false))
                     ->rules(static fn (Currency $record): array => [
                         'boolean',
                         static function (string $attribute, $value, Closure $fail) use ($record): void {

@@ -74,6 +74,16 @@ class User extends BaseUser implements FilamentUser, HasAppAuthentication, HasAp
 
     protected $guard_name = ['web', 'sanctum'];
 
+    /**
+     * Roles and permissions are stored on the web guard. A request signed in through a
+     * Sanctum token checks the same roles and permissions, so the REST API grants
+     * exactly what the panel grants.
+     */
+    protected function getDefaultGuardName(): string
+    {
+        return 'web';
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active;

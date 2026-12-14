@@ -8,6 +8,8 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Str;
 use Webkul\Support\Enums\ActivityChainingType;
 use Webkul\Support\Enums\ActivityDecorationType;
 use Webkul\Support\Enums\ActivityDelayFrom;
@@ -42,6 +44,7 @@ class ActivityTypeInfolist
                                         TextEntry::make('plugin')
                                             ->icon('heroicon-o-puzzle-piece')
                                             ->placeholder('—')
+                                            ->formatStateUsing(fn (?string $state): ?string => static::pluginLabel($state))
                                             ->label(__('support::filament/resources/activity-type.infolist.sections.activity-type-details.entries.plugin')),
                                     ])->columns(2),
                                 Section::make(__('support::filament/resources/activity-type.infolist.sections.delay-information.title'))
@@ -79,8 +82,8 @@ class ActivityTypeInfolist
                             ->schema([
                                 Section::make(__('support::filament/resources/activity-type.infolist.sections.advanced-information.title'))
                                     ->schema([
-                                        TextEntry::make('icon')
-                                            ->icon(fn ($record) => $record->icon)
+                                        IconEntry::make('icon')
+                                            ->icon(fn (?string $state): ?string => $state)
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/activity-type.infolist.sections.advanced-information.entries.icon')),
                                         TextEntry::make('decoration_type')
@@ -114,5 +117,19 @@ class ActivityTypeInfolist
                     ]),
             ])
             ->columns(1);
+    }
+
+    /**
+     * The translated name of the plugin that owns the activity type, as the plugin manager shows it.
+     */
+    public static function pluginLabel(?string $plugin): ?string
+    {
+        if (blank($plugin)) {
+            return $plugin;
+        }
+
+        $key = "plugin-manager::filament/resources/plugin.names.{$plugin}";
+
+        return Lang::has($key) ? __($key) : Str::headline($plugin);
     }
 }

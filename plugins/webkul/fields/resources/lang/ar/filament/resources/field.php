@@ -5,6 +5,8 @@ return [
         'title' => 'الحقول المخصصة',
     ],
 
+    'model-label' => 'حقل مخصص',
+
     'form' => [
         'sections' => [
             'general' => [

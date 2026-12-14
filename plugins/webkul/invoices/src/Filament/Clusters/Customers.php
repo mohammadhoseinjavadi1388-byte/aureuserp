@@ -4,9 +4,12 @@ namespace Webkul\Invoice\Filament\Clusters;
 
 use Filament\Clusters\Cluster;
 use Webkul\Support\Enums\NavigationGroup;
+use Webkul\Support\Filament\Concerns\GuardsClusterAccess;
 
 class Customers extends Cluster
 {
+    use GuardsClusterAccess;
+
     protected static ?string $slug = 'invoices/customers';
 
     public static function getNavigationLabel(): string

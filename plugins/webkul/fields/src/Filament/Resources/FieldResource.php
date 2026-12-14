@@ -24,6 +24,11 @@ class FieldResource extends Resource
 
     public static function getModelLabel(): string
     {
+        return __('fields::filament/resources/field.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
         return __('fields::filament/resources/field.navigation.title');
     }
 

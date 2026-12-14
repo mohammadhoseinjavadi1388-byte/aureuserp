@@ -199,12 +199,16 @@ class ProductForm
             ->schema(array_merge([
                 FusedGroup::make([
                     TextInput::make('price')
+                        ->label(__('products::filament/resources/product.form.sections.pricing.fields.price'))
+                        ->hiddenLabel()
                         ->numeric()
                         ->required()
                         ->default(0.00)
                         ->minValue(0)
                         ->columnSpan(2),
                     Select::make('uom_id')
+                        ->label(__('products::filament/resources/product.form.sections.pricing.fields.uom-placeholder'))
+                        ->hiddenLabel()
                         ->placeholder(__('products::filament/resources/product.form.sections.pricing.fields.uom-placeholder'))
                         ->native(false)
                         ->required()
@@ -218,11 +222,15 @@ class ProductForm
                     ->columns(3),
                 FusedGroup::make([
                     TextInput::make('cost')
+                        ->label(__('products::filament/resources/product.form.sections.pricing.fields.cost'))
+                        ->hiddenLabel()
                         ->numeric()
                         ->default(0.00)
                         ->minValue(0)
                         ->columnSpan(2),
                     Select::make('uom_po_id')
+                        ->label(__('products::filament/resources/product.form.sections.pricing.fields.uom-placeholder'))
+                        ->hiddenLabel()
                         ->placeholder(__('products::filament/resources/product.form.sections.pricing.fields.uom-placeholder'))
                         ->native(false)
                         ->required()

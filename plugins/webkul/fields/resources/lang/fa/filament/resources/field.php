@@ -5,6 +5,8 @@ return [
         'title' => 'فیلدهای سفارشی',
     ],
 
+    'model-label' => 'فیلد سفارشی',
+
     'form' => [
         'sections' => [
             'general' => [

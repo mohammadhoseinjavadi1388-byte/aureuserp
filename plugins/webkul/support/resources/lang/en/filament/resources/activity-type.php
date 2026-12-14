@@ -65,6 +65,7 @@ return [
             'name'       => 'Activity Type',
             'summary'    => 'Summary',
             'planned-in' => 'Planned In',
+            'no-delay'   => 'No Delay',
             'type'       => 'Type',
             'action'     => 'Action',
             'status'     => 'Status',

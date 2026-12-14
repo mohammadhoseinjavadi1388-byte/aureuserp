@@ -26,6 +26,7 @@ use Webkul\Security\Filament\Resources\RoleResource\Pages\ViewRole;
 use Webkul\Security\Filament\Resources\RoleResource\Schemas\RoleForm;
 use Webkul\Security\Filament\Resources\RoleResource\Tables\RolesTable;
 use Webkul\Security\Models\Role;
+use Webkul\Security\Support\GrantableAccess;
 use Webkul\Support\Enums\NavigationGroup;
 
 class RoleResource extends RolesRoleResource
@@ -356,6 +357,8 @@ class RoleResource extends RolesRoleResource
         return CheckboxList::make($name)
             ->hiddenLabel()
             ->options(fn (): array => $options)
+            ->disableOptionWhen(fn (string $value): bool => ! GrantableAccess::canGrantPermission($value))
+            ->in(array_keys($options))
             ->descriptions($descriptions)
             ->searchable($searchable)
             ->bulkToggleable()

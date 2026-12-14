@@ -17,6 +17,7 @@ return [
 
             'options' => [
                 'title'  => 'گزینه‌ها',
+                'add'    => 'افزودن گزینه',
 
                 'fields' => [
                     'name'        => 'نام',

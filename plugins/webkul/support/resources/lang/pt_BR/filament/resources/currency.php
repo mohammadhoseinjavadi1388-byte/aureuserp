@@ -44,7 +44,7 @@ return [
 
             'rates' => [
                 'title'       => 'Taxas de câmbio',
-                'description' => 'Gerencie taxas de câmbio históricas desta moeda em relação à moeda base.',
+                'description' => 'Gerencie taxas de câmbio históricas desta moeda em relação à moeda da sua empresa.',
 
                 'fields' => [
                     'name'              => 'Data',

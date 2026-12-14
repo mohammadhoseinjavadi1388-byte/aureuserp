@@ -233,7 +233,7 @@ class FollowerAction extends Action
         return [
             'record_url'     => $this->prepareResourceUrl($record) ?? '',
             'record_name'    => $recordName = $record->{$record->recordTitleAttribute} ?? $record->name,
-            'model_name'     => $modelName = class_basename($record),
+            'model_name'     => $modelName = method_exists($record, 'getChatterModelLabel') ? $record->getChatterModelLabel() : class_basename($record),
             'subject'        => __('chatter::filament/resources/actions/chatter/follower-action.setup.actions.mail.subject', [
                 'model'      => $modelName,
                 'department' => $recordName,

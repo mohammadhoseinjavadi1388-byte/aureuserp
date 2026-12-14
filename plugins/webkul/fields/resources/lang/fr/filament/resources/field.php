@@ -5,6 +5,8 @@ return [
         'title' => 'Champs personnalisés',
     ],
 
+    'model-label' => 'Champ personnalisé',
+
     'form' => [
         'sections' => [
             'general' => [

@@ -17,6 +17,7 @@ return [
 
             'options' => [
                 'title'  => 'Opciones',
+                'add'    => 'Añadir opción',
 
                 'fields' => [
                     'name'        => 'Nombre',

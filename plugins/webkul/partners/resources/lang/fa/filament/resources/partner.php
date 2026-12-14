@@ -18,7 +18,7 @@ return [
                     'company'                     => 'شرکت',
                     'avatar'                      => 'تصویر',
                     'tax-id'                      => 'شناسه مالیاتی',
-                    'tax-id-placeholder'          => 'مثلاً 29ABCDE1234F1Z5',
+                    'tax-id-placeholder'          => 'مثلاً 10100123456 (شناسه ملی)',
                     'job-title'                   => 'عنوان شغلی',
                     'job-title-placeholder'       => 'مثلاً مدیرعامل',
                     'phone'                       => 'تلفن',

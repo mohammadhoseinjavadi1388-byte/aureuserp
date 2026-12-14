@@ -5,6 +5,8 @@ return [
         'title' => 'Campos personalizados',
     ],
 
+    'model-label' => 'Campo personalizado',
+
     'form' => [
         'sections' => [
             'general' => [

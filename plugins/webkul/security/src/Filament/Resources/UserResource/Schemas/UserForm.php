@@ -21,6 +21,7 @@ use Webkul\Security\Filament\Resources\CompanyResource;
 use Webkul\Security\Filament\Resources\TeamResource;
 use Webkul\Security\Filament\Resources\UserResource;
 use Webkul\Security\Models\User;
+use Webkul\Security\Support\GrantableAccess;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Scopes\AllowedCompanyScope;
 
@@ -69,12 +70,24 @@ class UserForm
                                     ->schema([
                                         Select::make('roles')
                                             ->label(__('security::filament/resources/user.form.sections.permissions.fields.roles'))
-                                            ->relationship('roles', 'name')
+                                            ->relationship(
+                                                name: 'roles',
+                                                titleAttribute: 'name',
+                                                modifyQueryUsing: fn (Builder $query): Builder => static::onlyAssignableRoles($query),
+                                            )
                                             ->multiple()
                                             ->required()
                                             ->preload()
                                             ->rule(function (?User $record) {
                                                 return function (string $attribute, $value, Closure $fail) use ($record): void {
+                                                    foreach ((array) $value as $roleId) {
+                                                        if (! GrantableAccess::canAssignRoleId($roleId)) {
+                                                            $fail(__('security::filament/resources/user.form.validation.role-not-assignable'));
+
+                                                            return;
+                                                        }
+                                                    }
+
                                                     try {
                                                         UserResource::ensureAdminRoleConstraints($record, (array) $value);
                                                     } catch (ValidationException $exception) {
@@ -224,5 +237,20 @@ class UserForm
                     ->columns(3),
             ])
             ->columns(1);
+    }
+
+    /**
+     * Admin and super_admin see every role. Anyone else sees only the roles whose
+     * permissions they hold themselves, so nobody can give out more than they have.
+     */
+    public static function onlyAssignableRoles(Builder $query): Builder
+    {
+        $assignableRoleIds = GrantableAccess::assignableRoleIds();
+
+        if ($assignableRoleIds === null) {
+            return $query;
+        }
+
+        return $query->whereKey($assignableRoleIds);
     }
 }

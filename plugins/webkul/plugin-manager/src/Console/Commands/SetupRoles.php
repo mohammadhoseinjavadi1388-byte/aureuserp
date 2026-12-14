@@ -189,6 +189,10 @@ class SetupRoles extends Command
     }
 
     /**
+     * No configuration page in any module. The contact_* tag, title, industry, bank and
+     * bank account permissions open the Contacts › Configuration lists, so only the
+     * partner_* ones are granted: they cover the bank accounts tab of a contact.
+     *
      * @return list<string>
      */
     protected function salespersonPermissions(): array
@@ -225,8 +229,9 @@ class SetupRoles extends Command
             'widget_sale_top_quotations_table',
             'widget_sale_top_sales_orders_table',
 
-            ...$this->grant(self::WORK, self::CONTACT_PREFIXES, ['partner', 'address', 'bank::account']),
-            ...$this->grant(self::READ, self::CONTACT_PREFIXES, ['tag', 'title', 'industry', 'bank']),
+            ...$this->grant(self::WORK, self::CONTACT_PREFIXES, ['partner', 'address']),
+            ...$this->grant(self::WORK, ['partner'], ['bank::account']),
+            ...$this->grant(self::READ, ['partner'], ['tag', 'title', 'industry', 'bank']),
             ...$this->grant(self::READ, ['contact'], ['contact::invoice']),
 
             ...$this->grant(self::READ, ['product'], ['product', 'category']),
@@ -248,6 +253,7 @@ class SetupRoles extends Command
     {
         return [
             ...$this->grant(self::WORK_AND_DELETE, self::ACCOUNTING_PREFIXES, $this->accountingDocuments()),
+            ...$this->grant(self::WORK, self::ACCOUNTING_PREFIXES, $this->accountingPartners()),
             ...$this->grant(self::READ, self::ACCOUNTING_PREFIXES, $this->accountingConfiguration()),
             ...$this->accountingReports(),
             'page_invoice_invoices',
@@ -274,7 +280,11 @@ class SetupRoles extends Command
      */
     protected function financeManagerPermissions(): array
     {
-        $accountingResources = [...$this->accountingDocuments(), ...$this->accountingConfiguration()];
+        $accountingResources = [
+            ...$this->accountingDocuments(),
+            ...$this->accountingPartners(),
+            ...$this->accountingConfiguration(),
+        ];
 
         return [
             ...$this->accountantPermissions(),
@@ -284,6 +294,7 @@ class SetupRoles extends Command
             ...$this->pagesStartingWith('widget_invoice_'),
 
             ...$this->grant(self::FULL, ['support'], ['currency', 'bank']),
+            ...$this->grant(self::FULL, self::CONTACT_PREFIXES, ['bank']),
             'page_security_manage_currency',
 
             ...$this->grant(['delete'], self::CONTACT_PREFIXES, ['partner', 'address', 'bank::account']),
@@ -314,11 +325,23 @@ class SetupRoles extends Command
             'credit::note',
             'refund',
             'payment',
+            'journal::entry',
+            'journal::item',
+        ];
+    }
+
+    /**
+     * Customers and vendors inside the accounting modules. The Accountant creates and
+     * edits them; only the Finance Manager deletes them.
+     *
+     * @return list<string>
+     */
+    protected function accountingPartners(): array
+    {
+        return [
             'customer',
             'vendor',
             'partner',
-            'journal::entry',
-            'journal::item',
         ];
     }
 

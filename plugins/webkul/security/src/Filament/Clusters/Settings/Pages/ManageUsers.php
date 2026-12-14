@@ -9,6 +9,7 @@ use Filament\Pages\SettingsPage;
 use Filament\Schemas\Schema;
 use Webkul\Security\Models\Role;
 use Webkul\Security\Settings\UserSettings;
+use Webkul\Security\Support\GrantableAccess;
 use Webkul\Support\Filament\Clusters\Settings;
 use Webkul\Support\Models\Company;
 
@@ -65,6 +66,8 @@ class ManageUsers extends SettingsPage
                     ->label(__('security::filament/clusters/manage-users.form.default-role.label'))
                     ->helperText(__('security::filament/clusters/manage-users.form.default-role.helper-text'))
                     ->options(Role::all()->pluck('name', 'id')->map(fn ($name) => ucfirst($name)))
+                    ->disableOptionWhen(fn (string $value): bool => ! GrantableAccess::canAssignRoleId($value)
+                        && (int) $value !== (int) settings(UserSettings::class)->default_role_id)
                     ->searchable(),
                 Select::make('default_company_id')
                     ->label(__('security::filament/clusters/manage-users.form.default-company.label'))

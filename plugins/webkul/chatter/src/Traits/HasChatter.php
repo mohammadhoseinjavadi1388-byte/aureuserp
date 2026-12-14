@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 use Webkul\Chatter\Models\Attachment;
 use Webkul\Chatter\Models\Follower;
@@ -499,24 +500,96 @@ trait HasChatter
                 return '';
             }
 
-            foreach ($panel->getResources() as $resource) {
-                if ($resource::getModel() !== static::class) {
-                    continue;
-                }
+            [$resource, $page] = $this->findChatterResource($panel->getResources());
 
-                $pages = $resource::getPages();
-
-                foreach (['view', 'edit'] as $page) {
-                    if (array_key_exists($page, $pages)) {
-                        return $resource::getUrl($page, ['record' => $this], panel: $panel->getId());
-                    }
-                }
+            if ($resource) {
+                return $resource::getUrl($page, ['record' => $this], panel: $panel->getId());
             }
         } catch (Throwable $e) {
             report($e);
         }
 
         return '';
+    }
+
+    /**
+     * The translated name of this kind of record, taken from the panel resource whose page getChatterResourceUrl() links to (a model may pick that page itself, such as a quotation or a confirmed order), so a notification reads «مشاهده پیش‌فاکتور» instead of the class name «Order».
+     */
+    public function getChatterModelLabel(): string
+    {
+        try {
+            $panel = Filament::getCurrentPanel() ?? Filament::getPanel('admin');
+
+            if (! $panel) {
+                return Str::headline(class_basename(static::class));
+            }
+
+            $recordUrl = $this->getChatterResourceUrl();
+
+            foreach ($panel->getResources() as $resource) {
+                if (! is_a($resource::getModel(), static::class, true) && ! is_a(static::class, $resource::getModel(), true)) {
+                    continue;
+                }
+
+                foreach (array_intersect(['view', 'edit'], array_keys($resource::getPages())) as $page) {
+                    if ($this->chatterPageUrl($resource, $page, $panel->getId()) === $recordUrl) {
+                        return $resource::getModelLabel();
+                    }
+                }
+            }
+
+            [$resource] = $this->findChatterResource($panel->getResources());
+
+            $resource ??= collect($panel->getResources())
+                ->first(fn (string $candidate): bool => $candidate::getModel() === static::class);
+
+            if ($resource) {
+                return $resource::getModelLabel();
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        return Str::headline(class_basename(static::class));
+    }
+
+    /**
+     * The URL of a resource page for this record, or null when the page needs more route parameters than the record (a page nested under a parent record).
+     *
+     * @param  class-string  $resource
+     */
+    protected function chatterPageUrl(string $resource, string $page, string $panelId): ?string
+    {
+        try {
+            return $resource::getUrl($page, ['record' => $this], panel: $panelId);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * The first resource for this model that has a view or edit page, with the name of that page.
+     *
+     * @param  array<class-string>  $resources
+     * @return array{0: class-string|null, 1: string|null}
+     */
+    protected function findChatterResource(array $resources): array
+    {
+        foreach ($resources as $resource) {
+            if ($resource::getModel() !== static::class) {
+                continue;
+            }
+
+            $pages = $resource::getPages();
+
+            foreach (['view', 'edit'] as $page) {
+                if (array_key_exists($page, $pages)) {
+                    return [$resource, $page];
+                }
+            }
+        }
+
+        return [null, null];
     }
 
     protected function ownsChatterRecord(Model $record): bool

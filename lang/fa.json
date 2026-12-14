@@ -93,5 +93,15 @@
     "You are not allowed to modify this system role.": "اجازهٔ تغییر این نقش سیستمی را ندارید.",
     "You are not allowed to delete this system role.": "اجازهٔ حذف این نقش سیستمی را ندارید.",
     "Activity Types": "انواع فعالیت",
-    "Board": "بورد"
+    "Board": "بورد",
+    "Unauthorized": "نیاز به ورود دارید",
+    "Payment Required": "پرداخت لازم است",
+    "Forbidden": "دسترسی ندارید",
+    "Not Found": "صفحه پیدا نشد",
+    "Page Expired": "صفحه منقضی شده است",
+    "Too Many Requests": "درخواست‌ها بیش از حد مجاز است",
+    "Server Error": "خطای سرور",
+    "Service Unavailable": "سرویس در دسترس نیست",
+    "This action is unauthorized.": "اجازهٔ انجام این کار را ندارید.",
+    "Back to the home page": "بازگشت به صفحهٔ اصلی"
 }

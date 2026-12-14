@@ -5,6 +5,8 @@ return [
         'title' => 'Custom Fields',
     ],
 
+    'model-label' => 'Custom Field',
+
     'form' => [
         'sections' => [
             'general' => [

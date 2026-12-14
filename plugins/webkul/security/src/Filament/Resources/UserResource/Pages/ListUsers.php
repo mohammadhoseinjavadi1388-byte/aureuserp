@@ -14,6 +14,7 @@ use Webkul\Security\Filament\Resources\UserResource;
 use Webkul\Security\Mail\UserInvitationMail;
 use Webkul\Security\Models\Invitation;
 use Webkul\Security\Settings\UserSettings;
+use Webkul\Security\Support\GrantableAccess;
 
 class ListUsers extends ListRecords
 {
@@ -45,7 +46,8 @@ class ListUsers extends ListRecords
                 ->icon('heroicon-o-envelope')
                 ->modalIcon('heroicon-o-envelope')
                 ->modalSubmitActionLabel(__('security::filament/resources/user/pages/list-user.header-actions.invite.modal.submit-action-label'))
-                ->visible(fn (UserSettings $userSettings) => $userSettings->enable_user_invitation)
+                ->visible(fn (UserSettings $userSettings): bool => $userSettings->enable_user_invitation
+                    && GrantableAccess::canAssignRoleId($userSettings->default_role_id))
                 ->schema([
                     TextInput::make('email')
                         ->email()

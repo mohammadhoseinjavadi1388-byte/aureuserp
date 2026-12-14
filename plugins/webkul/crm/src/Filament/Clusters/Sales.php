@@ -4,9 +4,12 @@ namespace Webkul\Crm\Filament\Clusters;
 
 use Filament\Clusters\Cluster;
 use Webkul\Support\Enums\NavigationGroup;
+use Webkul\Support\Filament\Concerns\GuardsClusterAccess;
 
 class Sales extends Cluster
 {
+    use GuardsClusterAccess;
+
     protected static ?string $slug = 'crm/sales';
 
     protected static ?int $navigationSort = 1;

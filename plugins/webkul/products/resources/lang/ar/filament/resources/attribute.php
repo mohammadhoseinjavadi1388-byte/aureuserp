@@ -17,6 +17,7 @@ return [
 
             'options' => [
                 'title'  => 'الخيارات',
+                'add'    => 'إضافة خيار',
 
                 'fields' => [
                     'name'        => 'الاسم',
