@@ -26,6 +26,7 @@ use Webkul\TimeOff\Enums\State;
 use Webkul\TimeOff\Filament\Actions\HolidayAction;
 use Webkul\TimeOff\Filament\Clusters\MyTime\Resources\MyTimeOffResource;
 use Webkul\TimeOff\Models\Leave;
+use Webkul\TimeOff\Services\LeaveDuration;
 use Webkul\TimeOff\Traits\TimeOffHelper;
 
 class CalendarWidget extends FullCalendarWidget
@@ -65,6 +66,9 @@ class CalendarWidget extends FullCalendarWidget
 
     public function config(): array
     {
+        $workingWeekdays = LeaveDuration::workingWeekdays(Auth::user()?->employee);
+        $weekendWeekdays = json_encode(array_values(array_diff(range(0, 6), $workingWeekdays)));
+
         return [
             'initialView'      => 'dayGridMonth',
             'headerToolbar'    => [
@@ -93,12 +97,12 @@ class CalendarWidget extends FullCalendarWidget
                 'weekday' => 'short',
             ],
             'businessHours'    => [
-                'daysOfWeek' => [1, 2, 3, 4, 5],
+                'daysOfWeek' => $workingWeekdays,
                 'startTime'  => '09:00',
                 'endTime'    => '17:00',
             ],
             'dayCellClassNames' => 'function(info) {
-                var isWeekend = info.date.getDay() === 0 || info.date.getDay() === 6;
+                var isWeekend = '.$weekendWeekdays.'.indexOf(info.date.getDay()) !== -1;
                 var isToday = info.date.toDateString() === new Date().toDateString();
                 var classes = [];
 
@@ -140,7 +144,6 @@ class CalendarWidget extends FullCalendarWidget
             EditAction::make()
                 ->label(__('time-off::filament/widgets/calendar-widget.modal-actions.edit.title'))
                 ->icon('heroicon-o-pencil-square')
-                ->color('warning')
                 ->action(function (array $data, $record, EditAction $action) {
                     try {
                         $employee = Auth::user()?->employee;
@@ -228,7 +231,6 @@ class CalendarWidget extends FullCalendarWidget
                 ->modalIcon('heroicon-o-calendar-days')
                 ->label(__('time-off::filament/widgets/calendar-widget.header-actions.create.title'))
                 ->modalDescription(__('time-off::filament/widgets/calendar-widget.header-actions.create.description'))
-                ->color('success')
                 ->action(function (array $data, CreateAction $action) {
                     try {
                         $employee = Auth::user()?->employee;
@@ -319,26 +321,7 @@ class CalendarWidget extends FullCalendarWidget
 
                     TextEntry::make('number_of_days')
                         ->label(__('time-off::filament/widgets/calendar-widget.infolist.entries.duration'))
-                        ->formatStateUsing(function ($state, $record) {
-                            if ($record->request_unit_half) {
-                                return '0.5 day';
-                            }
-
-                            $startDate = Carbon::parse($record->request_date_from);
-                            $endDate = $record->request_date_to ? Carbon::parse($record->request_date_to) : $startDate;
-
-                            $businessDays = $this->calculateBusinessDays($startDate, $endDate);
-                            $totalDays = $this->calculateTotalDays($startDate, $endDate);
-                            $weekendDays = $totalDays - $businessDays;
-
-                            $duration = $businessDays.' working day'.($businessDays !== 1 ? 's' : '');
-
-                            if ($weekendDays > 0) {
-                                $duration .= ' (+ '.$weekendDays.' weekend day'.($weekendDays !== 1 ? 's' : '').')';
-                            }
-
-                            return $duration;
-                        })
+                        ->formatStateUsing(fn ($state, Leave $record): string => LeaveDuration::describeLeave($record))
                         ->icon('heroicon-o-clock')
                         ->badge()
                         ->color('success')
@@ -373,20 +356,15 @@ class CalendarWidget extends FullCalendarWidget
                 $startDate = Carbon::parse($leave->request_date_from);
                 $endDate = $leave->request_date_to ? Carbon::parse($leave->request_date_to) : $startDate;
 
-                $businessDays = $this->calculateBusinessDays($startDate, $endDate);
+                $businessDays = (float) $leave->number_of_days;
                 $totalDays = $this->calculateTotalDays($startDate, $endDate);
-                $weekendDays = $totalDays - $businessDays;
+                $weekendDays = (int) max(0, $totalDays - (int) ceil($businessDays));
 
                 $title = "{$leave->holidayStatus->name} {$leave->user->name}";
 
-                if ($leave->request_unit_half) {
-                    $title .= ' (0.5 day)';
-                } else {
-                    $title .= ' ('.$businessDays.'d)';
-                    if ($weekendDays > 0) {
-                        $title .= ' +'.$weekendDays;
-                    }
-                }
+                $title .= $leave->request_unit_half
+                    ? ' ('.LeaveDuration::halfDay().')'
+                    : ' ('.LeaveDuration::formatDays($businessDays).')';
 
                 return [
                     'id'              => $leave->id,

@@ -16,6 +16,7 @@ use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
 use Webkul\TimeOff\Enums\AllocationType;
 use Webkul\TimeOff\Enums\State;
+use Webkul\TimeOff\Services\LeaveDuration;
 
 class MyAllocationsTable
 {
@@ -29,6 +30,7 @@ class MyAllocationsTable
                     ->searchable(),
                 TextColumn::make('number_of_days')
                     ->label(__('time-off::filament/clusters/my-time/resources/my-allocation.table.columns.amount'))
+                    ->formatStateUsing(fn ($state): string => LeaveDuration::formatDays($state))
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('allocation_type')

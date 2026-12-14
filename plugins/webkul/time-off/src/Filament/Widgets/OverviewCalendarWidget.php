@@ -18,6 +18,7 @@ use Webkul\FullCalendar\Filament\Actions\ViewAction;
 use Webkul\FullCalendar\Filament\Widgets\FullCalendarWidget;
 use Webkul\TimeOff\Enums\State;
 use Webkul\TimeOff\Models\Leave;
+use Webkul\TimeOff\Services\LeaveDuration;
 use Webkul\TimeOff\Traits\TimeOffHelper;
 
 class OverviewCalendarWidget extends FullCalendarWidget
@@ -143,7 +144,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
                 ->icon('heroicon-o-calendar-days'),
             TextEntry::make('number_of_days')
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.duration'))
-                ->formatStateUsing(fn ($state) => __('time-off::filament/clusters/management/resources/time-off.infolist.entries.days', ['days' => round($state, 1)]))
+                ->formatStateUsing(fn ($state, Leave $record): string => LeaveDuration::describeLeave($record))
                 ->icon('heroicon-o-clock'),
             TextEntry::make('private_name')
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.description'))
@@ -173,11 +174,9 @@ class OverviewCalendarWidget extends FullCalendarWidget
             ->map(function (Leave $leave) {
                 $title = $leave->holidayStatus?->name;
 
-                if ($leave->request_unit_half) {
-                    $title .= ' (0.5 day)';
-                } else {
-                    $title .= ' ('.round($leave->number_of_days, 1).'d)';
-                }
+                $title .= $leave->request_unit_half
+                    ? ' ('.LeaveDuration::halfDay().')'
+                    : ' ('.LeaveDuration::formatDays($leave->number_of_days).')';
 
                 return [
                     'id'              => $leave->id,

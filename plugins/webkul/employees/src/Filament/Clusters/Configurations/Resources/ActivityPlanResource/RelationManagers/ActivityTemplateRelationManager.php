@@ -148,6 +148,7 @@ class ActivityTemplateRelationManager extends RelationManager
                     ->searchable(),
                 TextColumn::make('responsible_type')
                     ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.assignment'))
+                    ->formatStateUsing(fn ($state): string => ActivityResponsibleType::options()[$state] ?? $state)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('responsible.name')
@@ -160,10 +161,12 @@ class ActivityTemplateRelationManager extends RelationManager
                     ->searchable(),
                 TextColumn::make('delay_unit')
                     ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.delay-unit'))
+                    ->formatStateUsing(fn ($state): string => ActivityDelayUnit::options()[$state] ?? $state)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('delay_from')
                     ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.delay-from'))
+                    ->formatStateUsing(fn ($state): string => ActivityDelayInterval::options()[$state] ?? $state)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('creator.name')
@@ -277,11 +280,12 @@ class ActivityTemplateRelationManager extends RelationManager
                                         TextEntry::make('delay_unit')
                                             ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.infolist.sections.delay-information.entries.delay-unit'))
                                             ->placeholder('—')
+                                            ->formatStateUsing(fn ($state): string => ActivityDelayUnit::options()[$state] ?? $state)
                                             ->icon('heroicon-o-calendar'),
                                         TextEntry::make('delay_from')
                                             ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.infolist.sections.delay-information.entries.delay-from'))
                                             ->placeholder('—')
-                                            ->formatStateUsing(fn ($state) => ActivityDelayInterval::options()[$state])
+                                            ->formatStateUsing(fn ($state): string => ActivityDelayInterval::options()[$state] ?? $state)
                                             ->helperText(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.infolist.sections.delay-information.entries.delay-from-helper-text'))
                                             ->icon('heroicon-o-ellipsis-horizontal-circle'),
                                     ])->columns(2),
@@ -297,6 +301,7 @@ class ActivityTemplateRelationManager extends RelationManager
                                     TextEntry::make('responsible_type')
                                         ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.infolist.sections.assignment.entries.assignment'))
                                         ->placeholder('—')
+                                        ->formatStateUsing(fn ($state): string => ActivityResponsibleType::options()[$state] ?? $state)
                                         ->icon('heroicon-o-user-circle'),
                                     TextEntry::make('responsible.name')
                                         ->placeholder('—')

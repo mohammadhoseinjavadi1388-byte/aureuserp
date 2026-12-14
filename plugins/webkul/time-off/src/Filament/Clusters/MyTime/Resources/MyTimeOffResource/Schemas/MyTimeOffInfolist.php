@@ -7,7 +7,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Carbon;
+use Webkul\TimeOff\Services\LeaveDuration;
 
 class MyTimeOffInfolist
 {
@@ -24,7 +24,7 @@ class MyTimeOffInfolist
                                     ->icon('heroicon-o-calendar'),
                                 TextEntry::make('request_unit_half')
                                     ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.half-day'))
-                                    ->formatStateUsing(fn ($record) => $record->request_unit_half ? 'Yes' : 'No')
+                                    ->formatStateUsing(fn ($record): string => $record->request_unit_half ? __('time-off::filament/clusters/management/resources/time-off.infolist.entries.yes') : __('time-off::filament/clusters/management/resources/time-off.infolist.entries.no'))
                                     ->icon('heroicon-o-clock'),
                                 TextEntry::make('request_date_from')
                                     ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.request-date-from'))
@@ -44,16 +44,7 @@ class MyTimeOffInfolist
                                     ->icon('heroicon-o-document-text'),
                                 TextEntry::make('duration_display')
                                     ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.requested-days'))
-                                    ->formatStateUsing(function ($record) {
-                                        if ($record->request_unit_half) {
-                                            return __('time-off::filament/clusters/management/resources/time-off.infolist.entries.day', ['day' => '0.5']);
-                                        }
-
-                                        $startDate = Carbon::parse($record->request_date_from);
-                                        $endDate = $record->request_date_to ? Carbon::parse($record->request_date_to) : $startDate;
-
-                                        return __('time-off::filament/clusters/management/resources/time-off.infolist.entries.days', ['days' => ($startDate->diffInDays($endDate) + 1)]);
-                                    })
+                                    ->formatStateUsing(fn ($record): string => LeaveDuration::describeLeave($record))
                                     ->icon('heroicon-o-calendar-days'),
                                 ImageEntry::make('attachment')
                                     ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.attachment'))

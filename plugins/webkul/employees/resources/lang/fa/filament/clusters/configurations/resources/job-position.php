@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'سمت‌های شغلی',
+    'title'       => 'سمت‌های شغلی',
+    'model-label' => 'سمت شغلی',
 
     'navigation' => [
         'title' => 'سمت‌های شغلی',

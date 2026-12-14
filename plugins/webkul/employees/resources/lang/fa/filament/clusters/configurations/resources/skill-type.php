@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'انواع مهارت',
+    'title'       => 'انواع مهارت',
+    'model-label' => 'نوع مهارت',
 
     'navigation' => [
         'title' => 'انواع مهارت',

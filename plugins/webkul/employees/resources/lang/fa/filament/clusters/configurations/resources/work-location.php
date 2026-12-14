@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'محل‌های کار',
+    'title'       => 'محل‌های کار',
+    'model-label' => 'محل کار',
 
     'navigation' => [
         'title' => 'محل‌های کار',

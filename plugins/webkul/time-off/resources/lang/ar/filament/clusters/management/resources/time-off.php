@@ -109,6 +109,8 @@ return [
             'description'       => 'الوصف',
             'period'            => 'الفترة',
             'half-day'          => 'نصف يوم',
+            'yes'               => 'نعم',
+            'no'                => 'لا',
             'requested-days'    => 'المطلوب (أيام/ساعات)',
             'attachment'        => 'المرفق',
             'day'               => ':day يوم',

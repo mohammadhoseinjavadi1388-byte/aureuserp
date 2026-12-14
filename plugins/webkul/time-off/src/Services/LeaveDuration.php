@@ -1,0 +1,234 @@
+<?php
+
+namespace Webkul\TimeOff\Services;
+
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Webkul\Employee\Models\Employee;
+use Webkul\Support\Models\CalendarAttendance;
+use Webkul\Support\Models\CalendarLeave;
+use Webkul\Support\Models\Scopes\CompanyScope;
+use Webkul\TimeOff\Models\Leave;
+
+/**
+ * Counts and describes the length of a time-off request.
+ *
+ * A day is a working day when the employee's working calendar has attendances on that weekday
+ * and no public holiday covers it. When no calendar applies, the weekend of the interface
+ * language is used instead: Friday in Persian, Saturday and Sunday elsewhere. Every text this
+ * class returns is translated; the digits stay Latin and the Persian font draws them.
+ */
+class LeaveDuration
+{
+    /**
+     * Carbon's dayOfWeek (0 is Sunday), keyed by the day names stored on calendar attendances.
+     *
+     * @var array<string, int>
+     */
+    protected const WEEKDAYS = [
+        'sunday'    => CarbonInterface::SUNDAY,
+        'monday'    => CarbonInterface::MONDAY,
+        'tuesday'   => CarbonInterface::TUESDAY,
+        'wednesday' => CarbonInterface::WEDNESDAY,
+        'thursday'  => CarbonInterface::THURSDAY,
+        'friday'    => CarbonInterface::FRIDAY,
+        'saturday'  => CarbonInterface::SATURDAY,
+    ];
+
+    /**
+     * The weekdays, as Carbon's dayOfWeek, on which the employee works.
+     *
+     * @return list<int>
+     */
+    public static function workingWeekdays(?Employee $employee): array
+    {
+        if ($employee?->calendar_id) {
+            $weekdays = CalendarAttendance::query()
+                ->where('calendar_id', $employee->calendar_id)
+                ->whereNull('display_type')
+                ->whereNull('resource_id')
+                ->where('day_period', '!=', 'lunch')
+                ->pluck('day_of_week')
+                ->map(fn ($day): ?int => static::WEEKDAYS[strtolower((string) $day)] ?? null)
+                ->filter(fn (?int $day): bool => $day !== null)
+                ->unique()
+                ->sort()
+                ->values()
+                ->all();
+
+            if ($weekdays !== []) {
+                return $weekdays;
+            }
+        }
+
+        return array_values(array_diff(array_values(static::WEEKDAYS), static::localeWeekend()));
+    }
+
+    /**
+     * The weekend, as Carbon's dayOfWeek, used when no working calendar applies.
+     *
+     * @return list<int>
+     */
+    public static function localeWeekend(): array
+    {
+        if (app()->getLocale() === 'fa') {
+            return [CarbonInterface::FRIDAY];
+        }
+
+        return [CarbonInterface::SATURDAY, CarbonInterface::SUNDAY];
+    }
+
+    /**
+     * The dates, as Y-m-d keys, that a public holiday of the employee's calendar or company covers.
+     *
+     * @return array<string, true>
+     */
+    public static function publicHolidays(CarbonInterface $start, CarbonInterface $end, ?Employee $employee): array
+    {
+        $holidays = CalendarLeave::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->where('time_type', 'leave')
+            ->whereNull('resource_id')
+            ->where('date_from', '<=', $end->format('Y-m-d').' 23:59:59')
+            ->where('date_to', '>=', $start->format('Y-m-d'))
+            ->where(function (Builder $query) use ($employee): void {
+                $query->whereNull('calendar_id');
+
+                if ($employee?->calendar_id) {
+                    $query->orWhere('calendar_id', $employee->calendar_id);
+                }
+            })
+            ->where(function (Builder $query) use ($employee): void {
+                $query->whereNull('company_id');
+
+                if ($employee?->company_id) {
+                    $query->orWhere('company_id', $employee->company_id);
+                }
+            })
+            ->get(['date_from', 'date_to']);
+
+        $dates = [];
+
+        foreach ($holidays as $holiday) {
+            $day = Carbon::parse($holiday->date_from)->startOfDay();
+            $last = Carbon::parse($holiday->date_to)->startOfDay();
+
+            while ($day->lte($last)) {
+                $dates[$day->toDateString()] = true;
+
+                $day->addDay();
+            }
+        }
+
+        return $dates;
+    }
+
+    /**
+     * The number of working days from the start to the end date, both included.
+     */
+    public static function countWorkingDays(CarbonInterface $start, CarbonInterface $end, ?Employee $employee = null): int
+    {
+        $weekdays = static::workingWeekdays($employee);
+        $holidays = static::publicHolidays($start, $end, $employee);
+
+        $days = 0;
+
+        $current = Carbon::instance($start)->startOfDay();
+        $last = Carbon::instance($end)->startOfDay();
+
+        while ($current->lte($last)) {
+            if (in_array($current->dayOfWeek, $weekdays, true) && ! isset($holidays[$current->toDateString()])) {
+                $days++;
+            }
+
+            $current->addDay();
+        }
+
+        return $days;
+    }
+
+    /**
+     * The number of calendar days from the start to the end date, both included.
+     */
+    public static function countCalendarDays(CarbonInterface $start, CarbonInterface $end): int
+    {
+        return (int) Carbon::instance($start)->startOfDay()->diffInDays(Carbon::instance($end)->startOfDay()) + 1;
+    }
+
+    /**
+     * «2 working days (+ 1 day off)» for a request that is about to be made.
+     */
+    public static function describe(CarbonInterface $start, CarbonInterface $end, ?Employee $employee = null): string
+    {
+        $workingDays = static::countWorkingDays($start, $end, $employee);
+
+        return static::describeCounts($workingDays, static::countCalendarDays($start, $end) - $workingDays);
+    }
+
+    /**
+     * The length of a saved request, read from its stored number of days, so a list needs no extra queries.
+     */
+    public static function describeLeave(Leave $leave): string
+    {
+        if ($leave->request_unit_half) {
+            return static::halfDay();
+        }
+
+        $workingDays = (float) $leave->number_of_days;
+
+        if (! $leave->request_date_from) {
+            return static::describeCounts($workingDays, 0);
+        }
+
+        $start = Carbon::parse($leave->request_date_from);
+        $end = $leave->request_date_to ? Carbon::parse($leave->request_date_to) : $start;
+
+        $daysOff = (int) max(0, static::countCalendarDays($start, $end) - (int) ceil($workingDays));
+
+        return static::describeCounts($workingDays, $daysOff);
+    }
+
+    public static function describeCounts(float|int $workingDays, int $daysOff): string
+    {
+        $working = trans_choice('time-off::services/leave-duration.working-days', $workingDays, [
+            'count' => static::formatNumber($workingDays),
+        ]);
+
+        if ($daysOff <= 0) {
+            return $working;
+        }
+
+        return __('time-off::services/leave-duration.working-and-days-off', [
+            'working' => $working,
+            'off'     => trans_choice('time-off::services/leave-duration.days-off', $daysOff, ['count' => $daysOff]),
+        ]);
+    }
+
+    public static function halfDay(): string
+    {
+        return __('time-off::services/leave-duration.half-day');
+    }
+
+    /**
+     * «26 days» for a stored amount such as 26.0000.
+     */
+    public static function formatDays(float|int|string|null $days): string
+    {
+        $days = (float) $days;
+
+        return trans_choice('time-off::services/leave-duration.days', $days, [
+            'count' => static::formatNumber($days),
+        ]);
+    }
+
+    /**
+     * A day count without trailing zeros: 26.0000 gives 26 and 2.5000 gives 2.5.
+     */
+    public static function formatNumber(float|int|string|null $number): string
+    {
+        $formatted = rtrim(rtrim(number_format((float) $number, 2, '.', ''), '0'), '.');
+
+        return $formatted === '-0' ? '0' : $formatted;
+    }
+}

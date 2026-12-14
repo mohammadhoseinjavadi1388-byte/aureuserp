@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'الوسوم',
+    'title'       => 'الوسوم',
+    'model-label' => 'وسم',
 
     'navigation' => [
         'title' => 'الوسوم',

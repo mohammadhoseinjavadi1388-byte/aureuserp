@@ -98,6 +98,8 @@ return [
             'description'       => 'Descrição',
             'period'            => 'Período',
             'half-day'          => 'Meio dia',
+            'yes'               => 'Sim',
+            'no'                => 'Não',
             'requested-days'    => 'Solicitado (dias/horas)',
             'description'       => 'Descrição',
             'attachment'        => 'Anexo',

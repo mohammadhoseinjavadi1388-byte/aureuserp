@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'دلایل ترک کار',
+    'title'       => 'دلایل ترک کار',
+    'model-label' => 'دلیل ترک کار',
 
     'navigation' => [
         'title' => 'دلایل ترک کار',

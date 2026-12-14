@@ -109,6 +109,8 @@ return [
             'description'       => 'توضیحات',
             'period'            => 'بازه',
             'half-day'          => 'نیم‌روز',
+            'yes'               => 'بله',
+            'no'                => 'خیر',
             'requested-days'    => 'مدت درخواستی (روز/ساعت)',
             'attachment'        => 'پیوست',
             'day'               => ':day روز',

@@ -20,7 +20,7 @@ class EmploymentTypeResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('employees::filament/clusters/configurations/resources/employment-type.title');
+        return __('employees::filament/clusters/configurations/resources/employment-type.model-label');
     }
 
     public static function getPluralModelLabel(): string

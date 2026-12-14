@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'أنواع التوظيف',
+    'title'       => 'أنواع التوظيف',
+    'model-label' => 'نوع التوظيف',
 
     'navigation' => [
         'title' => 'أنواع التوظيف',

@@ -2,7 +2,9 @@
 
 namespace Webkul\TimeOff\Filament\Widgets;
 
+use App\Support\PeriodLabel;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
+use Carbon\CarbonInterface;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Flowframe\Trend\Trend;
 use Flowframe\Trend\TrendValue;
@@ -12,8 +14,9 @@ use Webkul\Support\Filament\Widgets\DashboardStatsWidget;
 use Webkul\TimeOff\Enums\RequiresAllocation;
 use Webkul\TimeOff\Enums\State;
 use Webkul\TimeOff\Models\Leave;
-use Webkul\TimeOff\Models\LeaveAllocation;
 use Webkul\TimeOff\Models\LeaveType;
+use Webkul\TimeOff\Services\LeaveBalance;
+use Webkul\TimeOff\Services\LeaveDuration;
 
 class MyTimeOffWidget extends DashboardStatsWidget
 {
@@ -34,6 +37,7 @@ class MyTimeOffWidget extends DashboardStatsWidget
     protected function getStats(): array
     {
         $employeeId = Auth::user()?->employee?->id;
+        $today = Carbon::today();
         $startOfYear = Carbon::now()->startOfYear();
         $endOfYear = Carbon::now()->endOfYear();
 
@@ -48,14 +52,14 @@ class MyTimeOffWidget extends DashboardStatsWidget
                 continue;
             }
 
-            $availableDays = $this->calculateAvailableDays($employeeId, $leaveType->id, $endOfYear);
+            $balance = LeaveBalance::between($employeeId, $leaveType->id, $today, $today);
 
             $accent = self::ACCENTS[$index % count(self::ACCENTS)];
 
             $index++;
 
-            $stats[] = Stat::make(__($leaveType->name), $availableDays['days'])
-                ->description(__('time-off::filament/widgets/my-time-off-widget.stats.valid-until', ['date' => $endOfYear->format('Y-m-d')]))
+            $stats[] = Stat::make(__($leaveType->name), LeaveDuration::formatDays(round($balance['available'], 1)))
+                ->description($this->validityDescription($balance['has_allocation'], $balance['valid_until']))
                 ->icon('heroicon-o-calendar-days')
                 ->chart($this->leaveTakenSeries($employeeId, $leaveType->id, $startOfYear, $endOfYear))
                 ->chartColor($accent)
@@ -108,31 +112,22 @@ class MyTimeOffWidget extends DashboardStatsWidget
             ->all();
     }
 
-    protected function calculateAvailableDays($employeeId, $leaveTypeId, $endDate)
+    /**
+     * «Valid until 29 Esfand 1405» from the last day of the allocations counted today.
+     */
+    protected function validityDescription(bool $hasAllocation, ?CarbonInterface $validUntil): string
     {
-        $totalAllocated = LeaveAllocation::where('employee_id', $employeeId)
-            ->where('holiday_status_id', $leaveTypeId)
-            ->where('state', State::VALIDATE_TWO->value)
-            ->where(function ($query) use ($endDate) {
-                $query->where('date_to', '<=', $endDate)
-                    ->orWhereNull('date_to');
-            })
-            ->sum('number_of_days');
+        if (! $hasAllocation) {
+            return __('time-off::filament/widgets/my-time-off-widget.stats.no-allocation');
+        }
 
-        $totalTaken = Leave::where('employee_id', $employeeId)
-            ->where('holiday_status_id', $leaveTypeId)
-            ->where(function ($query) use ($endDate) {
-                $query->where('request_date_to', '<=', $endDate)
-                    ->orWhereNull('request_date_to');
-            })
-            ->where('state', '!=', 'refuse')
-            ->sum('number_of_days');
+        if (! $validUntil) {
+            return __('time-off::filament/widgets/my-time-off-widget.stats.no-expiry');
+        }
 
-        $availableDays = $totalAllocated - $totalTaken;
-
-        return [
-            'days' => number_format($availableDays, 1),
-        ];
+        return __('time-off::filament/widgets/my-time-off-widget.stats.valid-until', [
+            'date' => PeriodLabel::day($validUntil, 'j F Y', true),
+        ]);
     }
 
     protected function calculatePendingRequests($employeeId)

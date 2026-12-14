@@ -14,7 +14,7 @@ return [
             ],
         ],
         'approved' => [
-            'title' => 'تأییدشده',
+            'title' => 'تأیید',
 
             'notification' => [
                 'title' => 'تخصیص مرخصی تأیید شد',

@@ -15,6 +15,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\TimeOff\Enums\State;
+use Webkul\TimeOff\Services\LeaveDuration;
 
 class TimeOffsTable
 {
@@ -40,11 +41,12 @@ class TimeOffsTable
                     ->searchable(),
                 TextColumn::make('date_to')
                     ->label(__('time-off::filament/clusters/management/resources/time-off.table.columns.date-to'))
+                    ->date()
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('duration_display')
-                    ->label(__('Duration'))
                     ->label(__('time-off::filament/clusters/management/resources/time-off.table.columns.duration'))
+                    ->formatStateUsing(fn ($record): string => LeaveDuration::describeLeave($record))
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('state')

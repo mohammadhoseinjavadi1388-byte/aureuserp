@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Étiquettes',
+    'title'       => 'Étiquettes',
+    'model-label' => 'Étiquette',
 
     'navigation' => [
         'title' => 'Étiquettes',
