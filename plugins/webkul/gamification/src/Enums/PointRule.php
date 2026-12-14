@@ -6,12 +6,18 @@ use Filament\Support\Contracts\HasLabel;
 
 /**
  * Every rule scores an outcome the ERP can verify from its own records.
- * Raw counts a person can create and finish alone (leads added, messages posted) are never scored.
+ * Nothing a person can create and finish alone is ever scored: each rule needs either
+ * work that someone else gave, or proof that someone else recorded.
  */
 enum PointRule: string implements HasLabel
 {
     case InvoicePaid = 'invoice_paid';
 
+    /**
+     * The stored value is kept from the first version of the rule. It no longer scores the
+     * click on Confirm: it scores a sales order whose first customer invoice was posted by
+     * someone other than its salesperson.
+     */
     case OrderConfirmed = 'order_confirmed';
 
     case OpportunityWon = 'opportunity_won';
@@ -23,6 +29,14 @@ enum PointRule: string implements HasLabel
     public function getLabel(): string
     {
         return __('gamification::enums/point-rule.'.$this->value);
+    }
+
+    /**
+     * One sentence that says exactly when the rule scores, for the settings page and the rules list.
+     */
+    public function getHelp(): string
+    {
+        return __('gamification::enums/point-rule.help.'.$this->value);
     }
 
     /**
@@ -45,10 +59,23 @@ enum PointRule: string implements HasLabel
     }
 
     /**
-     * Money outcomes need a second person: the one who records the proof must not be the one who scores.
+     * Sales results need a second person: the one who records the proof (the payment of an
+     * invoice, the posting of an order's first invoice) must not be the one who scores.
      */
     public function needsSecondPerson(): bool
     {
-        return $this === self::InvoicePaid;
+        return match ($this) {
+            self::InvoicePaid, self::OrderConfirmed => true,
+            default => false,
+        };
+    }
+
+    /**
+     * Name of the settings property that switches this rule's second-person check on or off.
+     * A rule that needs a second person and has no switch always needs one.
+     */
+    public function secondPersonSwitch(): ?string
+    {
+        return $this === self::InvoicePaid ? 'two_person_rule' : null;
     }
 }

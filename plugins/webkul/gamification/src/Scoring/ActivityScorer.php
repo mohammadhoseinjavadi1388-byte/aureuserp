@@ -14,6 +14,11 @@ use Webkul\Gamification\Settings\GamificationSettings;
  * and then deletes the activity, while cancelling only deletes it. So an activity counts
  * as done when its deletion follows, within a few seconds and on the same record, a
  * comment that starts the way the "mark as done" action writes it.
+ *
+ * A finished activity scores for the person it was assigned to when all of this holds:
+ * someone else scheduled it for them, it has existed for a while, they marked it done
+ * themselves, and that happened on or before the earliest due date it ever had.
+ * An activity a person scheduled for themselves never scores.
  */
 class ActivityScorer
 {
@@ -32,6 +37,7 @@ class ActivityScorer
     public function __construct(
         protected Ledger $ledger,
         protected Clock $clock,
+        protected RecordMemory $memory,
     ) {}
 
     /**
@@ -56,30 +62,12 @@ class ActivityScorer
         ];
     }
 
-    public function deleted(Message $activity): void
-    {
-        if ($activity->type !== 'activity' || ! $this->wasMarkedDone($activity)) {
-            return;
-        }
-
-        foreach ($this->doneCallbacks as $callback) {
-            $callback($activity);
-        }
-
-        if (! $activity->assigned_to || ! $this->isOnTime($activity) || ! $this->isMature($activity)) {
-            return;
-        }
-
-        $this->ledger->award(PointRule::ActivityDone, $activity, (int) $activity->assigned_to, [
-            'label' => $activity->summary ?: $activity->activityType?->name,
-            'meta'  => [
-                'record_type' => $activity->messageable_type,
-                'record_id'   => $activity->messageable_id,
-            ],
-        ]);
-    }
-
-    protected function wasMarkedDone(Message $activity): bool
+    /**
+     * Asked at the moment an activity is deleted: was it finished, or only cancelled?
+     * Answered from the comments this request has seen, so it writes nothing and locks
+     * nothing. The matching comment is used up by the answer.
+     */
+    public function wasMarkedDone(Message $activity): bool
     {
         $prefix = $activity->activityType?->name
             ? $activity->activityType->name.' done'
@@ -105,23 +93,71 @@ class ActivityScorer
         return false;
     }
 
-    protected function isOnTime(Message $activity): bool
+    /**
+     * The activity was marked done and the ERP has committed that.
+     *
+     * @param  int|null  $doneById  the person who was logged in when it was marked done
+     */
+    public function done(Message $activity, ?int $doneById): void
     {
-        if (! $activity->date_deadline) {
-            return true;
+        foreach ($this->doneCallbacks as $callback) {
+            $callback($activity);
         }
 
-        return $this->clock->today()->toDateString() <= $activity->date_deadline->toDateString();
+        rescue(fn () => $this->score($activity, $doneById));
+
+        $this->memory->forget($activity);
     }
 
     /**
-     * Something a person scheduled for themselves must have existed for a while before it scores.
+     * The activity was deleted without being done. Nothing scores; the game's note of it goes too.
      */
-    protected function isMature(Message $activity): bool
+    public function cancelled(Message $activity): void
     {
-        $isSelfMade = (int) $activity->causer_id === (int) $activity->assigned_to;
+        $this->memory->forget($activity);
+    }
 
-        if (! $isSelfMade || ! $activity->created_at) {
+    protected function score(Message $activity, ?int $doneById): void
+    {
+        $userId = (int) $activity->assigned_to;
+
+        if ($userId === 0 || $doneById !== $userId) {
+            return;
+        }
+
+        $scheduledById = $this->memory->madeBy($activity) ?? ($activity->causer_id ? (int) $activity->causer_id : null);
+
+        if ($scheduledById === $userId || ! $this->isOldEnough($activity) || ! $this->isOnTime($activity)) {
+            return;
+        }
+
+        $this->ledger->award(PointRule::ActivityDone, $activity, $userId, [
+            'label' => $activity->summary ?: $activity->activityType?->name,
+            'meta'  => [
+                'record_type' => $activity->messageable_type,
+                'record_id'   => $activity->messageable_id,
+            ],
+        ]);
+    }
+
+    /**
+     * Late only once the game's calendar day is past the earliest due date the activity ever had.
+     * An activity that never had a due date cannot be "on time".
+     */
+    protected function isOnTime(Message $activity): bool
+    {
+        $deadlineDay = $this->memory->earliestDeadline($activity, $activity->date_deadline?->toDateString());
+
+        return $deadlineDay !== null
+            && $this->clock->today()->toDateString() <= $deadlineDay;
+    }
+
+    /**
+     * Work given by someone else must have existed for a while before it can score.
+     */
+    protected function isOldEnough(Message $activity): bool
+    {
+        if (! $activity->created_at) {
             return true;
         }
 

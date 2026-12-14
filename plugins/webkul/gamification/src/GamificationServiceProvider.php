@@ -25,6 +25,9 @@ class GamificationServiceProvider extends PackageServiceProvider
                 '2026_12_13_100001_create_gamification_point_entries_table',
                 '2026_12_13_100002_create_gamification_commitments_table',
                 '2026_12_13_100003_create_gamification_goals_table',
+                '2026_12_13_100020_add_unique_keys_to_gamification_point_entries_table',
+                '2026_12_13_100021_create_gamification_first_seen_table',
+                '2026_12_13_100030_stamp_company_on_gamification_goals_table',
             ])
             ->runsMigrations()
             ->hasSettings([

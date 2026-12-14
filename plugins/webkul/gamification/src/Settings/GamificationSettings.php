@@ -23,7 +23,9 @@ class GamificationSettings extends Settings
     public int $daily_cap_task_done;
 
     /**
-     * Work a person planned for themselves scores only if it existed this long before it was finished.
+     * Minutes that work given by someone else must exist before finishing it can score; on a task the
+     * person must also have been on it this long. Work a person makes for themselves never scores.
+     * The property keeps its old name so stored settings stay valid.
      */
     public int $self_made_delay_minutes;
 
@@ -46,7 +48,8 @@ class GamificationSettings extends Settings
     public array $level_thresholds;
 
     /**
-     * Money rules score only when someone other than the person credited recorded the proof.
+     * A paid invoice scores only when the salesperson recorded no more than half of the money paid on it.
+     * The sales order rule always needs its first invoice posted by someone else, whatever this says.
      */
     public bool $two_person_rule;
 

@@ -9,7 +9,7 @@ return [
         ],
         'fair-play' => [
             'title'       => 'Juego limpio',
-            'description' => 'Estos límites evitan puntos que una persona podría darse a sí misma.',
+            'description' => 'Nada que una persona pueda crear y terminar sola puntúa nunca: cada resultado necesita trabajo que otra persona asignó, o una prueba que otra persona registró. Estos ajustes regulan esas comprobaciones.',
         ],
         'chain'     => [
             'title'       => 'Cadena de días',
@@ -21,9 +21,9 @@ return [
     ],
     'form'     => [
         'two-person-rule'               => 'Los resultados de dinero requieren una segunda persona',
-        'two-person-rule-helper-text'   => 'Una factura pagada puntúa solo si el pago lo registró alguien distinto del vendedor.',
-        'self-made-delay'               => 'Espera para el trabajo creado por uno mismo (minutos)',
-        'self-made-delay-helper-text'   => 'Una tarea o actividad creada por la propia persona puntúa solo si existía este tiempo antes de terminarse.',
+        'two-person-rule-helper-text'   => 'Una factura pagada puntúa solo si el vendedor no registró él mismo más de la mitad del dinero pagado en ella. El dinero conciliado desde un extracto bancario cuenta como registrado por otra persona. Un pedido de venta siempre necesita que su primera factura la publique alguien distinto del vendedor, diga lo que diga este interruptor.',
+        'self-made-delay'               => 'Espera para el trabajo asignado por otra persona (minutos)',
+        'self-made-delay-helper-text'   => 'Una tarea o actividad puntúa solo si otra persona la creó para la persona, y solo cuando ya existe desde hace este tiempo; en una tarea, la persona también debe llevar este tiempo en ella. Las tareas y actividades que cada uno crea para sí mismo nunca puntúan; marcarla como una de sus tres cosas de hoy sigue manteniendo su cadena.',
         'daily-cap'                     => 'Límite diario: :rule',
         'work-days'                     => 'Días laborables',
         'forgiveness'                   => 'Días perdonados en cada 30 días',

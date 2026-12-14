@@ -9,7 +9,7 @@ return [
         ],
         'fair-play' => [
             'title'       => 'Fair play',
-            'description' => 'These limits stop points that one person could give to themselves.',
+            'description' => 'Nothing a person can create and finish alone ever scores: each result needs work someone else gave, or proof someone else recorded. These settings tune those checks.',
         ],
         'chain'     => [
             'title'       => 'Chain of kept days',
@@ -21,9 +21,9 @@ return [
     ],
     'form'     => [
         'two-person-rule'               => 'Money results need a second person',
-        'two-person-rule-helper-text'   => 'A paid invoice scores only when someone other than the salesperson recorded the payment.',
-        'self-made-delay'               => 'Waiting time for self-made work (minutes)',
-        'self-made-delay-helper-text'   => 'A task or activity a person created for themselves scores only if it existed this long before it was finished.',
+        'two-person-rule-helper-text'   => 'A paid invoice scores only when the salesperson recorded no more than half of the money paid on it. Money matched from a bank statement counts as recorded by someone else. A sales order always needs its first invoice posted by someone other than its salesperson, whatever this switch says.',
+        'self-made-delay'               => 'Waiting time for work given by someone else (minutes)',
+        'self-made-delay-helper-text'   => 'A task or activity scores only when someone else made it for the person, and only once it has existed this long; on a task, the person must also have been on it this long. Tasks and activities people make for themselves never score; ticking one as one of their three things for today still keeps their chain.',
         'daily-cap'                     => 'Daily limit: :rule',
         'work-days'                     => 'Working days',
         'forgiveness'                   => 'Forgiven days in any 30 days',

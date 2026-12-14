@@ -18,7 +18,7 @@ class Progress
 
     protected const LOOK_BACK_DAYS = 400;
 
-    public function __construct(protected Clock $clock) {}
+    public function __construct(protected Clock $clock, protected DaysOff $daysOff) {}
 
     public function totalPoints(int $userId): int
     {
@@ -68,16 +68,21 @@ class Progress
      * The chain of kept days, counted back from today.
      *
      * A day is kept when the person finished at least one of their things for that day,
-     * or earned points that still stand. Days off never break the chain. A missed working
-     * day is forgiven while forgiveness is left (a fixed number in any 30 days); the first
-     * missed day with none left ends the chain. Today never breaks it: the day is not over.
+     * or earned points on that day. A kept day stays kept: points taken back later go out
+     * of the total, not out of the day. Days off never break the chain and never add to it:
+     * the weekly days off, the person's approved leave and the public holidays of their
+     * company. A missed working day is forgiven while forgiveness is left (a fixed number in
+     * any 30 days); the first missed day with none left ends the chain. Today never breaks
+     * it: the day is not over.
      *
      * @return array{days: int, is_kept_today: bool, is_work_day: bool, forgiven: int, forgiveness_left: int, week: array<int, array{date: string, state: string}>}
      */
     public function streak(int $userId): array
     {
         $today = $this->clock->today();
-        $kept = $this->keptDays($userId, $today->subDays(self::LOOK_BACK_DAYS));
+        $since = $today->subDays(self::LOOK_BACK_DAYS);
+        $kept = $this->keptDays($userId, $since);
+        $daysOff = $this->daysOff->forUser($userId, $since, $today);
         $allowance = (int) settings(GamificationSettings::class)->streak_freezes_per_month;
 
         $days = 0;
@@ -92,8 +97,8 @@ class Progress
                 $days++;
                 $states[$date] = 'kept';
             } elseif ($step === 0) {
-                $states[$date] = $this->clock->isWorkDay($cursor) ? 'open' : 'off';
-            } elseif (! $this->clock->isWorkDay($cursor)) {
+                $states[$date] = $this->isWorkDay($cursor, $daysOff) ? 'open' : 'off';
+            } elseif (! $this->isWorkDay($cursor, $daysOff)) {
                 $states[$date] = 'off';
             } elseif ($this->forgivenWithin($forgivenDates, $cursor) < $allowance) {
                 $forgivenDates[] = $cursor;
@@ -110,14 +115,29 @@ class Progress
         return [
             'days'             => $days,
             'is_kept_today'    => isset($kept[$today->toDateString()]),
-            'is_work_day'      => $this->clock->isWorkDay($today),
+            'is_work_day'      => $this->isWorkDay($today, $daysOff),
             'forgiven'         => $forgivenInChain,
             'forgiveness_left' => max(0, $allowance - $this->forgivenWithin($this->datesWithState($states, 'forgiven'), $today->subDays(self::FREEZE_WINDOW_DAYS - 1))),
-            'week'             => $this->lastSevenDays($today, $states),
+            'week'             => $this->lastSevenDays($today, $states, $kept, $daysOff),
         ];
     }
 
     /**
+     * A day on which the person is expected to work: a weekly working day that is neither
+     * covered by their approved leave nor a public holiday.
+     *
+     * @param  array<string, true>  $daysOff
+     */
+    protected function isWorkDay(CarbonImmutable $day, array $daysOff): bool
+    {
+        return $this->clock->isWorkDay($day) && ! isset($daysOff[$day->toDateString()]);
+    }
+
+    /**
+     * A day is kept by a finished commitment of that day, or by any award written on that
+     * day that carried points. Whether the award was taken back later does not matter:
+     * the reversal is a row of its own day, and a past day is never rewritten.
+     *
      * @return array<string, true> dates (Y-m-d) the person kept
      */
     protected function keptDays(int $userId, CarbonImmutable $since): array
@@ -131,8 +151,8 @@ class Progress
 
         $fromPoints = PointEntry::query()
             ->where('user_id', $userId)
+            ->whereNull('reverses_id')
             ->where('points', '>', 0)
-            ->standing()
             ->whereDate('occurred_on', '>=', $since->toDateString())
             ->distinct()
             ->pluck('occurred_on');
@@ -206,10 +226,15 @@ class Progress
     }
 
     /**
+     * The walk back from today stops where the chain ends, so older days have no state yet.
+     * A day the person kept is always shown as kept, whether or not it is still part of the chain.
+     *
      * @param  array<string, string>  $states
+     * @param  array<string, true>  $kept
+     * @param  array<string, true>  $daysOff
      * @return array<int, array{date: string, state: string}> oldest first, ending today
      */
-    protected function lastSevenDays(CarbonImmutable $today, array $states): array
+    protected function lastSevenDays(CarbonImmutable $today, array $states, array $kept, array $daysOff): array
     {
         $week = [];
 
@@ -219,7 +244,12 @@ class Progress
 
             $week[] = [
                 'date'  => $date,
-                'state' => $states[$date] ?? ($this->clock->isWorkDay($day) ? 'missed' : 'off'),
+                'state' => match (true) {
+                    isset($kept[$date])              => 'kept',
+                    isset($states[$date])            => $states[$date],
+                    $this->isWorkDay($day, $daysOff) => 'missed',
+                    default                          => 'off',
+                },
             ];
         }
 

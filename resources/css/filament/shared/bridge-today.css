@@ -143,6 +143,10 @@
     gap: 0.75rem;
 }
 
+.bridge-today__check > input {
+    flex-shrink: 0;
+}
+
 .bridge-today__item-title {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -211,7 +215,7 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--bridge-radius-chip);
-    color: var(--bridge-tx-dim);
+    color: var(--bridge-tx-low);
     transition:
         transform var(--bridge-press-duration) var(--bridge-ease),
         background-color 0.2s var(--bridge-ease);
@@ -361,16 +365,23 @@
 }
 
 .bridge-today__icon-btn:active,
-.bridge-today__pick:active:not(:disabled) {
+.bridge-today__pick:active:not(:disabled),
+.bridge-today__summary:active {
     transform: scale(0.97);
 }
 
 .bridge-today__icon-btn:focus-visible,
 .bridge-today__pick:focus-visible,
 .bridge-today__link:focus-visible,
-.bridge-today__summary:focus-visible {
+.bridge-today__summary:focus-visible,
+.bridge-today__title:focus-visible {
     outline: 2px solid var(--bridge-orange);
     outline-offset: 2px;
+}
+
+/* The list heading takes focus when the control that had it is gone (see Today::returnFocusToList) */
+.bridge-today__title:focus-visible {
+    border-radius: var(--bridge-radius-chip);
 }
 
 /* Progress bars: ink on a quiet track, with a tick where the team should be by today */
@@ -389,7 +400,6 @@
     max-width: 100%;
     border-radius: 9999px;
     background-color: var(--bridge-ink);
-    transition: inline-size 0.4s var(--bridge-ease);
 }
 
 .bridge-today__bar-pace {
@@ -493,6 +503,7 @@
     justify-content: space-between;
     gap: 1rem;
     border-radius: var(--bridge-radius-chip);
+    transition: transform var(--bridge-press-duration) var(--bridge-ease);
 }
 
 .bridge-today__summary::-webkit-details-marker {
@@ -528,20 +539,35 @@
     .bridge-today__summary {
         min-height: 2.75rem;
     }
+
+    .bridge-today__check {
+        align-self: stretch;
+        min-height: 2.75rem;
+    }
+
+    .bridge-today__link {
+        min-height: 2.75rem;
+        padding-inline: 0.25rem;
+    }
+
+    .bridge-today__input {
+        min-height: 2.75rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .bridge-today__pip,
     .bridge-today__item,
-    .bridge-today__bar-fill,
     .bridge-today__chevron,
     .bridge-today__icon-btn,
-    .bridge-today__pick {
+    .bridge-today__pick,
+    .bridge-today__summary {
         transition: none;
     }
 
     .bridge-today__icon-btn:active,
-    .bridge-today__pick:active:not(:disabled) {
+    .bridge-today__pick:active:not(:disabled),
+    .bridge-today__summary:active {
         transform: none;
         opacity: 0.7;
     }
@@ -559,9 +585,5 @@
 
     .bridge-today__bar {
         box-shadow: 0 0 0 1px var(--bridge-tx);
-    }
-
-    .bridge-today__dot {
-        border-color: var(--bridge-tx);
     }
 }

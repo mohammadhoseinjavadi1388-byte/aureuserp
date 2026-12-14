@@ -15,6 +15,11 @@ use Webkul\Project\Models\Task;
 /**
  * Things the ERP already knows are waiting for a person, offered as candidates for today's three.
  * The list is short on purpose: it is a hint, not an inbox.
+ *
+ * What is offered is what is assigned to the person, by that fact alone. Anything more about a
+ * record (the name of the record an activity hangs on, a task's project, a link to open it) is
+ * read the way the ERP itself reads it, with the model's own company and ownership rules, and
+ * is left out when the ERP would not show that record to the person.
  */
 class Suggestions
 {
@@ -69,6 +74,7 @@ class Suggestions
 
     /**
      * Planned activities assigned to the person that are due today or already late.
+     * The record an activity hangs on gives the context and the link, when the person may see it.
      *
      * @return Collection<int, array<string, mixed>>
      */
@@ -107,6 +113,7 @@ class Suggestions
 
     /**
      * Open tasks assigned to the person: late ones first, then the ones due soonest, then starred ones.
+     * A task the ERP hides from the person is still offered by its title, without project and link.
      *
      * @return Collection<int, array<string, mixed>>
      */
@@ -118,9 +125,8 @@ class Suggestions
 
         $today = $this->clock->today();
 
-        return Task::query()
+        $tasks = Task::query()
             ->withoutGlobalScopes()
-            ->with('project:id,name')
             ->whereIn('id', fn ($query) => $query->select('task_id')->from('projects_task_users')->where('user_id', $userId))
             ->whereNull('deleted_at')
             ->where('is_active', true)
@@ -131,23 +137,37 @@ class Suggestions
             ->orderByRaw('deadline is null')
             ->orderBy('deadline')
             ->limit(self::LIMIT)
-            ->get()
-            ->map(fn (Task $task): array => [
+            ->get();
+
+        $visible = $tasks->isEmpty()
+            ? collect()
+            : Task::query()
+                ->with('project:id,name')
+                ->whereKey($tasks->modelKeys())
+                ->get()
+                ->keyBy(fn (Task $task): int => (int) $task->getKey());
+
+        return $tasks->toBase()->map(function (Task $task) use ($today, $visible): array {
+            $shown = $visible->get((int) $task->getKey());
+
+            return [
                 'key'             => $task->getTable().':'.$task->getKey(),
                 'kind'            => 'task',
                 'title'           => (string) $task->title,
-                'context'         => $task->project?->name,
+                'context'         => $shown?->project?->name,
                 'due'             => $task->deadline ? $this->clock->dayOf($task->deadline)->toDateString() : null,
                 'is_overdue'      => $task->deadline !== null && $this->clock->dayOf($task->deadline)->lessThan($today),
                 'source_table'    => $task->getTable(),
                 'source_id'       => (int) $task->getKey(),
                 'carried_from_id' => null,
-                'url'             => $this->safely(fn (): string => TaskResource::getUrl('view', ['record' => $task])),
-            ]);
+                'url'             => $shown ? $this->urlOfTask($shown) : null,
+            ];
+        });
     }
 
     /**
-     * Where a commitment's ERP record can be opened, if it still exists and has a page.
+     * Where a commitment's ERP record can be opened: only a record that still exists, has a page
+     * and that the ERP itself would show to the person signed in. Otherwise there is no link.
      */
     public function urlFor(?string $sourceTable, ?int $sourceId): ?string
     {
@@ -163,12 +183,18 @@ class Suggestions
         }
 
         if (Package::isPluginInstalled('projects') && $sourceTable === (new Task)->getTable()) {
-            return $this->safely(fn (): string => TaskResource::getUrl('view', ['record' => $sourceId]));
+            $task = Task::query()->find($sourceId);
+
+            return $task ? $this->urlOfTask($task) : null;
         }
 
         return null;
     }
 
+    /**
+     * The record an activity hangs on, read through that model's own scopes: null when the
+     * ERP would not show it to the person signed in.
+     */
     protected function recordOf(Message $activity): ?object
     {
         $class = Relation::getMorphedModel($activity->messageable_type) ?? $activity->messageable_type;
@@ -177,7 +203,12 @@ class Suggestions
             return null;
         }
 
-        return $this->safely(fn () => $class::query()->withoutGlobalScopes()->find($activity->messageable_id));
+        return $this->safely(fn () => $class::query()->find($activity->messageable_id));
+    }
+
+    protected function urlOfTask(Task $task): ?string
+    {
+        return $this->safely(fn (): string => TaskResource::getUrl('view', ['record' => $task]));
     }
 
     protected function nameOf(object $record): ?string

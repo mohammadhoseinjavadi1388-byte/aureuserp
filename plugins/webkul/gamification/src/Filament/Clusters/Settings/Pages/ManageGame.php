@@ -65,6 +65,7 @@ class ManageGame extends SettingsPage
                         ...array_map(
                             fn (PointRule $rule): TextInput => TextInput::make($rule->pointsSetting())
                                 ->label($rule->getLabel())
+                                ->helperText($rule->getHelp())
                                 ->numeric()
                                 ->integer()
                                 ->minValue(0)

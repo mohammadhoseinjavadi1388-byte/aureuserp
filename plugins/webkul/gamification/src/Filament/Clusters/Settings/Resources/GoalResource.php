@@ -11,17 +11,26 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
 use Webkul\Gamification\Enums\GoalMetric;
 use Webkul\Gamification\Filament\Clusters\Settings\Resources\GoalResource\Pages\ManageGoals;
 use Webkul\Gamification\Models\Goal;
 use Webkul\Gamification\Services\Clock;
 use Webkul\Gamification\Services\Goals;
 use Webkul\PluginManager\Package;
+use Webkul\Sale\Models\Team;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Models\Company;
+use Webkul\Support\Services\CompanyContext;
 
 class GoalResource extends Resource
 {
+    /**
+     * The largest number the target column (15 digits, 4 of them decimals) can hold.
+     * Kept as text: as a float it would round up to the first number that no longer fits.
+     */
+    protected const LARGEST_TARGET = '99999999999.9999';
+
     protected static ?string $model = Goal::class;
 
     protected static ?string $cluster = Settings::class;
@@ -67,13 +76,15 @@ class GoalResource extends Resource
                     ->required()
                     ->native(false)
                     ->disabled(fn (?Goal $record): bool => static::hasStarted($record))
-                    ->helperText(__('gamification::filament/clusters/settings/resources/goal.form.locked-helper-text')),
+                    ->helperText(__('gamification::filament/clusters/settings/resources/goal.form.metric-helper-text', ['count' => Goals::SMALLEST_GROUP_FOR_NUMBERS])),
                 TextInput::make('target')
                     ->label(__('gamification::filament/clusters/settings/resources/goal.form.target'))
                     ->required()
                     ->numeric()
                     ->minValue(1)
-                    ->disabled(fn (?Goal $record): bool => static::hasStarted($record)),
+                    ->maxValue(self::LARGEST_TARGET)
+                    ->disabled(fn (?Goal $record): bool => static::hasStarted($record))
+                    ->helperText(__('gamification::filament/clusters/settings/resources/goal.form.locked-helper-text')),
                 Select::make('team_id')
                     ->label(__('gamification::filament/clusters/settings/resources/goal.form.team'))
                     ->options(fn (): array => static::teamOptions())
@@ -106,10 +117,14 @@ class GoalResource extends Resource
                     ->weight('medium'),
                 TextColumn::make('metric')
                     ->label(__('gamification::filament/clusters/settings/resources/goal.table.columns.metric')),
-                TextColumn::make('team_id')
+                TextColumn::make('team')
                     ->label(__('gamification::filament/clusters/settings/resources/goal.table.columns.team'))
-                    ->formatStateUsing(fn (?int $state): string => static::teamOptions()[$state] ?? (string) $state)
-                    ->placeholder(__('gamification::filament/clusters/settings/resources/goal.form.team-placeholder')),
+                    ->state(fn (Goal $record): ?string => static::teamNameOf($record))
+                    ->placeholder(__('gamification::filament/clusters/settings/resources/goal.form.team-placeholder'))
+                    ->visible(fn (): bool => Package::isPluginInstalled('sales')),
+                TextColumn::make('company.name')
+                    ->label(__('gamification::filament/clusters/settings/resources/goal.table.columns.company'))
+                    ->visible(fn (): bool => static::hasSeveralCompanies()),
                 TextColumn::make('progress')
                     ->label(__('gamification::filament/clusters/settings/resources/goal.table.columns.progress'))
                     ->state(function (Goal $record): string {
@@ -130,6 +145,7 @@ class GoalResource extends Resource
                     ->date()
                     ->sortable(),
             ])
+            ->modifyQueryUsing(fn (Builder $query): Builder => Package::isPluginInstalled('sales') ? $query->with('team') : $query)
             ->defaultSort('starts_on', 'desc')
             ->recordActions([
                 EditAction::make(),
@@ -157,6 +173,10 @@ class GoalResource extends Resource
     }
 
     /**
+     * The sales teams the viewer may see, read through the ERP's own model so its company
+     * rule decides. A team outside this list cannot be chosen: the select accepts its own
+     * options only.
+     *
      * @return array<int, string>
      */
     protected static function teamOptions(): array
@@ -165,10 +185,35 @@ class GoalResource extends Resource
             return [];
         }
 
-        return DB::table('sales_teams')
-            ->whereNull('deleted_at')
+        return Team::query()
             ->orderBy('name')
             ->pluck('name', 'id')
             ->all();
+    }
+
+    /**
+     * The name of the goal's team as the ERP shows it to the viewer. A team the viewer
+     * may not see, or one that was deleted, is named by its number only.
+     */
+    protected static function teamNameOf(Goal $goal): ?string
+    {
+        if (! $goal->team_id) {
+            return null;
+        }
+
+        return $goal->team?->name ?? (string) $goal->team_id;
+    }
+
+    /**
+     * The company of a goal is worth a column only while the list can hold goals of more
+     * than one company: the viewer works in several, or may see every company.
+     */
+    protected static function hasSeveralCompanies(): bool
+    {
+        $context = app(CompanyContext::class);
+
+        return $context->seesAllCompanies()
+            ? Company::query()->count() > 1
+            : count($context->activeIds()) > 1;
     }
 }

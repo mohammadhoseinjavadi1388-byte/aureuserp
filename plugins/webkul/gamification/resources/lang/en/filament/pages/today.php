@@ -36,18 +36,19 @@ return [
         ],
     ],
     'goal'          => [
-        'title'     => 'Team goal',
-        'percent'   => ':percent%',
-        'so-far'    => 'So far',
-        'of'        => ':value of :target',
-        'my-share'  => 'My part',
-        'pace'      => 'Pace',
-        'reached'   => 'Goal reached',
-        'behind'    => 'Behind plan (:percent% expected)',
-        'on-pace'   => 'On pace',
-        'ends'      => 'Ends',
-        'days-left' => '{0} Today (:date)|{1} :count day left (:date)|[2,*] :count days left (:date)',
-        'empty'     => 'No team goal is running right now. A manager can set one in Settings.',
+        'title'       => 'Team goal',
+        'percent'     => ':percent%',
+        'so-far'      => 'So far',
+        'of'          => ':value of :target',
+        'my-share'    => 'My part',
+        'pace'        => 'Pace',
+        'reached'     => 'Goal reached',
+        'behind'      => 'Behind plan (:percent% expected)',
+        'on-pace'     => 'On pace',
+        'ends'        => 'Ends',
+        'days-left'   => '{0} Today (:date)|{1} :count day left (:date)|[2,*] :count days left (:date)',
+        'empty'       => 'No team goal is running right now. A manager can set one in Settings.',
+        'small-group' => 'Numbers are shown once three or more people have a part in this goal, so no one\'s own result can be worked out from them.',
     ],
     'progress'      => [
         'label' => 'My progress',
@@ -79,7 +80,7 @@ return [
     'level'         => [
         'title'   => 'Level :level',
         'points'  => '{0} :count points|{1} :count point|[2,*] :count points',
-        'to-next' => ':points points to level :level.',
+        'to-next' => '{1} :count point to level :level.|[2,*] :count points to level :level.',
         'top'     => 'You are at the highest level.',
         'today'   => ':points today.',
         'names'   => [
@@ -99,11 +100,14 @@ return [
             'reversed'      => 'taken back',
             'self-recorded' => 'recorded by you; needs a second person',
             'daily-cap'     => 'past the daily limit',
+            'share-used'    => 'this order\'s points already went to its other invoices',
         ],
     ],
     'rules'         => [
-        'title' => 'What earns points',
-        'note'  => 'Only results the system can check earn points. Points go back if the result is undone.',
+        'title'     => 'What earns points',
+        'note'      => 'Only results the system can check earn points, and each one needs work someone else gave you or proof someone else recorded. Your three things for today keep your chain, but ticking them earns no points. Days off, approved leave and public holidays never break the chain. If a result is undone its points go back, but a day you kept stays kept.',
+        'daily-cap' => 'Daily limit: :count.',
+        'waiting'   => 'Waiting time (minutes): :minutes.',
     ],
     'notifications' => [
         'full'     => [
@@ -113,6 +117,9 @@ return [
         'dropped'  => [
             'title' => 'Removed from today',
             'undo'  => 'Undo',
+        ],
+        'already'  => [
+            'title' => 'This is already on today\'s list',
         ],
         'level-up' => [
             'title' => 'You reached level :level',

@@ -36,18 +36,19 @@ return [
         ],
     ],
     'goal'          => [
-        'title'     => 'Meta da equipe',
-        'percent'   => ':percent%',
-        'so-far'    => 'Até agora',
-        'of'        => ':value de :target',
-        'my-share'  => 'Minha parte',
-        'pace'      => 'Ritmo',
-        'reached'   => 'Meta atingida',
-        'behind'    => 'Atrás do plano (esperado: :percent%)',
-        'on-pace'   => 'No ritmo',
-        'ends'      => 'Termina',
-        'days-left' => '{0} Hoje (:date)|{1} Falta :count dia (:date)|[2,*] Faltam :count dias (:date)',
-        'empty'     => 'Não há meta da equipe em andamento. Um gestor pode definir uma em Configurações.',
+        'title'       => 'Meta da equipe',
+        'percent'     => ':percent%',
+        'so-far'      => 'Até agora',
+        'of'          => ':value de :target',
+        'my-share'    => 'Minha parte',
+        'pace'        => 'Ritmo',
+        'reached'     => 'Meta atingida',
+        'behind'      => 'Atrás do plano (esperado: :percent%)',
+        'on-pace'     => 'No ritmo',
+        'ends'        => 'Termina',
+        'days-left'   => '{0} Hoje (:date)|{1} Falta :count dia (:date)|[2,*] Faltam :count dias (:date)',
+        'empty'       => 'Não há meta da equipe em andamento. Um gestor pode definir uma em Configurações.',
+        'small-group' => 'Os números aparecem quando pelo menos três pessoas têm parte nesta meta, para que o resultado de ninguém possa ser deduzido a partir deles.',
     ],
     'progress'      => [
         'label' => 'Meu progresso',
@@ -79,7 +80,7 @@ return [
     'level'         => [
         'title'   => 'Nível :level',
         'points'  => '{0} :count pontos|{1} :count ponto|[2,*] :count pontos',
-        'to-next' => ':points pontos para o nível :level.',
+        'to-next' => '{1} :count ponto para o nível :level.|[2,*] :count pontos para o nível :level.',
         'top'     => 'Você está no nível mais alto.',
         'today'   => 'Hoje :points.',
         'names'   => [
@@ -99,11 +100,14 @@ return [
             'reversed'      => 'retirado',
             'self-recorded' => 'registrado por você; requer uma segunda pessoa',
             'daily-cap'     => 'além do limite diário',
+            'share-used'    => 'os pontos deste pedido já foram para as outras faturas dele',
         ],
     ],
     'rules'         => [
-        'title' => 'O que dá pontos',
-        'note'  => 'Só dão pontos os resultados que o sistema consegue verificar. Os pontos voltam se o resultado for desfeito.',
+        'title'     => 'O que dá pontos',
+        'note'      => 'Só dão pontos os resultados que o sistema consegue verificar, e cada um precisa de um trabalho que outra pessoa passou para você ou de uma prova que outra pessoa registrou. Suas três coisas de hoje mantêm sua sequência, mas marcá-las não dá pontos. Folgas, ausências aprovadas e feriados nunca quebram a sequência. Se um resultado for desfeito, os pontos voltam, mas um dia cumprido continua cumprido.',
+        'daily-cap' => 'Limite diário: :count.',
+        'waiting'   => 'Tempo de espera (minutos): :minutes.',
     ],
     'notifications' => [
         'full'     => [
@@ -113,6 +117,9 @@ return [
         'dropped'  => [
             'title' => 'Removido de hoje',
             'undo'  => 'Desfazer',
+        ],
+        'already'  => [
+            'title' => 'Isto já está na lista de hoje',
         ],
         'level-up' => [
             'title' => 'Você chegou ao nível :level',

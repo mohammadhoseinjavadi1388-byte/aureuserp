@@ -36,18 +36,19 @@ return [
         ],
     ],
     'goal'          => [
-        'title'     => 'Objectif de l\'équipe',
-        'percent'   => ':percent %',
-        'so-far'    => 'Jusqu\'ici',
-        'of'        => ':value sur :target',
-        'my-share'  => 'Ma part',
-        'pace'      => 'Rythme',
-        'reached'   => 'Objectif atteint',
-        'behind'    => 'En retard sur le plan (attendu : :percent %)',
-        'on-pace'   => 'Dans les temps',
-        'ends'      => 'Fin',
-        'days-left' => '{0} Aujourd\'hui (:date)|{1} :count jour restant (:date)|[2,*] :count jours restants (:date)',
-        'empty'     => 'Aucun objectif d\'équipe n\'est en cours. Un responsable peut en définir un dans les Paramètres.',
+        'title'       => 'Objectif de l\'équipe',
+        'percent'     => ':percent %',
+        'so-far'      => 'Jusqu\'ici',
+        'of'          => ':value sur :target',
+        'my-share'    => 'Ma part',
+        'pace'        => 'Rythme',
+        'reached'     => 'Objectif atteint',
+        'behind'      => 'En retard sur le plan (attendu : :percent %)',
+        'on-pace'     => 'Dans les temps',
+        'ends'        => 'Fin',
+        'days-left'   => '{0} Aujourd\'hui (:date)|{1} :count jour restant (:date)|[2,*] :count jours restants (:date)',
+        'empty'       => 'Aucun objectif d\'équipe n\'est en cours. Un responsable peut en définir un dans les Paramètres.',
+        'small-group' => 'Les chiffres s\'affichent dès qu\'au moins trois personnes ont une part dans cet objectif, afin que le résultat de personne ne puisse en être déduit.',
     ],
     'progress'      => [
         'label' => 'Ma progression',
@@ -79,7 +80,7 @@ return [
     'level'         => [
         'title'   => 'Niveau :level',
         'points'  => '{0} :count point|{1} :count point|[2,*] :count points',
-        'to-next' => ':points points avant le niveau :level.',
+        'to-next' => '{1} :count point avant le niveau :level.|[2,*] :count points avant le niveau :level.',
         'top'     => 'Vous êtes au niveau le plus élevé.',
         'today'   => 'Aujourd\'hui :points.',
         'names'   => [
@@ -99,11 +100,14 @@ return [
             'reversed'      => 'retiré',
             'self-recorded' => 'enregistré par vous ; une deuxième personne est requise',
             'daily-cap'     => 'au-delà de la limite quotidienne',
+            'share-used'    => 'les points de cette commande sont déjà allés à ses autres factures',
         ],
     ],
     'rules'         => [
-        'title' => 'Ce qui rapporte des points',
-        'note'  => 'Seuls les résultats vérifiables par le système rapportent des points. Ils sont retirés si le résultat est annulé.',
+        'title'     => 'Ce qui rapporte des points',
+        'note'      => 'Seuls les résultats vérifiables par le système rapportent des points, et chacun exige un travail confié par une autre personne ou une preuve enregistrée par une autre personne. Vos trois choses du jour entretiennent votre chaîne, mais les cocher ne rapporte aucun point. Les jours de repos, les congés approuvés et les jours fériés ne rompent jamais la chaîne. Si un résultat est annulé, ses points sont retirés, mais un jour validé reste validé.',
+        'daily-cap' => 'Limite quotidienne : :count.',
+        'waiting'   => 'Délai d\'attente (minutes) : :minutes.',
     ],
     'notifications' => [
         'full'     => [
@@ -113,6 +117,9 @@ return [
         'dropped'  => [
             'title' => 'Retiré de la journée',
             'undo'  => 'Annuler',
+        ],
+        'already'  => [
+            'title' => 'Ceci figure déjà dans la liste du jour',
         ],
         'level-up' => [
             'title' => 'Vous avez atteint le niveau :level',

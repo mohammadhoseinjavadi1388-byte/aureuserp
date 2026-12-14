@@ -4,12 +4,16 @@ namespace Webkul\Gamification\Services;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 use Webkul\Gamification\Enums\GoalMetric;
 use Webkul\Gamification\Enums\PointRule;
 use Webkul\Gamification\Models\Goal;
 use Webkul\Gamification\Models\PointEntry;
 use Webkul\PluginManager\Package;
+use Webkul\Sale\Models\Team;
+use Webkul\Security\Models\User;
+use Webkul\Support\Models\Scopes\CompanyScope;
+use Webkul\Support\Services\CompanyContext;
 
 /**
  * The one shared goal a person works toward with their team.
@@ -18,45 +22,84 @@ use Webkul\PluginManager\Package;
  */
 class Goals
 {
+    /**
+     * With fewer people than this credited in a goal, the total and one's own part
+     * give away a colleague's exact number, so only the percentage may be shown.
+     */
+    public const SMALLEST_GROUP_FOR_NUMBERS = 3;
+
     public function __construct(protected Clock $clock) {}
 
     /**
-     * The goal running today for one of the person's sales teams, else the one for their company,
-     * else the one set for everybody.
+     * The goal running today for the person: one for a sales team they belong to or lead,
+     * else the one for the whole company. Every goal belongs to one company, and only goals
+     * of the person's companies (see companyIdsOf()) are looked at; the company the person
+     * is working in comes first.
      */
-    public function currentFor(int $userId, ?int $companyId = null): ?Goal
+    public function currentFor(int $userId): ?Goal
     {
-        $today = $this->clock->today()->toDateString();
-        $teamIds = $this->teamIdsOf($userId);
+        $companyIds = $this->companyIdsOf($userId);
 
-        if ($teamIds !== []) {
-            $teamGoal = Goal::query()
-                ->runningOn($today)
-                ->whereIn('team_id', $teamIds)
-                ->orderBy('ends_on')
-                ->first();
-
-            if ($teamGoal) {
-                return $teamGoal;
-            }
+        if ($companyIds === []) {
+            return null;
         }
 
-        return Goal::query()
-            ->runningOn($today)
-            ->whereNull('team_id')
-            ->where(fn (Builder $query) => $query->whereNull('company_id')->orWhere('company_id', $companyId))
-            ->orderByRaw('company_id is null')
-            ->orderBy('ends_on')
-            ->first();
+        $running = Goal::query()
+            ->withoutGlobalScopes()
+            ->runningOn($this->clock->today()->toDateString())
+            ->whereIn('company_id', $companyIds)
+            ->get();
+
+        $teamIds = $this->teamIdsOf($userId);
+
+        return $this->firstInOrder($running->whereIn('team_id', $teamIds), $companyIds)
+            ?? $this->firstInOrder($running->whereNull('team_id'), $companyIds);
     }
 
     /**
-     * @return array{value: float, target: float, percent: int, expected_percent: int, days_left: int, is_reached: bool, my_share: float}
+     * The companies a person's goal is read for. This is the one place that decides it.
+     *
+     * For the person who is signed in these are the companies switched on in the company
+     * switcher, the current one first: the same companies whose records the ERP shows them,
+     * and the company a goal is stamped with when they create one. For anybody else it is
+     * what a fresh sign-in would give them: their default company.
+     *
+     * @return array<int, int>
+     */
+    public function companyIdsOf(int $userId): array
+    {
+        $context = app(CompanyContext::class);
+
+        if ((int) $context->internalUser()?->getKey() === $userId) {
+            $ids = $context->activeIds() ?: [$context->defaultId()];
+
+            return array_values(array_filter(array_map('intval', $ids)));
+        }
+
+        $user = User::query()->find($userId);
+
+        if ($user === null) {
+            return [];
+        }
+
+        $allowed = $user->allowedCompanies()->pluck('companies.id')->map(fn ($id): int => (int) $id)->all();
+        $default = (int) $user->default_company_id;
+
+        if ($default > 0 && ($allowed === [] || in_array($default, $allowed, true))) {
+            return [$default];
+        }
+
+        return array_slice($allowed, 0, 1);
+    }
+
+    /**
+     * @return array{value: float, target: float, percent: int, expected_percent: int, days_left: int, is_reached: bool, my_share: float, population: int, is_small_group: bool}
      */
     public function progress(Goal $goal, ?int $userId = null): array
     {
         $value = $this->measure($goal);
         $target = (float) $goal->target;
+        $population = $this->population($goal);
 
         $today = $this->clock->today();
         $start = CarbonImmutable::parse($goal->starts_on->toDateString(), $this->clock->timezone());
@@ -68,34 +111,68 @@ class Goals
         return [
             'value'            => $value,
             'target'           => $target,
-            'percent'          => $target > 0 ? (int) min(100, floor(max(0, $value) * 100 / $target)) : 0,
+            'percent'          => $target > 0 ? (int) min(100, floor($value * 100 / $target)) : 0,
             'expected_percent' => (int) floor($elapsed * 100 / $length),
             'days_left'        => max(0, (int) $today->diffInDays($end)),
             'is_reached'       => $target > 0 && $value >= $target,
             'my_share'         => $userId ? $this->measure($goal, $userId) : 0.0,
+            'population'       => $population,
+            'is_small_group'   => $population < self::SMALLEST_GROUP_FOR_NUMBERS,
         ];
     }
 
     /**
      * The goal's number so far, for the whole team or for one person's part of it.
+     *
+     * Only awards that still stand are counted, each on the day it was written. An award
+     * that is taken back leaves the goal it was counted in, whenever that happens, so a
+     * goal never starts below zero and a result cannot be lent to a goal for its last day.
+     * This also holds for a routine correction made after a goal has closed: the closed
+     * goal loses the award, and the award given again lands in the goal of its new day.
+     * A payment the credited person recorded for themselves is left out as well.
+     * The number is never below zero.
      */
     public function measure(Goal $goal, ?int $userId = null): float
     {
-        $entries = PointEntry::query()
-            ->whereDate('occurred_on', '>=', $goal->starts_on->toDateString())
-            ->whereDate('occurred_on', '<=', $goal->ends_on->toDateString())
-            ->when($goal->team_id, fn (Builder $query) => $query->where('team_id', $goal->team_id))
-            ->when(! $goal->team_id && $goal->company_id, fn (Builder $query) => $query->where('company_id', $goal->company_id))
+        $entries = $this->countedEntries($goal)
             ->when($userId, fn (Builder $query) => $query->where('user_id', $userId));
 
-        return match ($goal->metric) {
+        $value = match ($goal->metric) {
             GoalMetric::Points            => (float) $entries->sum('points'),
-            GoalMetric::PaidInvoiceAmount => (float) $entries->where('rule', PointRule::InvoicePaid->value)->sum('amount'),
-            GoalMetric::PaidInvoiceCount  => (float) $entries->where('rule', PointRule::InvoicePaid->value)->sum(DB::raw('case when reverses_id is null then 1 else -1 end')),
+            GoalMetric::PaidInvoiceAmount => (float) $entries->sum('amount'),
+            GoalMetric::PaidInvoiceCount  => (float) $entries->count(),
         };
+
+        return max(0.0, $value);
     }
 
     /**
+     * How many people have a part greater than zero in the goal so far. While this is below
+     * SMALLEST_GROUP_FOR_NUMBERS, the total minus one's own part is a colleague's exact number.
+     *
+     * The people are read from the rows the goal counts, not from the team's member list:
+     * a row carries the team of its order or lead, whoever is listed as a member.
+     */
+    public function population(Goal $goal): int
+    {
+        $part = match ($goal->metric) {
+            GoalMetric::Points            => 'sum(points)',
+            GoalMetric::PaidInvoiceAmount => 'sum(amount)',
+            GoalMetric::PaidInvoiceCount  => 'count(*)',
+        };
+
+        return $this->countedEntries($goal)
+            ->select('user_id')
+            ->groupBy('user_id')
+            ->havingRaw($part.' > 0')
+            ->pluck('user_id')
+            ->count();
+    }
+
+    /**
+     * The sales teams the person belongs to or leads. The company of a team is not looked at
+     * here: currentFor() keeps only goals of the person's companies.
+     *
      * @return array<int, int>
      */
     public function teamIdsOf(int $userId): array
@@ -104,10 +181,59 @@ class Goals
             return [];
         }
 
-        return DB::table('sales_team_members')
-            ->where('user_id', $userId)
-            ->pluck('team_id')
+        return Team::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->where(fn (Builder $query) => $query
+                ->where('user_id', $userId)
+                ->orWhereHas('members', fn (Builder $members) => $members->whereKey($userId)))
+            ->pluck('id')
             ->map(fn ($id): int => (int) $id)
             ->all();
+    }
+
+    /**
+     * The ledger rows a goal counts: standing awards written inside its days, for its team
+     * or else its company, without the rows withheld as recorded by the credited person.
+     *
+     * A withheld row is told by its note, not by its points: a rule's points may be set to 0,
+     * and its results still count toward a goal. Reversal rows are never counted: taking an
+     * award back takes it out of the goal it was counted in.
+     */
+    protected function countedEntries(Goal $goal): Builder
+    {
+        $entries = PointEntry::query()
+            ->standing()
+            ->whereDate('occurred_on', '>=', $goal->starts_on->toDateString())
+            ->whereDate('occurred_on', '<=', $goal->ends_on->toDateString())
+            ->where(fn (Builder $query) => $query
+                ->whereNull('meta->withheld')
+                ->orWhere('meta->withheld', '!=', Ledger::WITHHELD_SELF_RECORDED));
+
+        $goal->team_id
+            ? $entries->where('team_id', $goal->team_id)
+            : $entries->where('company_id', $goal->company_id);
+
+        return match ($goal->metric) {
+            GoalMetric::Points            => $entries,
+            GoalMetric::PaidInvoiceAmount,
+            GoalMetric::PaidInvoiceCount  => $entries->where('rule', PointRule::InvoicePaid->value),
+        };
+    }
+
+    /**
+     * @param  Collection<int, Goal>  $goals
+     * @param  array<int, int>  $companyIds  the person's companies, the current one first
+     */
+    protected function firstInOrder(Collection $goals, array $companyIds): ?Goal
+    {
+        $rank = array_flip($companyIds);
+
+        return $goals
+            ->sortBy([
+                fn (Goal $a, Goal $b): int => ($rank[$a->company_id] ?? PHP_INT_MAX) <=> ($rank[$b->company_id] ?? PHP_INT_MAX),
+                fn (Goal $a, Goal $b): int => $a->ends_on <=> $b->ends_on,
+                fn (Goal $a, Goal $b): int => $a->getKey() <=> $b->getKey(),
+            ])
+            ->first();
     }
 }
