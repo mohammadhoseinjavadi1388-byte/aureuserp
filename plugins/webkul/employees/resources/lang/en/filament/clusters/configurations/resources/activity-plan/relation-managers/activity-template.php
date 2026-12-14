@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'title'              => 'Activity Plan Templates',
+    'model-label'        => 'activity plan template',
+    'plural-model-label' => 'activity plan templates',
+
     'form' => [
         'sections' => [
             'activity-details' => [

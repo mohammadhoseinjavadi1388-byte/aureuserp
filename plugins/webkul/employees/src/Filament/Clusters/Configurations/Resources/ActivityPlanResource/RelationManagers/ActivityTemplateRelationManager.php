@@ -26,6 +26,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Security\Models\User;
 use Webkul\Support\Enums\ActivityDelayInterval;
 use Webkul\Support\Enums\ActivityDelayUnit;
@@ -36,6 +37,11 @@ use Webkul\Support\Models\ActivityType;
 class ActivityTemplateRelationManager extends RelationManager
 {
     protected static string $relationship = 'activityPlanTemplates';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.title');
+    }
 
     public function form(Schema $schema): Schema
     {
@@ -129,6 +135,8 @@ class ActivityTemplateRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.model-label'))
+            ->pluralModelLabel(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.plural-model-label'))
             ->columns([
                 TextColumn::make('activityType.name')
                     ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.activity-type'))

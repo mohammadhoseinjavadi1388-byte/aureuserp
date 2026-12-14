@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'سفارش',
+    'plural-model-label' => 'سفارش‌ها',
+
     'global-search' => [
         'vendor'    => 'تأمین‌کننده',
         'reference' => 'مرجع',

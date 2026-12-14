@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'resume line',
+    'plural-model-label' => 'resume lines',
+
     'form' => [
         'sections' => [
             'fields' => [

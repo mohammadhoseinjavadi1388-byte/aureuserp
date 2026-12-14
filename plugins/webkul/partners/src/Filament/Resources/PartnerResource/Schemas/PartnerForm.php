@@ -131,6 +131,7 @@ class PartnerForm
                         TextInput::make('tax_id')
                             ->label(__('partners::filament/resources/partner.form.sections.general.fields.tax-id'))
                             ->placeholder(__('partners::filament/resources/partner.form.sections.general.fields.tax-id-placeholder'))
+                            ->extraInputAttributes(['class' => 'bridge-latin'])
                             ->maxLength(255),
                         TextInput::make('job_title')
                             ->label(__('partners::filament/resources/partner.form.sections.general.fields.job-title'))
@@ -190,7 +191,7 @@ class PartnerForm
                                     ->columns(2),
                             ]),
 
-                        Fieldset::make('Address')
+                        Fieldset::make(__('partners::filament/resources/partner.form.sections.general.address.title'))
                             ->schema([
                                 TextInput::make('street1')
                                     ->label(__('partners::filament/resources/partner.form.sections.general.address.fields.street1'))
@@ -269,7 +270,7 @@ class PartnerForm
         return Tab::make(__('partners::filament/resources/partner.form.tabs.sales-purchase.title'))
             ->icon('heroicon-o-currency-dollar')
             ->schema(array_merge([
-                Fieldset::make('Sales')
+                Fieldset::make(__('partners::filament/resources/partner.form.tabs.sales-purchase.fieldsets.sales'))
                     ->schema(array_merge([
                         Select::make('user_id')
                             ->label(__('partners::filament/resources/partner.form.tabs.sales-purchase.fields.responsible'))
@@ -280,7 +281,7 @@ class PartnerForm
                     ], Registry::renderForm('sales.fields')))
                     ->columns(1),
 
-                Fieldset::make('Others')
+                Fieldset::make(__('partners::filament/resources/partner.form.tabs.sales-purchase.fieldsets.others'))
                     ->schema([
                         TextInput::make('company_registry')
                             ->label(__('partners::filament/resources/partner.form.tabs.sales-purchase.fields.company-id'))

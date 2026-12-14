@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'terme d\'échéance',
+    'plural-model-label' => 'termes d\'échéance',
+
     'form' => [
         'value'                  => 'Valeur',
         'due'                    => 'Échéance',

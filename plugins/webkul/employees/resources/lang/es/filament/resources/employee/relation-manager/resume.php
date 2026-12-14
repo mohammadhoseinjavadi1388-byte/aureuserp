@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'línea de currículum',
+    'plural-model-label' => 'líneas de currículum',
+
     'form' => [
         'sections' => [
             'fields' => [

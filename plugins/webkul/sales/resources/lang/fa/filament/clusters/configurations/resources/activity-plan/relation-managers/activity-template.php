@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الگوی برنامه فعالیت',
+    'plural-model-label' => 'الگوهای برنامه فعالیت',
+
     'form' => [
         'sections' => [
             'activity-details' => [

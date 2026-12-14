@@ -35,6 +35,13 @@ return [
         'total-of'                 => 'Total :report',
         'unposted-entries'         => 'Des écritures comptables non comptabilisées existent avant ou pendant cette période.',
         'no-entries-found'         => 'Aucun solde trouvé pour les critères sélectionnés.',
+        'period'                   => 'Du :from au :to',
+        'as-of-date'               => 'Au :date',
+        'generated-on'             => 'Généré le :date à :time',
+        'page'                     => 'Page',
+        'consolidated'             => 'Consolidé sur :count sociétés, affiché en :currency.',
+        'missing-rates'            => 'Aucun taux de change trouvé pour :companies. Leurs montants sont inclus sans conversion, les totaux ci-dessous ne sont donc pas fiables.',
+        'list-separator'           => ', ',
     ],
     'pages' => [
         'balance-sheet' => [

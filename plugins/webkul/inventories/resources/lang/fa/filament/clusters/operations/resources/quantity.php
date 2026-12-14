@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'model-label'        => 'تعداد محصول',
-    'plural-model-label' => 'تعداد محصولات',
+    'model-label'        => 'موجودی محصول',
+    'plural-model-label' => 'موجودی‌های محصول',
 
     'navigation' => [
         'title' => 'تعدادها',

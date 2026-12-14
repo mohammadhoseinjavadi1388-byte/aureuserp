@@ -67,6 +67,7 @@ class UserInfolist
                             Section::make(__('security::filament/resources/user.infolist.sections.avatar.title'))
                                 ->schema([
                                     ImageEntry::make('partner.avatar')
+                                        ->label(__('security::filament/resources/user.infolist.sections.avatar.title'))
                                         ->hiddenLabel()
                                         ->circular()
                                         ->placeholder('—'),

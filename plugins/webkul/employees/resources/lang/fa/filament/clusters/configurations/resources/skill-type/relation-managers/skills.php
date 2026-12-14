@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'title'              => 'مهارت‌ها',
+    'model-label'        => 'مهارت',
+    'plural-model-label' => 'مهارت‌ها',
+
     'form' => [
         'name' => 'نام',
     ],

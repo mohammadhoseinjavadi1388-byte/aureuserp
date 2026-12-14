@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'mouvement',
+    'plural-model-label' => 'mouvements',
+
     'title' => 'Entrées/Sorties',
 
     'tabs' => [

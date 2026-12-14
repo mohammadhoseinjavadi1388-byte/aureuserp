@@ -10,7 +10,9 @@ trait DepartmentEmployee
 {
     public function table(Table $table): Table
     {
-        $table = EmployeeResource::table($table);
+        $table = EmployeeResource::table($table)
+            ->modelLabel(__('employees::filament/resources/department/pages/manage-employee.model-label'))
+            ->pluralModelLabel(__('employees::filament/resources/department/pages/manage-employee.plural-model-label'));
 
         [$view, $edit] = $table->getActions();
 

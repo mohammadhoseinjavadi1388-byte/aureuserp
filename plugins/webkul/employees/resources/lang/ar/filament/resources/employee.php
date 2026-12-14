@@ -29,6 +29,12 @@ return [
             ],
         ],
 
+        'suffix-actions' => [
+            'send-email'       => 'إرسال بريد إلكتروني',
+            'call'             => 'اتصال',
+            'generate-barcode' => 'إنشاء رقم البطاقة',
+        ],
+
         'tabs' => [
             'work-information' => [
                 'title' => 'معلومات العمل',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'ظرفیت',
+    'plural-model-label' => 'ظرفیت‌ها',
+
     'title' => 'ظرفیت بر اساس بسته‌ها',
 
     'form' => [

@@ -122,6 +122,8 @@ class ManageTeamMembers extends ManageRelatedRecords
         $canEdit = fn (): bool => TeamResource::canEdit($this->getRecord());
 
         return $table
+            ->modelLabel(__('crm::filament/assignment.members.model-label'))
+            ->pluralModelLabel(__('crm::filament/assignment.members.plural-model-label'))
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('user.partner'))
             ->columns([
                 Stack::make([

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'milestone',
+    'plural-model-label' => 'milestones',
+
     'form' => [
         'fields' => [
             'accrual-amount'              => 'Accrual Amount',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'نقطه عطف',
+    'plural-model-label' => 'نقاط عطف',
+
     'form' => [
         'fields' => [
             'accrual-amount'              => 'مقدار تعلق',

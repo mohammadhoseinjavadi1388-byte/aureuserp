@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'ردیف تسهیم',
+    'plural-model-label' => 'ردیف‌های تسهیم',
+
     'form' => [
         'factor-percent'    => 'درصد ضریب',
         'factor-ratio'      => 'نسبت ضریب',

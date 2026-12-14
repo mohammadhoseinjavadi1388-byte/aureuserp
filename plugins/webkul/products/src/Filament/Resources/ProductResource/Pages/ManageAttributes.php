@@ -35,6 +35,14 @@ class ManageAttributes extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-swatch';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('products::filament/resources/product/pages/manage-attributes.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('products::filament/resources/product/pages/manage-attributes.title');
@@ -85,6 +93,8 @@ class ManageAttributes extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(AttributeResource::getModelLabel())
+            ->pluralModelLabel(AttributeResource::getPluralModelLabel())
             ->recordTitleAttribute('name')
             ->description(__('products::filament/resources/product/pages/manage-attributes.table.description'))
             ->columns([

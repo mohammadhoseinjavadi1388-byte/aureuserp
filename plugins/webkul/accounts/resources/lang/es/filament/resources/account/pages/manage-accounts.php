@@ -21,6 +21,7 @@ return [
     ],
 
     'tree' => [
-        'all' => 'Todos',
+        'all'    => 'Todos',
+        'resize' => 'Arrastre para cambiar el tamaño',
     ],
 ];

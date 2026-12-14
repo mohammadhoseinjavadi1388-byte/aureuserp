@@ -158,6 +158,7 @@ return [
                 'title'       => 'أسعار الصرف',
 
                 'entries' => [
+                    'rates'             => 'الأسعار',
                     'name'              => 'التاريخ',
                     'unit-per-currency' => 'الوحدة لكل :currency',
                     'currency-per-unit' => ':currency لكل وحدة',

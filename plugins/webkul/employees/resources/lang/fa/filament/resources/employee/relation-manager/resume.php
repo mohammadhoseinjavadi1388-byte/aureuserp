@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'ردیف رزومه',
+    'plural-model-label' => 'ردیف‌های رزومه',
+
     'form' => [
         'sections' => [
             'fields' => [

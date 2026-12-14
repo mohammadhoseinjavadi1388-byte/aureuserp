@@ -22,6 +22,14 @@ class ManageActivities extends ManageRelatedRecords
 
     protected static string $relationship = 'crmActivities';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('crm::filament/clusters/sales/resources/opportunity/pages/manage-activities.title');
+    }
+
     public static function canAccess(array $parameters = []): bool
     {
         $record = $parameters['record'] ?? null;
@@ -70,6 +78,8 @@ class ManageActivities extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return ActivitiesTable::configure($table, withinRecord: true)
+            ->modelLabel(__('crm::filament/clusters/sales/resources/opportunity/pages/manage-activities.model-label'))
+            ->pluralModelLabel(__('crm::filament/clusters/sales/resources/opportunity/pages/manage-activities.plural-model-label'))
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['activityType', 'assignedTo']))
             ->emptyStateHeading(__('crm::filament/clusters/sales/resources/opportunity/pages/manage-activities.empty-state.heading'))
             ->emptyStateDescription(__('crm::filament/clusters/sales/resources/opportunity/pages/manage-activities.empty-state.description'))

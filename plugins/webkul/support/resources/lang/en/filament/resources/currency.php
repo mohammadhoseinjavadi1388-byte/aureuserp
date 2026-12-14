@@ -158,6 +158,7 @@ return [
                 'title'       => 'Currency Rates',
 
                 'entries' => [
+                    'rates'             => 'Rates',
                     'name'              => 'Date',
                     'unit-per-currency' => 'Unit Per :currency',
                     'currency-per-unit' => ':currency Per Unit',

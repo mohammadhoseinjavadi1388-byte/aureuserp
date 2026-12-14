@@ -29,6 +29,12 @@ return [
             ],
         ],
 
+        'suffix-actions' => [
+            'send-email'       => 'Envoyer un e-mail',
+            'call'             => 'Appeler',
+            'generate-barcode' => 'Générer l\'ID du badge',
+        ],
+
         'tabs' => [
             'work-information' => [
                 'title' => 'Informations professionnelles',

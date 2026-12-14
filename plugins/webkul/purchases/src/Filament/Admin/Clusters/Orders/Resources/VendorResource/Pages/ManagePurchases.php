@@ -25,9 +25,16 @@ class ManagePurchases extends ManageRelatedRecords
         return __('purchases::filament/admin/clusters/orders/resources/vendor/pages/manage-purchases.navigation.title');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return __('purchases::filament/admin/clusters/orders/resources/vendor/pages/manage-purchases.title');
+    }
+
     public function table(Table $table): Table
     {
         return QuotationResource::table($table)
+            ->modelLabel(__('purchases::filament/admin/clusters/orders/resources/vendor/pages/manage-purchases.model-label'))
+            ->pluralModelLabel(__('purchases::filament/admin/clusters/orders/resources/vendor/pages/manage-purchases.plural-model-label'))
             ->modifyQueryUsing(fn ($query) => $query->where('partner_id', $this->record->getKey()))
             ->recordActions([
                 ViewAction::make()

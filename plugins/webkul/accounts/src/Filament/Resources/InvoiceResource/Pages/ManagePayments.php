@@ -18,6 +18,14 @@ class ManagePayments extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-currency-dollar';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('accounts::filament/resources/invoice/pages/manage-payments.navigation.title');
+    }
+
     public static function getSubNavigationPosition(): SubNavigationPosition
     {
         return SubNavigationPosition::Top;
@@ -31,6 +39,8 @@ class ManagePayments extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return PaymentResource::table($table)
+            ->modelLabel(PaymentResource::getModelLabel())
+            ->pluralModelLabel(PaymentResource::getPluralModelLabel())
             ->recordActions([
                 ViewAction::make()
                     ->url(fn ($record) => PaymentResource::getUrl('view', ['record' => $record]))

@@ -63,6 +63,11 @@ return [
                     'reference'             => 'Referência',
                     'industry'              => 'Setor',
                 ],
+
+                'fieldsets' => [
+                    'sales'  => 'Vendas',
+                    'others' => 'Outros',
+                ],
             ],
         ],
     ],
@@ -183,18 +188,19 @@ return [
                 'title' => 'Geral',
 
                 'fields' => [
-                    'company'    => 'Empresa',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Identificação fiscal',
-                    'job-title'  => 'Cargo',
-                    'phone'      => 'Telefone',
-                    'mobile'     => 'Celular',
-                    'email'      => 'E-mail',
-                    'website'    => 'Site',
-                    'title'      => 'Título',
-                    'name'       => 'Nome',
-                    'short-name' => 'Nome curto',
-                    'tags'       => 'Tags',
+                    'company'      => 'Empresa',
+                    'avatar'       => 'Avatar',
+                    'tax-id'       => 'Identificação fiscal',
+                    'job-title'    => 'Cargo',
+                    'phone'        => 'Telefone',
+                    'mobile'       => 'Celular',
+                    'email'        => 'E-mail',
+                    'website'      => 'Site',
+                    'title'        => 'Título',
+                    'name'         => 'Nome',
+                    'short-name'   => 'Nome curto',
+                    'tags'         => 'Tags',
+                    'account-type' => 'Tipo de conta',
                 ],
 
                 'address' => [
@@ -225,6 +231,11 @@ return [
                     'company-id-hint-text'  => 'O número de registro da empresa. Use-o se for diferente da identificação fiscal. Deve ser único entre todos os parceiros de um mesmo país',
                     'reference'             => 'Referência',
                     'industry'              => 'Setor',
+                ],
+
+                'sections' => [
+                    'sales'  => 'Vendas',
+                    'others' => 'Outros',
                 ],
             ],
         ],

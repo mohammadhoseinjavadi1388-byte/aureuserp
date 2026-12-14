@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'title'              => 'سطح‌ها',
+    'model-label'        => 'سطح',
+    'plural-model-label' => 'سطح‌ها',
+
     'form' => [
         'name'          => 'نام',
         'level'         => 'سطح',

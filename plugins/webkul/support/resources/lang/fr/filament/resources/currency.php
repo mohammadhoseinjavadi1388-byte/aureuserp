@@ -158,6 +158,7 @@ return [
                 'title'       => 'Taux de change',
 
                 'entries' => [
+                    'rates'             => 'Taux',
                     'name'              => 'Date',
                     'unit-per-currency' => 'Unité par :currency',
                     'currency-per-unit' => ':currency par unité',

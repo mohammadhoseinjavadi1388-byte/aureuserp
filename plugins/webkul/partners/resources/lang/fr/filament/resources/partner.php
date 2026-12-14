@@ -63,6 +63,11 @@ return [
                     'reference'             => 'Référence',
                     'industry'              => 'Secteur d\'activité',
                 ],
+
+                'fieldsets' => [
+                    'sales'  => 'Ventes',
+                    'others' => 'Autres',
+                ],
             ],
         ],
     ],
@@ -183,18 +188,19 @@ return [
                 'title' => 'Général',
 
                 'fields' => [
-                    'company'    => 'Société',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Numéro fiscal',
-                    'job-title'  => 'Fonction',
-                    'phone'      => 'Téléphone',
-                    'mobile'     => 'Mobile',
-                    'email'      => 'E-mail',
-                    'website'    => 'Site web',
-                    'title'      => 'Titre',
-                    'name'       => 'Nom',
-                    'short-name' => 'Nom court',
-                    'tags'       => 'Étiquettes',
+                    'company'      => 'Société',
+                    'avatar'       => 'Avatar',
+                    'tax-id'       => 'Numéro fiscal',
+                    'job-title'    => 'Fonction',
+                    'phone'        => 'Téléphone',
+                    'mobile'       => 'Mobile',
+                    'email'        => 'E-mail',
+                    'website'      => 'Site web',
+                    'title'        => 'Titre',
+                    'name'         => 'Nom',
+                    'short-name'   => 'Nom court',
+                    'tags'         => 'Étiquettes',
+                    'account-type' => 'Type de compte',
                 ],
 
                 'address' => [
@@ -225,6 +231,11 @@ return [
                     'company-id-hint-text'  => 'Le numéro d\'immatriculation de la société. À utiliser s\'il diffère du numéro fiscal. Il doit être unique parmi tous les partenaires d\'un même pays',
                     'reference'             => 'Référence',
                     'industry'              => 'Secteur d\'activité',
+                ],
+
+                'sections' => [
+                    'sales'  => 'Ventes',
+                    'others' => 'Autres',
                 ],
             ],
         ],

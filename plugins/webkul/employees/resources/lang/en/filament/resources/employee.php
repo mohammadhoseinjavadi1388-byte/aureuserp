@@ -29,6 +29,12 @@ return [
             ],
         ],
 
+        'suffix-actions' => [
+            'send-email'       => 'Send email',
+            'call'             => 'Call',
+            'generate-barcode' => 'Generate badge ID',
+        ],
+
         'tabs' => [
             'work-information' => [
                 'title' => 'Work Information',

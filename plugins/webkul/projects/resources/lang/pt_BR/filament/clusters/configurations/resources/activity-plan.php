@@ -85,7 +85,8 @@ return [
     ],
 
     'infolist' => [
-        'name'   => 'Nome',
-        'status' => 'Status',
+        'general-information' => 'Informações gerais',
+        'name'                => 'Nome',
+        'status'              => 'Status',
     ],
 ];

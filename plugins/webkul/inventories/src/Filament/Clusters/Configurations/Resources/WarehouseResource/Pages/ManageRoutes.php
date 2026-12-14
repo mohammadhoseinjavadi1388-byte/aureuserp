@@ -27,6 +27,11 @@ class ManageRoutes extends ManageRelatedRecords
         return __('inventories::filament/clusters/configurations/resources/warehouse/pages/manage-routes.title');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     public function form(Schema $schema): Schema
     {
         return RouteResource::form($schema);
@@ -35,6 +40,8 @@ class ManageRoutes extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return RouteResource::table($table)
+            ->modelLabel(RouteResource::getModelLabel())
+            ->pluralModelLabel(RouteResource::getPluralModelLabel())
             ->headerActions([
                 CreateAction::make()
                     ->label(__('inventories::filament/clusters/configurations/resources/warehouse/pages/manage-routes.table.header-actions.create.label'))

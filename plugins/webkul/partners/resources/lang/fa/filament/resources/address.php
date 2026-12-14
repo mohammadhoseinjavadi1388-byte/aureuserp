@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'نشانی',
+    'plural-model-label' => 'نشانی‌ها',
+
     'form' => [
         'partner' => 'طرف حساب',
         'name'    => 'نام',

@@ -20,6 +20,14 @@ class ManageRfqs extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('purchases::filament/admin/clusters/orders/resources/purchase-agreement/pages/manage-frqs.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('purchases::filament/admin/clusters/orders/resources/purchase-agreement/pages/manage-frqs.navigation.title');
@@ -28,6 +36,8 @@ class ManageRfqs extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return QuotationResource::table($table)
+            ->modelLabel(QuotationResource::getModelLabel())
+            ->pluralModelLabel(QuotationResource::getPluralModelLabel())
             ->modifyQueryUsing(fn (Builder $query) => $query
                 ->where('requisition_id', $this->record->getKey()))
             ->recordUrl(fn ($record) => QuotationResource::getUrl('view', ['record' => $record]))

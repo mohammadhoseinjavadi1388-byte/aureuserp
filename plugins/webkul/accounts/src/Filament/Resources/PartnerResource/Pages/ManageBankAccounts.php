@@ -26,6 +26,11 @@ class ManageBankAccounts extends ManageRelatedRecords
         return __('accounts::filament/resources/partner/pages/manage-bank-account.title');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     public function form(Schema $schema): Schema
     {
         return BankAccountResource::form($schema);
@@ -51,7 +56,9 @@ class ManageBankAccounts extends ManageRelatedRecords
 
     public function table(Table $table): Table
     {
-        return BankAccountResource::table($table);
+        return BankAccountResource::table($table)
+            ->modelLabel(BankAccountResource::getModelLabel())
+            ->pluralModelLabel(BankAccountResource::getPluralModelLabel());
     }
 
     public function getBreadcrumbs(): array

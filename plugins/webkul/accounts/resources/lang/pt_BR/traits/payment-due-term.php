@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'termo de vencimento',
+    'plural-model-label' => 'termos de vencimento',
+
     'form' => [
         'value'                  => 'Valor',
         'due'                    => 'Vencimento',

@@ -64,6 +64,8 @@ trait CandidateSkillRelation
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('recruitments::filament/clusters/applications/resources/candidate/relation-manager/skill.model-label'))
+            ->pluralModelLabel(__('recruitments::filament/clusters/applications/resources/candidate/relation-manager/skill.plural-model-label'))
             ->columns([
                 TextColumn::make('skillType.name')
                     ->label(__('recruitments::filament/clusters/applications/resources/candidate/relation-manager/skill.table.columns.skill-type'))

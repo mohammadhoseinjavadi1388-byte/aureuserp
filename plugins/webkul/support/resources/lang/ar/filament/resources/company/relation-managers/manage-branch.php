@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'title'              => 'الفروع',
+    'model-label'        => 'فرع',
+    'plural-model-label' => 'فروع',
+    'unique-name'        => 'اسم الفرع موجود بالفعل. يرجى استخدام اسم فريد.',
+
     'form' => [
         'tabs' => [
             'general-information' => [

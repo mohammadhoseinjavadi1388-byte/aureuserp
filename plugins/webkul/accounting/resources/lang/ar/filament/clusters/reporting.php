@@ -35,6 +35,13 @@ return [
         'total-of'                 => 'إجمالي :report',
         'unposted-entries'         => 'توجد قيود يومية غير مرحّلة قبل هذه الفترة أو ضمنها.',
         'no-entries-found'         => 'لم يُعثر على ذمم للمعايير المحددة.',
+        'period'                   => 'من :from إلى :to',
+        'as-of-date'               => 'حتى تاريخ :date',
+        'generated-on'             => 'أُنشئ في :date الساعة :time',
+        'page'                     => 'صفحة',
+        'consolidated'             => 'تقرير موحّد لـ :count شركات، معروض بعملة :currency.',
+        'missing-rates'            => 'لم يُعثر على سعر صرف لـ :companies. أُدرجت مبالغها دون تحويل، لذا فإن الإجماليات أدناه غير موثوقة.',
+        'list-separator'           => '، ',
     ],
     'pages' => [
         'balance-sheet' => [

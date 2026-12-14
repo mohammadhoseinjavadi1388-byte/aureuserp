@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'سعة',
+    'plural-model-label' => 'سعات',
+
     'title' => 'السعة حسب الطرود',
 
     'form' => [

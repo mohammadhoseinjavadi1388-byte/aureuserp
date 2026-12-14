@@ -109,6 +109,11 @@
             width: 40%;
         }
 
+        .items-table th.taxes,
+        .items-table td.taxes {
+            width: {{ $isRtl ? '20%' : 'auto' }};
+        }
+
         .items-table tr:nth-child(even) {
             background: #f8f9fa;
         }
@@ -208,14 +213,14 @@
 
                     @if ($record->company->email)
                         <div>
-                            Email:
+                            {{ __('support::support.documents.email') }}:
                             {{ $record->company->email }}
                         </div>
                     @endif
 
                     @if ($record->company->phone)
                         <div>
-                            Phone:
+                            {{ __('support::support.documents.phone') }}:
                             {{ $record->company->phone }}
                         </div>
                     @endif
@@ -252,14 +257,14 @@
 
                 @if ($record->partner->email)
                     <div>
-                        Email:
+                        {{ __('support::support.documents.email') }}:
                         {{ $record->partner->email }}
                     </div>
                 @endif
 
                 @if ($record->partner->phone)
                     <div>
-                        Phone:
+                        {{ __('support::support.documents.phone') }}:
                         {{ $record->partner->phone }}
                     </div>
                 @endif
@@ -321,7 +326,7 @@
                             <th class="numeric">{{ __('accounts::account-manager.documents.labels.discount-percentage') }}</th>
                         @endif
 
-                        <th>{{ __('accounts::account-manager.documents.labels.taxes') }}</th>
+                        <th class="taxes">{{ __('accounts::account-manager.documents.labels.taxes') }}</th>
                         <th class="numeric">{{ __('accounts::account-manager.documents.labels.amount') }}</th>
                     </tr>
                 </thead>
@@ -342,7 +347,7 @@
                             <td class="numeric">{{ floatval($item->discount) }}%</td>
                         @endif
 
-                        <td>{{ $item->taxes->pluck('name')->implode(', ') ?: '-' }}</td>
+                        <td class="taxes">{{ $item->taxes->pluck('name')->implode(', ') ?: '-' }}</td>
                         <td class="numeric">{{ money($item->price_subtotal, $record->currency->name) }}</td>
                     </tr>
                     @endforeach

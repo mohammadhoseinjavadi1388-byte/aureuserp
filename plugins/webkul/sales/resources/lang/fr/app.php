@@ -26,5 +26,7 @@ return [
         'payment-communication' => 'Communication de paiement',
         'account-details'       => 'sur les détails de ce compte :',
         'terms-and-conditions'  => 'Conditions générales',
+        'quotation'             => 'Devis',
+        'order'                 => 'Commande',
     ],
 ];

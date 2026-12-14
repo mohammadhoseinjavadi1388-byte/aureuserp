@@ -16,6 +16,14 @@ class ManageEmployee extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('employees::filament/resources/department/pages/manage-employee.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('employees::filament/resources/department/pages/manage-employee.navigation.title');

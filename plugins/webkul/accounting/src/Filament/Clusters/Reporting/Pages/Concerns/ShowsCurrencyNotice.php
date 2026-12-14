@@ -7,6 +7,14 @@ use Webkul\Support\Models\Company;
 
 trait ShowsCurrencyNotice
 {
+    /**
+     * The code of the currency the report amounts are shown in.
+     */
+    public function reportCurrencyCode(): ?string
+    {
+        return CompanyRateMap::make()->presentationCurrency()?->name;
+    }
+
     public function currencyNotice(): ?array
     {
         $rateMap = CompanyRateMap::make();

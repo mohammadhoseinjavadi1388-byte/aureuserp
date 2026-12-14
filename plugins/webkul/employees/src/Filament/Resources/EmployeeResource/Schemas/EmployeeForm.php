@@ -80,6 +80,7 @@ class EmployeeForm
                                     ->label(__('employees::filament/resources/employee.form.sections.fields.work-email'))
                                     ->suffixAction(
                                         Action::make('open_mailbox')
+                                            ->label(__('employees::filament/resources/employee.form.suffix-actions.send-email'))
                                             ->icon('heroicon-o-envelope')
                                             ->color('gray')
                                             ->action(function (Set $set, ?string $state) {
@@ -108,6 +109,7 @@ class EmployeeForm
                                     ->label(__('employees::filament/resources/employee.form.sections.fields.work-mobile'))
                                     ->suffixAction(
                                         Action::make('open_mobile_phone')
+                                            ->label(__('employees::filament/resources/employee.form.suffix-actions.call'))
                                             ->icon('heroicon-o-phone')
                                             ->color('blue')
                                             ->action(function (Set $set, ?string $state) {
@@ -130,6 +132,7 @@ class EmployeeForm
                                     ->label(__('employees::filament/resources/employee.form.sections.fields.work-phone'))
                                     ->suffixAction(
                                         Action::make('open_work_phone')
+                                            ->label(__('employees::filament/resources/employee.form.suffix-actions.call'))
                                             ->icon('heroicon-o-phone')
                                             ->color('blue')
                                             ->action(function (Set $set, ?string $state) {
@@ -333,6 +336,7 @@ class EmployeeForm
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.private-phone'))
                                                                     ->suffixAction(
                                                                         Action::make('open_private_phone')
+                                                                            ->label(__('employees::filament/resources/employee.form.suffix-actions.call'))
                                                                             ->icon('heroicon-o-phone')
                                                                             ->color('blue')
                                                                             ->action(function (Set $set, $state) {
@@ -394,6 +398,7 @@ class EmployeeForm
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.private-email'))
                                                                     ->suffixAction(
                                                                         Action::make('open_private_email')
+                                                                            ->label(__('employees::filament/resources/employee.form.suffix-actions.send-email'))
                                                                             ->icon('heroicon-o-envelope')
                                                                             ->color('blue')
                                                                             ->action(function (Set $set, $state) {
@@ -434,6 +439,7 @@ class EmployeeForm
                                                                             ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.contact-phone'))
                                                                             ->suffixAction(
                                                                                 Action::make('open_emergency_phone')
+                                                                                    ->label(__('employees::filament/resources/employee.form.suffix-actions.call'))
                                                                                     ->icon('heroicon-o-phone')
                                                                                     ->color('blue')
                                                                                     ->action(function (Set $set, $state) {
@@ -713,6 +719,7 @@ class EmployeeForm
                                                             ->prefixIcon('heroicon-o-qr-code')
                                                             ->suffixAction(
                                                                 Action::make('generate_bar_code')
+                                                                    ->label(__('employees::filament/resources/employee.form.suffix-actions.generate-barcode'))
                                                                     ->icon('heroicon-o-plus-circle')
                                                                     ->color('gray')
                                                                     ->action(function (Set $set) {

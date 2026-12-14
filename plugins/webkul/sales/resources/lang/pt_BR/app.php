@@ -26,5 +26,7 @@ return [
         'payment-communication' => 'Comunicação de pagamento',
         'account-details'       => 'nestes dados bancários:',
         'terms-and-conditions'  => 'Termos e condições',
+        'quotation'             => 'Cotação',
+        'order'                 => 'Pedido',
     ],
 ];

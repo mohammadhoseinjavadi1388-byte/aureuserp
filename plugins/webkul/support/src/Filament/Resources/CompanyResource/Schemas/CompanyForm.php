@@ -37,7 +37,7 @@ class CompanyForm
                                             ->maxLength(255)
                                             ->unique(table: 'companies', ignoreRecord: true)
                                             ->validationMessages([
-                                                'unique' => 'Company name already exists. Please use a unique name.',
+                                                'unique' => __('support::filament/resources/company.unique-name'),
                                             ])
                                             ->live(onBlur: true),
                                         TextInput::make('registration_number')
@@ -47,7 +47,7 @@ class CompanyForm
                                             ->label(__('support::filament/resources/company.form.sections.company-information.fields.company-id'))
                                             ->unique(ignoreRecord: true)
                                             ->maxLength(255)
-                                            ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'The Company ID is a unique identifier for your company.'),
+                                            ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('support::filament/resources/company.form.sections.company-information.fields.company-id-tooltip')),
                                         TextInput::make('tax_id')
                                             ->label(__('support::filament/resources/company.form.sections.company-information.fields.tax-id'))
                                             ->unique(ignoreRecord: true)

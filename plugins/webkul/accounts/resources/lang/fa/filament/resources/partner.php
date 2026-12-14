@@ -78,6 +78,10 @@ return [
 
             'internal-notes' => [
                 'title' => 'یادداشت‌های داخلی',
+
+                'fields' => [
+                    'comment' => 'یادداشت',
+                ],
             ],
         ],
     ],
@@ -154,6 +158,10 @@ return [
 
             'internal-notes' => [
                 'title' => 'یادداشت‌های داخلی',
+
+                'entries' => [
+                    'comment' => 'یادداشت',
+                ],
             ],
         ],
     ],

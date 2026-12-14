@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'عملیات',
+    'plural-model-label' => 'عملیات',
+
     'navigation' => [
         'title' => 'محصولات',
         'group' => 'انبارداری',

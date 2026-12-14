@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'تنوع محصول',
+    'plural-model-label' => 'تنوع‌های محصول',
+
     'title' => 'تنوع‌های محصول',
 
     'form' => [

@@ -175,6 +175,7 @@ class AccountPartnerSchema
             ->icon('heroicon-o-chat-bubble-left-right')
             ->schema([
                 RichEditor::make('comment')
+                    ->label(__('accounts::filament/resources/partner.form.tabs.internal-notes.fields.comment'))
                     ->hiddenLabel(),
             ]);
     }
@@ -292,6 +293,7 @@ class AccountPartnerSchema
             ->icon('heroicon-o-chat-bubble-left-right')
             ->schema([
                 TextEntry::make('comment')
+                    ->label(__('accounts::filament/resources/partner.infolist.tabs.internal-notes.entries.comment'))
                     ->hiddenLabel()
                     ->html()
                     ->placeholder('-')

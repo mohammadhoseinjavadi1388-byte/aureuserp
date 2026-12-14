@@ -66,6 +66,7 @@ class CurrencyInfolist
                 Section::make(__('support::filament/resources/currency.infolist.sections.rates.title'))
                     ->schema([
                         RepeatableEntry::make('rates')
+                            ->label(__('support::filament/resources/currency.infolist.sections.rates.entries.rates'))
                             ->hiddenLabel()
                             ->table([
                                 InfolistTableColumn::make('name')

@@ -74,6 +74,8 @@ return [
             'ends-before'   => 'Data de fim da validade',
             'created-from'  => 'Criado a partir de',
             'created-until' => 'Criado até',
+            'range-from'    => 'De',
+            'range-to'      => 'Até',
         ],
 
         'groups' => [

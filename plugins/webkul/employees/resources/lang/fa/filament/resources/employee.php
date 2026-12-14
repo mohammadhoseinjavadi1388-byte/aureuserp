@@ -29,6 +29,12 @@ return [
             ],
         ],
 
+        'suffix-actions' => [
+            'send-email'       => 'ارسال ایمیل',
+            'call'             => 'تماس',
+            'generate-barcode' => 'ساخت شناسه کارت',
+        ],
+
         'tabs' => [
             'work-information' => [
                 'title' => 'اطلاعات کاری',

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'title'              => 'Modèles de plan d\'activité',
+    'model-label'        => 'modèle de plan d\'activité',
+    'plural-model-label' => 'modèles de plan d\'activité',
+
     'form' => [
         'sections' => [
             'activity-details' => [

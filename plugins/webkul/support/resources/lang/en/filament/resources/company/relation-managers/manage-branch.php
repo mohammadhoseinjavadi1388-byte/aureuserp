@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'title'              => 'Branches',
+    'model-label'        => 'branch',
+    'plural-model-label' => 'branches',
+    'unique-name'        => 'Branch name already exists. Please use a unique name.',
+
     'form' => [
         'tabs' => [
             'general-information' => [

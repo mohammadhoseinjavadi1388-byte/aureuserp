@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'linha de distribuição',
+    'plural-model-label' => 'linhas de distribuição',
+
     'form' => [
         'factor-percent'    => 'Percentual do fator',
         'factor-ratio'      => 'Proporção do fator',

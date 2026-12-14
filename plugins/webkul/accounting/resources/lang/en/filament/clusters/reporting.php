@@ -35,6 +35,13 @@ return [
         'total-of'                 => 'Total :report',
         'unposted-entries'         => 'There are unposted Journal Entries prior or included in this period.',
         'no-entries-found'         => 'No receivables found for the selected criteria.',
+        'period'                   => 'From :from to :to',
+        'as-of-date'               => 'As of :date',
+        'generated-on'             => 'Generated on :date at :time',
+        'page'                     => 'Page',
+        'consolidated'             => 'Consolidated across :count companies, shown in :currency.',
+        'missing-rates'            => 'No exchange rate found for :companies. Their amounts are included unconverted, so the totals below are not reliable.',
+        'list-separator'           => ', ',
     ],
     'pages' => [
         'balance-sheet' => [

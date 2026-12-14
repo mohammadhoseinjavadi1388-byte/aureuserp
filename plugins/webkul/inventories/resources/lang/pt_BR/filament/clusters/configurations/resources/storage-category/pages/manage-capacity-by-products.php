@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'capacidade',
+    'plural-model-label' => 'capacidades',
+
     'title' => 'Capacidade por produtos',
 
     'form' => [

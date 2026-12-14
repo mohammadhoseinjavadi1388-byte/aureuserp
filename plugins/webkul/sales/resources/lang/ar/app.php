@@ -26,5 +26,7 @@ return [
         'payment-communication' => 'بيان الدفع',
         'account-details'       => 'على تفاصيل هذا الحساب:',
         'terms-and-conditions'  => 'الشروط والأحكام',
+        'quotation'             => 'عرض سعر',
+        'order'                 => 'أمر بيع',
     ],
 ];

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'plazo de vencimiento',
+    'plural-model-label' => 'plazos de vencimiento',
+
     'form' => [
         'value'                  => 'Valor',
         'due'                    => 'Vencimiento',

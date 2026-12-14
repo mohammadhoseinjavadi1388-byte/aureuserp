@@ -31,6 +31,11 @@ class ManageTimesheets extends ManageRelatedRecords
         return __('projects::filament/resources/task/pages/manage-timesheets.title');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     /**
      * @param  array<string, mixed>  $parameters
      */
@@ -85,6 +90,8 @@ class ManageTimesheets extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('projects::filament/resources/task/pages/manage-timesheets.model-label'))
+            ->pluralModelLabel(__('projects::filament/resources/task/pages/manage-timesheets.plural-model-label'))
             ->recordTitleAttribute('name')
             ->columns([
                 TextColumn::make('date')

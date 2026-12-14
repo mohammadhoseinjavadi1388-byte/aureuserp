@@ -27,6 +27,11 @@ class ManageActivityPlanTemplates extends ManageRelatedRecords
         return __('Activity Plan Templates');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getNavigationBadge($parameters = []): ?string
     {
         return (string) Livewire::current()->getRecord()->activityPlanTemplates()->count();
@@ -39,7 +44,9 @@ class ManageActivityPlanTemplates extends ManageRelatedRecords
 
     public function table(Table $table): Table
     {
-        return ActivityTemplatesTable::configure($table);
+        return ActivityTemplatesTable::configure($table)
+            ->modelLabel(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.model-label'))
+            ->pluralModelLabel(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.plural-model-label'));
     }
 
     public function infolist(Schema $schema): Schema

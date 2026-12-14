@@ -35,6 +35,13 @@ return [
         'total-of'                 => 'Total de :report',
         'unposted-entries'         => 'Hay asientos contables sin publicar anteriores a este período o incluidos en él.',
         'no-entries-found'         => 'No se encontraron saldos para los criterios seleccionados.',
+        'period'                   => 'Desde :from hasta :to',
+        'as-of-date'               => 'Al :date',
+        'generated-on'             => 'Generado el :date a las :time',
+        'page'                     => 'Página',
+        'consolidated'             => 'Consolidado de :count empresas, expresado en :currency.',
+        'missing-rates'            => 'No se encontró tipo de cambio para :companies. Sus importes se incluyen sin convertir, por lo que los totales siguientes no son fiables.',
+        'list-separator'           => ', ',
     ],
     'pages' => [
         'balance-sheet' => [

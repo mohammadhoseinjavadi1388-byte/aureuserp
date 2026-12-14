@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'move',
+    'plural-model-label' => 'moves',
+
     'title' => 'IN/OUT',
 
     'tabs' => [

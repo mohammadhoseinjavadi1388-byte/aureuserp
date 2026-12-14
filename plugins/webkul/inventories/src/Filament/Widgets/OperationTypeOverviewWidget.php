@@ -15,6 +15,14 @@ class OperationTypeOverviewWidget extends Widget
 
     public string $activeTab = 'all';
 
+    /**
+     * Names the widget where it is listed without being rendered, such as the role permission form.
+     */
+    public function getHeading(): string
+    {
+        return __('inventories::filament/widgets/operation-type-overview-widget.heading');
+    }
+
     public function getOperationTypes(): Collection
     {
         return OperationType::query()

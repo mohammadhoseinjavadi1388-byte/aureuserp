@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مالیات وضعیت مالیاتی',
+    'plural-model-label' => 'مالیات‌های وضعیت مالیاتی',
+
     'form' => [
         'fields' => [
             'tax-source'      => 'مالیات مبدأ',

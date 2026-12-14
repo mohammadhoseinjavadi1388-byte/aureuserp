@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'شرط سررسید',
+    'plural-model-label' => 'شرایط سررسید',
+
     'form' => [
         'value'                  => 'مقدار',
         'due'                    => 'سررسید',

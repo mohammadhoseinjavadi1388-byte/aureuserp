@@ -128,11 +128,11 @@ class VendorPricesTable
                                 TextInput::make('price_from')
                                     ->label(__('purchases::filament/admin/clusters/configurations/resources/vendor-price.table.filters.price-from'))
                                     ->numeric()
-                                    ->prefix('From'),
+                                    ->prefix(__('purchases::filament/admin/clusters/configurations/resources/vendor-price.table.filters.range-from')),
                                 TextInput::make('price_to')
                                     ->label(__('purchases::filament/admin/clusters/configurations/resources/vendor-price.table.filters.price-to'))
                                     ->numeric()
-                                    ->prefix('To'),
+                                    ->prefix(__('purchases::filament/admin/clusters/configurations/resources/vendor-price.table.filters.range-to')),
                             ])
                             ->columns(2),
                     ])
@@ -155,11 +155,11 @@ class VendorPricesTable
                                 TextInput::make('min_qty_from')
                                     ->label(__('purchases::filament/admin/clusters/configurations/resources/vendor-price.table.filters.min-qty-from'))
                                     ->numeric()
-                                    ->prefix('From'),
+                                    ->prefix(__('purchases::filament/admin/clusters/configurations/resources/vendor-price.table.filters.range-from')),
                                 TextInput::make('min_qty_to')
                                     ->label(__('purchases::filament/admin/clusters/configurations/resources/vendor-price.table.filters.min-qty-to'))
                                     ->numeric()
-                                    ->prefix('To'),
+                                    ->prefix(__('purchases::filament/admin/clusters/configurations/resources/vendor-price.table.filters.range-to')),
                             ])
                             ->columns(2),
                     ])

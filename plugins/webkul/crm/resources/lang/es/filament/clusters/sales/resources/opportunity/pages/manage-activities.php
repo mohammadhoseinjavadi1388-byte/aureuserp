@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'actividad',
+    'plural-model-label' => 'actividades',
+
     'title' => 'Actividades',
 
     'empty-state' => [

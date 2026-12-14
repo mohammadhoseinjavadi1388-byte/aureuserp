@@ -22,6 +22,14 @@ class ManageBills extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-currency-dollar';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('invoices::filament/clusters/vendors/resources/payment/pages/manage-bills.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('invoices::filament/clusters/vendors/resources/payment/pages/manage-bills.navigation.title');
@@ -30,6 +38,8 @@ class ManageBills extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return BillResource::table($table)
+            ->modelLabel(BillResource::getModelLabel())
+            ->pluralModelLabel(BillResource::getPluralModelLabel())
             ->recordActions([
                 ViewAction::make()
                     ->url(function ($record) {

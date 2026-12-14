@@ -74,6 +74,8 @@ return [
             'ends-before'   => 'Fecha de validez hasta',
             'created-from'  => 'Creado desde',
             'created-until' => 'Creado hasta',
+            'range-from'    => 'Desde',
+            'range-to'      => 'Hasta',
         ],
 
         'groups' => [

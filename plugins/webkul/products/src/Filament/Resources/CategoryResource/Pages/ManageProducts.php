@@ -29,6 +29,11 @@ class ManageProducts extends ManageRelatedRecords
         return __('products::filament/resources/category/pages/manage-products.title');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     public function form(Schema $schema): Schema
     {
         return ProductResource::form($schema);
@@ -37,6 +42,8 @@ class ManageProducts extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return ProductResource::table($table)
+            ->modelLabel(__('products::filament/resources/category/pages/manage-products.model-label'))
+            ->pluralModelLabel(__('products::filament/resources/category/pages/manage-products.plural-model-label'))
             ->pushFilters([
                 TrashedFilter::make(),
             ])

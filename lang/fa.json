@@ -91,5 +91,7 @@
     "You can't disable locations :locations because they still contain products.": "نمی‌توانید مکان‌های :locations را غیرفعال کنید، چون هنوز در آن‌ها محصول هست.",
     "The quantity done for the product :product doesn't respect the rounding precision defined on the unit of measure :unit. Please change the quantity done or the rounding precision of your unit of measure.": "مقدار انجام‌شده برای محصول :product با دقت گردکردنِ واحد اندازه‌گیری :unit نمی‌خواند. مقدار انجام‌شده یا دقت گردکردن واحد اندازه‌گیری را اصلاح کنید.",
     "You are not allowed to modify this system role.": "اجازهٔ تغییر این نقش سیستمی را ندارید.",
-    "You are not allowed to delete this system role.": "اجازهٔ حذف این نقش سیستمی را ندارید."
+    "You are not allowed to delete this system role.": "اجازهٔ حذف این نقش سیستمی را ندارید.",
+    "Activity Types": "انواع فعالیت",
+    "Board": "بورد"
 }

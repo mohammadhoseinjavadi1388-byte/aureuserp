@@ -21,6 +21,14 @@ class ManageActivities extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clock';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('crm::filament/clusters/configurations/resources/activity-plan/pages/manage-activities.title');
+    }
+
     public function getTitle(): string
     {
         return __('crm::filament/clusters/configurations/resources/activity-plan/pages/manage-activities.title');
@@ -43,6 +51,8 @@ class ManageActivities extends ManageRelatedRecords
 
     public function table(Table $table): Table
     {
-        return ActivityTemplatesTable::configure($table);
+        return ActivityTemplatesTable::configure($table)
+            ->modelLabel(__('crm::filament/clusters/configurations/resources/activity-plan/pages/manage-activities.model-label'))
+            ->pluralModelLabel(__('crm::filament/clusters/configurations/resources/activity-plan/pages/manage-activities.plural-model-label'));
     }
 }

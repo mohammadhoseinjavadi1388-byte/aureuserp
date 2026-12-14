@@ -9,6 +9,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Table;
 use Webkul\Inventory\Enums\ProductTracking;
+use Webkul\Inventory\Filament\Clusters\Operations\Resources\QuantityResource;
 use Webkul\Inventory\Filament\Clusters\Products\Resources\LotResource;
 use Webkul\Inventory\Settings\OperationSettings;
 use Webkul\Inventory\Settings\TraceabilitySettings;
@@ -29,6 +30,14 @@ class ManageQuantities extends ManageRelatedRecords
     /**
      * @param  array<string, mixed>  $parameters
      */
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('inventories::filament/clusters/products/resources/lot/pages/manage-quantities.title');
+    }
+
     public static function canAccess(array $parameters = []): bool
     {
         $canAccess = parent::canAccess($parameters);
@@ -53,6 +62,8 @@ class ManageQuantities extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(QuantityResource::getModelLabel())
+            ->pluralModelLabel(QuantityResource::getPluralModelLabel())
             ->recordTitleAttribute('name')
             ->columns([
                 TextColumn::make('product.name')

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'title'              => 'Níveis',
+    'model-label'        => 'nível',
+    'plural-model-label' => 'níveis',
+
     'form' => [
         'name'          => 'Nome',
         'level'         => 'Nível',

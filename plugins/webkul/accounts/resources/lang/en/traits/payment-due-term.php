@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'due term',
+    'plural-model-label' => 'due terms',
+
     'form' => [
         'value'                  => 'Value',
         'due'                    => 'Due',

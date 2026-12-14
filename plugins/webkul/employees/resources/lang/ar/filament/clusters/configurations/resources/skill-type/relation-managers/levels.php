@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'title'              => 'المستويات',
+    'model-label'        => 'مستوى',
+    'plural-model-label' => 'مستويات',
+
     'form' => [
         'name'          => 'الاسم',
         'level'         => 'المستوى',

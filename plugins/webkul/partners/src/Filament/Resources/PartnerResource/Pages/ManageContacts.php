@@ -26,6 +26,11 @@ class ManageContacts extends ManageRelatedRecords
         return __('partners::filament/resources/partner/pages/manage-contacts.title');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     public function form(Schema $schema): Schema
     {
         return PartnerResource::form($schema);
@@ -55,6 +60,8 @@ class ManageContacts extends ManageRelatedRecords
 
     public function table(Table $table): Table
     {
-        return PartnerResource::table($table);
+        return PartnerResource::table($table)
+            ->modelLabel(PartnerResource::getModelLabel())
+            ->pluralModelLabel(PartnerResource::getPluralModelLabel());
     }
 }

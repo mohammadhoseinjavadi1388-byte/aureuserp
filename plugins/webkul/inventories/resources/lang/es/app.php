@@ -27,5 +27,8 @@ return [
         'product-barcode'     => 'Código de barras del producto',
         'lot-serial-number'   => 'Número de lote/serie',
         'lot-serial'          => 'Lote/serie:',
+        'delivery-slip-note'  => 'Revise todos los artículos al recibirlos. Informe de cualquier discrepancia en un plazo de 24 horas.',
+        'picking-note'        => 'Todos los artículos se han revisado y embalado según los estándares de calidad.',
+        'package-note'        => 'Verifique el contenido con la lista de empaque antes de aceptar la entrega.',
     ],
 ];

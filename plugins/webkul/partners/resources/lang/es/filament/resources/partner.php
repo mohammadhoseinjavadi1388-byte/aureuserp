@@ -63,6 +63,11 @@ return [
                     'reference'             => 'Referencia',
                     'industry'              => 'Sector',
                 ],
+
+                'fieldsets' => [
+                    'sales'  => 'Ventas',
+                    'others' => 'Otros',
+                ],
             ],
         ],
     ],
@@ -183,18 +188,19 @@ return [
                 'title' => 'General',
 
                 'fields' => [
-                    'company'    => 'Empresa',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Tax ID',
-                    'job-title'  => 'Puesto de trabajo',
-                    'phone'      => 'Teléfono',
-                    'mobile'     => 'Móvil',
-                    'email'      => 'Correo electrónico',
-                    'website'    => 'Sitio web',
-                    'title'      => 'Tratamiento',
-                    'name'       => 'Nombre',
-                    'short-name' => 'Nombre corto',
-                    'tags'       => 'Etiquetas',
+                    'company'      => 'Empresa',
+                    'avatar'       => 'Avatar',
+                    'tax-id'       => 'Tax ID',
+                    'job-title'    => 'Puesto de trabajo',
+                    'phone'        => 'Teléfono',
+                    'mobile'       => 'Móvil',
+                    'email'        => 'Correo electrónico',
+                    'website'      => 'Sitio web',
+                    'title'        => 'Tratamiento',
+                    'name'         => 'Nombre',
+                    'short-name'   => 'Nombre corto',
+                    'tags'         => 'Etiquetas',
+                    'account-type' => 'Tipo de cuenta',
                 ],
 
                 'address' => [
@@ -225,6 +231,11 @@ return [
                     'company-id-hint-text'  => 'El número de registro de la empresa. Úselo si es diferente del Tax ID. Debe ser único entre todos los contactos de un mismo país',
                     'reference'             => 'Referencia',
                     'industry'              => 'Sector',
+                ],
+
+                'sections' => [
+                    'sales'  => 'Ventas',
+                    'others' => 'Otros',
                 ],
             ],
         ],

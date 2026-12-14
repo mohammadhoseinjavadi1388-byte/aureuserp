@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'heading' => 'Resumen de tipos de operación',
+
     'tabs' => [
         'all'        => 'Todos',
         'receipts'   => 'Recepciones',

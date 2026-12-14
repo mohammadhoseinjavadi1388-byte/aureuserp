@@ -87,6 +87,9 @@ return [
     ],
 
     'members' => [
+        'model-label'        => 'عضو تیم',
+        'plural-model-label' => 'اعضای تیم',
+
         'new-salesperson' => [
             'heading' => 'کارشناس فروش جدید',
         ],

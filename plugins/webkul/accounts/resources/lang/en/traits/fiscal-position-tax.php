@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'fiscal position tax',
+    'plural-model-label' => 'fiscal position taxes',
+
     'form' => [
         'fields' => [
             'tax-source'      => 'Tax Source',

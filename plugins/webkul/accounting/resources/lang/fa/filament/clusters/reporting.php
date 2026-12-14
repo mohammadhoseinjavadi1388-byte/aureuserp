@@ -35,6 +35,13 @@ return [
         'total-of'                 => 'جمع :report',
         'unposted-entries'         => 'پیش از این دوره یا در طول آن، سندهای حسابداری ثبت‌نشده وجود دارد.',
         'no-entries-found'         => 'برای معیارهای انتخاب‌شده موردی یافت نشد.',
+        'period'                   => 'از :from تا :to',
+        'as-of-date'               => 'تا تاریخ :date',
+        'generated-on'             => 'تهیه‌شده در :date ساعت :time',
+        'page'                     => 'صفحه',
+        'consolidated'             => 'گزارش تجمیعی :count شرکت، به ارز :currency.',
+        'missing-rates'            => 'برای :companies نرخ تبدیل ارز پیدا نشد. مبالغ آن‌ها بدون تبدیل در گزارش آمده است و جمع‌های زیر قابل اتکا نیست.',
+        'list-separator'           => '، ',
     ],
     'pages' => [
         'balance-sheet' => [

@@ -74,6 +74,8 @@ return [
             'ends-before'   => 'تاريخ الصلاحية إلى',
             'created-from'  => 'أنشئ من',
             'created-until' => 'أنشئ حتى',
+            'range-from'    => 'من',
+            'range-to'      => 'إلى',
         ],
 
         'groups' => [

@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'title'              => 'Filiales',
+    'model-label'        => 'filiale',
+    'plural-model-label' => 'filiales',
+    'unique-name'        => 'Ce nom de filiale existe déjà. Veuillez utiliser un nom unique.',
+
     'form' => [
         'tabs' => [
             'general-information' => [

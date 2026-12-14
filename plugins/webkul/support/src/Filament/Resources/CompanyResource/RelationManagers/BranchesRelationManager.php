@@ -39,6 +39,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Support\Models\Country;
 use Webkul\Support\Models\Currency;
@@ -48,6 +49,11 @@ class BranchesRelationManager extends RelationManager
     protected static string $relationship = 'branches';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('support::filament/resources/company/relation-managers/manage-branch.title');
+    }
 
     public function form(Schema $schema): Schema
     {
@@ -65,7 +71,7 @@ class BranchesRelationManager extends RelationManager
                                             ->maxLength(255)
                                             ->unique(table: 'companies', ignoreRecord: true)
                                             ->validationMessages([
-                                                'unique' => 'Branch name already exists. Please use a unique name.',
+                                                'unique' => __('support::filament/resources/company/relation-managers/manage-branch.unique-name'),
                                             ])
                                             ->live(onBlur: true),
                                         TextInput::make('registration_number')
@@ -245,6 +251,8 @@ class BranchesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('support::filament/resources/company/relation-managers/manage-branch.model-label'))
+            ->pluralModelLabel(__('support::filament/resources/company/relation-managers/manage-branch.plural-model-label'))
             ->columns([
                 ImageColumn::make('partner.avatar')
                     ->size(50)

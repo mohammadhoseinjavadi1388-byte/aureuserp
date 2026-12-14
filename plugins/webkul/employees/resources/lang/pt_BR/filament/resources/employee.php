@@ -29,6 +29,12 @@ return [
             ],
         ],
 
+        'suffix-actions' => [
+            'send-email'       => 'Enviar e-mail',
+            'call'             => 'Ligar',
+            'generate-barcode' => 'Gerar ID do crachá',
+        ],
+
         'tabs' => [
             'work-information' => [
                 'title' => 'Informações de trabalho',

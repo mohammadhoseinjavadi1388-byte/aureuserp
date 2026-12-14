@@ -25,8 +25,9 @@
                 w: parseInt(localStorage.getItem('coa_sidebar_w')) || 104,
                 resize(e) {
                     const sx = e.clientX, sw = this.w;
+                    const sign = getComputedStyle(this.$el).direction === 'rtl' ? -1 : 1;
                     const move = (ev) => {
-                        this.w = Math.min(420, Math.max(88, sw + (ev.clientX - sx)));
+                        this.w = Math.min(420, Math.max(88, sw + sign * (ev.clientX - sx)));
                         localStorage.setItem('coa_sidebar_w', this.w);
                     };
                     const up = () => {
@@ -135,10 +136,10 @@
 
                 <div
                     @mousedown.prevent="resize($event)"
-                    style="position:absolute;top:0;bottom:0;right:0;width:6px;cursor:col-resize;"
-                    onmouseover="this.style.background='rgba(99,102,241,0.4)'"
+                    style="position:absolute;inset-block:0;inset-inline-end:0;width:6px;cursor:col-resize;"
+                    onmouseover="this.style.background='var(--bridge-border-focus)'"
                     onmouseout="this.style.background='transparent'"
-                    title="Drag to resize"
+                    title="{{ __('accounts::filament/resources/account/pages/manage-accounts.tree.resize') }}"
                 ></div>
             </nav>
         </aside>

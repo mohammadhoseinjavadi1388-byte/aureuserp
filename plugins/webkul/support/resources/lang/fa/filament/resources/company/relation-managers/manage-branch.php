@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'title'              => 'شعبه‌ها',
+    'model-label'        => 'شعبه',
+    'plural-model-label' => 'شعبه‌ها',
+    'unique-name'        => 'این نام شعبه از قبل وجود دارد. لطفاً نام دیگری وارد کنید.',
+
     'form' => [
         'tabs' => [
             'general-information' => [

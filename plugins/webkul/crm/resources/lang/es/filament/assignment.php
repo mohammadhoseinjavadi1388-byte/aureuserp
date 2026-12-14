@@ -87,6 +87,9 @@ return [
     ],
 
     'members' => [
+        'model-label'        => 'miembro del equipo',
+        'plural-model-label' => 'miembros del equipo',
+
         'new-salesperson' => [
             'heading' => 'Nuevo comercial',
         ],

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'جابه‌جایی',
+    'plural-model-label' => 'جابه‌جایی‌ها',
+
     'title' => 'جابه‌جایی‌ها',
 
     'table' => [

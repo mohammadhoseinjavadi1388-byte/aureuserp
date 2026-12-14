@@ -29,6 +29,12 @@ return [
             ],
         ],
 
+        'suffix-actions' => [
+            'send-email'       => 'Enviar correo',
+            'call'             => 'Llamar',
+            'generate-barcode' => 'Generar ID de credencial',
+        ],
+
         'tabs' => [
             'work-information' => [
                 'title' => 'Información laboral',

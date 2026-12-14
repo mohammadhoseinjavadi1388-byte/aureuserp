@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'ligne de CV',
+    'plural-model-label' => 'lignes de CV',
+
     'form' => [
         'sections' => [
             'fields' => [

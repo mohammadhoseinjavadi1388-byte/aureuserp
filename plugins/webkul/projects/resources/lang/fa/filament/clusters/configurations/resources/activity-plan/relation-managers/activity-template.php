@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'title'              => 'الگوهای طرح فعالیت',
+    'model-label'        => 'الگوی طرح فعالیت',
+    'plural-model-label' => 'الگوهای طرح فعالیت',
+
     'form' => [
         'sections' => [
             'activity-details' => [

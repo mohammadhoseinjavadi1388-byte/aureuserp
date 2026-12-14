@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'title'              => 'Filiais',
+    'model-label'        => 'filial',
+    'plural-model-label' => 'filiais',
+    'unique-name'        => 'O nome da filial já existe. Use um nome exclusivo.',
+
     'form' => [
         'tabs' => [
             'general-information' => [

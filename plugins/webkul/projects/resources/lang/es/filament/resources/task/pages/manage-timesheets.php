@@ -1,7 +1,9 @@
 <?php
 
 return [
-    'title' => 'Partes de horas',
+    'title'              => 'Partes de horas',
+    'model-label'        => 'parte de horas',
+    'plural-model-label' => 'partes de horas',
 
     'form' => [
         'date'                   => 'Fecha',

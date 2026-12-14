@@ -25,6 +25,14 @@ class ManageQuotations extends ManageRelatedRecords
 
     protected static string $relationship = 'quotations';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('crm::filament/clusters/sales/resources/opportunity.quotations.title');
+    }
+
     public static function canAccess(array $parameters = []): bool
     {
         $record = $parameters['record'] ?? null;
@@ -74,6 +82,8 @@ class ManageQuotations extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(QuotationResource::getModelLabel())
+            ->pluralModelLabel(QuotationResource::getPluralModelLabel())
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['partner', 'user', 'currency']))
             ->columns([
                 TextColumn::make('name')

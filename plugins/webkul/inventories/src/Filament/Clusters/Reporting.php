@@ -16,6 +16,11 @@ class Reporting extends Cluster
         return __('inventories::filament/clusters/reporting.navigation.title');
     }
 
+    public function getTitle(): string
+    {
+        return __('inventories::filament/clusters/reporting.navigation.title');
+    }
+
     public static function getClusterBreadcrumb(): ?string
     {
         return __('inventories::filament/clusters/reporting.navigation.title');

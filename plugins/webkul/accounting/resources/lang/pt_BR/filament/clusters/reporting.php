@@ -35,6 +35,13 @@ return [
         'total-of'                 => 'Total de :report',
         'unposted-entries'         => 'Há lançamentos contábeis não lançados anteriores a este período ou incluídos nele.',
         'no-entries-found'         => 'Nenhum saldo encontrado para os critérios selecionados.',
+        'period'                   => 'De :from até :to',
+        'as-of-date'               => 'Em :date',
+        'generated-on'             => 'Gerado em :date às :time',
+        'page'                     => 'Página',
+        'consolidated'             => 'Consolidado de :count empresas, exibido em :currency.',
+        'missing-rates'            => 'Nenhuma taxa de câmbio encontrada para :companies. Os valores dessas empresas foram incluídos sem conversão, portanto os totais abaixo não são confiáveis.',
+        'list-separator'           => ', ',
     ],
     'pages' => [
         'balance-sheet' => [

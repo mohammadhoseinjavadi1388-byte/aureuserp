@@ -158,6 +158,7 @@ return [
                 'title' => 'Taxas de câmbio',
 
                 'entries' => [
+                    'rates'             => 'Taxas',
                     'name'              => 'Data',
                     'unit-per-currency' => 'Unidade por :currency',
                     'currency-per-unit' => ':currency por unidade',

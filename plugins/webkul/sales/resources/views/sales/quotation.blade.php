@@ -206,6 +206,10 @@
                 || $record->optionalLines->contains(fn ($option) => (float) $option->discount > 0));
 
         $terms = filled(trim(strip_tags((string) $record->note, '<img>'))) ? $record->note : null;
+
+        $formatAmount = fn (mixed $value): string => $isRtl
+            ? money((float) $value, $record->currency->name)
+            : $record->currency->symbol.' '.number_format((float) $value, 2);
     @endphp
 
     <div class="quotation-document">
@@ -245,11 +249,11 @@
                     @endif
 
                     @if ($record->company->email)
-                        <div>Email: {{ $record->company->email }}</div>
+                        <div>{{ __('support::support.documents.email') }}: {{ $record->company->email }}</div>
                     @endif
 
                     @if ($record->company->phone)
-                        <div>Phone: {{ $record->company->phone }}</div>
+                        <div>{{ __('support::support.documents.phone') }}: {{ $record->company->phone }}</div>
                     @endif
                 </div>
 
@@ -288,14 +292,14 @@
 
                         @if ($partnerAddress->email)
                             <div>
-                                Email:
+                                {{ __('support::support.documents.email') }}:
                                 {{ $partnerAddress->email }}
                             </div>
                         @endif
 
                         @if ($partnerAddress->phone)
                             <div>
-                                Phone:
+                                {{ __('support::support.documents.phone') }}:
                                 {{ $partnerAddress->phone }}
                             </div>
                         @endif
@@ -308,7 +312,7 @@
             <!-- Agreement Title -->
             <div class="agreement-title">
                 @php
-                    $title = $record->state == \Webkul\Sale\Enums\OrderState::SALE ? 'Order' : 'Quotation';
+                    $title = $record->state == \Webkul\Sale\Enums\OrderState::SALE ? __('sales::app.documents.order') : __('sales::app.documents.quotation');
                 @endphp
 
                 {{ __('sales::app.documents.title', ['document' => $title, 'name' => $record->name]) }}
@@ -365,13 +369,13 @@
                                     <td>{{ $item->product->uom->name }}</td>
                                 @endif
 
-                                <td>{{ $record->currency->symbol }} {{ number_format($item->price_unit, 2) }}</td>
+                                <td>{{ $formatAmount($item->price_unit) }}</td>
 
                                 @if ($showDiscount)
                                     <td>{{ floatval($item->discount) }}%</td>
                                 @endif
 
-                                <td class="numeric">{{ $record->currency->symbol }} {{ number_format($item->price_subtotal, 2) }}</td>
+                                <td class="numeric">{{ $formatAmount($item->price_subtotal) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -416,13 +420,13 @@
                                     <td>{{ $option->uom?->name ?? $option->product->uom->name }}</td>
                                 @endif
 
-                                <td>{{ $record->currency->symbol }} {{ number_format($option->price_unit, 2) }}</td>
+                                <td>{{ $formatAmount($option->price_unit) }}</td>
 
                                 @if ($showDiscount)
                                     <td>{{ floatval($option->discount) }}%</td>
                                 @endif
 
-                                <td class="numeric">{{ $record->currency->symbol }} {{ number_format($optionAmount, 2) }}</td>
+                                <td class="numeric">{{ $formatAmount($optionAmount) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -435,17 +439,17 @@
                         <tr>
                             <td>{{ __('sales::app.documents.subtotal') }}</td>
                             <td>-</td>
-                            <td class="amount">{{ $record->currency->symbol }} {{ number_format($record->amount_untaxed, 2) }}</td>
+                            <td class="amount">{{ $formatAmount($record->amount_untaxed) }}</td>
                         </tr>
                         <tr>
                             <td>{{ __('sales::app.documents.tax') }}</td>
                             <td>-</td>
-                            <td class="amount">{{ $record->currency->symbol }} {{ number_format($record->amount_tax, 2) }}</td>
+                            <td class="amount">{{ $formatAmount($record->amount_tax) }}</td>
                         </tr>
                         <tr class="grand-total">
                             <td><b>{{ __('sales::app.documents.grand-total') }}</b></td>
                             <td>-</td>
-                            <td class="amount"><b>{{ $record->currency->symbol }} {{ number_format($record->amount_total, 2) }}</b></td>
+                            <td class="amount"><b>{{ $formatAmount($record->amount_total) }}</b></td>
                         </tr>
                     </tbody>
                 </table>

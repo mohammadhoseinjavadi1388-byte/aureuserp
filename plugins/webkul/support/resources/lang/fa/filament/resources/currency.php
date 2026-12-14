@@ -158,6 +158,7 @@ return [
                 'title'       => 'نرخ‌های ارز',
 
                 'entries' => [
+                    'rates'             => 'نرخ‌ها',
                     'name'              => 'تاریخ',
                     'unit-per-currency' => 'واحد به ازای هر :currency',
                     'currency-per-unit' => ':currency به ازای هر واحد',

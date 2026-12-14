@@ -1,7 +1,9 @@
 <?php
 
 return [
-    'title' => 'Feuilles de Temps',
+    'title'              => 'Feuilles de Temps',
+    'model-label'        => 'feuille de temps',
+    'plural-model-label' => 'feuilles de temps',
 
     'form' => [
         'date'                   => 'Date',

@@ -9,7 +9,7 @@ return [
     ],
 
     'documents' => [
-        'title'                 => 'شناسه :document #:name',
+        'title'                 => ':document شماره :name',
         'date'                  => 'تاریخ :document',
         'expiration-date'       => 'تاریخ انقضا',
         'product'               => 'محصول',
@@ -26,5 +26,7 @@ return [
         'payment-communication' => 'شناسه پرداخت',
         'account-details'       => 'به این مشخصات حساب:',
         'terms-and-conditions'  => 'شرایط و ضوابط',
+        'quotation'             => 'پیش‌فاکتور',
+        'order'                 => 'سفارش فروش',
     ],
 ];

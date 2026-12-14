@@ -5,6 +5,7 @@ namespace Webkul\Inventory\Filament\Clusters\Products\Resources\PackageResource\
 use Filament\Resources\Pages\ManageRelatedRecords;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Webkul\Inventory\Filament\Clusters\Operations\Resources\QuantityResource;
 use Webkul\Inventory\Filament\Clusters\Products\Resources\PackageResource;
 use Webkul\Support\Traits\HasRecordNavigationTabs;
 
@@ -18,6 +19,14 @@ class ManageProducts extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('inventories::filament/clusters/products/resources/package/pages/manage-products.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('inventories::filament/clusters/products/resources/package/pages/manage-products.title');
@@ -26,6 +35,8 @@ class ManageProducts extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(QuantityResource::getModelLabel())
+            ->pluralModelLabel(QuantityResource::getPluralModelLabel())
             ->columns([
                 TextColumn::make('product.name')
                     ->label(__('inventories::filament/clusters/products/resources/package/pages/manage-products.table.columns.product')),

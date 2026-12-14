@@ -74,6 +74,8 @@ return [
             'ends-before'   => 'تاریخ پایان اعتبار',
             'created-from'  => 'ایجادشده از',
             'created-until' => 'ایجادشده تا',
+            'range-from'    => 'از',
+            'range-to'      => 'تا',
         ],
 
         'groups' => [

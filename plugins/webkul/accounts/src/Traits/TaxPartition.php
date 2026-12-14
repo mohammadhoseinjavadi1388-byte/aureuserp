@@ -62,6 +62,8 @@ trait TaxPartition
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('accounts::traits/tax-partition.model-label'))
+            ->pluralModelLabel(__('accounts::traits/tax-partition.plural-model-label'))
             ->columns([
                 TextColumn::make('factor_percent')
                     ->label(__('accounts::traits/tax-partition.table.columns.factor-percent')),
