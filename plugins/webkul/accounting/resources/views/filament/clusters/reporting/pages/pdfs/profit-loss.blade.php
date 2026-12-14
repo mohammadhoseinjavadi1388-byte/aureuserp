@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
+    @php
+        $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+            ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+            : \Carbon\Carbon::parse($date)->format($format);
+    @endphp
     <meta charset="utf-8">
     <title>{{ __('accounting::filament/clusters/reporting.pages.profit-loss.navigation.title') }}</title>
     <style>
@@ -90,7 +95,7 @@
         }
         
         .amount {
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
             white-space: nowrap;
         }
         
@@ -115,7 +120,7 @@
 <body>
     <div class="header">
         <h1>{{ __('accounting::filament/clusters/reporting.pages.profit-loss.navigation.title') }}</h1>
-        <p>From {{ \Carbon\Carbon::parse($data['date_from'])->format('M d, Y') }} to {{ \Carbon\Carbon::parse($data['date_to'])->format('M d, Y') }}</p>
+        <p>{{ __('accounting::filament/clusters/reporting.common.period', ['from' => $reportDate($data['date_from'], 'M d, Y'), 'to' => $reportDate($data['date_to'], 'M d, Y')]) }}</p>
     </div>
 
     <table>
@@ -148,13 +153,13 @@
         @endforeach
 
         <tr>
-            <td class="net-income">{{ $data['is_profit'] ? 'Net Profit' : 'Net Loss' }}</td>
+            <td class="net-income">{{ $data['is_profit'] ? __('accounting::filament/clusters/reporting.common.net-profit') : __('accounting::filament/clusters/reporting.common.net-loss') }}</td>
             <td class="net-income amount">{{ number_format(abs($data['net_income']), 2) }}</td>
         </tr>
     </table>
 
     <div class="footer">
-        <div>Generated on {{ now()->format('F j, Y \\a\\t g:i A') }}</div>
+        <div>{{ __('accounting::filament/clusters/reporting.common.generated-on', ['date' => $reportDate(now(), 'F j, Y'), 'time' => $reportDate(now(), 'g:i A')]) }}</div>
     </div>
 </body>
 </html>

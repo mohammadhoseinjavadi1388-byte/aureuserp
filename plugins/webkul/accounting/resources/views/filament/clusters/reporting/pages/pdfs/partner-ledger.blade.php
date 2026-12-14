@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
+    @php
+        $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+            ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+            : \Carbon\Carbon::parse($date)->format($format);
+    @endphp
     <meta charset="utf-8">
-    <title>{{ __('accounting::filament/clusters/reporting.common.from-to', ['report' => __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title'), 'from' => \Carbon\Carbon::parse($data['date_from'])->format('M d, Y'), 'to' => \Carbon\Carbon::parse($data['date_to'])->format('M d, Y')]) }}</title>
+    <title>{{ __('accounting::filament/clusters/reporting.common.from-to', ['report' => __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title'), 'from' => $reportDate($data['date_from'], 'M d, Y'), 'to' => $reportDate($data['date_to'], 'M d, Y')]) }}</title>
     <style>
         html,
         body,
@@ -58,7 +63,7 @@
         table th {
             background-color: #f3f4f6;
             padding: 6px 4px;
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
             font-weight: bold;
             font-size: 10pt;
             text-transform: uppercase;
@@ -67,7 +72,7 @@
         }
         
         table th.text-right {
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
         }
         
         table td {
@@ -83,14 +88,14 @@
         }
         
         .move-row {
-            padding-left: 15px !important;
+            padding-{{ $isRtl ? 'right' : 'left' }}: 15px !important;
             color: #4b5563;
         }
         
         .opening-balance {
             background-color: #fef3c7;
             font-style: italic;
-            padding-left: 15px !important;
+            padding-{{ $isRtl ? 'right' : 'left' }}: 15px !important;
         }
         
         .total-row {
@@ -101,7 +106,7 @@
         }
         
         .text-right {
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
         }
         
         .footer {
@@ -115,15 +120,15 @@
             padding-top: 5px;
         }
         
-        .page-number:after {
-            content: "Page " counter(page);
+        .page-counter:after {
+            content: counter(page);
         }
     </style>
 </head>
 <body>
     <div class="header">
         <h1>{{ __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title') }}</h1>
-        <p>From {{ \Carbon\Carbon::parse($data['date_from'])->format('F j, Y') }} to {{ \Carbon\Carbon::parse($data['date_to'])->format('F j, Y') }}</p>
+        <p>{{ __('accounting::filament/clusters/reporting.common.period', ['from' => $reportDate($data['date_from'], 'F j, Y'), 'to' => $reportDate($data['date_to'], 'F j, Y')]) }}</p>
     </div>
 
     <table>
@@ -169,7 +174,7 @@
                 @if($partner->opening_balance != 0 && $isExpanded)
                     <tr class="opening-balance">
                         <td class="move-row">{{ __('accounting::filament/clusters/reporting.common.opening-balance') }}</td>
-                        <td>{{ \Carbon\Carbon::parse($data['date_from'])->format('m/d/Y') }}</td>
+                        <td>{{ $reportDate($data['date_from'], 'm/d/Y') }}</td>
                         <td></td>
                         <td></td>
                         <td></td>
@@ -189,8 +194,8 @@
                             <td class="move-row">{{ $move['move_name'] }}@if($move['ref']) ({{ $move['ref'] }})@endif</td>
                             <td>{{ $move['journal_name'] ?? '' }}</td>
                             <td>@if($move['account_code']){{ $move['account_code'] }} @endif{{ $move['account_name'] ?? '' }}</td>
-                            <td>{{ \Carbon\Carbon::parse($move['invoice_date'])->format('m/d/Y') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($move['invoice_date_due'])->format('m/d/Y') }}</td>
+                            <td>{{ $reportDate($move['invoice_date'], 'm/d/Y') }}</td>
+                            <td>{{ $reportDate($move['invoice_date_due'], 'm/d/Y') }}</td>
                             <td class="text-right">{{ $move['debit'] > 0 ? number_format($move['debit'], 2) : '' }}</td>
                             <td class="text-right">{{ $move['credit'] > 0 ? number_format($move['credit'], 2) : '' }}</td>
                             <td class="text-right">{{ number_format($runningBalance, 2) }}</td>
@@ -214,8 +219,8 @@
     </table>
 
     <div class="footer">
-        <div class="page-number"></div>
-        <div>Generated on {{ now()->format('F j, Y \a\t g:i A') }}</div>
+        <div class="page-number">{{ __('accounting::filament/clusters/reporting.common.page') }} <span class="page-counter"></span></div>
+        <div>{{ __('accounting::filament/clusters/reporting.common.generated-on', ['date' => $reportDate(now(), 'F j, Y'), 'time' => $reportDate(now(), 'g:i A')]) }}</div>
     </div>
 </body>
 </html>

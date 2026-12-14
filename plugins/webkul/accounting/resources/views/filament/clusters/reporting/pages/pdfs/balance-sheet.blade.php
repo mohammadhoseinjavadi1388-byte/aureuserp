@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
+    @php
+        $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+            ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+            : \Carbon\Carbon::parse($date)->format($format);
+    @endphp
     <meta charset="utf-8">
-    <title>{{ __('accounting::filament/clusters/reporting.pages.balance-sheet.navigation.title') }} - {{ \Carbon\Carbon::parse($data['date'])->format('M d, Y') }}</title>
+    <title>{{ __('accounting::filament/clusters/reporting.pages.balance-sheet.navigation.title') }} - {{ $reportDate($data['date'], 'M d, Y') }}</title>
     <style>
         html,
         body,
@@ -58,7 +63,7 @@
         table th {
             background-color: #f3f4f6;
             padding: 10px;
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
             font-weight: bold;
             font-size: 10pt;
             text-transform: uppercase;
@@ -67,7 +72,7 @@
         }
         
         table th.text-right {
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
         }
         
         table td {
@@ -84,19 +89,19 @@
         
         .subsection-header {
             background-color: #f3f4f6;
-            padding-left: 30px !important;
+            padding-{{ $isRtl ? 'right' : 'left' }}: 30px !important;
             font-weight: {{ $isRtl ? 'bold' : '600' }};
             font-size: 11pt;
             color: #374151;
         }
         
         .account-row {
-            padding-left: 50px !important;
+            padding-{{ $isRtl ? 'right' : 'left' }}: 50px !important;
             color: #4b5563;
         }
         
         .subsection-total {
-            padding-left: 30px !important;
+            padding-{{ $isRtl ? 'right' : 'left' }}: 30px !important;
             font-weight: {{ $isRtl ? 'bold' : '600' }};
             background-color: #f9fafb;
             color: #1f2937;
@@ -119,7 +124,7 @@
         }
         
         .text-right {
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
         }
         
         .footer {
@@ -133,15 +138,15 @@
             padding-top: 10px;
         }
         
-        .page-number:after {
-            content: "Page " counter(page);
+        .page-counter:after {
+            content: counter(page);
         }
     </style>
 </head>
 <body>
     <div class="header">
         <h1>{{ __('accounting::filament/clusters/reporting.pages.balance-sheet.navigation.title') }}</h1>
-        <p>As of {{ \Carbon\Carbon::parse($data['date'])->format('F j, Y') }}</p>
+        <p>{{ __('accounting::filament/clusters/reporting.common.as-of-date', ['date' => $reportDate($data['date'], 'F j, Y')]) }}</p>
     </div>
 
     <table>
@@ -208,8 +213,8 @@
     </table>
 
     <div class="footer">
-        <div class="page-number"></div>
-        <div>Generated on {{ now()->format('F j, Y \a\t g:i A') }}</div>
+        <div class="page-number">{{ __('accounting::filament/clusters/reporting.common.page') }} <span class="page-counter"></span></div>
+        <div>{{ __('accounting::filament/clusters/reporting.common.generated-on', ['date' => $reportDate(now(), 'F j, Y'), 'time' => $reportDate(now(), 'g:i A')]) }}</div>
     </div>
 </body>
 </html>

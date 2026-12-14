@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
+    @php
+        $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+            ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+            : \Carbon\Carbon::parse($date)->format($format);
+    @endphp
     <meta charset="utf-8">
     <title>{{ __('accounting::filament/clusters/reporting.pages.trial-balance.navigation.title') }}</title>
     <style>
@@ -59,7 +64,7 @@
             background-color: #f9fafb;
             border: 1px solid #e5e7eb;
             padding: 8px;
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
             font-weight: bold;
             font-size: 11pt;
             color: #374151;
@@ -70,7 +75,7 @@
         }
         
         th.text-right {
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
         }
         
         td {
@@ -81,11 +86,11 @@
         }
         
         .text-right {
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
         }
         
         .text-left {
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
         }
         
         .no-data {
@@ -121,7 +126,7 @@
 <body>
     <div class="header">
         <h2>{{ __('accounting::filament/clusters/reporting.pages.trial-balance.navigation.title') }}</h2>
-        <p>From {{ \Carbon\Carbon::parse($data['date_from'])->format('M d, Y') }} to {{ \Carbon\Carbon::parse($data['date_to'])->format('M d, Y') }}</p>
+        <p>{{ __('accounting::filament/clusters/reporting.common.period', ['from' => $reportDate($data['date_from'], 'M d, Y'), 'to' => $reportDate($data['date_to'], 'M d, Y')]) }}</p>
     </div>
 
     @if($data['accounts']->isEmpty())
@@ -132,7 +137,7 @@
                 <tr>
                     <th rowspan="2" class="text-left">{{ __('accounting::filament/clusters/reporting.common.account') }}</th>
                     <th colspan="2" class="text-center group-header">{{ __('accounting::filament/clusters/reporting.common.initial-balance') }}</th>
-                    <th colspan="2" class="text-center group-header">{{ \Carbon\Carbon::parse($data['date_from'])->format('d M Y') }} - {{ \Carbon\Carbon::parse($data['date_to'])->format('d M Y') }}</th>
+                    <th colspan="2" class="text-center group-header">{{ $reportDate($data['date_from'], 'd M Y') }} - {{ $reportDate($data['date_to'], 'd M Y') }}</th>
                     <th colspan="2" class="text-center group-header">{{ __('accounting::filament/clusters/reporting.common.end-balance') }}</th>
                 </tr>
                 <tr>
@@ -171,7 +176,7 @@
     @endif
 
     <div class="footer">
-        <div>Generated on {{ now()->format('F j, Y \\a\\t g:i A') }}</div>
+        <div>{{ __('accounting::filament/clusters/reporting.common.generated-on', ['date' => $reportDate(now(), 'F j, Y'), 'time' => $reportDate(now(), 'g:i A')]) }}</div>
     </div>
 </body>
 </html>

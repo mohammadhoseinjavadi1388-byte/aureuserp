@@ -68,7 +68,22 @@ class BidiText
             return '';
         }
 
-        $levels = static::levels(array_map(static::classOf(...), $characters), $rightToLeft);
+        return static::reorder($characters, static::levels(static::classesOf($characters), $rightToLeft, $characters));
+    }
+
+    /**
+     * Puts characters whose levels are already known in the order they are drawn: rule L2,
+     * brackets mirrored on right-to-left levels, direction marks dropped. The levels may come
+     * from a longer text than these characters (a whole line), which is how a piece of a line
+     * gets the order its neighbours give it.
+     *
+     * @param  array<int, string>  $characters  in reading order
+     * @param  array<int, int>  $levels  one level per character
+     */
+    public static function reorder(array $characters, array $levels): string
+    {
+        $characters = array_values($characters);
+        $levels = array_values($levels);
 
         $visual = '';
 
@@ -86,39 +101,26 @@ class BidiText
     }
 
     /**
-     * What a whole piece of text counts as when pieces are put in order next to each other:
-     * «R» with any right-to-left letter, else «L» with any other letter, else «EN» with a
-     * digit, else «ON».
+     * The bidirectional class of every character.
+     *
+     * @param  array<int, string>  $characters
+     * @return array<int, string>
      */
-    public static function strongClass(string $text): string
+    public static function classesOf(array $characters): array
     {
-        $found = 'ON';
-
-        foreach (mb_str_split($text) as $character) {
-            $class = static::classOf($character);
-
-            if ($class === 'R' || $class === 'AL') {
-                return 'R';
-            }
-
-            if ($class === 'L') {
-                $found = 'L';
-            } elseif ($found === 'ON' && ($class === 'EN' || $class === 'AN')) {
-                $found = 'EN';
-            }
-        }
-
-        return $found;
+        return array_map(static::classOf(...), array_values($characters));
     }
 
     /**
      * The embedding level of every item: even levels read left to right, odd levels right to
-     * left. Rules W1 to W7, N1, N2, I1 and I2 of UAX #9, plus the sign rule described above.
+     * left. Rules W1 to W7, N0 (when the characters are given), N1, N2, I1 and I2 of UAX #9,
+     * plus the sign rule described above.
      *
      * @param  array<int, string>  $classes  one bidirectional class per item, in reading order
+     * @param  array<int, string>|null  $characters  the items themselves, so brackets can be paired
      * @return array<int, int>
      */
-    public static function levels(array $classes, bool $rightToLeft = true): array
+    public static function levels(array $classes, bool $rightToLeft = true, ?array $characters = null): array
     {
         $classes = array_values($classes);
         $count = count($classes);
@@ -183,6 +185,10 @@ class BidiText
             } elseif ($classes[$index] === 'L' || $classes[$index] === 'R') {
                 $strong = $classes[$index];
             }
+        }
+
+        if ($characters !== null) {
+            $classes = static::pairBrackets($classes, array_values($characters), $base);
         }
 
         $direction = fn (int $index): string => match (true) {
@@ -260,6 +266,82 @@ class BidiText
         }
 
         return $order;
+    }
+
+    /**
+     * Rule N0 of UAX #9: the two brackets of a pair take one direction, so «(3 متری)» after a
+     * Latin word stays one unit. A pair with a letter of the paragraph's direction inside
+     * takes that direction; a pair with only letters of the other direction inside takes it
+     * when the text before the pair has it too.
+     *
+     * @param  array<int, string>  $classes  resolved by rules W1 to W7
+     * @param  array<int, string>  $characters
+     * @return array<int, string>
+     */
+    protected static function pairBrackets(array $classes, array $characters, string $base): array
+    {
+        $pairs = [];
+        $open = [];
+
+        foreach ($characters as $index => $character) {
+            if ($classes[$index] !== 'ON') {
+                continue;
+            }
+
+            $type = IntlChar::getIntPropertyValue($character, IntlChar::PROPERTY_BIDI_PAIRED_BRACKET_TYPE);
+
+            if ($type === IntlChar::BPT_OPEN && count($open) < 63) {
+                $open[] = [IntlChar::getBidiPairedBracket($character), $index];
+            } elseif ($type === IntlChar::BPT_CLOSE) {
+                for ($depth = count($open) - 1; $depth >= 0; $depth--) {
+                    if ($open[$depth][0] === $character) {
+                        $pairs[$open[$depth][1]] = $index;
+
+                        array_splice($open, $depth);
+
+                        break;
+                    }
+                }
+            }
+        }
+
+        ksort($pairs);
+
+        $strongOf = fn (string $class): ?string => match ($class) {
+            'L'             => 'L',
+            'R', 'EN', 'AN' => 'R',
+            default         => null,
+        };
+
+        foreach ($pairs as $opening => $closing) {
+            $inside = null;
+
+            for ($index = $opening + 1; $index < $closing && $inside !== $base; $index++) {
+                $inside = $strongOf($classes[$index]) ?? $inside;
+            }
+
+            if ($inside === null) {
+                continue;
+            }
+
+            if ($inside !== $base) {
+                $before = $base;
+
+                for ($index = $opening - 1; $index >= 0; $index--) {
+                    if (($found = $strongOf($classes[$index])) !== null) {
+                        $before = $found;
+
+                        break;
+                    }
+                }
+
+                $inside = $before === $inside ? $inside : $base;
+            }
+
+            $classes[$opening] = $classes[$closing] = $inside;
+        }
+
+        return $classes;
     }
 
     protected static function classOf(string $character): string

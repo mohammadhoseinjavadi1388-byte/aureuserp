@@ -22,12 +22,39 @@ class ArabicJoiner extends Arabic
 
     protected const ZERO_WIDTH_JOINERS = ["\u{200C}", "\u{200D}"];
 
+    /**
+     * Characters the PDF font (DejaVu Sans) has no glyph for, written with the ones it has:
+     * «ۀ» as «ه» plus the hamza mark (the font lacks the joined forms of «ۀ», so «نامۀ» would
+     * print a box), and the «ﷲ» ligature as its letters.
+     *
+     * @var array<string, string>
+     */
+    protected const SUBSTITUTES = ["\u{06C0}" => "\u{0647}\u{0654}", "\u{FDF2}" => 'الله'];
+
+    /**
+     * ar-php writes a shadda with a short vowel as one ligature (U+FC5E to U+FC63 on their
+     * own, U+FCF2 to U+FCF4 inside a word), and DejaVu Sans has none of them: «مُحَمَّد»
+     * printed a box. They are written back as the two marks the font does have.
+     *
+     * @var array<string, string>
+     */
+    protected const SHADDA_LIGATURES = [
+        "\u{FC5E}" => "\u{0651}\u{064C}",
+        "\u{FC5F}" => "\u{0651}\u{064D}",
+        "\u{FC60}" => "\u{0651}\u{064E}",
+        "\u{FC61}" => "\u{0651}\u{064F}",
+        "\u{FC62}" => "\u{0651}\u{0650}",
+        "\u{FC63}" => "\u{0651}\u{0670}",
+        "\u{FCF2}" => "\u{0651}\u{064E}",
+        "\u{FCF3}" => "\u{0651}\u{064F}",
+        "\u{FCF4}" => "\u{0651}\u{0650}",
+    ];
+
     public function __construct()
     {
         parent::__construct();
 
         $this->addGlyphs('ک', 'FB8EFB8FFB90FB91');
-        $this->addGlyphs('ۀ', 'FBA4FBA5FBA4FBA5', false);
     }
 
     /**
@@ -56,6 +83,8 @@ class ArabicJoiner extends Arabic
      */
     public function join(string $text): string
     {
+        $text = strtr($text, self::SUBSTITUTES);
+
         return preg_replace_callback(self::RUN, fn (array $match): string => $this->joinRun($match[0]), $text) ?? $text;
     }
 
@@ -71,6 +100,6 @@ class ArabicJoiner extends Arabic
             $joined = $run;
         }
 
-        return str_replace(self::ZERO_WIDTH_JOINERS, '', $joined);
+        return strtr(str_replace(self::ZERO_WIDTH_JOINERS, '', $joined), self::SHADDA_LIGATURES);
     }
 }
