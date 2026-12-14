@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Pedidos a vender más',
+    'title'              => 'Pedidos a vender más',
+    'plural-model-label' => 'Pedidos a vender más',
 
     'navigation' => [
         'title' => 'Pedidos a vender más',

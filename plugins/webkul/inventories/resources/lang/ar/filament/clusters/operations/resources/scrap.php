@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الخردة',
+    'plural-model-label' => 'الخردة',
+
     'navigation' => [
         'title' => 'الخردة',
         'group' => 'التعديلات',

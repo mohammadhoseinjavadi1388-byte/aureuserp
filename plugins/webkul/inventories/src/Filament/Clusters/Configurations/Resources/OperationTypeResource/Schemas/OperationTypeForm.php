@@ -103,6 +103,7 @@ class OperationTypeForm
                                                     ->live()
                                                     ->default(fn (Get $get) => static::getDefaultWarehouseId($get('company_id'))),
                                                 Radio::make('reservation_method')
+                                                    ->label(__('inventories::filament/clusters/configurations/resources/operation-type.form.tabs.general.fields.reservation-method'))
                                                     ->required()
                                                     ->options(ReservationMethod::class)
                                                     ->default(ReservationMethod::AT_CONFIRM->value)

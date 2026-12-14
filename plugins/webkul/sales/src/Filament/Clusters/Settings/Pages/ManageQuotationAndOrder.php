@@ -10,17 +10,19 @@ use Filament\Pages\SettingsPage;
 use Filament\Schemas\Schema;
 use UnitEnum;
 use Webkul\Sale\Settings\QuotationAndOrderSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageQuotationAndOrder extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-shopping-cart';
 
     protected static ?string $slug = 'sale/manage-quotation-and-order';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sales';
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Sale;
 
     protected static ?int $navigationSort = 2;
 

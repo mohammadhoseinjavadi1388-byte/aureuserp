@@ -25,6 +25,11 @@ class ByEmployeeResource extends BaseByEmployeeResource
         return __('time-off::filament/clusters/reporting/resources/by-employee.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('time-off::filament/clusters/reporting/resources/by-employee.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('time-off::filament/clusters/reporting/resources/by-employee.navigation.title');

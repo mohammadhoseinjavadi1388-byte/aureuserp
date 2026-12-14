@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'سری ساخت',
+    'plural-model-label' => 'سری‌های ساخت',
+
     'navigation' => [
         'title' => 'سری‌های ساخت / شماره‌های سریال',
         'group' => 'انبارداری',

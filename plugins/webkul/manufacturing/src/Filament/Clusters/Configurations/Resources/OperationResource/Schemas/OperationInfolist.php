@@ -61,6 +61,7 @@ class OperationInfolist
                                     ->openUrlInNewTab()
                                     ->visible(fn (Operation $record): bool => $record->worksheet_type === OperationWorksheetType::PDF && filled($record->worksheet)),
                                 TextEntry::make('worksheet_google_slide_url')
+                                    ->extraAttributes(['class' => 'bridge-latin'])
                                     ->label(__('manufacturing::filament/clusters/configurations/resources/operation.infolist.sections.worksheet.entries.google-slide'))
                                     ->url(fn (?string $state): ?string => $state)
                                     ->openUrlInNewTab()

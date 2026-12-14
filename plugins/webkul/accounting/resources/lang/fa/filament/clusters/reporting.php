@@ -6,6 +6,7 @@ return [
     ],
     'common' => [
         'from-to'                  => ':report - از :from تا :to',
+        'as-of'                    => ':report - تا تاریخ :date',
         'expand-all'               => 'باز کردن همه',
         'collapse-all'             => 'بستن همه',
         'account'                  => 'حساب',
@@ -25,6 +26,15 @@ return [
         'not-due'                  => 'سررسید نشده',
         'no-data'                  => 'داده‌ای موجود نیست',
         'no-accounts-transactions' => 'در این دوره حسابی دارای گردش وجود ندارد',
+        'no-partners-transactions' => 'در این دوره طرف حسابی دارای گردش وجود ندارد',
+        'amount'                   => 'مبلغ',
+        'net-profit'               => 'سود خالص',
+        'net-loss'                 => 'زیان خالص',
+        'at-date'                  => 'در تاریخ گزارش',
+        'older'                    => 'قدیمی‌تر',
+        'total-of'                 => 'جمع :report',
+        'unposted-entries'         => 'پیش از این دوره یا در طول آن، سندهای حسابداری ثبت‌نشده وجود دارد.',
+        'no-entries-found'         => 'برای معیارهای انتخاب‌شده موردی یافت نشد.',
     ],
     'pages' => [
         'balance-sheet' => [
@@ -95,6 +105,7 @@ return [
             ],
         ],
         'profit-loss' => [
+            'title'      => 'گزارش سود و زیان',
             'navigation' => [
                 'title' => 'سود و زیان',
                 'group' => 'صورت‌های مالی',

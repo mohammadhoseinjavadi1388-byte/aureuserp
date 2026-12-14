@@ -37,6 +37,11 @@ class BillResource extends BaseBillResource
         return __('accounting::filament/clusters/vendors/resources/bill.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounting::filament/clusters/vendors/resources/bill.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/vendors/resources/bill.navigation.title');

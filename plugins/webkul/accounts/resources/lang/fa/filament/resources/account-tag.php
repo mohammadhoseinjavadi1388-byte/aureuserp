@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'برچسب',
+    'plural-model-label' => 'برچسب‌ها',
+
     'form' => [
         'fields' => [
             'color'         => 'رنگ',

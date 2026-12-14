@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'posição fiscal',
+    'plural-model-label' => 'posições fiscais',
+
     'global-search' => [
         'zip-from' => 'CEP inicial',
         'zip-to'   => 'CEP final',
@@ -21,6 +24,8 @@ return [
         ],
         'tabs' => [
             'account-mapping' => [
+                'title' => 'Mapeamento de contas',
+
                 'table' => [
                     'columns' => [
                         'source-account'      => 'Conta de origem',
@@ -30,6 +35,8 @@ return [
 
             ],
             'tax-mapping' => [
+                'title' => 'Mapeamento de impostos',
+
                 'table' => [
                     'columns' => [
                         'tax-source'      => 'Imposto de origem',

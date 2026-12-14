@@ -35,6 +35,11 @@ class RefundResource extends BaseRefundResource
         return __('accounting::filament/clusters/vendors/resources/refund.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounting::filament/clusters/vendors/resources/refund.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/vendors/resources/refund.navigation.title');

@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'Mis ausencias',
 
+    'plural-model-label' => 'Mis ausencias',
+
     'navigation' => [
         'title' => 'Mis ausencias',
     ],

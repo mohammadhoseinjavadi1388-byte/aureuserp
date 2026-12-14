@@ -22,6 +22,11 @@ class Overview extends Page
         return __('inventories::filament/pages/overview.navigation.title');
     }
 
+    public function getTitle(): string
+    {
+        return __('inventories::filament/pages/overview.navigation.title');
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Inventory;

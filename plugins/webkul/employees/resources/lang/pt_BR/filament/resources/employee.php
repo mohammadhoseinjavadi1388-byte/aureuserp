@@ -358,6 +358,7 @@ return [
                     'location'             => 'Localização',
                     'work-address'         => 'Endereço de trabalho',
                     'work-location'        => 'Local de trabalho',
+                    'approvers'            => 'Aprovadores',
                     'time-off'             => 'Ausências',
                     'attendance-manager'   => 'Gerente de presença',
                     'working-hours'        => 'Horário de trabalho',

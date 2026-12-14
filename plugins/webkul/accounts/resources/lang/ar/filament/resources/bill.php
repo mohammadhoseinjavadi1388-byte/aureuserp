@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الفاتورة',
+    'plural-model-label' => 'الفواتير',
+
     'title' => 'فاتورة مورد',
 
     'navigation' => [

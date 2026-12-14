@@ -5,7 +5,7 @@ return [
 
     'navigation' => [
         'title' => 'منابع',
-        'group' => 'UTM',
+        'group' => 'پارامترهای UTM',
     ],
 
     'groups' => [

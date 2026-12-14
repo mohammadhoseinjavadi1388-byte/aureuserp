@@ -157,6 +157,7 @@ class VisitorResource extends Resource
                         TextEntry::make('display_name')
                             ->label($label('fields.name')),
                         TextEntry::make('partner.email')
+                            ->extraAttributes(['class' => 'bridge-latin'])
                             ->label($label('fields.email'))
                             ->placeholder('—'),
                         IconEntry::make('is_connected')

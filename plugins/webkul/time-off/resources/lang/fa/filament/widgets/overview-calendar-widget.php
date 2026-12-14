@@ -69,6 +69,7 @@ return [
             'description-placeholder' => 'توضیحی ثبت نشده است',
             'duration'                => 'مدت',
             'status'                  => 'وضعیت',
+            'state'                   => 'وضعیت',
         ],
     ],
 ];

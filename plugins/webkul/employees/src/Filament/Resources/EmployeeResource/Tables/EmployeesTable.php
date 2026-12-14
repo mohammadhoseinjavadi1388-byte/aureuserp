@@ -85,7 +85,7 @@ class EmployeesTable
                                     ->sortable()
                                     ->tooltip(fn (Employee $record): string => $record->work_email)
                                     ->lineClamp(1)
-                                    ->extraAttributes(['class' => 'break-all']),
+                                    ->extraAttributes(['class' => 'break-all bridge-latin']),
                             ])
                                 ->visible(fn ($record) => filled($record->work_email)),
 

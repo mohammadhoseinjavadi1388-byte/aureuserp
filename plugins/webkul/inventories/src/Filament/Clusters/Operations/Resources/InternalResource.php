@@ -47,6 +47,11 @@ class InternalResource extends Resource
         return __('inventories::filament/clusters/operations/resources/internal.navigation.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('inventories::filament/clusters/operations/resources/internal.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('inventories::filament/clusters/operations/resources/internal.navigation.title');

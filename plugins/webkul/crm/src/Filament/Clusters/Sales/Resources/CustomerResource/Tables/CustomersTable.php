@@ -79,6 +79,7 @@ class CustomersTable
                 ->searchable(['phone', 'mobile'])
                 ->placeholder('—'),
             TextColumn::make('email')
+                ->extraAttributes(['class' => 'bridge-latin'])
                 ->label(__('crm::filament/clusters/sales/resources/customer.table.columns.email'))
                 ->searchable()
                 ->sortable()

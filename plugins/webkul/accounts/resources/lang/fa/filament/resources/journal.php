@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'دفتر روزنامه',
+    'plural-model-label' => 'دفاتر روزنامه',
+
     'form' => [
         'tabs' => [
             'journal-entries' => [

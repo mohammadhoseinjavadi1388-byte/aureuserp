@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مجموعة الضريبة',
+    'plural-model-label' => 'مجموعات الضرائب',
+
     'form' => [
         'sections' => [
             'fields' => [

@@ -9,17 +9,19 @@ use Filament\Pages\SettingsPage;
 use Filament\Schemas\Schema;
 use UnitEnum;
 use Webkul\Product\Settings\ProductSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageProducts extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
 
     protected static ?string $slug = 'point-of-sale/manage-products';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Point of Sale';
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::PointOfSale;
 
     protected static ?int $navigationSort = 4;
 

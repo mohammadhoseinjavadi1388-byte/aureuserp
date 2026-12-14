@@ -3,6 +3,9 @@
 return [
     'title' => 'دپارتمان‌ها',
 
+    'model-label'        => 'نوع فعالیت',
+    'plural-model-label' => 'انواع فعالیت',
+
     'navigation' => [
         'title' => 'دپارتمان‌ها',
         'group' => 'کارمندان',

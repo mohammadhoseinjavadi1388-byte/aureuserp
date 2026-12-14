@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'بانک',
+    'plural-model-label' => 'بانک‌ها',
+
     'navigation' => [
         'title' => 'بانک‌ها',
         'group' => 'حساب‌های بانکی',

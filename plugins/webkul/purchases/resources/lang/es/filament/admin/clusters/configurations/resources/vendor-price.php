@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'proveedor del producto',
+    'plural-model-label' => 'proveedores del producto',
+
     'navigation' => [
         'title' => 'Listas de precios de proveedor',
     ],

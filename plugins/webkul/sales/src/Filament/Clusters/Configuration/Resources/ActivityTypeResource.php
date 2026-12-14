@@ -25,6 +25,11 @@ class ActivityTypeResource extends BaseActivityTypeResource
         return __('Activity Type');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('Activity Types');
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return __('Activities');

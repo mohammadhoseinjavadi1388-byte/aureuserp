@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'فريق',
+    'plural-model-label' => 'الفرق',
+
     'title' => 'الفرق',
 
     'navigation' => [

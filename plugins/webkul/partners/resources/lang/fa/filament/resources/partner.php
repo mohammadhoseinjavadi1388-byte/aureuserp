@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'طرف حساب',
+    'plural-model-label' => 'طرف حساب‌ها',
+
     'global-search' => [
         'email' => 'ایمیل',
         'phone' => 'تلفن',
@@ -12,19 +15,23 @@ return [
                 'title' => 'عمومی',
 
                 'fields' => [
-                    'company'    => 'شرکت',
-                    'avatar'     => 'تصویر',
-                    'tax-id'     => 'شناسه مالیاتی',
-                    'job-title'  => 'عنوان شغلی',
-                    'phone'      => 'تلفن',
-                    'mobile'     => 'موبایل',
-                    'email'      => 'ایمیل',
-                    'website'    => 'وب‌سایت',
-                    'title'      => 'عنوان',
-                    'name'       => 'نام',
-                    'short-name' => 'نام کوتاه',
-                    'tags'       => 'برچسب‌ها',
-                    'color'      => 'رنگ',
+                    'company'                     => 'شرکت',
+                    'avatar'                      => 'تصویر',
+                    'tax-id'                      => 'شناسه مالیاتی',
+                    'tax-id-placeholder'          => 'مثلاً 29ABCDE1234F1Z5',
+                    'job-title'                   => 'عنوان شغلی',
+                    'job-title-placeholder'       => 'مثلاً مدیرعامل',
+                    'phone'                       => 'تلفن',
+                    'mobile'                      => 'موبایل',
+                    'email'                       => 'ایمیل',
+                    'website'                     => 'وب‌سایت',
+                    'title'                       => 'عنوان',
+                    'name'                        => 'نام',
+                    'name-placeholder-individual' => 'علی رضایی',
+                    'name-placeholder-company'    => 'شرکت نمونه',
+                    'short-name'                  => 'نام کوتاه',
+                    'tags'                        => 'برچسب‌ها',
+                    'color'                       => 'رنگ',
                 ],
 
                 'address' => [

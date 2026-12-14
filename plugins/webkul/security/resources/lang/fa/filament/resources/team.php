@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'تیم',
+    'plural-model-label' => 'تیم‌ها',
+
     'title' => 'تیم‌ها',
 
     'navigation' => [

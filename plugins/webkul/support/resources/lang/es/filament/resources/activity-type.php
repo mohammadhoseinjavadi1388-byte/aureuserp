@@ -3,6 +3,9 @@
 return [
     'title' => 'Departamentos',
 
+    'model-label'        => 'tipo de actividad',
+    'plural-model-label' => 'tipos de actividad',
+
     'navigation' => [
         'title' => 'Departamentos',
         'group' => 'Empleados',

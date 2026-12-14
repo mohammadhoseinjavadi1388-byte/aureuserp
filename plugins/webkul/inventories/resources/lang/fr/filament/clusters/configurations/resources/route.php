@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'route',
+    'plural-model-label' => 'routes',
+
     'navigation' => [
         'title' => 'Routes',
         'group' => 'Gestion des entrepôts',

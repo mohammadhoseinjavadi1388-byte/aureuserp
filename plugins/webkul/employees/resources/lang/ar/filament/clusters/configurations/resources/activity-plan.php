@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'خطة النشاط',
+    'plural-model-label' => 'خطط النشاط',
+
     'navigation' => [
         'title' => 'خطط النشاط',
     ],

@@ -17,6 +17,32 @@ class VendorResource extends PartnerResource
 {
     protected static ?string $model = Vendor::class;
 
+    /**
+     * Subclasses that list another partner model keep the label of that model.
+     */
+    public static function getModelLabel(): string
+    {
+        if (! is_a(static::getModel(), Vendor::class, true)) {
+            return parent::getModelLabel();
+        }
+
+        return __('accounts::filament/resources/vendor.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        if (! is_a(static::getModel(), Vendor::class, true)) {
+            return parent::getPluralModelLabel();
+        }
+
+        return __('accounts::filament/resources/vendor.plural-model-label');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('accounts::filament/resources/vendor.navigation.title');
+    }
+
     public static function table(Table $table): Table
     {
         $table = PartnerResource::table($table);

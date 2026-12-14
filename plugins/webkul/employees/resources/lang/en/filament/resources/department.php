@@ -3,6 +3,9 @@
 return [
     'title' => 'Departments',
 
+    'model-label'        => 'department',
+    'plural-model-label' => 'departments',
+
     'navigation' => [
         'title' => 'Departments',
     ],

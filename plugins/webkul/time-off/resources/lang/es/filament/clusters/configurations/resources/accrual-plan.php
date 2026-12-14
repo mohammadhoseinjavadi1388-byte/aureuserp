@@ -6,6 +6,8 @@ return [
         'title' => 'Plan de acumulación',
     ],
 
+    'plural-model-label' => 'Planes de acumulación',
+
     'form' => [
         'fields' => [
             'name'                    => 'Título',

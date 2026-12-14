@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'categoría de unidad de medida',
+    'plural-model-label' => 'categorías de unidad de medida',
+
     'navigation' => [
         'title' => 'Categorías de unidad de medida',
     ],

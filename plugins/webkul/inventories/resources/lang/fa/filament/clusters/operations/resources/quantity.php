@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'تعداد محصول',
+    'plural-model-label' => 'تعداد محصولات',
+
     'navigation' => [
         'title' => 'تعدادها',
         'group' => 'تعدیلات',

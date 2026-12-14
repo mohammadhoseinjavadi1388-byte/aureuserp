@@ -27,6 +27,11 @@ class TagResource extends Resource
         return __('sales::filament/clusters/configurations/resources/tag.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('sales::filament/clusters/configurations/resources/tag.plural-model-label');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('sales::filament/clusters/configurations/resources/tag.navigation.title');

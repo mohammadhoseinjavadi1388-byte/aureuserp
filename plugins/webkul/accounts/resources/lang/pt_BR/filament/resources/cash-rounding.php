@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'arredondamento de caixa',
+    'plural-model-label' => 'arredondamentos de caixa',
+
     'form' => [
         'fields' => [
             'name'               => 'Nome',

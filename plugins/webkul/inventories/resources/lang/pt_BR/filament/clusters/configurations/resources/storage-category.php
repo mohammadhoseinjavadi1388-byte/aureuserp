@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'categoria de armazenamento',
+    'plural-model-label' => 'categorias de armazenamento',
+
     'navigation' => [
         'title' => 'Categorias de armazenamento',
         'group' => 'Gestão de armazéns',

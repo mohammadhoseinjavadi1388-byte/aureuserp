@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'دسته‌بندی',
+    'plural-model-label' => 'دسته‌بندی‌ها',
+
     'form' => [
         'sections' => [
             'general' => [

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'type de colis',
+    'plural-model-label' => 'types de colis',
+
     'navigation' => [
         'title' => 'Types de colis',
         'group' => 'Livraison',

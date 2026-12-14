@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'المركز المالي',
+    'plural-model-label' => 'المراكز المالية',
+
     'global-search' => [
         'zip-from' => 'الرمز البريدي من',
         'zip-to'   => 'الرمز البريدي إلى',
@@ -21,6 +24,8 @@ return [
         ],
         'tabs' => [
             'account-mapping' => [
+                'title' => 'تعيين الحسابات',
+
                 'table' => [
                     'columns' => [
                         'source-account'      => 'الحساب المصدر',
@@ -30,6 +35,8 @@ return [
 
             ],
             'tax-mapping' => [
+                'title' => 'تعيين الضرائب',
+
                 'table' => [
                     'columns' => [
                         'tax-source'      => 'مصدر الضريبة',

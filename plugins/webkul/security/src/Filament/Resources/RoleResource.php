@@ -204,6 +204,31 @@ class RoleResource extends RolesRoleResource
             ->toArray();
     }
 
+    public static function getPluginLabel(string $plugin): string
+    {
+        $translationKey = 'security::filament/resources/role.form.plugins.'.Str::kebab($plugin);
+        $label = __($translationKey);
+
+        return $label === $translationKey ? $plugin : $label;
+    }
+
+    /**
+     * Builds the collapsible section of one plugin. Its key is pinned to the plugin's
+     * namespace so the element id and the persisted collapsed state do not depend on
+     * the translated heading.
+     */
+    public static function getPluginSection(string $plugin): Section
+    {
+        return Section::make(static::getPluginLabel($plugin))
+            ->key(
+                fn (Section $component): string => Str::slug($plugin).'::'.$component->getStatePath().'::section',
+                isInheritable: false,
+            )
+            ->collapsible()
+            ->collapsed()
+            ->persistCollapsed();
+    }
+
     public static function getPluginResourceEntitiesSchema(): ?array
     {
         return collect(static::getPluginResources())
@@ -217,10 +242,7 @@ class RoleResource extends RolesRoleResource
                     return;
                 }
 
-                return Section::make($key)
-                    ->collapsible()
-                    ->collapsed()
-                    ->persistCollapsed()
+                return static::getPluginSection($key)
                     ->schema([
                         Grid::make(1)
                             ->extraAttributes(['class' => 'fi-masonry'])
@@ -258,10 +280,7 @@ class RoleResource extends RolesRoleResource
         return collect(static::getPluginPages())
             ->sortKeys()
             ->map(function ($plugin, $key) {
-                return Section::make($key)
-                    ->collapsible()
-                    ->collapsed()
-                    ->persistCollapsed()
+                return static::getPluginSection($key)
                     ->schema([
                         Grid::make()
                             ->schema(function () use ($plugin, $key) {
@@ -287,10 +306,7 @@ class RoleResource extends RolesRoleResource
         return collect(static::getPluginWidgets())
             ->sortKeys()
             ->map(function ($plugin, $key) {
-                return Section::make($key)
-                    ->collapsible()
-                    ->collapsed()
-                    ->persistCollapsed()
+                return static::getPluginSection($key)
                     ->schema([
                         Grid::make()
                             ->schema(function () use ($plugin, $key) {

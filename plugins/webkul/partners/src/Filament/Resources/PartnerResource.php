@@ -27,6 +27,27 @@ class PartnerResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    /**
+     * Subclasses that list another partner model keep the label of that model.
+     */
+    public static function getModelLabel(): string
+    {
+        if (class_basename(static::getModel()) !== 'Partner') {
+            return parent::getModelLabel();
+        }
+
+        return __('partners::filament/resources/partner.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        if (class_basename(static::getModel()) !== 'Partner') {
+            return parent::getPluralModelLabel();
+        }
+
+        return __('partners::filament/resources/partner.plural-model-label');
+    }
+
     public static function getGloballySearchableAttributes(): array
     {
         return ['name', 'email', 'phone'];

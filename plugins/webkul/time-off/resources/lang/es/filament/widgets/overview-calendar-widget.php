@@ -69,6 +69,7 @@ return [
             'description-placeholder' => 'Sin descripción proporcionada',
             'duration'                => 'Duración',
             'status'                  => 'Estado',
+            'state'                   => 'Estado',
         ],
     ],
 ];

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'etapa de proyecto',
+    'plural-model-label' => 'etapas de proyecto',
+
     'navigation' => [
         'title' => 'Etapas de proyecto',
     ],

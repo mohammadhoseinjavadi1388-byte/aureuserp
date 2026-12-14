@@ -6,6 +6,7 @@ return [
     ],
     'common' => [
         'from-to'                  => ':report - De :from até :to',
+        'as-of'                    => ':report - Em :date',
         'expand-all'               => 'Expandir tudo',
         'collapse-all'             => 'Recolher tudo',
         'account'                  => 'Conta',
@@ -25,6 +26,15 @@ return [
         'not-due'                  => 'A vencer',
         'no-data'                  => 'Nenhum dado disponível',
         'no-accounts-transactions' => 'Nenhuma conta com transações neste período',
+        'no-partners-transactions' => 'Nenhum parceiro com transações neste período',
+        'amount'                   => 'Valor',
+        'net-profit'               => 'Lucro líquido',
+        'net-loss'                 => 'Prejuízo líquido',
+        'at-date'                  => 'Na data',
+        'older'                    => 'Mais antigo',
+        'total-of'                 => 'Total de :report',
+        'unposted-entries'         => 'Há lançamentos contábeis não lançados anteriores a este período ou incluídos nele.',
+        'no-entries-found'         => 'Nenhum saldo encontrado para os critérios selecionados.',
     ],
     'pages' => [
         'balance-sheet' => [
@@ -95,6 +105,7 @@ return [
             ],
         ],
         'profit-loss' => [
+            'title'      => 'Relatório de lucros e perdas',
             'navigation' => [
                 'title' => 'Lucros e perdas',
                 'group' => 'Relatórios de demonstrações',

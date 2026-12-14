@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'packaging',
+    'plural-model-label' => 'packagings',
+
     'form' => [
         'name'    => 'Name',
         'barcode' => 'Barcode',

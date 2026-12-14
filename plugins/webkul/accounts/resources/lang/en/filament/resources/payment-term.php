@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'payment term',
+    'plural-model-label' => 'payment terms',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -30,6 +33,13 @@ return [
                             'days'                   => 'Days',
                         ],
                     ],
+                ],
+
+                'preview' => [
+                    'label'       => 'Payment term preview',
+                    'example'     => 'Example: :amount on :date',
+                    'title'       => 'Payment terms preview',
+                    'installment' => 'Installment of :amount due on :date',
                 ],
             ],
         ],

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'مدیریت CRM',
+    'title' => 'مدیریت ارتباط با مشتری',
 
     'actions' => [
         'assign-now' => [

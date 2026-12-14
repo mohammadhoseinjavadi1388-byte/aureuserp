@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'برگه ثبت ساعت کاری',
+    'plural-model-label' => 'برگه‌های ثبت ساعت کاری',
+
     'title' => 'برگه‌های ثبت ساعت کاری',
 
     'navigation' => [

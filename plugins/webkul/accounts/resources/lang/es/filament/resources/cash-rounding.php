@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'redondeo de efectivo',
+    'plural-model-label' => 'redondeos de efectivo',
+
     'form' => [
         'fields' => [
             'name'               => 'Nombre',

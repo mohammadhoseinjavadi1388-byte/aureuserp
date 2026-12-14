@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'العملة',
+    'plural-model-label' => 'العملات',
+
     'title' => 'العملات',
 
     'navigation' => [

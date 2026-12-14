@@ -6,6 +6,7 @@ return [
     ],
     'common' => [
         'from-to'                  => ':report - Du :from au :to',
+        'as-of'                    => ':report - Au :date',
         'expand-all'               => 'Tout développer',
         'collapse-all'             => 'Tout réduire',
         'account'                  => 'Compte',
@@ -25,6 +26,15 @@ return [
         'not-due'                  => 'Non échu',
         'no-data'                  => 'Aucune donnée disponible',
         'no-accounts-transactions' => 'Aucun compte avec des transactions durant cette période',
+        'no-partners-transactions' => 'Aucun partenaire avec des transactions durant cette période',
+        'amount'                   => 'Montant',
+        'net-profit'               => 'Bénéfice net',
+        'net-loss'                 => 'Perte nette',
+        'at-date'                  => 'À la date',
+        'older'                    => 'Plus ancien',
+        'total-of'                 => 'Total :report',
+        'unposted-entries'         => 'Des écritures comptables non comptabilisées existent avant ou pendant cette période.',
+        'no-entries-found'         => 'Aucun solde trouvé pour les critères sélectionnés.',
     ],
     'pages' => [
         'balance-sheet' => [
@@ -95,6 +105,7 @@ return [
             ],
         ],
         'profit-loss' => [
+            'title'      => 'Rapport du compte de résultat',
             'navigation' => [
                 'title' => 'Compte de résultat',
                 'group' => 'Rapports de synthèse',

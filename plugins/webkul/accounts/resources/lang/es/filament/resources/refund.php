@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'reembolso',
+    'plural-model-label' => 'reembolsos',
+
     'title' => 'Factura',
 
     'navigation' => [

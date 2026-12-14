@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'وضعیت مالیاتی',
+    'plural-model-label' => 'وضعیت‌های مالیاتی',
+
     'global-search' => [
         'zip-from' => 'کد پستی از',
         'zip-to'   => 'کد پستی تا',
@@ -21,6 +24,8 @@ return [
         ],
         'tabs' => [
             'account-mapping' => [
+                'title' => 'نگاشت حساب',
+
                 'table' => [
                     'columns' => [
                         'source-account'      => 'حساب مبدأ',
@@ -30,6 +35,8 @@ return [
 
             ],
             'tax-mapping' => [
+                'title' => 'نگاشت مالیات',
+
                 'table' => [
                     'columns' => [
                         'tax-source'      => 'مالیات مبدأ',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'اللقب',
+    'plural-model-label' => 'الألقاب',
+
     'form' => [
         'name'       => 'الاسم',
         'short-name' => 'الاسم المختصر',

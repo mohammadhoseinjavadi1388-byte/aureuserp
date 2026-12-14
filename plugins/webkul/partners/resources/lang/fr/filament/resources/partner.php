@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'partenaire',
+    'plural-model-label' => 'partenaires',
+
     'global-search' => [
         'email' => 'E-mail',
         'phone' => 'Téléphone',
@@ -12,19 +15,23 @@ return [
                 'title' => 'Général',
 
                 'fields' => [
-                    'company'    => 'Société',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Numéro fiscal',
-                    'job-title'  => 'Fonction',
-                    'phone'      => 'Téléphone',
-                    'mobile'     => 'Mobile',
-                    'email'      => 'E-mail',
-                    'website'    => 'Site web',
-                    'title'      => 'Titre',
-                    'name'       => 'Nom',
-                    'short-name' => 'Nom court',
-                    'tags'       => 'Étiquettes',
-                    'color'      => 'Couleur',
+                    'company'                     => 'Société',
+                    'avatar'                      => 'Avatar',
+                    'tax-id'                      => 'Numéro fiscal',
+                    'tax-id-placeholder'          => 'ex. 29ABCDE1234F1Z5',
+                    'job-title'                   => 'Fonction',
+                    'job-title-placeholder'       => 'ex. PDG',
+                    'phone'                       => 'Téléphone',
+                    'mobile'                      => 'Mobile',
+                    'email'                       => 'E-mail',
+                    'website'                     => 'Site web',
+                    'title'                       => 'Titre',
+                    'name'                        => 'Nom',
+                    'name-placeholder-individual' => 'Jean Dupont',
+                    'name-placeholder-company'    => 'ACME SARL',
+                    'short-name'                  => 'Nom court',
+                    'tags'                        => 'Étiquettes',
+                    'color'                       => 'Couleur',
                 ],
 
                 'address' => [

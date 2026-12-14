@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'قاعده جانمایی',
+    'plural-model-label' => 'قواعد جانمایی',
+
     'navigation' => [
         'title' => 'قواعد جانمایی',
         'group' => 'مدیریت انبار',

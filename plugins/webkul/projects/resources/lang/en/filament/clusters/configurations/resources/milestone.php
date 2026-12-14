@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'milestone',
+    'plural-model-label' => 'milestones',
+
     'navigation' => [
         'title' => 'Milestones',
     ],

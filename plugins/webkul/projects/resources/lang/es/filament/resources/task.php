@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'tarea',
+    'plural-model-label' => 'tareas',
+
     'title' => 'Tareas',
 
     'navigation' => [
@@ -26,6 +29,7 @@ return [
                     'color'             => 'Color',
                     'description'       => 'Descripción',
                     'project'           => 'Proyecto',
+                    'state'             => 'Estado',
                     'status'            => 'Estado',
                     'start_date'        => 'Fecha de inicio',
                     'end_date'          => 'Fecha de fin',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'نوع الطرد',
+    'plural-model-label' => 'أنواع الطرود',
+
     'navigation' => [
         'title' => 'أنواع الطرود',
         'group' => 'التوصيل',

@@ -20,6 +20,16 @@ class Overview extends Cluster
         return __('time-off::filament/clusters/overview.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return __('time-off::filament/clusters/overview.navigation.title');
+    }
+
+    public function getTitle(): string
+    {
+        return __('time-off::filament/clusters/overview.navigation.title');
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::TimeOff;

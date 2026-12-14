@@ -1,7 +1,7 @@
 @php($prefix = 'point-of-sale::filament/admin/pages/registers.')
 
 <x-filament-panels::page>
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @forelse ($this->getRegisters() as $register)
             @php($session = $this->liveSessionFor($register))
             @php($badge = $this->badgeFor($session))
@@ -153,6 +153,7 @@
                                 :src="filament()->getUserAvatarUrl($session->user)"
                                 :alt="$session->user->name"
                                 size="sm"
+                                class="shrink-0"
                             />
                         </div>
                     @endif

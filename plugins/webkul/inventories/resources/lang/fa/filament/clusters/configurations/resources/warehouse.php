@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'انبار',
+    'plural-model-label' => 'انبارها',
+
     'navigation' => [
         'title' => 'انبارها',
         'group' => 'مدیریت انبار',

@@ -3,6 +3,9 @@
 return [
     'title' => 'الأقسام',
 
+    'model-label'        => 'نوع النشاط',
+    'plural-model-label' => 'أنواع الأنشطة',
+
     'navigation' => [
         'title' => 'الأقسام',
         'group' => 'الموظفون',

@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'تخصيص',
 
+    'plural-model-label' => 'التخصيصات',
+
     'navigation' => [
         'title' => 'التخصيص',
     ],

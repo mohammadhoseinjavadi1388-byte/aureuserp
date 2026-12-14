@@ -71,6 +71,7 @@ class CompanyForm
                                                 TextInput::make('street2')
                                                     ->label(__('support::filament/resources/company.form.sections.address-information.fields.street2')),
                                                 TextInput::make('city')
+                                                    ->label(__('support::filament/resources/company.form.sections.address-information.fields.city'))
                                                     ->maxLength(255),
                                                 TextInput::make('zip')
                                                     ->live()

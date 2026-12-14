@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'الوسم',
+    'title'              => 'الوسم',
+    'plural-model-label' => 'الوسوم',
 
     'navigation' => [
         'title' => 'الوسم',

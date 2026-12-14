@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'lote',
+    'plural-model-label' => 'lotes',
+
     'navigation' => [
         'title' => 'Lotes / Números de serie',
         'group' => 'Inventario',

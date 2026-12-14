@@ -19,17 +19,19 @@ use Webkul\Crm\Filament\Concerns\HasCRMClusterNavigation;
 use Webkul\Crm\Models\RevealRule;
 use Webkul\Crm\Services\VisitsToLeads;
 use Webkul\Crm\Settings\CRMSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageLeadGeneration extends SettingsPage
 {
-    use HasCRMClusterNavigation, HasPageShield;
+    use HasCRMClusterNavigation, HasPageShield, HasTranslatedNavigationGroup;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-cursor-arrow-ripple';
 
     protected static ?string $slug = 'crm/manage-lead-generation';
 
-    protected static string|UnitEnum|null $navigationGroup = 'CRM';
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Crm;
 
     protected static ?int $navigationSort = 3;
 

@@ -28,6 +28,11 @@ class MandatoryDayResource extends Resource
         return __('time-off::filament/clusters/configurations/resources/mandatory-days.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('time-off::filament/clusters/configurations/resources/mandatory-days.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('time-off::filament/clusters/configurations/resources/mandatory-days.navigation.title');

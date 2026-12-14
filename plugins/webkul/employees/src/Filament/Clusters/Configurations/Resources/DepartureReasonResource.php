@@ -25,6 +25,11 @@ class DepartureReasonResource extends Resource
         return __('employees::filament/clusters/configurations/resources/departure-reason.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('employees::filament/clusters/configurations/resources/departure-reason.title');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('employees::filament/clusters/configurations/resources/departure-reason.navigation.group');

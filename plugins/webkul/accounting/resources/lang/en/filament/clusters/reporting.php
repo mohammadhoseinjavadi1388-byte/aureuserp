@@ -6,6 +6,7 @@ return [
     ],
     'common' => [
         'from-to'                  => ':report - From :from to :to',
+        'as-of'                    => ':report - As of :date',
         'expand-all'               => 'Expand All',
         'collapse-all'             => 'Collapse All',
         'account'                  => 'Account',
@@ -25,6 +26,15 @@ return [
         'not-due'                  => 'Not due',
         'no-data'                  => 'No data available',
         'no-accounts-transactions' => 'No accounts with transactions in this period',
+        'no-partners-transactions' => 'No partners with transactions in this period',
+        'amount'                   => 'Amount',
+        'net-profit'               => 'Net Profit',
+        'net-loss'                 => 'Net Loss',
+        'at-date'                  => 'At Date',
+        'older'                    => 'Older',
+        'total-of'                 => 'Total :report',
+        'unposted-entries'         => 'There are unposted Journal Entries prior or included in this period.',
+        'no-entries-found'         => 'No receivables found for the selected criteria.',
     ],
     'pages' => [
         'balance-sheet' => [
@@ -95,6 +105,7 @@ return [
             ],
         ],
         'profit-loss' => [
+            'title'      => 'Profit & Loss Report',
             'navigation' => [
                 'title' => 'Profit & Loss',
                 'group' => 'Statement Reports',

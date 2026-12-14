@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'fatura',
+    'plural-model-label' => 'faturas',
+
     'title' => 'Fatura',
 
     'navigation' => [

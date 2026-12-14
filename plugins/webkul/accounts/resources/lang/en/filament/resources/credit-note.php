@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'credit note',
+    'plural-model-label' => 'credit notes',
+
     'title' => 'Invoice',
 
     'navigation' => [

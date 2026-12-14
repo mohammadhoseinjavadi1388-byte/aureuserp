@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'condição de pagamento',
+    'plural-model-label' => 'condições de pagamento',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -30,6 +33,13 @@ return [
                             'days'                   => 'Dias',
                         ],
                     ],
+                ],
+
+                'preview' => [
+                    'label'       => 'Pré-visualização da condição de pagamento',
+                    'example'     => 'Exemplo: :amount em :date',
+                    'title'       => 'Pré-visualização das condições de pagamento',
+                    'installment' => 'Parcela de :amount com vencimento em :date',
                 ],
             ],
         ],

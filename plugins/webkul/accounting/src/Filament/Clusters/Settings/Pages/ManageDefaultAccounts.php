@@ -12,18 +12,20 @@ use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Journal;
 use Webkul\Account\Settings\DefaultAccountSettings;
 use Webkul\Accounting\Filament\Concerns\GatesAccountingSetup;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageDefaultAccounts extends SettingsPage
 {
     use GatesAccountingSetup;
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static ?string $slug = 'accounting/manage-default-accounts';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-circle';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Accounting';
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Accounting;
 
     protected static ?int $navigationSort = 11;
 

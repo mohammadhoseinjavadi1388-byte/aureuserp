@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'بسته‌بندی',
+    'plural-model-label' => 'بسته‌بندی‌ها',
+
     'form' => [
         'name'    => 'نام',
         'barcode' => 'بارکد',

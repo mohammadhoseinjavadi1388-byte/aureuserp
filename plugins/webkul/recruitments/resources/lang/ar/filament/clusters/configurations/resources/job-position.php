@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'المنصب الوظيفي',
+    'plural-model-label' => 'المناصب الوظيفية',
+
     'navigation' => [
         'title' => 'المناصب الوظيفية',
         'group' => 'المناصب الوظيفية',
@@ -51,6 +54,9 @@ return [
 
                 'fields' => [
                     'recruitment-target' => 'هدف التوظيف',
+                    'current-employees'  => 'الموظفون الحاليون',
+                    'expected-employees' => 'الموظفون المتوقعون',
+                    'hired-employees'    => 'الموظفون المعيّنون',
                     'date-from'          => 'من تاريخ',
                     'date-to'            => 'إلى تاريخ',
                     'expected-skills'    => 'المهارات المتوقعة',

@@ -11,17 +11,19 @@ use Filament\Schemas\Schema;
 use UnitEnum;
 use Webkul\Account\Models\Account;
 use Webkul\PointOfSale\Settings\AccountSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageAccounts extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calculator';
 
     protected static ?string $slug = 'point-of-sale/manage-accounts';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Point of Sale';
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::PointOfSale;
 
     protected static ?int $navigationSort = 2;
 

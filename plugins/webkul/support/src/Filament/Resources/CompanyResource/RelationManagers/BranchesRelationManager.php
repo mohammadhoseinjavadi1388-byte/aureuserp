@@ -254,6 +254,7 @@ class BranchesRelationManager extends RelationManager
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('email')
+                    ->extraAttributes(['class' => 'bridge-latin'])
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.columns.email'))
                     ->sortable()
                     ->searchable(),
@@ -498,6 +499,7 @@ class BranchesRelationManager extends RelationManager
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.infolist.tabs.contact-information.sections.contact-information.entries.mobile-number')),
                                         TextEntry::make('email')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->icon('heroicon-o-envelope')
                                             ->placeholder('—')
                                             ->copyable()

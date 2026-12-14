@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'گرد کردن نقدی',
+    'plural-model-label' => 'گرد کردن‌های نقدی',
+
     'form' => [
         'fields' => [
             'name'               => 'نام',

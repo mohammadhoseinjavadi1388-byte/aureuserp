@@ -12,11 +12,14 @@
             $asOfDate = $data['as_of_date'];
             $period = $data['period'];
             $hasUnposted = $data['has_unposted'];
+            $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+                ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+                : \Carbon\Carbon::parse($date)->format($format);
         @endphp
 
         <x-filament::section>
             <x-slot name="heading">
-                Aged Payable - As of {{ $asOfDate->format('m/d/Y') }}
+                {{ __('accounting::filament/clusters/reporting.common.as-of', ['report' => __('accounting::filament/clusters/reporting.pages.aged-payable.navigation.title'), 'date' => $reportDate($asOfDate, 'm/d/Y')]) }}
             </x-slot>
 
             <x-slot name="afterHeader">
@@ -27,7 +30,7 @@
                         size="sm"
                         color="primary"
                     >
-                        Expand All
+                        {{ __('accounting::filament/clusters/reporting.common.expand-all') }}
                     </x-filament::link>
 
                     <span class="text-gray-500 dark:text-gray-400 flex items-center">/</span>
@@ -38,20 +41,20 @@
                         size="sm"
                         color="primary"
                     >
-                        Collapse All
+                        {{ __('accounting::filament/clusters/reporting.common.collapse-all') }}
                     </x-filament::link>
                 </div>
             </x-slot>
 
             @if($hasUnposted)
                 <x-filament::badge color="warning" size="xl" class="mb-4 px-3 py-1.5 w-full justify-start text-sm!">
-                    There are unposted Journal Entries prior or included in this period.
+                    {{ __('accounting::filament/clusters/reporting.common.unposted-entries') }}
                 </x-filament::badge>
             @endif
 
             @if(empty($partners))
                 <div class="p-6 text-center text-gray-500 dark:text-gray-400">
-                    No receivables found for the selected criteria.
+                    {{ __('accounting::filament/clusters/reporting.common.no-entries-found') }}
                 </div>
             @else
                 <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-white/5!">
@@ -73,13 +76,13 @@
                             <tr>
                                 <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400" style="width: 50px;"></th>
                                 <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                    Aged Payable
+                                    {{ __('accounting::filament/clusters/reporting.pages.aged-payable.navigation.title') }}
                                 </th>
                                 <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                    Invoice Date
+                                    {{ __('accounting::filament/clusters/reporting.common.invoice-date') }}
                                 </th>
                                 <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                    At Date
+                                    {{ __('accounting::filament/clusters/reporting.common.at-date') }}
                                 </th>
                                 <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                                     1-{{ $period }}
@@ -94,10 +97,10 @@
                                     {{ $period * 3 + 1 }}-{{ $period * 4 }}
                                 </th>
                                 <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                    Older
+                                    {{ __('accounting::filament/clusters/reporting.common.older') }}
                                 </th>
                                 <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                    Total
+                                    {{ __('accounting::filament/clusters/reporting.common.total') }}
                                 </th>
                             </tr>
                         </thead>
@@ -181,7 +184,7 @@
                                                 {{ $line['move_name'] }}
                                             </td>
                                             <td class="px-3 py-1.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                                                {{ Carbon\Carbon::parse($line['invoice_date'])->format('m/d/Y') }}
+                                                {{ $reportDate($line['invoice_date'], 'm/d/Y') }}
                                             </td>
                                             <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
                                                 <span class="{{ $line['at_date'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400' }}">
@@ -235,7 +238,7 @@
                                 <tr class="bg-gray-100/80 dark:bg-white/5 font-semibold border-t-2 border-gray-300 dark:border-white/5!">
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2 text-gray-900 dark:text-white">
-                                        Total Aged Payable
+                                        {{ __('accounting::filament/clusters/reporting.common.total-of', ['report' => __('accounting::filament/clusters/reporting.pages.aged-payable.navigation.title')]) }}
                                     </td>
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2 text-right whitespace-nowrap">

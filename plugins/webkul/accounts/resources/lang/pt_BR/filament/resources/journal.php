@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'diário',
+    'plural-model-label' => 'diários',
+
     'form' => [
         'tabs' => [
             'journal-entries' => [

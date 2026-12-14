@@ -42,6 +42,8 @@ return [
 
                 'fields' => [
                     'recruitment-target'         => 'Recruitment Target',
+                    'current-employees'          => 'No of employee',
+                    'expected-employees'         => 'Expected employees',
                     'date-from'                  => 'Date From',
                     'date-to'                    => 'Date To',
                     'expected-skills'            => 'Expected Skills',

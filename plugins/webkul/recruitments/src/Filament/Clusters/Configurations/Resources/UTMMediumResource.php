@@ -26,6 +26,11 @@ class UTMMediumResource extends Resource
         return __('recruitments::filament/clusters/configurations/resources/utm-medium.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('recruitments::filament/clusters/configurations/resources/utm-medium.title');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('recruitments::filament/clusters/configurations/resources/utm-medium.navigation.group');

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'ارز',
+    'plural-model-label' => 'ارزها',
+
     'title' => 'ارزها',
 
     'navigation' => [

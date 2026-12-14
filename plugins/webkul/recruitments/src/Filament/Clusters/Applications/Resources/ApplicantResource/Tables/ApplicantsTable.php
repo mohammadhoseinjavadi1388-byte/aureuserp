@@ -132,6 +132,7 @@ class ApplicantsTable
                     ->formatStateUsing(fn ($state) => $state['label'])
                     ->color(fn ($state) => Color::generateV3Palette($state['color'])),
                 TextColumn::make('candidate.email_from')
+                    ->extraAttributes(['class' => 'bridge-latin'])
                     ->label(__('recruitments::filament/clusters/applications/resources/applicant.table.columns.email'))
                     ->searchable()
                     ->sortable()

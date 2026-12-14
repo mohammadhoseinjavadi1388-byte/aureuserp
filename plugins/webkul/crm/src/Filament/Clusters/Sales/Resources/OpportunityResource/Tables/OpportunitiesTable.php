@@ -91,6 +91,7 @@ class OpportunitiesTable
                     ->badge()
                     ->toggleable(),
                 TextColumn::make('email')
+                    ->extraAttributes(['class' => 'bridge-latin'])
                     ->label(__('crm::filament/clusters/sales/resources/opportunity.table.columns.email'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),

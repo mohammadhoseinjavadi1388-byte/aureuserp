@@ -10,17 +10,19 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Webkul\Accounting\Filament\Clusters\Configurations\Resources\PackagingResource;
 use Webkul\Product\Settings\ProductSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageProducts extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static ?string $slug = 'accounting/manage-products';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cube';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Accounting';
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Accounting;
 
     protected static ?int $navigationSort = 8;
 

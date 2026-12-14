@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مورد المنتج',
+    'plural-model-label' => 'موردو المنتجات',
+
     'navigation' => [
         'title' => 'قوائم أسعار الموردين',
     ],

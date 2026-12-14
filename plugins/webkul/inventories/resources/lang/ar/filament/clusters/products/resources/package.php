@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الطرد',
+    'plural-model-label' => 'الطرود',
+
     'navigation' => [
         'title' => 'الطرود',
         'group' => 'المخزون',

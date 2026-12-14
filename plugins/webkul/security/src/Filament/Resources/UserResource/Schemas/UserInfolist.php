@@ -30,6 +30,7 @@ class UserInfolist
                                             ])
                                             ->label(__('security::filament/resources/user.infolist.sections.general-information.entries.name')),
                                         TextEntry::make('email')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->icon('heroicon-o-envelope')
                                             ->placeholder('—')
                                             ->label(__('security::filament/resources/user.infolist.sections.general-information.entries.email')),

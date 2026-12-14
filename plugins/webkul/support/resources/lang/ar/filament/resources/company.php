@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'شركة',
+    'plural-model-label' => 'الشركات',
+
     'title' => 'الشركات',
 
     'navigation' => [

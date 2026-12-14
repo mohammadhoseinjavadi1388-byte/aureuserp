@@ -47,6 +47,7 @@ class CompaniesTable
                     ->badge()
                     ->searchable(),
                 TextColumn::make('email')
+                    ->extraAttributes(['class' => 'bridge-latin'])
                     ->label(__('support::filament/resources/company.table.columns.email'))
                     ->sortable()
                     ->searchable(),

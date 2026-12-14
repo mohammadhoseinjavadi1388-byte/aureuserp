@@ -33,6 +33,11 @@ class TeamResource extends Resource
         return __('sales::filament/clusters/configurations/resources/team.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('sales::filament/clusters/configurations/resources/team.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('sales::filament/clusters/configurations/resources/team.navigation.title');

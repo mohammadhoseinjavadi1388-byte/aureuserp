@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'برنامه فعالیت',
+    'plural-model-label' => 'برنامه‌های فعالیت',
+
     'navigation' => [
         'title' => 'برنامه‌های فعالیت',
     ],

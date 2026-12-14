@@ -10,6 +10,7 @@ return [
         ],
 
         'refuse' => [
+            'label'        => 'Rechazar',
             'title'        => 'Motivo del rechazo',
             'form'         => [
                 'fields' => [
@@ -24,6 +25,7 @@ return [
         ],
 
         'reopen' => [
+            'label'        => 'Restaurar',
             'title'        => 'Restaurar candidato del rechazo',
             'notification' => [
                 'title' => 'Candidato reabierto',
@@ -32,6 +34,7 @@ return [
         ],
 
         'state' => [
+            'label'        => 'Estado',
             'notification' => [
                 'title' => 'Estado del candidato actualizado',
                 'body'  => 'El estado del candidato se ha actualizado correctamente.',

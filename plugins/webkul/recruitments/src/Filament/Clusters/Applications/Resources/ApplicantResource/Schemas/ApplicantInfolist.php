@@ -92,6 +92,7 @@ class ApplicantInfolist
                                             ->placeholder('—')
                                             ->label(__('recruitments::filament/clusters/applications/resources/applicant.infolist.sections.general-information.entries.candidate-name')),
                                         TextEntry::make('candidate.email_from')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->icon('heroicon-o-envelope')
                                             ->placeholder('—')
                                             ->label(__('recruitments::filament/clusters/applications/resources/applicant.infolist.sections.general-information.entries.email')),
@@ -100,6 +101,7 @@ class ApplicantInfolist
                                             ->placeholder('—')
                                             ->label(__('recruitments::filament/clusters/applications/resources/applicant.infolist.sections.general-information.entries.phone')),
                                         TextEntry::make('candidate.linkedin_profile')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->icon('heroicon-o-link')
                                             ->placeholder('—')
                                             ->url(fn ($record) => $record->candidate->linkedin_profile)

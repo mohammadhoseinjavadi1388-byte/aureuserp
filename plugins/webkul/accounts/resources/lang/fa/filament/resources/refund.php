@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'استرداد وجه',
+    'plural-model-label' => 'استردادهای وجه',
+
     'title' => 'فاکتور',
 
     'navigation' => [

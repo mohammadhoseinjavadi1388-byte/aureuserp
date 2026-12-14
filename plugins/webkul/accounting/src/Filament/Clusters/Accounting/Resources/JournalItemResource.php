@@ -31,6 +31,11 @@ class JournalItemResource extends Resource
         return __('accounting::filament/clusters/accounting/resources/journal-item.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounting::filament/clusters/accounting/resources/journal-item.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/accounting/resources/journal-item.navigation.title');

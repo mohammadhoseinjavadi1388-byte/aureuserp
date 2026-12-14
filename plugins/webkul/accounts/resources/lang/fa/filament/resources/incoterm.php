@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'اینکوترمز',
+    'plural-model-label' => 'اینکوترمز',
+
     'form' => [
         'fields' => [
             'code' => 'کد',

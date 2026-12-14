@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'order point',
+    'plural-model-label' => 'order points',
+
     'navigation' => [
         'title' => 'Replenishment',
         'group' => 'Procurement',

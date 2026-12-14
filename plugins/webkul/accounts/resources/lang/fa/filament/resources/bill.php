@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'صورت‌حساب خرید',
+    'plural-model-label' => 'صورت‌حساب‌های خرید',
+
     'title' => 'فاکتور',
 
     'navigation' => [

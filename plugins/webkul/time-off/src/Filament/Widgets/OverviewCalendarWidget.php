@@ -143,13 +143,14 @@ class OverviewCalendarWidget extends FullCalendarWidget
                 ->icon('heroicon-o-calendar-days'),
             TextEntry::make('number_of_days')
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.duration'))
-                ->formatStateUsing(fn ($state) => round($state, 1).' day(s)')
+                ->formatStateUsing(fn ($state) => __('time-off::filament/clusters/management/resources/time-off.infolist.entries.days', ['days' => round($state, 1)]))
                 ->icon('heroicon-o-clock'),
             TextEntry::make('private_name')
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.description'))
                 ->icon('heroicon-o-document-text')
                 ->placeholder(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.description-placeholder')),
             TextEntry::make('state')
+                ->label(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.state'))
                 ->placeholder(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.status'))
                 ->badge()
                 ->formatStateUsing(fn ($state) => State::options()[$state->value])

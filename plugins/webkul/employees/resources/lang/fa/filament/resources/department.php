@@ -3,6 +3,9 @@
 return [
     'title' => 'دپارتمان‌ها',
 
+    'model-label'        => 'دپارتمان',
+    'plural-model-label' => 'دپارتمان‌ها',
+
     'navigation' => [
         'title' => 'دپارتمان‌ها',
     ],

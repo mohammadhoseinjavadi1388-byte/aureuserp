@@ -44,6 +44,7 @@ class UsersTable
                     ->sortable()
                     ->limit(50),
                 TextColumn::make('email')
+                    ->extraAttributes(['class' => 'bridge-latin'])
                     ->label(__('security::filament/resources/user.table.columns.email'))
                     ->searchable()
                     ->sortable(),

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'moeda',
+    'plural-model-label' => 'moedas',
+
     'title' => 'Moedas',
 
     'navigation' => [

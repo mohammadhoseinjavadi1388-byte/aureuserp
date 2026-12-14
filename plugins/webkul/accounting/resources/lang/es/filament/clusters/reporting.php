@@ -6,6 +6,7 @@ return [
     ],
     'common' => [
         'from-to'                  => ':report - Desde :from hasta :to',
+        'as-of'                    => ':report - Al :date',
         'expand-all'               => 'Expandir todo',
         'collapse-all'             => 'Contraer todo',
         'account'                  => 'Cuenta',
@@ -25,6 +26,15 @@ return [
         'not-due'                  => 'No vencido',
         'no-data'                  => 'No hay datos disponibles',
         'no-accounts-transactions' => 'No hay cuentas con transacciones en este período',
+        'no-partners-transactions' => 'No hay contactos con transacciones en este período',
+        'amount'                   => 'Importe',
+        'net-profit'               => 'Beneficio neto',
+        'net-loss'                 => 'Pérdida neta',
+        'at-date'                  => 'A la fecha',
+        'older'                    => 'Más antiguo',
+        'total-of'                 => 'Total de :report',
+        'unposted-entries'         => 'Hay asientos contables sin publicar anteriores a este período o incluidos en él.',
+        'no-entries-found'         => 'No se encontraron saldos para los criterios seleccionados.',
     ],
     'pages' => [
         'balance-sheet' => [
@@ -95,6 +105,7 @@ return [
             ],
         ],
         'profit-loss' => [
+            'title'      => 'Informe de pérdidas y ganancias',
             'navigation' => [
                 'title' => 'Pérdidas y ganancias',
                 'group' => 'Informes de estados',

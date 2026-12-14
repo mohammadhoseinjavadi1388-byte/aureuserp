@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'بسته',
+    'plural-model-label' => 'بسته‌ها',
+
     'navigation' => [
         'title' => 'بسته‌ها',
         'group' => 'انبارداری',

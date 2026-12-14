@@ -25,6 +25,11 @@ class TaxGroupResource extends BaseTaxGroupResource
         return __('invoices::filament/clusters/configurations/resources/tax-group.model-label');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('invoices::filament/clusters/configurations/resources/tax-group.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('invoices::filament/clusters/configurations/resources/tax-group.navigation.title');

@@ -3,6 +3,9 @@
 return [
     'title' => 'Departamentos',
 
+    'model-label'        => 'tipo de atividade',
+    'plural-model-label' => 'tipos de atividade',
+
     'navigation' => [
         'title' => 'Departamentos',
         'group' => 'Colaboradores',

@@ -35,6 +35,16 @@ class TaxResource extends Resource
      * The amount type reaches the schema either as the raw column value or as
      * the enum the model casts it to, depending on where it is read from.
      */
+    public static function getModelLabel(): string
+    {
+        return __('accounts::filament/resources/tax.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounts::filament/resources/tax.plural-model-label');
+    }
+
     public static function normalizeAmountType(mixed $state): ?string
     {
         return $state instanceof AmountType ? $state->value : $state;

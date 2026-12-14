@@ -9,10 +9,13 @@
         <x-filament::section>
             @php
                 $data = $this->profitLossData;
+                $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+                    ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+                    : \Carbon\Carbon::parse($date)->format($format);
             @endphp
             
             <x-slot name="heading">
-                Profit & Loss Report - From {{ \Carbon\Carbon::parse($data['date_from'])->format('M d, Y') }} to {{ \Carbon\Carbon::parse($data['date_to'])->format('M d, Y') }}
+                {{ __('accounting::filament/clusters/reporting.common.from-to', ['report' => __('accounting::filament/clusters/reporting.pages.profit-loss.title'), 'from' => $reportDate($data['date_from'], 'M d, Y'), 'to' => $reportDate($data['date_to'], 'M d, Y')]) }}
             </x-slot>
             
             {{-- Profit & Loss Table --}}
@@ -21,10 +24,10 @@
                     <thead class="bg-gray-50/50 dark:bg-white/5">
                         <tr>
                             <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Account
+                                {{ __('accounting::filament/clusters/reporting.common.account') }}
                             </th>
                             <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Amount
+                                {{ __('accounting::filament/clusters/reporting.common.amount') }}
                             </th>
                         </tr>
                     </thead>
@@ -69,7 +72,7 @@
 
                         {{-- NET INCOME/LOSS --}}
                         <tr class="border-t-2 border-gray-300 font-bold bg-gray-100/80 dark:border-white/5! dark:bg-white/5">
-                            <td class="px-3 py-2 text-gray-900 dark:text-white">{{ $data['is_profit'] ? 'Net Profit' : 'Net Loss' }}</td>
+                            <td class="px-3 py-2 text-gray-900 dark:text-white">{{ $data['is_profit'] ? __('accounting::filament/clusters/reporting.common.net-profit') : __('accounting::filament/clusters/reporting.common.net-loss') }}</td>
                             <td class="px-3 py-2 text-right {{ $data['is_profit'] ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' }}">
                                 {{ number_format(abs($data['net_income']), 2) }}
                             </td>

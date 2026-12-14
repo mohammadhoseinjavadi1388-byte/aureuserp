@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'تأمین‌کننده محصول',
+    'plural-model-label' => 'تأمین‌کننده‌های محصول',
+
     'navigation' => [
         'title' => 'لیست‌های قیمت تأمین‌کننده',
     ],

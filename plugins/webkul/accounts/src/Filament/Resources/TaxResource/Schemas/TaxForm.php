@@ -188,12 +188,12 @@ class TaxForm
 
                 Tabs::make('Tax Configuration')
                     ->tabs([
-                        Tab::make('Repartition Lines')
+                        Tab::make(__('accounts::filament/resources/tax.form.tabs.repartition-lines.title'))
                             ->icon('heroicon-o-banknotes')
                             ->visible(fn (Get $get): bool => TaxResource::normalizeAmountType($get('amount_type')) !== AmountType::GROUP->value)
                             ->schema([
-                                Section::make('Invoice & Refund Distribution')
-                                    ->description('Define how this tax affects accounts for invoices and refunds.')
+                                Section::make(__('accounts::filament/resources/tax.form.tabs.repartition-lines.sections.distribution.title'))
+                                    ->description(__('accounts::filament/resources/tax.form.tabs.repartition-lines.sections.distribution.description'))
                                     ->schema([
                                         Group::make()
                                             ->schema([
@@ -320,7 +320,7 @@ class TaxForm
 
                             ]),
 
-                        Tab::make('Descriptions')
+                        Tab::make(__('accounts::filament/resources/tax.form.tabs.descriptions.title'))
                             ->icon('heroicon-o-document-text')
                             ->schema([
                                 RichEditor::make('description')

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'استرداد',
+    'plural-model-label' => 'المبالغ المستردة',
+
     'title' => 'فاتورة',
 
     'navigation' => [

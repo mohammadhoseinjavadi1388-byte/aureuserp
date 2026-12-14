@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'etiqueta',
+    'plural-model-label' => 'etiquetas',
+
     'navigation' => [
         'title' => 'Etiquetas',
     ],

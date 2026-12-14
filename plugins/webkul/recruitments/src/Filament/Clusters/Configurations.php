@@ -20,6 +20,11 @@ class Configurations extends Cluster
         return __('recruitments::filament/clusters/configurations.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return __('recruitments::filament/clusters/configurations.breadcrumb');
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Recruitment;

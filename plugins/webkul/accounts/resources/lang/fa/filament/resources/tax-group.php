@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'گروه مالیاتی',
+    'plural-model-label' => 'گروه‌های مالیاتی',
+
     'form' => [
         'sections' => [
             'fields' => [

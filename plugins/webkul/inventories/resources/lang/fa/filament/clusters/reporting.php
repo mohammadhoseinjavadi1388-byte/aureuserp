@@ -7,6 +7,9 @@ return [
     ],
 
     'moves' => [
+        'model-label'        => 'ردیف جابه‌جایی',
+        'plural-model-label' => 'ردیف‌های جابه‌جایی',
+
         'navigation' => [
             'title' => 'تاریخچه جابه‌جایی‌ها',
         ],
@@ -31,6 +34,9 @@ return [
     ],
 
     'quantities' => [
+        'model-label'        => 'تعداد محصول',
+        'plural-model-label' => 'تعداد محصولات',
+
         'navigation' => [
             'title' => 'مکان‌های انبار',
         ],

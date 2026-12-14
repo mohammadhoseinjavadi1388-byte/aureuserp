@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الفئة',
+    'plural-model-label' => 'الفئات',
+
     'form' => [
         'sections' => [
             'general' => [

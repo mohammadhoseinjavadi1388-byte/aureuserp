@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الشريك',
+    'plural-model-label' => 'الشركاء',
+
     'global-search' => [
         'email' => 'البريد الإلكتروني',
         'phone' => 'الهاتف',
@@ -12,19 +15,23 @@ return [
                 'title' => 'عام',
 
                 'fields' => [
-                    'company'    => 'الشركة',
-                    'avatar'     => 'الصورة الرمزية',
-                    'tax-id'     => 'الرقم الضريبي',
-                    'job-title'  => 'المسمى الوظيفي',
-                    'phone'      => 'الهاتف',
-                    'mobile'     => 'الجوال',
-                    'email'      => 'البريد الإلكتروني',
-                    'website'    => 'الموقع الإلكتروني',
-                    'title'      => 'اللقب',
-                    'name'       => 'الاسم',
-                    'short-name' => 'الاسم المختصر',
-                    'tags'       => 'الوسوم',
-                    'color'      => 'اللون',
+                    'company'                     => 'الشركة',
+                    'avatar'                      => 'الصورة الرمزية',
+                    'tax-id'                      => 'الرقم الضريبي',
+                    'tax-id-placeholder'          => 'مثال: 29ABCDE1234F1Z5',
+                    'job-title'                   => 'المسمى الوظيفي',
+                    'job-title-placeholder'       => 'مثال: المدير التنفيذي',
+                    'phone'                       => 'الهاتف',
+                    'mobile'                      => 'الجوال',
+                    'email'                       => 'البريد الإلكتروني',
+                    'website'                     => 'الموقع الإلكتروني',
+                    'title'                       => 'اللقب',
+                    'name'                        => 'الاسم',
+                    'name-placeholder-individual' => 'محمد أحمد',
+                    'name-placeholder-company'    => 'شركة النموذج',
+                    'short-name'                  => 'الاسم المختصر',
+                    'tags'                        => 'الوسوم',
+                    'color'                       => 'اللون',
                 ],
 
                 'address' => [

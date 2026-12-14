@@ -36,6 +36,16 @@ class ProjectResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('projects::filament/resources/project.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('projects::filament/resources/project.plural-model-label');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('projects::filament/resources/project.navigation.title');

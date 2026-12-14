@@ -9,17 +9,19 @@ use Filament\Pages\SettingsPage;
 use Filament\Schemas\Schema;
 use Webkul\Account\Settings\CustomerInvoiceSettings;
 use Webkul\Accounting\Models\Incoterm;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageCustomerInvoice extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static ?string $slug = 'accounting/manage-customer-invoice';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Accounting';
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Accounting;
 
     protected static ?int $navigationSort = 10;
 

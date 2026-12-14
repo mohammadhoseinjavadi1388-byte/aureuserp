@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'نوع بسته',
+    'plural-model-label' => 'انواع بسته',
+
     'navigation' => [
         'title' => 'انواع بسته',
         'group' => 'تحویل',

@@ -33,6 +33,7 @@ class CandidateInfolist
                                             ->placeholder('—')
                                             ->label(__('recruitments::filament/clusters/applications/resources/candidate.infolist.sections.basic-information.entries.contact')),
                                         TextEntry::make('email_from')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->icon('heroicon-o-envelope')
                                             ->placeholder('—')
                                             ->label(__('recruitments::filament/clusters/applications/resources/candidate.infolist.sections.basic-information.entries.email')),
@@ -41,6 +42,7 @@ class CandidateInfolist
                                             ->placeholder('—')
                                             ->label(__('recruitments::filament/clusters/applications/resources/candidate.infolist.sections.basic-information.entries.phone')),
                                         TextEntry::make('linkedin_profile')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->icon('heroicon-o-link')
                                             ->placeholder('—')
                                             ->url(fn ($record) => $record->linkedin_profile)
@@ -113,6 +115,7 @@ class CandidateInfolist
                                 Section::make(__('recruitments::filament/clusters/applications/resources/candidate.infolist.sections.communication.title'))
                                     ->schema([
                                         TextEntry::make('email_cc')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->icon('heroicon-o-envelope')
                                             ->placeholder('—')
                                             ->label(__('recruitments::filament/clusters/applications/resources/candidate.infolist.sections.communication.entries.cc-email')),

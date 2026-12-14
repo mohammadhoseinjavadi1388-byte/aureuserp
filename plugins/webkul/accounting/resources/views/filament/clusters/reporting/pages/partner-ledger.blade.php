@@ -9,10 +9,13 @@
         <x-filament::section>
             @php
                 $data = $this->partnerLedgerData;
+                $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+                    ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+                    : \Carbon\Carbon::parse($date)->format($format);
             @endphp
             
             <x-slot name="heading">
-                {{ __('accounting::filament/clusters/reporting.common.from-to', ['report' => __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title'), 'from' => \Carbon\Carbon::parse($data['date_from'])->format('M d, Y'), 'to' => \Carbon\Carbon::parse($data['date_to'])->format('M d, Y')]) }}
+                {{ __('accounting::filament/clusters/reporting.common.from-to', ['report' => __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title'), 'from' => $reportDate($data['date_from'], 'M d, Y'), 'to' => $reportDate($data['date_to'], 'M d, Y')]) }}
             </x-slot>
 
             <x-slot name="afterHeader">
@@ -127,11 +130,11 @@
                                             <td class="px-3 py-1.5"></td>
                                             <td class="px-3 py-1.5 pl-8 whitespace-nowrap text-sm">
                                                 <span class="italic text-gray-600 dark:text-gray-400">
-                                                    Opening Balance
+                                                    {{ __('accounting::filament/clusters/reporting.common.opening-balance') }}
                                                 </span>
                                             </td>
                                             <td class="px-3 py-1.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                                                {{ \Carbon\Carbon::parse($data['date_from'])->format('M d, Y') }}
+                                                {{ $reportDate($data['date_from'], 'M d, Y') }}
                                             </td>
                                             <td class="px-3 py-1.5"></td>
                                             <td class="px-3 py-1.5"></td>
@@ -182,10 +185,10 @@
                                                 @endif
                                             </td>
                                             <td class="px-3 py-1.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                                                {{ \Carbon\Carbon::parse($move['invoice_date'])->format('M d, Y') }}
+                                                {{ $reportDate($move['invoice_date'], 'M d, Y') }}
                                             </td>
                                             <td class="px-3 py-1.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                                                {{ \Carbon\Carbon::parse($move['invoice_date_due'])->format('M d, Y') }}
+                                                {{ $reportDate($move['invoice_date_due'], 'M d, Y') }}
                                             </td>
                                             <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
                                                 <span class="text-gray-600 dark:text-gray-400">
@@ -213,7 +216,7 @@
                                 <tr class="bg-gray-100/80 dark:bg-white/5 font-semibold border-t-2 border-gray-300 dark:border-white/5!">
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2 text-gray-900 dark:text-white">
-                                        Total Partner Ledger
+                                        {{ __('accounting::filament/clusters/reporting.common.total-of', ['report' => __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title')]) }}
                                     </td>
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2"></td>
@@ -232,7 +235,7 @@
                             <tbody>
                                 <tr>
                                     <td colspan="9" class="px-3 py-6 text-center text-gray-500 dark:text-gray-400">
-                                        No partners with transactions in this period
+                                        {{ __('accounting::filament/clusters/reporting.common.no-partners-transactions') }}
                                     </td>
                                 </tr>
                             </tbody>

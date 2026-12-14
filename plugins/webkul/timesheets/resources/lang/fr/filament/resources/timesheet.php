@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'feuille de temps',
+    'plural-model-label' => 'feuilles de temps',
+
     'title' => 'Feuilles de temps',
 
     'navigation' => [

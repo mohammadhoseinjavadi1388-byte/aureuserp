@@ -30,6 +30,11 @@ class PublicHolidayResource extends Resource
         return __('time-off::filament/clusters/configurations/resources/public-holiday.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('time-off::filament/clusters/configurations/resources/public-holiday.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('time-off::filament/clusters/configurations/resources/public-holiday.navigation.title');

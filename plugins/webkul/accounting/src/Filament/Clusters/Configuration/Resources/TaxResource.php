@@ -25,6 +25,11 @@ class TaxResource extends BaseTaxResource
         return __('accounting::filament/clusters/configurations/resources/tax.model-label');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounting::filament/clusters/configurations/resources/tax.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/configurations/resources/tax.navigation.title');

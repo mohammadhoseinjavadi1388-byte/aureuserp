@@ -195,6 +195,7 @@ class OrderInfolist
                                             ->placeholder('-')
                                             ->label(__('point-of-sale::filament/admin/clusters/orders/resources/order.infolist.tabs.extra-info.entries.tracking-number')),
                                         TextEntry::make('email')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->placeholder('-')
                                             ->label(__('point-of-sale::filament/admin/clusters/orders/resources/order.infolist.tabs.extra-info.entries.email')),
                                         TextEntry::make('mobile')

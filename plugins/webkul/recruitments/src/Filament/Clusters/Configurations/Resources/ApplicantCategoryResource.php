@@ -25,6 +25,11 @@ class ApplicantCategoryResource extends Resource
         return __('recruitments::filament/clusters/configurations/resources/applicant-category.navigation.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('recruitments::filament/clusters/configurations/resources/applicant-category.navigation.title');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('recruitments::filament/clusters/configurations/resources/applicant-category.navigation.group');

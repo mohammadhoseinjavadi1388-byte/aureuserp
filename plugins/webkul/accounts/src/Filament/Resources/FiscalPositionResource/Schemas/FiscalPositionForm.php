@@ -114,7 +114,7 @@ class FiscalPositionForm
                     ])->columnSpanFull(),
                 Tabs::make('Mappings')
                     ->tabs([
-                        Tab::make('Tax Mapping')
+                        Tab::make(__('accounts::filament/resources/fiscal-position.form.tabs.tax-mapping.title'))
                             ->schema([
                                 Repeater::make('taxes')
                                     ->hiddenLabel()
@@ -157,7 +157,7 @@ class FiscalPositionForm
                                     ])
                                     ->columns(2),
                             ]),
-                        Tab::make('Account Mapping')
+                        Tab::make(__('accounts::filament/resources/fiscal-position.form.tabs.account-mapping.title'))
                             ->schema([
                                 Repeater::make('accounts')
                                     ->hiddenLabel()

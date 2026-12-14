@@ -17,6 +17,32 @@ class CustomerResource extends PartnerResource
 {
     protected static ?string $model = Customer::class;
 
+    /**
+     * Subclasses that list another partner model keep the label of that model.
+     */
+    public static function getModelLabel(): string
+    {
+        if (! is_a(static::getModel(), Customer::class, true)) {
+            return parent::getModelLabel();
+        }
+
+        return __('accounts::filament/resources/customer.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        if (! is_a(static::getModel(), Customer::class, true)) {
+            return parent::getPluralModelLabel();
+        }
+
+        return __('accounts::filament/resources/customer.plural-model-label');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('accounts::filament/resources/customer.navigation.title');
+    }
+
     public static function table(Table $table): Table
     {
         $table = PartnerResource::table($table);

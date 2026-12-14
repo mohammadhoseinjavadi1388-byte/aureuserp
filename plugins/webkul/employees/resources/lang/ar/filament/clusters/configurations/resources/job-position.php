@@ -42,6 +42,8 @@ return [
 
                 'fields' => [
                     'recruitment-target'         => 'هدف التوظيف',
+                    'current-employees'          => 'الموظفون الحاليون',
+                    'expected-employees'         => 'الموظفون المتوقعون',
                     'date-from'                  => 'من تاريخ',
                     'date-to'                    => 'إلى تاريخ',
                     'expected-skills'            => 'المهارات المتوقعة',

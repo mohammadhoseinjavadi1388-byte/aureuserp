@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'حساب',
+    'plural-model-label' => 'حساب‌ها',
+
     'global-search' => [
         'code' => 'کد',
         'type' => 'نوع',

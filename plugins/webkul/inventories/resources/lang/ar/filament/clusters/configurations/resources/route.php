@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'المسار',
+    'plural-model-label' => 'المسارات',
+
     'navigation' => [
         'title' => 'المسارات',
         'group' => 'إدارة المستودعات',

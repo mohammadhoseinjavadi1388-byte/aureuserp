@@ -10,6 +10,7 @@ return [
         ],
 
         'refuse' => [
+            'label'        => 'رفض',
             'title'        => 'سبب الرفض',
             'form'         => [
                 'fields' => [
@@ -24,6 +25,7 @@ return [
         ],
 
         'reopen' => [
+            'label'        => 'استعادة',
             'title'        => 'استعادة المتقدم من الرفض',
             'notification' => [
                 'title' => 'تم إعادة فتح المتقدم',
@@ -32,6 +34,7 @@ return [
         ],
 
         'state' => [
+            'label'        => 'الحالة',
             'notification' => [
                 'title' => 'تم تحديث حالة المتقدم',
                 'body'  => 'تم تحديث حالة المتقدم بنجاح.',

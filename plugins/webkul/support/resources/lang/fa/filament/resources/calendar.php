@@ -53,7 +53,7 @@ return [
 
     'table' => [
         'columns' => [
-            'id'             => 'ID',
+            'id'             => 'شناسه',
             'name'           => 'نام برنامه کاری',
             'timezone'       => 'منطقه زمانی',
             'company'        => 'شرکت',

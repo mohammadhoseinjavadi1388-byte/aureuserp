@@ -38,6 +38,11 @@ class CreditNoteResource extends BaseCreditNoteResource
         return __('invoices::filament/clusters/customers/resources/credit-note.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('invoices::filament/clusters/customers/resources/credit-note.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('invoices::filament/clusters/customers/resources/credit-note.navigation.title');

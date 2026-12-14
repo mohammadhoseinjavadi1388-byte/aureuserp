@@ -39,6 +39,11 @@ class EmployeeResource extends Resource
         return __('employees::filament/resources/employee.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('employees::filament/resources/employee.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('employees::filament/resources/employee.navigation.title');

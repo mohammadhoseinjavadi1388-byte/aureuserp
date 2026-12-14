@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'نقطة الطلب',
+    'plural-model-label' => 'نقاط الطلب',
+
     'navigation' => [
         'title' => 'التجديد',
         'group' => 'المشتريات',

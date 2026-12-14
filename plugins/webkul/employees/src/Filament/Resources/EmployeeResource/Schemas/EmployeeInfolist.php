@@ -56,6 +56,7 @@ class EmployeeInfolist
                         Grid::make(['default' => 2])
                             ->schema([
                                 TextEntry::make('work_email')
+                                    ->extraAttributes(['class' => 'bridge-latin'])
                                     ->label(__('employees::filament/resources/employee.infolist.sections.entries.work-email'))
                                     ->placeholder('—')
                                     ->url(fn (?string $state) => $state ? "mailto:{$state}" : '#')
@@ -135,7 +136,7 @@ class EmployeeInfolist
                                                         ->label(__('employees::filament/resources/employee.infolist.tabs.work-information.entries.work-location'))
                                                         ->icon('heroicon-o-building-office'),
                                                 ]),
-                                            Fieldset::make('Approvers')
+                                            Fieldset::make(__('employees::filament/resources/employee.infolist.tabs.work-information.entries.approvers'))
                                                 ->schema([
                                                     TextEntry::make('leaveManager.name')
                                                         ->label(__('employees::filament/resources/employee.infolist.tabs.work-information.entries.time-off'))
@@ -209,6 +210,7 @@ class EmployeeInfolist
                                                         ->url(fn (?string $state) => $state ? "tel:{$state}" : '#')
                                                         ->icon('heroicon-o-phone'),
                                                     TextEntry::make('private_email')
+                                                        ->extraAttributes(['class' => 'bridge-latin'])
                                                         ->label(__('employees::filament/resources/employee.infolist.tabs.private-information.entries.private-email'))
                                                         ->placeholder('—')
                                                         ->url(fn (?string $state) => $state ? "mailto:{$state}" : '#')

@@ -27,6 +27,11 @@ class JournalResource extends BaseJournalResource
         return __('accounting::filament/clusters/configurations/resources/journal.model-label');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounting::filament/clusters/configurations/resources/journal.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/configurations/resources/journal.navigation.title');

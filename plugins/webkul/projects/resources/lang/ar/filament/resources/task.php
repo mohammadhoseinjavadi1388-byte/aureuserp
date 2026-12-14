@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مهمة',
+    'plural-model-label' => 'المهام',
+
     'title' => 'المهام',
 
     'navigation' => [
@@ -26,6 +29,7 @@ return [
                     'color'             => 'اللون',
                     'description'       => 'الوصف',
                     'project'           => 'المشروع',
+                    'state'             => 'الحالة',
                     'status'            => 'الحالة',
                     'start_date'        => 'تاريخ البداية',
                     'end_date'          => 'تاريخ النهاية',

@@ -6,6 +6,8 @@ return [
         'title' => 'Accrual Plan',
     ],
 
+    'plural-model-label' => 'Accrual Plans',
+
     'form' => [
         'fields' => [
             'name'                    => 'Title',

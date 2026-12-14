@@ -51,6 +51,7 @@ class TaskForm
                                     ->placeholder(__('projects::filament/resources/task.form.sections.general.fields.title-placeholder'))
                                     ->extraInputAttributes(['style' => 'font-size: 1.25rem;height: 2.5rem;']),
                                 ToggleButtons::make('state')
+                                    ->label(__('projects::filament/resources/task.form.sections.general.fields.state'))
                                     ->required()
                                     ->default(TaskState::IN_PROGRESS)
                                     ->inline()

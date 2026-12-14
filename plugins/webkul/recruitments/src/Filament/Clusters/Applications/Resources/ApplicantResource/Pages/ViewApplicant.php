@@ -54,6 +54,7 @@ class ViewApplicant extends ViewRecord
                 })
                 ->schema([
                     ToggleButtons::make('state')
+                        ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.state.label'))
                         ->inline()
                         ->options(RecruitmentState::class),
                 ])
@@ -113,6 +114,7 @@ class ViewApplicant extends ViewRecord
                         ->body(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.delete.notification.body'))
                 ),
             Action::make('Refuse')
+                ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.refuse.label'))
                 ->modalIcon('heroicon-s-bug-ant')
                 ->hidden(fn ($record) => $record->refuse_reason_id || $record->application_status->value === ApplicationStatus::ARCHIVED->value)
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.refuse.title'))
@@ -161,6 +163,7 @@ class ViewApplicant extends ViewRecord
                         ->send();
                 }),
             Action::make('Restore')
+                ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.reopen.label'))
                 ->hidden(fn ($record) => ! $record->refuse_reason_id)
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.reopen.title'))
                 ->requiresConfirmation()

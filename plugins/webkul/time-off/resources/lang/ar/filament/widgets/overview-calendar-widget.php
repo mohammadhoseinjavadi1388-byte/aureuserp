@@ -69,6 +69,7 @@ return [
             'description-placeholder' => 'لم يتم تقديم وصف',
             'duration'                => 'المدة',
             'status'                  => 'الحالة',
+            'state'                   => 'الحالة',
         ],
     ],
 ];

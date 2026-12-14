@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'Congé',
 
+    'plural-model-label' => 'Congés',
+
     'navigation' => [
         'title' => 'Congé',
     ],

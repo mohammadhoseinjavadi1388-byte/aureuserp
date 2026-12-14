@@ -6,6 +6,8 @@ return [
         'title' => 'Plan d\'acquisition',
     ],
 
+    'plural-model-label' => 'Plans d\'acquisition',
+
     'form' => [
         'fields' => [
             'name'                    => 'Titre',

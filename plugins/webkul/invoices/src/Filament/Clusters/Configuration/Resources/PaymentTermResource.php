@@ -27,6 +27,11 @@ class PaymentTermResource extends BasePaymentTermResource
         return __('invoices::filament/clusters/configurations/resources/payment-term.model-label');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('invoices::filament/clusters/configurations/resources/payment-term.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('invoices::filament/clusters/configurations/resources/payment-term.navigation.title');

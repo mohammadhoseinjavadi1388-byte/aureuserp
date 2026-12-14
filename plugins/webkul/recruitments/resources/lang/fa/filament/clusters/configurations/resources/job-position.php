@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'سمت شغلی',
+    'plural-model-label' => 'سمت‌های شغلی',
+
     'navigation' => [
         'title' => 'سمت‌های شغلی',
         'group' => 'سمت‌های شغلی',
@@ -51,6 +54,9 @@ return [
 
                 'fields' => [
                     'recruitment-target' => 'هدف استخدام',
+                    'current-employees'  => 'تعداد کارمندان فعلی',
+                    'expected-employees' => 'تعداد کارمندان مورد انتظار',
+                    'hired-employees'    => 'تعداد کارمندان استخدام‌شده',
                     'date-from'          => 'از تاریخ',
                     'date-to'            => 'تا تاریخ',
                     'expected-skills'    => 'مهارت‌های مورد انتظار',

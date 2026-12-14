@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'putaway rule',
+    'plural-model-label' => 'putaway rules',
+
     'navigation' => [
         'title' => 'Putaway Rules',
         'group' => 'Warehouse Management',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'ویژگی',
+    'plural-model-label' => 'ویژگی‌ها',
+
     'form' => [
         'sections' => [
             'general' => [

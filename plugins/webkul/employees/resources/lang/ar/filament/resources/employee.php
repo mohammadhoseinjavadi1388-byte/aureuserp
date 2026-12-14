@@ -358,6 +358,7 @@ return [
                     'location'             => 'الموقع',
                     'work-address'         => 'عنوان العمل',
                     'work-location'        => 'موقع العمل',
+                    'approvers'            => 'المُعتمِدون',
                     'time-off'             => 'الإجازات',
                     'attendance-manager'   => 'مدير الحضور',
                     'working-hours'        => 'ساعات العمل',

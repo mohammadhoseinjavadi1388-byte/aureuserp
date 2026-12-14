@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'برگشت از فروش',
+    'plural-model-label' => 'برگشت از فروش‌ها',
+
     'title' => 'فاکتور',
 
     'navigation' => [

@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'My Time off',
 
+    'plural-model-label' => 'My Time offs',
+
     'navigation' => [
         'title' => 'My Time off',
     ],

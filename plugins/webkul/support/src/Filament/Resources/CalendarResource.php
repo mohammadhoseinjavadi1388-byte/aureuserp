@@ -31,6 +31,11 @@ class CalendarResource extends Resource
         return __('support::filament/resources/calendar.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('support::filament/resources/calendar.title');
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Employee;

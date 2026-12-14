@@ -6,6 +6,8 @@ return [
         'title' => 'نوع مرخصی',
     ],
 
+    'plural-model-label' => 'انواع مرخصی',
+
     'form' => [
         'sections' => [
             'general' => [
@@ -140,6 +142,7 @@ return [
                     'allow-to-attach-supporting-document' => 'امکان پیوست مدرک پشتیبان',
                     'show-on-dashboard'                   => 'نمایش در داشبورد',
                     'kind-off-time'                       => 'نوع زمان',
+                    'allows-negative'                     => 'مجاز بودن مانده منفی',
                     'max-negative-cap'                    => 'حداکثر مانده منفی',
                     'kind-of-time'                        => 'نوع مرخصی',
                 ],

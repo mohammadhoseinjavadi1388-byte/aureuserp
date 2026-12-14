@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'وظیفه',
+    'plural-model-label' => 'وظایف',
+
     'title' => 'وظایف',
 
     'navigation' => [
@@ -26,6 +29,7 @@ return [
                     'color'             => 'رنگ',
                     'description'       => 'توضیحات',
                     'project'           => 'پروژه',
+                    'state'             => 'وضعیت',
                     'status'            => 'وضعیت',
                     'start_date'        => 'تاریخ شروع',
                     'end_date'          => 'تاریخ پایان',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'فاکتور',
+    'plural-model-label' => 'فاکتورها',
+
     'title' => 'فاکتور',
 
     'navigation' => [

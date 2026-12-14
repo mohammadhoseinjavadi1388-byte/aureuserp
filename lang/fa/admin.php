@@ -4,7 +4,7 @@ return [
     'navigation' => [
         'dashboard'     => 'داشبورد',
         'contact'       => 'مخاطبان',
-        'crm'           => 'CRM',
+        'crm'           => 'ارتباط با مشتری',
         'sale'          => 'فروش',
         'purchase'      => 'خرید',
         'invoice'       => 'فاکتورها',

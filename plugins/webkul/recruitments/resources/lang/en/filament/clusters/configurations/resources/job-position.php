@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'job position',
+    'plural-model-label' => 'job positions',
+
     'navigation' => [
         'title' => 'Job Positions',
         'group' => 'Job Positions',
@@ -51,6 +54,9 @@ return [
 
                 'fields' => [
                     'recruitment-target' => 'Recruitment Target',
+                    'current-employees'  => 'No of employee',
+                    'expected-employees' => 'Expected employees',
+                    'hired-employees'    => 'No of hired employee',
                     'date-from'          => 'Date From',
                     'date-to'            => 'Date To',
                     'expected-skills'    => 'Expected Skills',

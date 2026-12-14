@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مرحله وظیفه',
+    'plural-model-label' => 'مراحل وظیفه',
+
     'navigation' => [
         'title' => 'مراحل وظیفه',
     ],

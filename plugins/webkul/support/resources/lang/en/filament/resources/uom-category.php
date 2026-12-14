@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'u o m category',
+    'plural-model-label' => 'u o m categories',
+
     'navigation' => [
         'title' => 'UOM Categories',
     ],

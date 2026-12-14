@@ -9,10 +9,13 @@
         <x-filament::section>
             @php
                 $data = $this->balanceSheetData;
+                $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+                    ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+                    : \Carbon\Carbon::parse($date)->format($format);
             @endphp
             
             <x-slot name="heading">
-                Balance Sheet - As of {{ \Carbon\Carbon::parse($data['date'])->format('M d, Y') }}
+                {{ __('accounting::filament/clusters/reporting.common.as-of', ['report' => __('accounting::filament/clusters/reporting.pages.balance-sheet.navigation.title'), 'date' => $reportDate($data['date'], 'M d, Y')]) }}
             </x-slot>
             
             {{-- Balance Sheet Table --}}
@@ -21,10 +24,10 @@
                     <thead class="bg-gray-50/50 dark:bg-white/5">
                         <tr>
                             <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Account
+                                {{ __('accounting::filament/clusters/reporting.common.account') }}
                             </th>
                             <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Balance
+                                {{ __('accounting::filament/clusters/reporting.common.balance') }}
                             </th>
                         </tr>
                     </thead>

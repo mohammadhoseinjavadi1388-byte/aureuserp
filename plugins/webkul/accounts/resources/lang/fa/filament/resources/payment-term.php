@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'شرایط پرداخت',
+    'plural-model-label' => 'شرایط پرداخت',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -30,6 +33,13 @@ return [
                             'days'                   => 'روز',
                         ],
                     ],
+                ],
+
+                'preview' => [
+                    'label'       => 'پیش‌نمایش شرایط پرداخت',
+                    'example'     => 'نمونه: :amount در تاریخ :date',
+                    'title'       => 'پیش‌نمایش شرایط پرداخت',
+                    'installment' => 'قسط به مبلغ :amount با سررسید :date',
                 ],
             ],
         ],

@@ -33,6 +33,11 @@ class InvoiceResource extends BaseInvoiceResource
         return __('invoices::filament/clusters/customers/resources/invoice.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('invoices::filament/clusters/customers/resources/invoice.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('invoices::filament/clusters/customers/resources/invoice.navigation.title');

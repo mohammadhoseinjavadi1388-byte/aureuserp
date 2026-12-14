@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'My Allocation',
 
+    'plural-model-label' => 'My Allocations',
+
     'navigation' => [
         'title' => 'My Allocation',
     ],

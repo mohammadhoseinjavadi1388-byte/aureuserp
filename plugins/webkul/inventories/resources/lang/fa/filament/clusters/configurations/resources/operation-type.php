@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'نوع عملیات',
+    'plural-model-label' => 'انواع عملیات',
+
     'navigation' => [
         'title' => 'انواع عملیات',
         'group' => 'مدیریت انبار',
@@ -33,6 +36,7 @@ return [
                     'sequence-prefix'                    => 'پیشوند شماره‌گذاری',
                     'generate-shipping-labels'           => 'تولید برچسب‌های حمل',
                     'warehouse'                          => 'انبار',
+                    'reservation-method'                 => 'روش رزرو',
                     'show-reception-report'              => 'نمایش گزارش دریافت هنگام تأیید',
                     'show-reception-report-hint-tooltip' => 'در صورت انتخاب، سیستم هنگام تأیید به‌طور خودکار گزارش دریافت را نمایش می‌دهد، به شرط آنکه جابه‌جایی‌هایی برای تخصیص وجود داشته باشد.',
                     'company'                            => 'شرکت',

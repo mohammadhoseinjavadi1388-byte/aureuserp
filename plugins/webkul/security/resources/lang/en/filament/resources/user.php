@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'user',
+    'plural-model-label' => 'users',
+
     'title' => 'Users',
 
     'navigation' => [

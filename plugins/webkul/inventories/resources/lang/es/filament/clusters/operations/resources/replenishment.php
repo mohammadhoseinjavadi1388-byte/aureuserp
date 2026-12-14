@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'punto de pedido',
+    'plural-model-label' => 'puntos de pedido',
+
     'navigation' => [
         'title' => 'Reabastecimiento',
         'group' => 'Aprovisionamiento',

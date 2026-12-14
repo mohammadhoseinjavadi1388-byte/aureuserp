@@ -83,10 +83,12 @@ class PartnerInfolist
                             ->placeholder('—'),
 
                         TextEntry::make('email')
+                            ->extraAttributes(['class' => 'bridge-latin'])
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.fields.email'))
                             ->icon('heroicon-o-envelope'),
 
                         TextEntry::make('website')
+                            ->extraAttributes(['class' => 'bridge-latin'])
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.fields.website'))
                             ->icon('heroicon-o-globe-alt')
                             ->placeholder('—'),

@@ -20,6 +20,16 @@ class TimesheetResource extends Resource
 
     protected static ?string $model = Timesheet::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('timesheets::filament/resources/timesheet.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('timesheets::filament/resources/timesheet.plural-model-label');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('timesheets::filament/resources/timesheet.navigation.title');

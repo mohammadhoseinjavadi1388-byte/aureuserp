@@ -42,6 +42,8 @@ return [
 
                 'fields' => [
                     'recruitment-target'         => 'Objectif de recrutement',
+                    'current-employees'          => 'Employés actuels',
+                    'expected-employees'         => 'Employés attendus',
                     'date-from'                  => 'Date de début',
                     'date-to'                    => 'Date de fin',
                     'expected-skills'            => 'Compétences attendues',

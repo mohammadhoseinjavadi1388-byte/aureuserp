@@ -6,6 +6,8 @@ return [
         'title' => 'خطة الاستحقاق',
     ],
 
+    'plural-model-label' => 'خطط الاستحقاق',
+
     'form' => [
         'fields' => [
             'name'                    => 'العنوان',

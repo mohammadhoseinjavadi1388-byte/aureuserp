@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'إشعار دائن',
+    'plural-model-label' => 'إشعارات دائنة',
+
     'title' => 'إشعار دائن',
 
     'navigation' => [

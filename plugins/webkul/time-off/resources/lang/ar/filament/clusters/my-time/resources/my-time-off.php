@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'إجازاتي',
 
+    'plural-model-label' => 'إجازاتي',
+
     'navigation' => [
         'title' => 'إجازاتي',
     ],

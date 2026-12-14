@@ -93,6 +93,7 @@ class ProductForm
         return Section::make(__('products::filament/resources/product.form.sections.images.title'))
             ->schema([
                 FileUpload::make('images')
+                    ->label(__('products::filament/resources/product.form.sections.images.title'))
                     ->image()
                     ->acceptedFileTypes([
                         'image/jpeg',

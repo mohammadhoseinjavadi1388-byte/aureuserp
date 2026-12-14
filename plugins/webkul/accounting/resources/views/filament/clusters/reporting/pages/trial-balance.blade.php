@@ -9,6 +9,9 @@
         <x-filament::section>
             @php
                 $data = $this->trialBalanceData;
+                $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+                    ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+                    : \Carbon\Carbon::parse($date)->format($format);
             @endphp
             
             {{-- Trial Balance Table --}}
@@ -28,37 +31,37 @@
                         <tr>
                             <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"></th>
                             <th colspan="2" scope="col" class="border-b border-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider dark:border-white/5! dark:text-gray-400">
-                                Initial Balance
+                                {{ __('accounting::filament/clusters/reporting.common.initial-balance') }}
                             </th>
                             <th colspan="2" scope="col" class="border-b border-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider dark:border-white/5! dark:text-gray-400">
-                                {{ \Carbon\Carbon::parse($data['date_from'])->format('d M Y').' - '.\Carbon\Carbon::parse($data['date_to'])->format('d M Y') }}
+                                {{ $reportDate($data['date_from'], 'd M Y').' - '.$reportDate($data['date_to'], 'd M Y') }}
                             </th>
                             <th colspan="2" scope="col" class="border-b border-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider dark:border-white/5! dark:text-gray-400">
-                                End Balance
+                                {{ __('accounting::filament/clusters/reporting.common.end-balance') }}
                             </th>
                         </tr>
 
                         <tr class="border-b border-gray-200 dark:border-white/5!">
                             <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Account
+                                {{ __('accounting::filament/clusters/reporting.common.account') }}
                             </th>
                             <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Debit
+                                {{ __('accounting::filament/clusters/reporting.common.debit') }}
                             </th>
                             <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Credit
+                                {{ __('accounting::filament/clusters/reporting.common.credit') }}
                             </th>
                             <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Debit
+                                {{ __('accounting::filament/clusters/reporting.common.debit') }}
                             </th>
                             <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Credit
+                                {{ __('accounting::filament/clusters/reporting.common.credit') }}
                             </th>
                             <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Debit
+                                {{ __('accounting::filament/clusters/reporting.common.debit') }}
                             </th>
                             <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Credit
+                                {{ __('accounting::filament/clusters/reporting.common.credit') }}
                             </th>
                         </tr>
                     </thead>
@@ -94,7 +97,7 @@
                             {{-- Total Row --}}
                             <tr class="bg-gray-100/80 dark:bg-white/5 font-semibold border-t-2 border-gray-300 dark:border-white/5!">
                                 <td class="px-3 py-2 text-gray-900 dark:text-white">
-                                    Total
+                                    {{ __('accounting::filament/clusters/reporting.common.total') }}
                                 </td>
                                 <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
                                     {{ number_format($data['totals']['initial_debit'], 2) }}
@@ -118,7 +121,7 @@
                         @else
                             <tr>
                                 <td colspan="7" class="px-3 py-6 text-center text-gray-500 dark:text-gray-400">
-                                    No accounts with transactions in this period
+                                    {{ __('accounting::filament/clusters/reporting.common.no-accounts-transactions') }}
                                 </td>
                             </tr>
                         @endif

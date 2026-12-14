@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'partner',
+    'plural-model-label' => 'partners',
+
     'global-search' => [
         'email' => 'Email',
         'phone' => 'Phone',
@@ -12,19 +15,23 @@ return [
                 'title' => 'General',
 
                 'fields' => [
-                    'company'    => 'Company',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Tax ID',
-                    'job-title'  => 'Job Title',
-                    'phone'      => 'Phone',
-                    'mobile'     => 'Mobile',
-                    'email'      => 'Email',
-                    'website'    => 'Website',
-                    'title'      => 'Title',
-                    'name'       => 'Name',
-                    'short-name' => 'Short Name',
-                    'tags'       => 'Tags',
-                    'color'      => 'Color',
+                    'company'                     => 'Company',
+                    'avatar'                      => 'Avatar',
+                    'tax-id'                      => 'Tax ID',
+                    'tax-id-placeholder'          => 'e.g. 29ABCDE1234F1Z5',
+                    'job-title'                   => 'Job Title',
+                    'job-title-placeholder'       => 'e.g. CEO',
+                    'phone'                       => 'Phone',
+                    'mobile'                      => 'Mobile',
+                    'email'                       => 'Email',
+                    'website'                     => 'Website',
+                    'title'                       => 'Title',
+                    'name'                        => 'Name',
+                    'name-placeholder-individual' => 'John Doe',
+                    'name-placeholder-company'    => 'ACME Corp',
+                    'short-name'                  => 'Short Name',
+                    'tags'                        => 'Tags',
+                    'color'                       => 'Color',
                 ],
 
                 'address' => [

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'colis',
+    'plural-model-label' => 'colis',
+
     'navigation' => [
         'title' => 'Colis',
         'group' => 'Inventaire',

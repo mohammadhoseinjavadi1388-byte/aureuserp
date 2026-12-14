@@ -5,7 +5,7 @@ return [
 
     'navigation' => [
         'title' => 'رسانه‌ها',
-        'group' => 'UTM',
+        'group' => 'پارامترهای UTM',
     ],
 
     'form' => [

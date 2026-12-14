@@ -34,6 +34,11 @@ class SkillTypeResource extends Resource
         return __('employees::filament/clusters/configurations/resources/skill-type.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('employees::filament/clusters/configurations/resources/skill-type.title');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('employees::filament/clusters/configurations/resources/skill-type.navigation.group');

@@ -42,6 +42,8 @@ return [
 
                 'fields' => [
                     'recruitment-target'         => 'هدف استخدام',
+                    'current-employees'          => 'تعداد کارمندان فعلی',
+                    'expected-employees'         => 'تعداد کارمندان مورد انتظار',
                     'date-from'                  => 'از تاریخ',
                     'date-to'                    => 'تا تاریخ',
                     'expected-skills'            => 'مهارت‌های مورد انتظار',

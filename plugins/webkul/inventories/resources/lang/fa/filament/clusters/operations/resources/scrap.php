@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'ضایعات',
+    'plural-model-label' => 'ضایعات',
+
     'navigation' => [
         'title' => 'ضایعات',
         'group' => 'تعدیلات',

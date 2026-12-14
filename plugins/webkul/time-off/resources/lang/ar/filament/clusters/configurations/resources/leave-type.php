@@ -6,6 +6,8 @@ return [
         'title' => 'نوع الإجازة',
     ],
 
+    'plural-model-label' => 'أنواع الإجازات',
+
     'form' => [
         'sections' => [
             'general' => [
@@ -140,6 +142,7 @@ return [
                     'allow-to-attach-supporting-document' => 'السماح بإرفاق مستند داعم',
                     'show-on-dashboard'                   => 'العرض في لوحة التحكم',
                     'kind-off-time'                       => 'نوع الوقت',
+                    'allows-negative'                     => 'السماح بالرصيد السالب',
                     'max-negative-cap'                    => 'الحد الأقصى للرصيد السالب',
                     'kind-of-time'                        => 'نوع الإجازة',
                 ],

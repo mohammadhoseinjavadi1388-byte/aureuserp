@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'Mi asignación',
 
+    'plural-model-label' => 'Mis asignaciones',
+
     'navigation' => [
         'title' => 'Mi asignación',
     ],

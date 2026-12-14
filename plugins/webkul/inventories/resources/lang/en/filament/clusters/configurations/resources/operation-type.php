@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'operation type',
+    'plural-model-label' => 'operation types',
+
     'navigation' => [
         'title' => 'Operation Types',
         'group' => 'Warehouse Management',
@@ -33,6 +36,7 @@ return [
                     'sequence-prefix'                    => 'Sequence Prefix',
                     'generate-shipping-labels'           => 'Generate Shipping Labels',
                     'warehouse'                          => 'Warehouse',
+                    'reservation-method'                 => 'Reservation method',
                     'show-reception-report'              => 'Show Reception Report at Validation',
                     'show-reception-report-hint-tooltip' => 'If selected, the system will automatically display the reception report upon validation, provided there are moves to allocate.',
                     'company'                            => 'Company',

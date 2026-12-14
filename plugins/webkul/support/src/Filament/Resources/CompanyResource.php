@@ -39,6 +39,16 @@ class CompanyResource extends Resource
             ->withoutGlobalScope(AllowedCompanyScope::class);
     }
 
+    public static function getModelLabel(): string
+    {
+        return __('support::filament/resources/company.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('support::filament/resources/company.plural-model-label');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('support::filament/resources/company.navigation.title');

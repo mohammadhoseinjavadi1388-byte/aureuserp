@@ -6,6 +6,8 @@ return [
         'title' => 'طرح تعلق تدریجی',
     ],
 
+    'plural-model-label' => 'طرح‌های تعلق تدریجی',
+
     'form' => [
         'fields' => [
             'name'                    => 'عنوان',

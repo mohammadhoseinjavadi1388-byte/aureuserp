@@ -25,6 +25,11 @@ class EmployeeCategoryResource extends Resource
         return __('employees::filament/clusters/configurations/resources/employee-category.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('employees::filament/clusters/configurations/resources/employee-category.title');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('employees::filament/clusters/configurations/resources/employee-category.navigation.group');

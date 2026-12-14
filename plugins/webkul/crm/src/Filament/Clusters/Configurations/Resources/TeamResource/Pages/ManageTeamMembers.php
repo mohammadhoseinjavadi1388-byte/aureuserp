@@ -136,6 +136,7 @@ class ManageTeamMembers extends ManageRelatedRecords
                             ->searchable(),
                         Stack::make([
                             TextColumn::make('user.email')
+                                ->extraAttributes(['class' => 'bridge-latin'])
                                 ->label(__('security::filament/resources/user.form.sections.general-information.fields.email'))
                                 ->icon('heroicon-o-envelope')
                                 ->color('gray')

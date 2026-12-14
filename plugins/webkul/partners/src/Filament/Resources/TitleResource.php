@@ -15,6 +15,16 @@ class TitleResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('partners::filament/resources/title.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('partners::filament/resources/title.plural-model-label');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return TitleForm::configure($schema);

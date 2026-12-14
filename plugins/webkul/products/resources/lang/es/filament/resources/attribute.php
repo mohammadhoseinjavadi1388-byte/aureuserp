@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'atributo',
+    'plural-model-label' => 'atributos',
+
     'form' => [
         'sections' => [
             'general' => [

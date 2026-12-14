@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'نقطه سفارش',
+    'plural-model-label' => 'نقاط سفارش',
+
     'navigation' => [
         'title' => 'تأمین مجدد',
         'group' => 'تدارکات',

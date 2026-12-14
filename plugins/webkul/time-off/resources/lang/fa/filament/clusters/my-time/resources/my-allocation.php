@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'تخصیص مرخصی من',
 
+    'plural-model-label' => 'تخصیص‌های مرخصی من',
+
     'navigation' => [
         'title' => 'تخصیص‌های مرخصی من',
     ],

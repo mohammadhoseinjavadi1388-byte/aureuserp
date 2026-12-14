@@ -358,6 +358,7 @@ return [
                     'location'             => 'Lieu',
                     'work-address'         => 'Adresse professionnelle',
                     'work-location'        => 'Lieu de travail',
+                    'approvers'            => 'Approbateurs',
                     'time-off'             => 'Congés',
                     'attendance-manager'   => 'Responsable des présences',
                     'working-hours'        => 'Heures de travail',

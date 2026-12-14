@@ -23,6 +23,11 @@ class OrderToUpsellResource extends QuotationResource
         return __('sales::filament/clusters/to-invoice/resources/order-to-upsell.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('sales::filament/clusters/to-invoice/resources/order-to-upsell.plural-model-label');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('sales::filament/clusters/to-invoice/resources/order-to-upsell.navigation.title');

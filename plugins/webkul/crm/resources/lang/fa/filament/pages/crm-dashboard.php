@@ -2,7 +2,7 @@
 
 return [
     'navigation' => [
-        'title' => 'CRM',
+        'title' => 'ارتباط با مشتری',
     ],
 
     'title' => 'داشبورد',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'bank account',
+    'plural-model-label' => 'bank accounts',
+
     'navigation' => [
         'group' => 'Banks',
         'title' => 'Bank Accounts',

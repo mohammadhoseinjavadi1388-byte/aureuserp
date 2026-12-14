@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مالیات',
+    'plural-model-label' => 'مالیات‌ها',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -51,6 +54,23 @@ return [
                     'description' => 'توضیحات',
                     'legal-notes' => 'یادداشت‌های قانونی',
                 ],
+            ],
+        ],
+
+        'tabs' => [
+            'repartition-lines' => [
+                'title' => 'سطرهای تسهیم',
+
+                'sections' => [
+                    'distribution' => [
+                        'title'       => 'تسهیم فاکتور و استرداد وجه',
+                        'description' => 'مشخص کنید این مالیات در فاکتورها و استردادهای وجه روی کدام حساب‌ها اثر می‌گذارد.',
+                    ],
+                ],
+            ],
+
+            'descriptions' => [
+                'title' => 'توضیحات',
             ],
         ],
     ],

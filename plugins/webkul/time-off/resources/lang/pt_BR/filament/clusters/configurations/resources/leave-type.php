@@ -6,6 +6,8 @@ return [
         'title' => 'Tipo de licença',
     ],
 
+    'plural-model-label' => 'Tipos de licença',
+
     'form' => [
         'sections' => [
             'general' => [
@@ -140,6 +142,7 @@ return [
                     'allow-to-attach-supporting-document' => 'Permitir anexar documento comprobatório',
                     'show-on-dashboard'                   => 'Mostrar no painel',
                     'kind-off-time'                       => 'Tipo de tempo',
+                    'allows-negative'                     => 'Permitir limite negativo',
                     'max-negative-cap'                    => 'Limite negativo máximo',
                     'kind-of-time'                        => 'Tipo de ausência',
                 ],

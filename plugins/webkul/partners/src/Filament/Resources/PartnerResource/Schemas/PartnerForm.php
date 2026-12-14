@@ -62,7 +62,7 @@ class PartnerForm
                                     ->required()
                                     ->maxLength(255)
                                     ->columnSpan(2)
-                                    ->placeholder(fn (Get $get): string => $get('account_type') === AccountType::INDIVIDUAL ? 'John Doe' : 'ACME Corp')
+                                    ->placeholder(fn (Get $get): string => $get('account_type') === AccountType::INDIVIDUAL ? __('partners::filament/resources/partner.form.sections.general.fields.name-placeholder-individual') : __('partners::filament/resources/partner.form.sections.general.fields.name-placeholder-company'))
                                     ->extraInputAttributes(['style' => 'font-size: 1.25rem;height: 2.5rem;']),
                                 Select::make('parent_id')
                                     ->label(__('partners::filament/resources/partner.form.sections.general.fields.company'))
@@ -130,11 +130,11 @@ class PartnerForm
                     ->schema([
                         TextInput::make('tax_id')
                             ->label(__('partners::filament/resources/partner.form.sections.general.fields.tax-id'))
-                            ->placeholder('e.g. 29ABCDE1234F1Z5')
+                            ->placeholder(__('partners::filament/resources/partner.form.sections.general.fields.tax-id-placeholder'))
                             ->maxLength(255),
                         TextInput::make('job_title')
                             ->label(__('partners::filament/resources/partner.form.sections.general.fields.job-title'))
-                            ->placeholder('e.g. CEO')
+                            ->placeholder(__('partners::filament/resources/partner.form.sections.general.fields.job-title-placeholder'))
                             ->maxLength(255)
                             ->visible(fn (Get $get): bool => in_array($get('account_type'), [AccountType::INDIVIDUAL, AccountType::INDIVIDUAL->value], true)),
                         TextInput::make('phone')

@@ -32,6 +32,11 @@ class AccrualPlanResource extends Resource
         return __('time-off::filament/clusters/configurations/resources/accrual-plan.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('time-off::filament/clusters/configurations/resources/accrual-plan.plural-model-label');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('time-off::filament/clusters/configurations/resources/accrual-plan.navigation.title');

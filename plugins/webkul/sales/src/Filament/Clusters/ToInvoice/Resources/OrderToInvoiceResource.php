@@ -26,6 +26,11 @@ class OrderToInvoiceResource extends QuotationResource
         return __('sales::filament/clusters/to-invoice/resources/order-to-invoice.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('sales::filament/clusters/to-invoice/resources/order-to-invoice.plural-model-label');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('sales::filament/clusters/to-invoice/resources/order-to-invoice.navigation.title');

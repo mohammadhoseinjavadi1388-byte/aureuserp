@@ -6,6 +6,7 @@ return [
     ],
     'common' => [
         'from-to'                  => ':report - من :from إلى :to',
+        'as-of'                    => ':report - حتى تاريخ :date',
         'expand-all'               => 'توسيع الكل',
         'collapse-all'             => 'طي الكل',
         'account'                  => 'الحساب',
@@ -25,6 +26,15 @@ return [
         'not-due'                  => 'غير مستحق',
         'no-data'                  => 'لا توجد بيانات متاحة',
         'no-accounts-transactions' => 'لا توجد حسابات بها معاملات في هذه الفترة',
+        'no-partners-transactions' => 'لا يوجد شركاء لديهم معاملات في هذه الفترة',
+        'amount'                   => 'المبلغ',
+        'net-profit'               => 'صافي الربح',
+        'net-loss'                 => 'صافي الخسارة',
+        'at-date'                  => 'في التاريخ',
+        'older'                    => 'أقدم',
+        'total-of'                 => 'إجمالي :report',
+        'unposted-entries'         => 'توجد قيود يومية غير مرحّلة قبل هذه الفترة أو ضمنها.',
+        'no-entries-found'         => 'لم يُعثر على ذمم للمعايير المحددة.',
     ],
     'pages' => [
         'balance-sheet' => [
@@ -95,6 +105,7 @@ return [
             ],
         ],
         'profit-loss' => [
+            'title'      => 'تقرير الأرباح والخسائر',
             'navigation' => [
                 'title' => 'الأرباح والخسائر',
                 'group' => 'تقارير البيانات المالية',

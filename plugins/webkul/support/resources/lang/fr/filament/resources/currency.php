@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'devise',
+    'plural-model-label' => 'devises',
+
     'title' => 'Devises',
 
     'navigation' => [

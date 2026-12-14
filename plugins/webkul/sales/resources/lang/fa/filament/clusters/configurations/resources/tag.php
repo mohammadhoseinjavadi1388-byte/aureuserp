@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'برچسب',
+    'title'              => 'برچسب',
+    'plural-model-label' => 'برچسب‌ها',
 
     'navigation' => [
         'title' => 'برچسب',

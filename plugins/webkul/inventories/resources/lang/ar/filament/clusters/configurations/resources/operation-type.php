@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'نوع العملية',
+    'plural-model-label' => 'أنواع العمليات',
+
     'navigation' => [
         'title' => 'أنواع العمليات',
         'group' => 'إدارة المستودعات',
@@ -33,6 +36,7 @@ return [
                     'sequence-prefix'                    => 'بادئة التسلسل',
                     'generate-shipping-labels'           => 'إنشاء ملصقات الشحن',
                     'warehouse'                          => 'المستودع',
+                    'reservation-method'                 => 'طريقة الحجز',
                     'show-reception-report'              => 'عرض تقرير الاستلام عند التحقق',
                     'show-reception-report-hint-tooltip' => 'إذا تم تحديده، سيعرض النظام تلقائياً تقرير الاستلام عند التحقق، بشرط وجود حركات للتخصيص.',
                     'company'                            => 'الشركة',

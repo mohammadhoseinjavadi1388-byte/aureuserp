@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'activity plan',
+    'plural-model-label' => 'activity plans',
+
     'navigation' => [
         'title' => 'Activity Plans',
     ],

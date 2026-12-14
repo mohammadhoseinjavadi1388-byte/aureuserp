@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'règle de rangement',
+    'plural-model-label' => 'règles de rangement',
+
     'navigation' => [
         'title' => 'Règles de rangement',
         'group' => 'Gestion d\'entrepôt',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'position fiscale',
+    'plural-model-label' => 'positions fiscales',
+
     'global-search' => [
         'zip-from' => 'Code postal de',
         'zip-to'   => 'Code postal à',
@@ -21,6 +24,8 @@ return [
         ],
         'tabs' => [
             'account-mapping' => [
+                'title' => 'Correspondance des comptes',
+
                 'table' => [
                     'columns' => [
                         'source-account'      => 'Compte source',
@@ -30,6 +35,8 @@ return [
 
             ],
             'tax-mapping' => [
+                'title' => 'Correspondance des taxes',
+
                 'table' => [
                     'columns' => [
                         'tax-source'      => 'Taxe source',

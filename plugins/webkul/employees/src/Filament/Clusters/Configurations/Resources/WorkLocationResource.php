@@ -25,6 +25,11 @@ class WorkLocationResource extends Resource
         return __('employees::filament/clusters/configurations/resources/work-location.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('employees::filament/clusters/configurations/resources/work-location.title');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('employees::filament/clusters/configurations/resources/work-location.navigation.group');

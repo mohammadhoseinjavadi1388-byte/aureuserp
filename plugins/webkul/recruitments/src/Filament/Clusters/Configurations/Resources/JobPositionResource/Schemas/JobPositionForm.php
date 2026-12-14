@@ -172,12 +172,15 @@ class JobPositionForm
                                             ->maxValue(99999999999)
                                             ->default(0),
                                         TextInput::make('no_of_employee')
+                                            ->label(__('recruitments::filament/clusters/configurations/resources/job-position.form.sections.workforce-planning.fields.current-employees'))
                                             ->disabled()
                                             ->dehydrated(false),
                                         TextInput::make('expected_employees')
+                                            ->label(__('recruitments::filament/clusters/configurations/resources/job-position.form.sections.workforce-planning.fields.expected-employees'))
                                             ->disabled()
                                             ->dehydrated(false),
                                         TextInput::make('no_of_hired_employee')
+                                            ->label(__('recruitments::filament/clusters/configurations/resources/job-position.form.sections.workforce-planning.fields.hired-employees'))
                                             ->disabled(),
                                         Select::make('job_position_skills')
                                             ->label(__('recruitments::filament/clusters/configurations/resources/job-position.form.sections.workforce-planning.fields.expected-skills'))

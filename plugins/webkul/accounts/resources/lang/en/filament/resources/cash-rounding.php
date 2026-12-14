@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'cash rounding',
+    'plural-model-label' => 'cash roundings',
+
     'form' => [
         'fields' => [
             'name'               => 'Name',

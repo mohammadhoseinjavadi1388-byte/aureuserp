@@ -61,6 +61,7 @@ class TrackResource extends Resource
                     ->label($label('fields.page'))
                     ->placeholder('—'),
                 TextColumn::make('url')
+                    ->extraAttributes(['class' => 'bridge-latin'])
                     ->label($label('fields.url'))
                     ->limit(60)
                     ->tooltip(fn (Track $record): string => $record->url)

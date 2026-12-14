@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'شروط الدفع',
+    'plural-model-label' => 'شروط الدفع',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -30,6 +33,13 @@ return [
                             'days'                   => 'أيام',
                         ],
                     ],
+                ],
+
+                'preview' => [
+                    'label'       => 'معاينة شرط الدفع',
+                    'example'     => 'مثال: :amount بتاريخ :date',
+                    'title'       => 'معاينة شروط الدفع',
+                    'installment' => 'قسط بقيمة :amount يستحق في :date',
                 ],
             ],
         ],

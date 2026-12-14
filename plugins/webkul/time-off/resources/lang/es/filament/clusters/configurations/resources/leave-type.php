@@ -6,6 +6,8 @@ return [
         'title' => 'Tipo de ausencia',
     ],
 
+    'plural-model-label' => 'Tipos de ausencia',
+
     'form' => [
         'sections' => [
             'general' => [
@@ -140,6 +142,7 @@ return [
                     'allow-to-attach-supporting-document' => 'Permitir adjuntar documento justificativo',
                     'show-on-dashboard'                   => 'Mostrar en el panel',
                     'kind-off-time'                       => 'Tipo de tiempo',
+                    'allows-negative'                     => 'Permitir límite negativo',
                     'max-negative-cap'                    => 'Límite negativo máximo',
                     'kind-of-time'                        => 'Tipo de ausencia',
                 ],

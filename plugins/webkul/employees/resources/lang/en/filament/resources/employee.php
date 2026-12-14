@@ -358,6 +358,7 @@ return [
                     'location'             => 'Location',
                     'work-address'         => 'Work Address',
                     'work-location'        => 'Work Location',
+                    'approvers'            => 'Approvers',
                     'time-off'             => 'Time Off',
                     'attendance-manager'   => 'Attendance Manager',
                     'working-hours'        => 'Working Hours',

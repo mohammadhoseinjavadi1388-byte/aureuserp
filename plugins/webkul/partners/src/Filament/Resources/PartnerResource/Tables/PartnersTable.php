@@ -89,7 +89,7 @@ class PartnersTable
                                     ->sortable()
                                     ->tooltip(fn (Partner $record): string => $record->email)
                                     ->lineClamp(1)
-                                    ->extraAttributes(['class' => 'break-all']),
+                                    ->extraAttributes(['class' => 'break-all bridge-latin']),
                             ])
                                 ->visible(fn ($record) => filled($record->email)),
 

@@ -40,6 +40,11 @@ class QuotationResource extends Resource
         return __('sales::filament/clusters/orders/resources/quotation.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('sales::filament/clusters/orders/resources/quotation.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('sales::filament/clusters/orders/resources/quotation.navigation.title');

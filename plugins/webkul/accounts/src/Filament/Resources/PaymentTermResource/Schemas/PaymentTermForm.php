@@ -2,6 +2,7 @@
 
 namespace Webkul\Account\Filament\Resources\PaymentTermResource\Schemas;
 
+use App\Support\JalaliDate;
 use Carbon\Carbon;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -118,12 +119,14 @@ class PaymentTermForm
                                             ])
                                             ->schema([
                                                 Select::make('value')
+                                                    ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.repeater.due-terms.fields.value'))
                                                     ->options(DueTermValue::class)
                                                     ->wrapOptionLabels(false)
                                                     ->native(false)
                                                     ->required(),
 
                                                 TextInput::make('value_amount')
+                                                    ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.repeater.due-terms.fields.due'))
                                                     ->numeric()
                                                     ->required()
                                                     ->default(0)
@@ -131,16 +134,19 @@ class PaymentTermForm
                                                     ->maxValue(100),
 
                                                 Select::make('delay_type')
+                                                    ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.repeater.due-terms.fields.delay-type'))
                                                     ->options(DelayType::class)
                                                     ->wrapOptionLabels(false)
                                                     ->native(false)
                                                     ->required(),
 
                                                 TextInput::make('days_next_month')
+                                                    ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.repeater.due-terms.fields.days-on-the-next-month'))
                                                     ->default(10)
                                                     ->numeric(),
 
                                                 TextInput::make('nb_days')
+                                                    ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.repeater.due-terms.fields.days'))
                                                     ->default(0)
                                                     ->numeric(),
                                             ])->columnSpan(1), // LEFT COLUMN
@@ -149,13 +155,17 @@ class PaymentTermForm
                                         Group::make()
                                             ->schema([
                                                 TextEntry::make('payment_term_preview')
+                                                    ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.label'))
                                                     ->state(function (Get $get) {
                                                         $dueTerms = $get('dueTerms') ?? [];
                                                         $total = 1000;
                                                         $start = Carbon::now();
+                                                        $formatDate = fn (Carbon $date): string => JalaliDate::isActive()
+                                                            ? JalaliDate::format($date, 'm/d/Y')
+                                                            : $date->format('m/d/Y');
 
                                                         $html = '';
-                                                        $html .= '<div style="margin-bottom:0.75rem;font-size:0.9rem;color:#6b7280;">Example: '.number_format($total, 2).' on '.$start->format('m/d/Y').'</div>';
+                                                        $html .= '<div style="margin-bottom:0.75rem;font-size:0.9rem;color:#6b7280;">'.__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.example', ['amount' => number_format($total, 2), 'date' => $formatDate($start)]).'</div>';
 
                                                         if (empty($dueTerms)) {
                                                             $html .= '<div style="padding:1rem;background:#f3f4f6;border-radius:4px;color:#374151;">'.__('No due terms defined to preview').'</div>';
@@ -173,7 +183,7 @@ class PaymentTermForm
 
                                                         $html .= '<div class="rounded-md bg-gray-100 p-4 text-gray-800 dark:bg-gray-800 dark:text-white">';
 
-                                                        $html .= '<div style="margin-bottom:0.5rem;font-weight:600;">Payment terms preview</div>';
+                                                        $html .= '<div style="margin-bottom:0.5rem;font-weight:600;">'.__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.title').'</div>';
 
                                                         $i = 1;
                                                         foreach ($dueTerms as $term) {
@@ -191,9 +201,9 @@ class PaymentTermForm
                                                                 $days = intval($term['days_next_month']);
                                                             }
 
-                                                            $dueDate = $start->copy()->addDays($days)->format('m/d/Y');
+                                                            $dueDate = $formatDate($start->copy()->addDays($days));
 
-                                                            $html .= '<div style="margin-bottom:0.5rem;"><strong>'.$i.'#</strong> Installment of <strong>$'.number_format($amt, 2).'</strong> due on '.$dueDate.'</div>';
+                                                            $html .= '<div style="margin-bottom:0.5rem;"><strong>'.$i.'#</strong> '.__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.installment', ['amount' => '<strong>$'.number_format($amt, 2).'</strong>', 'date' => $dueDate]).'</div>';
                                                             $i++;
                                                         }
 

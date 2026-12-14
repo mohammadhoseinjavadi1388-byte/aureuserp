@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'parceiro',
+    'plural-model-label' => 'parceiros',
+
     'global-search' => [
         'email' => 'E-mail',
         'phone' => 'Telefone',
@@ -12,19 +15,23 @@ return [
                 'title' => 'Geral',
 
                 'fields' => [
-                    'company'    => 'Empresa',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Identificação fiscal',
-                    'job-title'  => 'Cargo',
-                    'phone'      => 'Telefone',
-                    'mobile'     => 'Celular',
-                    'email'      => 'E-mail',
-                    'website'    => 'Site',
-                    'title'      => 'Título',
-                    'name'       => 'Nome',
-                    'short-name' => 'Nome curto',
-                    'tags'       => 'Tags',
-                    'color'      => 'Cor',
+                    'company'                     => 'Empresa',
+                    'avatar'                      => 'Avatar',
+                    'tax-id'                      => 'Identificação fiscal',
+                    'tax-id-placeholder'          => 'ex.: 29ABCDE1234F1Z5',
+                    'job-title'                   => 'Cargo',
+                    'job-title-placeholder'       => 'ex.: CEO',
+                    'phone'                       => 'Telefone',
+                    'mobile'                      => 'Celular',
+                    'email'                       => 'E-mail',
+                    'website'                     => 'Site',
+                    'title'                       => 'Título',
+                    'name'                        => 'Nome',
+                    'name-placeholder-individual' => 'João Silva',
+                    'name-placeholder-company'    => 'ACME Ltda',
+                    'short-name'                  => 'Nome curto',
+                    'tags'                        => 'Tags',
+                    'color'                       => 'Cor',
                 ],
 
                 'address' => [

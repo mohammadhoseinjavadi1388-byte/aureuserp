@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'contacto',
+    'plural-model-label' => 'contactos',
+
     'global-search' => [
         'email' => 'Correo electrónico',
         'phone' => 'Teléfono',
@@ -12,19 +15,23 @@ return [
                 'title' => 'General',
 
                 'fields' => [
-                    'company'    => 'Empresa',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Tax ID',
-                    'job-title'  => 'Puesto de trabajo',
-                    'phone'      => 'Teléfono',
-                    'mobile'     => 'Móvil',
-                    'email'      => 'Correo electrónico',
-                    'website'    => 'Sitio web',
-                    'title'      => 'Tratamiento',
-                    'name'       => 'Nombre',
-                    'short-name' => 'Nombre corto',
-                    'tags'       => 'Etiquetas',
-                    'color'      => 'Color',
+                    'company'                     => 'Empresa',
+                    'avatar'                      => 'Avatar',
+                    'tax-id'                      => 'Tax ID',
+                    'tax-id-placeholder'          => 'ej. 29ABCDE1234F1Z5',
+                    'job-title'                   => 'Puesto de trabajo',
+                    'job-title-placeholder'       => 'ej. Director general',
+                    'phone'                       => 'Teléfono',
+                    'mobile'                      => 'Móvil',
+                    'email'                       => 'Correo electrónico',
+                    'website'                     => 'Sitio web',
+                    'title'                       => 'Tratamiento',
+                    'name'                        => 'Nombre',
+                    'name-placeholder-individual' => 'Juan Pérez',
+                    'name-placeholder-company'    => 'ACME S.A.',
+                    'short-name'                  => 'Nombre corto',
+                    'tags'                        => 'Etiquetas',
+                    'color'                       => 'Color',
                 ],
 
                 'address' => [
