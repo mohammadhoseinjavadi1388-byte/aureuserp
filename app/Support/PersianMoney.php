@@ -52,7 +52,7 @@ class PersianMoney
 
         $number = number_format(abs($amount), max(0, $decimalPlaces ?? $decimals), '.', ',');
 
-        return static::direct($number.' '.$symbol, static::isBelowZero($amount, $number));
+        return static::direct($number, $symbol, static::isBelowZero($amount, $number));
     }
 
     /**
@@ -77,7 +77,7 @@ class PersianMoney
 
         $number = str_replace(["\u{00A0}", "\u{202F}"], ' ', $number);
 
-        return static::direct($number.' '.static::currency($currency)['symbol'], static::isBelowZero($amount, $number));
+        return static::direct($number, static::currency($currency)['symbol'], static::isBelowZero($amount, $number));
     }
 
     /**
@@ -169,15 +169,20 @@ class PersianMoney
      * The same amount has to read the same in a table cell (which takes its direction from
      * its first letter), on a view page and inside a sentence: number first, currency after
      * it, minus sign on the left of the digits. Digits and symbols such as «$» carry no
-     * direction of their own, so two invisible marks are added where the text needs them:
-     * a right-to-left mark in front when no Persian word decides the direction, and a
-     * left-to-right mark before a minus sign so it stays attached to its number.
+     * direction of their own, so invisible marks are added where the text needs them: a
+     * right-to-left mark in front when no Persian word decides the direction, and for a
+     * negative amount a left-to-right mark before the minus sign, so it stays attached to
+     * its number, and a right-to-left mark after the number. That last mark closes the
+     * left-to-right run, so a Latin symbol such as «BD» or «CHF» stays on the same side of
+     * a negative amount as of a positive one.
      */
-    protected static function direct(string $text, bool $isBelowZero): string
+    protected static function direct(string $number, string $symbol, bool $isBelowZero): string
     {
         if ($isBelowZero) {
-            return self::RIGHT_TO_LEFT_MARK.self::LEFT_TO_RIGHT_MARK.'-'.$text;
+            return self::RIGHT_TO_LEFT_MARK.self::LEFT_TO_RIGHT_MARK.'-'.$number.self::RIGHT_TO_LEFT_MARK.' '.$symbol;
         }
+
+        $text = $number.' '.$symbol;
 
         return preg_match('/^[^\p{L}]*[\p{Arabic}\p{Hebrew}]/u', $text) === 1
             ? $text

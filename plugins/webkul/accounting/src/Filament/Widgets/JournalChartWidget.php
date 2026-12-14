@@ -36,7 +36,6 @@ class JournalChartWidget extends Component
             'stats'   => [],
             'checks'  => [],
             'actions' => [],
-            'graph'   => [],
         ];
 
         if ($type === JournalType::SALE) {
@@ -46,7 +45,7 @@ class JournalChartWidget extends Component
                     'url'              => $this->getUrl('index', ['activeTableView' => 'draft']),
                     'value'            => (clone $baseQuery)->where('state', MoveState::DRAFT)->count(),
                     'amount'           => $amount = (clone $baseQuery)->where('state', MoveState::DRAFT)->sum('amount_total'),
-                    'formatted_amount' => money($amount),
+                    'formatted_amount' => money($amount, $this->currencyCode()),
                 ],
                 'unpaid' => [
                     'label' => __('accounting::filament/widgets/journal-chart-widget.stats.unpaid'),
@@ -61,7 +60,7 @@ class JournalChartWidget extends Component
                         ->where('amount_residual', '>', 0)
                         ->whereNotIn('payment_state', [PaymentState::PAID, PaymentState::IN_PAYMENT])
                         ->sum('amount_residual'),
-                    'formatted_amount' => money($amount),
+                    'formatted_amount' => money($amount, $this->currencyCode()),
                 ],
                 'late' => [
                     'label' => __('accounting::filament/widgets/journal-chart-widget.stats.late'),
@@ -76,7 +75,7 @@ class JournalChartWidget extends Component
                         ->where('payment_state', PaymentState::NOT_PAID)
                         ->where('invoice_date_due', '<', today())
                         ->sum('amount_residual'),
-                    'formatted_amount' => money($amount),
+                    'formatted_amount' => money($amount, $this->currencyCode()),
                 ],
                 'to_pay' => [
                     'label' => __('accounting::filament/widgets/journal-chart-widget.stats.to-pay'),
@@ -89,7 +88,7 @@ class JournalChartWidget extends Component
                         ->where('state', MoveState::POSTED)
                         ->whereIn('payment_state', [PaymentState::NOT_PAID, PaymentState::PARTIAL])
                         ->sum('amount_residual'),
-                    'formatted_amount' => money($amount),
+                    'formatted_amount' => money($amount, $this->currencyCode()),
                 ],
             ];
         } elseif ($type === JournalType::PURCHASE) {
@@ -99,7 +98,7 @@ class JournalChartWidget extends Component
                     'url'              => $this->getUrl('index', ['activeTableView' => 'draft']),
                     'value'            => (clone $baseQuery)->where('state', MoveState::DRAFT)->count(),
                     'amount'           => $amount = (clone $baseQuery)->where('state', MoveState::DRAFT)->sum('amount_total'),
-                    'formatted_amount' => money($amount),
+                    'formatted_amount' => money($amount, $this->currencyCode()),
                 ],
                 'late' => [
                     'label' => __('accounting::filament/widgets/journal-chart-widget.stats.late'),
@@ -114,7 +113,7 @@ class JournalChartWidget extends Component
                         ->where('payment_state', PaymentState::NOT_PAID)
                         ->where('invoice_date_due', '<', today())
                         ->sum('amount_residual'),
-                    'formatted_amount' => money($amount),
+                    'formatted_amount' => money($amount, $this->currencyCode()),
                 ],
                 'to_pay' => [
                     'label' => __('accounting::filament/widgets/journal-chart-widget.stats.to-pay'),
@@ -127,7 +126,7 @@ class JournalChartWidget extends Component
                         ->where('state', MoveState::POSTED)
                         ->whereIn('payment_state', [PaymentState::NOT_PAID, PaymentState::PARTIAL])
                         ->sum('amount_residual'),
-                    'formatted_amount' => money($amount),
+                    'formatted_amount' => money($amount, $this->currencyCode()),
                 ],
             ];
         } elseif ($type === JournalType::GENERAL) {
@@ -146,15 +145,22 @@ class JournalChartWidget extends Component
                     'amount' => $amount = (clone $baseQuery)
                         ->where('state', MoveState::POSTED)
                         ->sum('amount_total'),
-                    'formatted_amount' => money($amount),
+                    'formatted_amount' => money($amount, $this->currencyCode()),
                 ],
             ];
         }
 
         $data['actions'] = $this->getActions();
-        $data['graph'] = $this->getChartData();
 
         return $data;
+    }
+
+    /**
+     * The journal's own currency, or its company's currency when the journal has none.
+     */
+    private function currencyCode(): ?string
+    {
+        return $this->journal->currency?->name ?? $this->journal->company?->currency?->name;
     }
 
     private function getUrl(string $name, array $parameters = []): ?string

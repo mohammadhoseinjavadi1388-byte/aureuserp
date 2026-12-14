@@ -70,7 +70,9 @@ if (! function_exists('db_dialect')) {
 if (! function_exists('money')) {
     /**
      * Format a money amount for display. In the Persian locale every amount is written one
-     * way by PersianMoney: the number, then the currency's own symbol.
+     * way by PersianMoney: the number, then the currency's own symbol. A caller that names
+     * a locale (for example 'en' for an English SMS or an outgoing API string) gets that
+     * locale's plain format instead, without the Persian direction marks.
      */
     function money(float|Closure $amount, string|Closure|null $currency = null, int $divideBy = 0, string|Closure|null $locale = null): string
     {
@@ -78,17 +80,21 @@ if (! function_exists('money')) {
 
         $currency = $currency instanceof Closure ? $currency() : ($currency ?? default_currency_code());
 
-        $locale = $locale instanceof Closure ? $locale() : ($locale ?? config('app.locale'));
+        $locale = $locale instanceof Closure ? $locale() : $locale;
+
+        $isLocaleGiven = filled($locale);
+
+        $locale = $isLocaleGiven ? $locale : config('app.locale');
 
         if ($divideBy > 0) {
             $amount /= $divideBy;
         }
 
-        if (PersianMoney::isActive()) {
+        if (PersianMoney::isActive() && ! $isLocaleGiven) {
             return PersianMoney::format($amount, $currency);
         }
 
-        if (SupportServiceProvider::isRtl()) {
+        if (SupportServiceProvider::isRtl() && ! $isLocaleGiven) {
             return Number::currency($amount, $currency, 'en');
         }
 

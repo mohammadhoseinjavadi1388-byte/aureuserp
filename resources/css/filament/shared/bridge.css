@@ -262,9 +262,10 @@ label.fi-progress-stepper-step:has(> input:focus-visible) {
     outline-offset: -2px;
 }
 
-/* A select in a compact table repeater has no border of its own, so the
-   darker border of a focused input cannot show there. */
-.fi-fo-table-repeater.fi-compact .fi-input-wrp:has(:is(select, .fi-select-input-btn):focus-visible) {
+/* A field in a compact table repeater (select, text or number input) has no
+   border of its own, so the darker border of a focused input cannot show
+   there. The cell is clipped, so the outline sits inside it. */
+.fi-fo-table-repeater.fi-compact .fi-input-wrp:focus-within {
     outline: 2px solid var(--bridge-orange);
     outline-offset: -2px;
 }
@@ -342,6 +343,13 @@ label.fi-progress-stepper-step:has(> input:focus-visible) {
 .fi-icon-btn > .fi-icon-btn-badge-ctn {
     margin-block-start: 0.125rem;
     margin-inline-start: -0.125rem;
+}
+
+/* The filters button always prints its count, also when it is 0, and an
+   orange disc reads as something waiting. With no active filter (no filter
+   indicators above the table) the count is hidden. */
+.fi-ta-ctn:not(:has(.fi-ta-filter-indicators)) .fi-ta-header-toolbar .fi-icon-btn.fi-force-enabled > .fi-icon-btn-badge-ctn {
+    display: none;
 }
 
 .fi-icon-btn > .fi-icon-btn-badge-ctn > .fi-badge {
@@ -505,26 +513,32 @@ label.fi-progress-stepper-step:has(> input:focus-visible) {
 }
 
 /* In a right-to-left table a Latin value that starts with a digit ("90 Days")
-   would be reordered. Each value takes its direction from its own first
-   letter. `start` would then follow the value, so the side is named here and
-   the column alignment classes are repeated with the side they resolve to. */
-[dir='rtl'] .fi-ta-text-item {
+   would be reordered, but a Persian value that starts with a Latin word
+   ("VIP مشتری ویژه") must keep the table's direction. So only a column marked
+   `bridge-auto-dir` (one that holds Latin names or codes, set with
+   ->extraAttributes(['class' => 'bridge-auto-dir'])) lets each value take its
+   direction from its own first letter. `start` would then follow the value,
+   so the side is named here and the column alignment classes are repeated
+   with the side they resolve to. A single value carries the class on the
+   item itself; a list carries it on the wrapper around its items. */
+[dir='rtl'] .bridge-auto-dir.fi-ta-text-item,
+[dir='rtl'] .bridge-auto-dir .fi-ta-text-item {
     unicode-bidi: plaintext;
     text-align: right;
 }
 
-[dir='rtl'] .fi-ta-text.fi-align-center,
-[dir='rtl'] .fi-ta-text.fi-align-center .fi-ta-text-item {
+[dir='rtl'] .bridge-auto-dir.fi-align-center.fi-ta-text-item,
+[dir='rtl'] .bridge-auto-dir.fi-align-center .fi-ta-text-item {
     text-align: center;
 }
 
-[dir='rtl'] .fi-ta-text:is(.fi-align-end, .fi-align-right),
-[dir='rtl'] .fi-ta-text:is(.fi-align-end, .fi-align-right) .fi-ta-text-item {
+[dir='rtl'] .bridge-auto-dir:is(.fi-align-end, .fi-align-right).fi-ta-text-item,
+[dir='rtl'] .bridge-auto-dir:is(.fi-align-end, .fi-align-right) .fi-ta-text-item {
     text-align: left;
 }
 
-[dir='rtl'] .fi-ta-text:is(.fi-align-justify, .fi-align-between),
-[dir='rtl'] .fi-ta-text:is(.fi-align-justify, .fi-align-between) .fi-ta-text-item {
+[dir='rtl'] .bridge-auto-dir:is(.fi-align-justify, .fi-align-between).fi-ta-text-item,
+[dir='rtl'] .bridge-auto-dir:is(.fi-align-justify, .fi-align-between) .fi-ta-text-item {
     text-align: justify;
     text-align-last: right;
 }
@@ -883,17 +897,21 @@ input:checked + label.fi-btn:not(.fi-color) > .fi-icon {
 /* IRANYekanX FaNum draws every digit as a Persian digit. An address a person
    has to type somewhere else keeps Latin digits. A revealed password is a text
    input, so the password field is also matched by the attributes it keeps in
-   both states. Put `bridge-latin` on any other value that has to stay Latin
-   (an email or a code shown as text). */
-[lang='fa'] :is(input[type='email'], input[type='url'], input[type='password'], input[x-bind\:type], input[autocomplete$='password'], .fi-fo-color-picker input, .bridge-latin) {
+   both states. Code fields (a short code, a reference, a barcode, a tax,
+   registration or bank account number) are matched by the end of their field
+   id, which Filament builds from the field name. Put `bridge-latin` on any
+   other value that has to stay Latin (an email or a code shown as text). */
+[lang='fa'] :is(input[type='email'], input[type='url'], input[type='password'], input[x-bind\:type], input[autocomplete$='password'], .fi-fo-color-picker input, .bridge-latin),
+[lang='fa'] :is(input[id$='.code'], input[id$='.reference'], input[id$='.barcode'], input[id$='.tax_id'], input[id$='.registration_number'], input[id$='.company_id'], input[id$='.company_registry'], input[id$='.account_number']) {
     font-family: 'Vazirmatn', system-ui, sans-serif;
     font-feature-settings: normal;
 }
 
-/* Code keeps its fixed-width face. Vazirmatn comes after the whole stack and
-   is only reached for Persian letters. */
+/* Code keeps its fixed-width face. Vazirmatn stands before the generic
+   `monospace`, which would otherwise answer for Persian letters with a font of
+   its own choosing, so it is the face Persian letters in code fall back to. */
 [lang='fa'] :is(code, kbd, pre) {
-    font-family: var(--font-mono), 'Vazirmatn';
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Vazirmatn', monospace;
     font-feature-settings: normal;
 }
 
@@ -901,6 +919,12 @@ input:checked + label.fi-btn:not(.fi-color) > .fi-icon {
 [dir='rtl'] .fi-fo-color-picker input:not([type='email']):not([type='url']):not([type='tel']) {
     direction: ltr;
     text-align: end;
+}
+
+/* A swatch as dark as its field (the ink primary in the dark theme) has no
+   edge of its own, so every swatch gets a hairline ring. */
+.fi-fo-color-picker-preview {
+    box-shadow: 0 0 0 1px var(--bridge-border-control);
 }
 
 .fi-select-input .fi-select-input-placeholder {
@@ -1234,6 +1258,25 @@ input[type='radio'].fi-radio-input.fi-invalid {
     .fi-fo-radio-label {
         min-height: 2.75rem;
         align-items: center;
+    }
+
+    .fi-progress-stepper-step,
+    .fi-progress-stepper-step:first-child,
+    .fi-progress-stepper-step:last-child,
+    .fi-progress-stepper-step:only-child {
+        min-height: 2.75rem;
+    }
+
+    .fi-link:not(.fi-ta-table .fi-link) {
+        min-height: 2.75rem;
+    }
+
+    /* A record card is itself clickable, so a missed tap on its selection
+       checkbox opens the record. The box is drawn larger; a full 44px hit
+       area would need a wrapper element in the card view. */
+    .fi-ta-content-grid .fi-ta-record-checkbox {
+        width: 1.5rem;
+        height: 1.5rem;
     }
 }
 

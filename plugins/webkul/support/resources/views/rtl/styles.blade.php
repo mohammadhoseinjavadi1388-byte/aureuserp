@@ -39,6 +39,16 @@
                     font-feature-settings: 'ss01';
                 @endif
             }
+
+            /*
+                Addresses, passwords and codes keep Latin digits. bridge.css has the same rule for the admin and
+                customer panels; it is repeated here because a panel without the Bridge stylesheet (the point of
+                sale) would otherwise draw them with the Persian-digit font set on the body above.
+            */
+            [lang='fa'] :is(input[type='email'], input[type='url'], input[type='password'], input[x-bind\:type], input[autocomplete$='password'], .bridge-latin) {
+                font-family: 'Vazirmatn', system-ui, sans-serif;
+                font-feature-settings: normal;
+            }
         </style>
     @else
         <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -70,6 +80,11 @@
         [dir="rtl"] input[type="tel"] {
             direction: ltr;
             text-align: left;
+        }
+        /* A revealed password is a text input; it still reads left to right, at the start side of its field. */
+        [dir="rtl"] input[autocomplete$="password"]:not([type="email"]):not([type="url"]):not([type="tel"]) {
+            direction: ltr;
+            text-align: end;
         }
 
         [dir="rtl"] .fi-btn { flex-direction: row-reverse; }
