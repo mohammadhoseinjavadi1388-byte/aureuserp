@@ -1,0 +1,12 @@
+{
+    "Unauthorized": "Non autorisé",
+    "Payment Required": "Paiement requis",
+    "Forbidden": "Accès interdit",
+    "Not Found": "Page introuvable",
+    "Page Expired": "La page a expiré",
+    "Too Many Requests": "Trop de requêtes",
+    "Server Error": "Erreur du serveur",
+    "Service Unavailable": "Service indisponible",
+    "This action is unauthorized.": "Vous n'êtes pas autorisé à effectuer cette action.",
+    "Back to the home page": "Retour à la page d'accueil"
+}

@@ -7,6 +7,11 @@ return [
 
     'model-label' => 'Champ personnalisé',
 
+    'plugin-names' => [
+        'crm'           => 'CRM',
+        'point-of-sale' => 'Point de vente',
+    ],
+
     'form' => [
         'sections' => [
             'general' => [

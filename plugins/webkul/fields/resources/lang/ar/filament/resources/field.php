@@ -7,6 +7,11 @@ return [
 
     'model-label' => 'حقل مخصص',
 
+    'plugin-names' => [
+        'crm'           => 'إدارة علاقات العملاء',
+        'point-of-sale' => 'نقطة البيع',
+    ],
+
     'form' => [
         'sections' => [
             'general' => [

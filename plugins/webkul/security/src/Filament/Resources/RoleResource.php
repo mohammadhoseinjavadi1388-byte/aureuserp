@@ -143,9 +143,14 @@ class RoleResource extends RolesRoleResource
         $resourcePermissions = collect(static::getResources())
             ->flatMap(fn (array $entity): array => array_keys(static::getResourcePermissionOptions($entity)));
 
+        $customPermissions = Utils::isCustomPermissionTabEnabled()
+            ? array_keys(FilamentShield::getCustomPermissions() ?? [])
+            : [];
+
         return static::$allFormPermissions = $resourcePermissions
             ->merge(array_keys(static::getPageOptions()))
             ->merge(array_keys(static::getWidgetOptions()))
+            ->merge($customPermissions)
             ->unique()
             ->values();
     }

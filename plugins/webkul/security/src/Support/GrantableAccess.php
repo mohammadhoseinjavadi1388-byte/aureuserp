@@ -59,26 +59,30 @@ class GrantableAccess
     }
 
     /**
-     * The permissions a role ends up with after a save. Permissions the editor cannot grant
-     * keep the state they had on the role, whatever the request asked for.
+     * The permissions a role ends up with after a save. A permission changes only when the
+     * role form shows it and the editor may grant it. Every other permission keeps the state
+     * it had on the role, whatever the request asked for, so saving a role never drops the
+     * permissions that have no checkbox (for example those of a resource a setting hides).
      *
      * @param  Collection<int, string>  $requested
+     * @param  Collection<int, string>|null  $shownInForm  The permission names the role form offers, or null when it offers every one.
      * @return Collection<int, string>
      */
-    public static function resolveRolePermissions(Collection $requested, ?Role $role, ?User $user = null): Collection
+    public static function resolveRolePermissions(Collection $requested, ?Role $role, ?User $user = null, ?Collection $shownInForm = null): Collection
     {
         $grantable = static::grantablePermissions($user);
 
-        if ($grantable === null) {
-            return $requested->unique()->values();
-        }
+        $shown = $shownInForm?->filter(fn (mixed $name): bool => is_string($name))->flip();
+
+        $isEditable = fn (string $name): bool => ($shown === null || $shown->has($name))
+            && ($grantable === null || isset($grantable[$name]));
 
         $kept = $role?->exists
-            ? $role->permissions()->pluck('name')->reject(fn (string $name): bool => isset($grantable[$name]))
+            ? $role->permissions()->pluck('name')->reject($isEditable)
             : collect();
 
         return $requested
-            ->filter(fn (mixed $name): bool => is_string($name) && isset($grantable[$name]))
+            ->filter(fn (mixed $name): bool => is_string($name) && $isEditable($name))
             ->merge($kept)
             ->unique()
             ->values();

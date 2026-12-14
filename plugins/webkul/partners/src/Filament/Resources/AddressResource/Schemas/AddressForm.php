@@ -19,6 +19,7 @@ class AddressForm
     {
         return $schema->components([
             Radio::make('sub_type')
+                ->label(__('partners::filament/resources/address.form.type'))
                 ->hiddenLabel()
                 ->options(AddressType::class)
                 ->default(AddressType::INVOICE->value)

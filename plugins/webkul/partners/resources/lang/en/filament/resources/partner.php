@@ -16,6 +16,7 @@ return [
 
                 'fields' => [
                     'company'                     => 'Company',
+                    'account-type'                => 'Account Type',
                     'avatar'                      => 'Avatar',
                     'tax-id'                      => 'Tax ID',
                     'tax-id-placeholder'          => 'e.g. 29ABCDE1234F1Z5',
@@ -74,6 +75,7 @@ return [
 
     'table' => [
         'columns' => [
+            'name'       => 'Name',
             'parent'     => 'Parent',
             'work-email' => 'Work Email',
             'work-phone' => 'Work Phone',

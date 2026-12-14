@@ -45,12 +45,17 @@ class CreateRole extends CreateRecord
     }
 
     /**
-     * Permissions the editor does not hold keep the state they had on the role.
+     * Permissions the editor does not hold, and permissions the form does not show, keep the
+     * state they had on the role.
      */
     protected function afterCreate(): void
     {
         $this->record->syncPermissionsByNames(
-            GrantableAccess::resolveRolePermissions($this->permissions, $this->record),
+            GrantableAccess::resolveRolePermissions(
+                requested: $this->permissions,
+                role: $this->record,
+                shownInForm: RoleResource::getAllFormPermissions(),
+            ),
         );
         $this->permissions = collect();
         $this->compactFormData();

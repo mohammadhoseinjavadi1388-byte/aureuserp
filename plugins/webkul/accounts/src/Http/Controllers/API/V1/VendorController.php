@@ -17,6 +17,10 @@ use Webkul\Account\Http\Requests\VendorRequest;
 use Webkul\Account\Http\Resources\V1\PartnerResource;
 use Webkul\Account\Models\Partner;
 
+/**
+ * Vendors are read through the partner ownership scope, the same one the panel uses,
+ * so a token sees and changes exactly the partners its user sees there.
+ */
 #[Group('Account API Management')]
 #[Subgroup('Vendors', 'Manage vendors/suppliers with accounting properties')]
 #[Authenticated]
@@ -40,7 +44,7 @@ class VendorController extends Controller
     {
         Gate::authorize('viewAny', Partner::class);
 
-        $vendors = QueryBuilder::for(Partner::class)
+        $vendors = QueryBuilder::for(Partner::query()->ownership())
             ->where('supplier_rank', '>', 0)
             ->allowedFilters(
                 AllowedFilter::exact('id'),
@@ -108,7 +112,7 @@ class VendorController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function show(string $id)
     {
-        $vendor = QueryBuilder::for(Partner::where('id', $id)->where('supplier_rank', '>', 0))
+        $vendor = QueryBuilder::for(Partner::query()->ownership()->where('id', $id)->where('supplier_rank', '>', 0))
             ->allowedIncludes(
                 'parent',
                 'country',
@@ -145,7 +149,7 @@ class VendorController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function update(VendorRequest $request, string $id)
     {
-        $vendor = Partner::where('supplier_rank', '>', 0)->findOrFail($id);
+        $vendor = Partner::query()->ownership()->where('supplier_rank', '>', 0)->findOrFail($id);
 
         Gate::authorize('update', $vendor);
 
@@ -162,7 +166,7 @@ class VendorController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function destroy(string $id)
     {
-        $vendor = Partner::where('supplier_rank', '>', 0)->findOrFail($id);
+        $vendor = Partner::query()->ownership()->where('supplier_rank', '>', 0)->findOrFail($id);
 
         Gate::authorize('delete', $vendor);
 
@@ -180,7 +184,7 @@ class VendorController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function restore(string $id)
     {
-        $vendor = Partner::where('supplier_rank', '>', 0)->withTrashed()->findOrFail($id);
+        $vendor = Partner::query()->ownership()->where('supplier_rank', '>', 0)->withTrashed()->findOrFail($id);
 
         Gate::authorize('restore', $vendor);
 
@@ -198,7 +202,7 @@ class VendorController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function forceDestroy(string $id)
     {
-        $vendor = Partner::where('supplier_rank', '>', 0)->withTrashed()->findOrFail($id);
+        $vendor = Partner::query()->ownership()->where('supplier_rank', '>', 0)->withTrashed()->findOrFail($id);
 
         Gate::authorize('forceDelete', $vendor);
 

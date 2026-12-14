@@ -16,6 +16,7 @@ return [
 
                 'fields' => [
                     'company'                     => 'الشركة',
+                    'account-type'                => 'نوع الحساب',
                     'avatar'                      => 'الصورة الرمزية',
                     'tax-id'                      => 'الرقم الضريبي',
                     'tax-id-placeholder'          => 'مثال: 29ABCDE1234F1Z5',
@@ -74,6 +75,7 @@ return [
 
     'table' => [
         'columns' => [
+            'name'       => 'الاسم',
             'parent'     => 'الأصل',
             'work-email' => 'البريد الإلكتروني للعمل',
             'work-phone' => 'هاتف العمل',

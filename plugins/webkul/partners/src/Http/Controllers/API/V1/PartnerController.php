@@ -18,6 +18,10 @@ use Webkul\Partner\Http\Requests\PartnerRequest;
 use Webkul\Partner\Http\Resources\V1\PartnerResource;
 use Webkul\Partner\Models\Partner;
 
+/**
+ * Partners are read through their ownership scope, the same one the contacts screen uses,
+ * so a token sees and changes exactly the partners its user sees in the panel.
+ */
 #[Group('Partner API Management')]
 #[Subgroup('Partners', 'Manage partners (customers, suppliers, contacts)')]
 #[Authenticated]
@@ -46,7 +50,7 @@ class PartnerController extends Controller
     {
         Gate::authorize('viewAny', Partner::class);
 
-        $partners = QueryBuilder::for(Partner::class)
+        $partners = QueryBuilder::for(Partner::query()->ownership())
             ->allowedFilters(
                 AllowedFilter::exact('id'),
                 AllowedFilter::exact('account_type'),
@@ -106,7 +110,7 @@ class PartnerController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function show(string $id)
     {
-        $partner = QueryBuilder::for(Partner::where('id', $id))
+        $partner = QueryBuilder::for(Partner::query()->ownership()->where('id', $id))
             ->allowedIncludes(
                 'parent',
                 'country',
@@ -136,7 +140,7 @@ class PartnerController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function update(PartnerRequest $request, string $id)
     {
-        $partner = Partner::findOrFail($id);
+        $partner = Partner::query()->ownership()->findOrFail($id);
 
         Gate::authorize('update', $partner);
 
@@ -153,7 +157,7 @@ class PartnerController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function destroy(string $id)
     {
-        $partner = Partner::findOrFail($id);
+        $partner = Partner::query()->ownership()->findOrFail($id);
 
         Gate::authorize('delete', $partner);
 
@@ -169,7 +173,7 @@ class PartnerController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function restore(string $id)
     {
-        $partner = Partner::onlyTrashed()->findOrFail($id);
+        $partner = Partner::query()->ownership()->onlyTrashed()->findOrFail($id);
 
         Gate::authorize('restore', $partner);
 
@@ -185,7 +189,7 @@ class PartnerController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function forceDestroy(string $id)
     {
-        $partner = Partner::withTrashed()->findOrFail($id);
+        $partner = Partner::query()->ownership()->withTrashed()->findOrFail($id);
 
         Gate::authorize('forceDelete', $partner);
 

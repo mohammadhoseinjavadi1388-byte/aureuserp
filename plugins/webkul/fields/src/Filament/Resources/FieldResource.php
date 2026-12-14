@@ -7,6 +7,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Webkul\Field\Filament\Resources\FieldResource\Pages\CreateField;
 use Webkul\Field\Filament\Resources\FieldResource\Pages\EditField;
 use Webkul\Field\Filament\Resources\FieldResource\Pages\ListFields;
@@ -57,15 +58,45 @@ class FieldResource extends Resource
         return Filament::getPanel('admin')->getResources();
     }
 
+    /**
+     * The resources a field can be added to, keyed by model class and labelled with the
+     * resource's translated label. Without a plugin the plugin name is added to each label,
+     * so resources of different plugins that share a name can be told apart.
+     *
+     * @return array<class-string, string>
+     */
     public static function getCustomizableResourceOptions(?string $plugin = null): array
     {
         return collect(static::customizableResources())
             ->when(filled($plugin), fn ($resources) => $resources->filter(
                 fn ($resource) => static::resourcePluginDirectory($resource) === $plugin
             ))
-            ->mapWithKeys(fn ($resource) => [$resource::getModel() => static::resourceLabel($resource)])
+            ->mapWithKeys(fn ($resource) => [$resource::getModel() => filled($plugin)
+                ? static::resourceLabel($resource)
+                : static::resourceLabel($resource).' ('.static::pluginLabel(static::resourcePluginDirectory($resource)).')',
+            ])
             ->sort()
             ->toArray();
+    }
+
+    /**
+     * The translated name of a plugin folder, taken from the plugin manager's plugin names,
+     * then from this plugin's own list, and otherwise built from the folder name.
+     */
+    public static function pluginLabel(string $plugin): string
+    {
+        foreach ([
+            "plugin-manager::filament/resources/plugin.names.{$plugin}",
+            "fields::filament/resources/field.plugin-names.{$plugin}",
+        ] as $key) {
+            $label = __($key);
+
+            if (is_string($label) && $label !== $key) {
+                return $label;
+            }
+        }
+
+        return str($plugin)->headline()->toString();
     }
 
     public static function customizableResources(): array
@@ -150,9 +181,17 @@ class FieldResource extends Resource
             || str_contains($body, 'mergeCustomFormFields');
     }
 
+    /**
+     * The resource's translated plural model label, which also tells apart resources that
+     * share a singular label, such as orders and orders to invoice.
+     */
     protected static function resourceLabel(string $resource): string
     {
-        return str(class_basename($resource))->beforeLast('Resource')->headline()->toString();
+        $label = $resource::getPluralModelLabel();
+
+        return filled($label)
+            ? Str::ucfirst($label)
+            : str(class_basename($resource))->beforeLast('Resource')->headline()->toString();
     }
 
     public static function getPages(): array

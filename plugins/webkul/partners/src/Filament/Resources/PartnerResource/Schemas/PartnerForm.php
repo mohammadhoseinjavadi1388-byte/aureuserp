@@ -44,6 +44,7 @@ class PartnerForm
                         Group::make()
                             ->schema([
                                 Radio::make('account_type')
+                                    ->label(__('partners::filament/resources/partner.form.sections.general.fields.account-type'))
                                     ->hiddenLabel()
                                     ->inline()
                                     ->columnSpan(2)
@@ -119,6 +120,7 @@ class PartnerForm
                                         'image/bmp',
                                         'image/webp',
                                     ])
+                                    ->label(__('partners::filament/resources/partner.form.sections.general.fields.avatar'))
                                     ->hiddenLabel()
                                     ->automaticallyResizeImagesMode('cover')
                                     ->imageEditor()

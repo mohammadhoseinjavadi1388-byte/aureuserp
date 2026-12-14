@@ -17,7 +17,6 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Webkul\Field\FieldsColumnManager;
 use Webkul\Field\Filament\Resources\FieldResource;
-use Webkul\Field\Models\Field;
 
 class FieldsTable
 {
@@ -35,10 +34,15 @@ class FieldsTable
                     ->sortable(),
                 TextColumn::make('type')
                     ->label(__('fields::filament/resources/field.table.columns.type'))
+                    ->formatStateUsing(function (?string $state): ?string {
+                        $key = 'fields::filament/resources/field.table.filters.type-options.'.str_replace('_', '-', (string) $state);
+
+                        return __($key) === $key ? $state : __($key);
+                    })
                     ->sortable(),
                 TextColumn::make('customizable_type')
                     ->label(__('fields::filament/resources/field.table.columns.resource'))
-                    ->description(fn (Field $record): string => str($record->customizable_type)->afterLast('\\')->toString().'Resource')
+                    ->formatStateUsing(fn (?string $state): ?string => FieldResource::getCustomizableResourceOptions()[$state] ?? $state)
                     ->sortable(),
                 TextColumn::make('created_at')
                     ->label(__('fields::filament/resources/field.table.columns.created-at'))

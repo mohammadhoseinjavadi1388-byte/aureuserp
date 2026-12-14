@@ -7,6 +7,11 @@ return [
 
     'model-label' => 'فیلد سفارشی',
 
+    'plugin-names' => [
+        'crm'           => 'ارتباط با مشتری',
+        'point-of-sale' => 'پایانه فروش',
+    ],
+
     'form' => [
         'sections' => [
             'general' => [

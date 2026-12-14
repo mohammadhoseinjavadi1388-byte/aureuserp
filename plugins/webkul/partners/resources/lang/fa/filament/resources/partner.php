@@ -16,6 +16,7 @@ return [
 
                 'fields' => [
                     'company'                     => 'شرکت',
+                    'account-type'                => 'نوع حساب',
                     'avatar'                      => 'تصویر',
                     'tax-id'                      => 'شناسه مالیاتی',
                     'tax-id-placeholder'          => 'مثلاً 10100123456 (شناسه ملی)',
@@ -74,6 +75,7 @@ return [
 
     'table' => [
         'columns' => [
+            'name'       => 'نام',
             'parent'     => 'والد',
             'work-email' => 'ایمیل کاری',
             'work-phone' => 'تلفن کاری',

@@ -54,6 +54,7 @@ class PartnersTable
 
                         Stack::make([
                             TextColumn::make('name')
+                                ->label(__('partners::filament/resources/partner.table.columns.name'))
                                 ->weight(FontWeight::Bold)
                                 ->size(TextSize::Large)
                                 ->searchable()
