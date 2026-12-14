@@ -2,6 +2,7 @@
 
 namespace Webkul\Sale\Filament\Widgets;
 
+use App\Support\PeriodLabel;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Illuminate\Contracts\Support\Htmlable;
 use Webkul\Sale\Filament\Widgets\Concerns\HasSaleDashboardFilters;
@@ -38,7 +39,7 @@ class MonthlySalesChart extends DashboardChartWidget
         $cursor = $start->copy()->startOfMonth();
 
         while ($cursor <= $end) {
-            $labels[] = $cursor->translatedFormat('M Y');
+            $labels[] = PeriodLabel::month($cursor, 'M Y', translated: true);
             $data[] = round((float) ($revenues[$cursor->format('Y-m')] ?? 0), 2);
             $cursor->addMonth();
         }

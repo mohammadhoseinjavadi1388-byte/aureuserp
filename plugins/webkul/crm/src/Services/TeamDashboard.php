@@ -2,6 +2,8 @@
 
 namespace Webkul\Crm\Services;
 
+use App\Support\JalaliDate;
+use App\Support\PeriodLabel;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Webkul\Account\Enums\MoveState;
@@ -99,9 +101,9 @@ class TeamDashboard
                 return [
                     'start' => $start,
                     'end'   => $end,
-                    'label' => $start->month === $end->month
+                    'label' => $start->month === $end->month && ! JalaliDate::isActive()
                         ? $start->format('j').'–'.$end->format('j M')
-                        : $start->format('j M').'–'.$end->format('j M'),
+                        : PeriodLabel::day($start, 'j M').'–'.PeriodLabel::day($end, 'j M'),
                 ];
             });
     }

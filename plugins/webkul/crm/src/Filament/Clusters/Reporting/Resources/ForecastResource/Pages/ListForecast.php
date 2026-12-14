@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Clusters\Reporting\Resources\ForecastResource\Pages;
 
+use App\Support\PersianMoney;
 use Filament\Notifications\Notification;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -66,7 +67,7 @@ class ListForecast extends ReportPage
             ->columnSummary(function (Collection $records) use ($currency): ?string {
                 $total = (float) $records->sum(fn (Lead $record): float => (float) $record->expected_revenue * (float) $record->probability / 100);
 
-                return $total > 0 ? Number::currency($total, $currency) : null;
+                return $total > 0 ? (PersianMoney::isActive() ? PersianMoney::format($total, $currency) : Number::currency($total, $currency)) : null;
             })
             ->emptyState(
                 __('crm::filament/clusters/reporting/resources/forecast.kanban.empty-state.heading'),

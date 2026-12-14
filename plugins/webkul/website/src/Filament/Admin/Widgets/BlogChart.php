@@ -2,6 +2,7 @@
 
 namespace Webkul\Website\Filament\Admin\Widgets;
 
+use App\Support\PeriodLabel;
 use Carbon\Carbon;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Webkul\Blog\Models\Post;
@@ -53,7 +54,7 @@ class BlogChart extends DashboardChartWidget
         $labels = [];
 
         foreach ($months as $monthKey) {
-            $labels[] = Carbon::createFromFormat('Y-m', $monthKey)->format('M Y');
+            $labels[] = PeriodLabel::month(Carbon::createFromFormat('Y-m', $monthKey), 'M Y');
 
             $monthPosts = $posts->where('month_key', $monthKey);
 

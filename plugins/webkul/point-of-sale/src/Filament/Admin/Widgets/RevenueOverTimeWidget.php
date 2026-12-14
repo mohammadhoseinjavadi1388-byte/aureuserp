@@ -2,6 +2,7 @@
 
 namespace Webkul\PointOfSale\Filament\Admin\Widgets;
 
+use App\Support\PeriodLabel;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Flowframe\Trend\Trend;
 use Flowframe\Trend\TrendValue;
@@ -53,7 +54,7 @@ class RevenueOverTimeWidget extends DashboardChartWidget
             'datasets' => [
                 $this->gradientLineDataset($data, __('point-of-sale::filament/admin/widgets/revenue-over-time.dataset')),
             ],
-            'labels' => $trend->map(fn (TrendValue $value): string => Carbon::parse($value->date)->format('M d'))->all(),
+            'labels' => $trend->map(fn (TrendValue $value): string => PeriodLabel::day(Carbon::parse($value->date), 'M d'))->all(),
         ];
     }
 

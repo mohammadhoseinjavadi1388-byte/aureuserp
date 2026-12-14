@@ -2,6 +2,7 @@
 
 namespace Webkul\Accounting\Filament\Widgets;
 
+use App\Support\PeriodLabel;
 use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Webkul\Account\Enums\JournalType;
@@ -41,14 +42,14 @@ class JournalChartWidget extends Component
         if ($type === JournalType::SALE) {
             $data['stats'] = [
                 'to_validate' => [
-                    'label'            => 'To Validate',
+                    'label'            => __('accounting::filament/widgets/journal-chart-widget.stats.to-validate'),
                     'url'              => $this->getUrl('index', ['activeTableView' => 'draft']),
                     'value'            => (clone $baseQuery)->where('state', MoveState::DRAFT)->count(),
                     'amount'           => $amount = (clone $baseQuery)->where('state', MoveState::DRAFT)->sum('amount_total'),
                     'formatted_amount' => money($amount),
                 ],
                 'unpaid' => [
-                    'label' => 'Unpaid',
+                    'label' => __('accounting::filament/widgets/journal-chart-widget.stats.unpaid'),
                     'url'   => $this->getUrl('index', ['activeTableView' => 'unpaid']),
                     'value' => (clone $baseQuery)
                         ->where('state', MoveState::POSTED)
@@ -63,7 +64,7 @@ class JournalChartWidget extends Component
                     'formatted_amount' => money($amount),
                 ],
                 'late' => [
-                    'label' => 'Late',
+                    'label' => __('accounting::filament/widgets/journal-chart-widget.stats.late'),
                     'url'   => $this->getUrl('index', ['activeTableView' => 'overdue']),
                     'value' => (clone $baseQuery)
                         ->where('state', MoveState::POSTED)
@@ -78,7 +79,7 @@ class JournalChartWidget extends Component
                     'formatted_amount' => money($amount),
                 ],
                 'to_pay' => [
-                    'label' => 'To Pay',
+                    'label' => __('accounting::filament/widgets/journal-chart-widget.stats.to-pay'),
                     'url'   => $this->getUrl('index', ['activeTableView' => 'to_pay']),
                     'value' => (clone $baseQuery)
                         ->where('state', MoveState::POSTED)
@@ -94,14 +95,14 @@ class JournalChartWidget extends Component
         } elseif ($type === JournalType::PURCHASE) {
             $data['stats'] = [
                 'to_validate' => [
-                    'label'            => 'To Validate',
+                    'label'            => __('accounting::filament/widgets/journal-chart-widget.stats.to-validate'),
                     'url'              => $this->getUrl('index', ['activeTableView' => 'draft']),
                     'value'            => (clone $baseQuery)->where('state', MoveState::DRAFT)->count(),
                     'amount'           => $amount = (clone $baseQuery)->where('state', MoveState::DRAFT)->sum('amount_total'),
                     'formatted_amount' => money($amount),
                 ],
                 'late' => [
-                    'label' => 'Late',
+                    'label' => __('accounting::filament/widgets/journal-chart-widget.stats.late'),
                     'url'   => $this->getUrl('index', ['activeTableView' => 'overdue']),
                     'value' => (clone $baseQuery)
                         ->where('state', MoveState::POSTED)
@@ -116,7 +117,7 @@ class JournalChartWidget extends Component
                     'formatted_amount' => money($amount),
                 ],
                 'to_pay' => [
-                    'label' => 'To Pay',
+                    'label' => __('accounting::filament/widgets/journal-chart-widget.stats.to-pay'),
                     'url'   => $this->getUrl('index', ['activeTableView' => 'to_pay']),
                     'value' => (clone $baseQuery)
                         ->where('state', MoveState::POSTED)
@@ -132,14 +133,14 @@ class JournalChartWidget extends Component
         } elseif ($type === JournalType::GENERAL) {
             $data['stats'] = [
                 'entries_count' => [
-                    'label' => 'Entries',
+                    'label' => __('accounting::filament/widgets/journal-chart-widget.stats.entries'),
                     'value' => (clone $baseQuery)->count(),
                 ],
             ];
         } else {
             $data['stats'] = [
                 'payments' => [
-                    'label'  => 'Payments',
+                    'label'  => __('accounting::filament/widgets/journal-chart-widget.stats.payments'),
                     'url'    => $this->getUrl('index'),
                     'value'  => null,
                     'amount' => $amount = (clone $baseQuery)
@@ -169,10 +170,10 @@ class JournalChartWidget extends Component
     private function getActions(): array
     {
         return match ($this->journal->type) {
-            JournalType::GENERAL  => [['label' => 'New Entry',   'url' => $this->getUrl('create')]],
-            JournalType::SALE     => [['label' => 'New Invoice', 'url' => $this->getUrl('create')]],
-            JournalType::PURCHASE => [['label' => 'New Bill',    'url' => $this->getUrl('create')]],
-            default               => [['label' => 'New Payment', 'url' => $this->getUrl('create')]],
+            JournalType::GENERAL  => [['label' => __('accounting::filament/widgets/journal-chart-widget.actions.new-entry'), 'url' => $this->getUrl('create')]],
+            JournalType::SALE     => [['label' => __('accounting::filament/widgets/journal-chart-widget.actions.new-invoice'), 'url' => $this->getUrl('create')]],
+            JournalType::PURCHASE => [['label' => __('accounting::filament/widgets/journal-chart-widget.actions.new-bill'), 'url' => $this->getUrl('create')]],
+            default               => [['label' => __('accounting::filament/widgets/journal-chart-widget.actions.new-payment'), 'url' => $this->getUrl('create')]],
         };
     }
 
@@ -209,7 +210,7 @@ class JournalChartWidget extends Component
         $runningBalance = 0;
 
         foreach ($moves->groupBy(fn ($m) => Carbon::parse($m->date)->format('Y-m-d')) as $week => $weekMoves) {
-            $labels[] = Carbon::parse($week)->format('d M');
+            $labels[] = PeriodLabel::day(Carbon::parse($week), 'd M');
 
             foreach ($weekMoves as $move) {
                 $runningBalance += (float) $move->amount_total;
@@ -223,7 +224,7 @@ class JournalChartWidget extends Component
             'labels'   => $labels,
             'datasets' => [
                 [
-                    'label'       => 'Balance',
+                    'label'       => __('accounting::filament/widgets/journal-chart-widget.chart.balance'),
                     'data'        => $balances,
                     'borderColor' => $this->brandColor('info'),
                     'tension'     => 0.3,
@@ -250,12 +251,12 @@ class JournalChartWidget extends Component
         $futureWeekEnd = $now->copy()->addWeeks(2)->endOfWeek(Carbon::SATURDAY);
 
         $labels = [
-            'Overdue',
-            $prevWeekStart->format('d M').' - '.$prevWeekEnd->format('d M'),
-            'This Week',
-            $nextWeekStart->format('d M').' - '.$nextWeekEnd->format('d M'),
-            $futureWeekStart->format('d M').' - '.$futureWeekEnd->format('d M'),
-            'Not Due',
+            __('accounting::filament/widgets/journal-chart-widget.chart.overdue'),
+            PeriodLabel::day($prevWeekStart, 'd M').' - '.PeriodLabel::day($prevWeekEnd, 'd M'),
+            __('accounting::filament/widgets/journal-chart-widget.chart.this-week'),
+            PeriodLabel::day($nextWeekStart, 'd M').' - '.PeriodLabel::day($nextWeekEnd, 'd M'),
+            PeriodLabel::day($futureWeekStart, 'd M').' - '.PeriodLabel::day($futureWeekEnd, 'd M'),
+            __('accounting::filament/widgets/journal-chart-widget.chart.not-due'),
         ];
 
         $late = array_fill(0, 6, 0);
@@ -293,11 +294,11 @@ class JournalChartWidget extends Component
             'labels'   => $labels,
             'datasets' => [
                 [
-                    'label'           => 'Overdue',
+                    'label'           => __('accounting::filament/widgets/journal-chart-widget.chart.overdue'),
                     'data'            => $late,
                     'backgroundColor' => $this->brandColor('danger'),
                 ], [
-                    'label'           => 'On Time',
+                    'label'           => __('accounting::filament/widgets/journal-chart-widget.chart.on-time'),
                     'data'            => $onTime,
                     'backgroundColor' => $this->brandColor('success'),
                 ],

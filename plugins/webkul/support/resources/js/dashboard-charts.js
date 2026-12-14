@@ -8,6 +8,62 @@ const themeColor = (name, fallback) => {
     return value || fallback
 }
 
+const PERSIAN_NUMBER_LOCALE = 'fa-u-nu-latn'
+
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
+
+const isPersianPage = () => document.documentElement.lang === 'fa'
+
+const formatPercentage = (chart, percentage) => {
+    if (! isPersianPage()) {
+        return `${percentage.toFixed(2)}%`
+    }
+
+    const formatter = new Intl.NumberFormat(chart.options.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+    return `${formatter.format(percentage)}%`
+}
+
+/**
+ * A canvas cannot count on the font to turn Latin digits into Persian ones the way the page does: IRANYekanX does it
+ * by itself, but Vazirmatn needs a font feature that browsers do not all apply to canvas text. So the digits are
+ * swapped at the moment a text is measured or painted. The strings Chart.js holds, and the page's data, stay Latin.
+ */
+const paintPersianDigits = (ctx) => {
+    if (ctx.$paintsPersianDigits) {
+        return
+    }
+
+    ctx.$paintsPersianDigits = true
+
+    for (const method of ['fillText', 'strokeText', 'measureText']) {
+        const paint = ctx[method]
+
+        ctx[method] = (text, ...rest) => paint.call(ctx, String(text).replace(/\d/g, (digit) => PERSIAN_DIGITS[digit]), ...rest)
+    }
+}
+
+/**
+ * Chart.js writes on a canvas, out of reach of the page's stylesheet: left alone it formats numbers with the
+ * browser's locale and draws every tick, legend and tooltip in its own Helvetica stack. In Persian the charts follow
+ * the panel instead: grouped Latin digits like every other number (see AppServiceProvider::numberLocale()), the
+ * page's typeface, and Persian digit glyphs. Other languages are left exactly as Chart.js draws them.
+ */
+const dashboardChartPersianLocale = {
+    id: 'dashboardChartPersianLocale',
+    beforeInit(chart) {
+        if (! isPersianPage()) {
+            return
+        }
+
+        chart.options.locale = PERSIAN_NUMBER_LOCALE
+
+        chart.constructor.defaults.font.family = getComputedStyle(chart.canvas).fontFamily
+
+        paintPersianDigits(chart.ctx)
+    },
+}
+
 const dashboardChartCenterText = {
     id: 'dashboardChartCenterText',
     afterDraw(chart) {
@@ -62,7 +118,7 @@ const dashboardChartTooltipPercentage = {
             const current = Number(context.parsed) || 0
             const percentage = total > 0 ? (current / total) * 100 : 0
 
-            return `${percentage.toFixed(2)}%`
+            return formatPercentage(context.chart, percentage)
         }
     },
 }
@@ -295,6 +351,7 @@ const dashboardChartLineGradient = {
 }
 
 window.filamentChartJsGlobalPlugins.push(
+    dashboardChartPersianLocale,
     dashboardChartCenterText,
     dashboardChartTooltipPercentage,
     dashboardChartHoverGrow,

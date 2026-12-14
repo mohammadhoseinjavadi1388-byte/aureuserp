@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Support\Reports;
 
+use App\Support\PeriodLabel;
 use Closure;
 use Filament\Tables\Grouping\Group;
 use Illuminate\Database\Eloquent\Builder;
@@ -127,7 +128,7 @@ class Dimension
 
     public static function monthLabel(string $month): string
     {
-        return Carbon::createFromFormat('!Y-m', $month)->translatedFormat('F Y');
+        return PeriodLabel::month(Carbon::createFromFormat('!Y-m', $month), 'F Y', translated: true);
     }
 
     public static function getNoneLabel(): string

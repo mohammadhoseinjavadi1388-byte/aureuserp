@@ -7,17 +7,24 @@ use App\Filament\Forms\Components\JalaliDateTimePicker;
 use App\Filament\Infolists\Components\JalaliTextEntry;
 use App\Filament\Support\View\Components\ButtonComponent;
 use App\Filament\Tables\Columns\JalaliTextColumn;
+use App\Filament\Tables\Columns\Summarizers\PersianAverage;
+use App\Filament\Tables\Columns\Summarizers\PersianSum;
 use App\Filament\Tables\Grouping\JalaliGroup;
 use App\Support\JalaliDate;
+use App\Support\Pdf\RtlPdf;
+use App\Support\PersianMoney;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 use Filament\Support\View\Components\ButtonComponent as BaseButtonComponent;
+use Filament\Tables\Columns\Summarizers\Average;
+use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Security\Models\User;
@@ -44,6 +51,14 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(DateTimePicker::class, JalaliDateTimePicker::class);
 
         $this->app->bind(Group::class, JalaliGroup::class);
+
+        $this->app->bind(Sum::class, PersianSum::class);
+
+        $this->app->bind(Average::class, PersianAverage::class);
+
+        $this->app->scoped(PersianMoney::class);
+
+        $this->app->bind('dompdf.wrapper', fn (Application $app): RtlPdf => new RtlPdf($app['dompdf'], $app['config'], $app['files'], $app['view']));
     }
 
     public function boot(): void

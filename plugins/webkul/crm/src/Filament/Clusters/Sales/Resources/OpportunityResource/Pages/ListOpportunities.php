@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Clusters\Sales\Resources\OpportunityResource\Pages;
 
+use App\Support\PersianMoney;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
@@ -207,10 +208,10 @@ class ListOpportunities extends ListRecords
             ->cardDescription(fn (Lead $record): string => collect([
                 $record->partner?->name,
                 (float) $record->expected_revenue > 0
-                    ? Number::currency((float) $record->expected_revenue, $record->company?->currency?->code ?? $currencyCode)
+                    ? (PersianMoney::isActive() ? PersianMoney::format($record->expected_revenue, $record->company?->currency ?? $currencyCode) : Number::currency((float) $record->expected_revenue, $record->company?->currency?->code ?? $currencyCode))
                     : null,
                 RecurringPlanResource::isRecurringRevenueEnabled() && (float) $record->recurring_revenue > 0
-                    ? '+ '.Number::currency((float) $record->recurring_revenue, $record->company?->currency?->code ?? $currencyCode).($record->recurringPlan ? ' '.$record->recurringPlan->name : '')
+                    ? '+ '.(PersianMoney::isActive() ? PersianMoney::format($record->recurring_revenue, $record->company?->currency ?? $currencyCode) : Number::currency((float) $record->recurring_revenue, $record->company?->currency?->code ?? $currencyCode)).($record->recurringPlan ? ' '.$record->recurringPlan->name : '')
                     : null,
             ])->filter()->implode(' · '))
             ->cardBadges(fn (Lead $record): array => collect([
@@ -224,7 +225,7 @@ class ListOpportunities extends ListRecords
             ->columnSummary(function (Collection $records) use ($currencyCode): ?string {
                 $total = (float) $records->sum('expected_revenue');
 
-                return $total > 0 ? Number::currency($total, $currencyCode) : null;
+                return $total > 0 ? (PersianMoney::isActive() ? PersianMoney::format($total, $currencyCode) : Number::currency($total, $currencyCode)) : null;
             })
             ->columnHeaderAction(
                 Action::make('quickCreate')

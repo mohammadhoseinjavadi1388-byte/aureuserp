@@ -3,6 +3,8 @@
 namespace App\Filament\Infolists\Components;
 
 use App\Support\JalaliDate;
+use App\Support\PersianMoney;
+use BackedEnum;
 use Closure;
 use DateTimeInterface;
 use Filament\Support\Facades\FilamentTimezone;
@@ -37,6 +39,41 @@ class JalaliTextEntry extends TextEntry
     }
 
     /**
+     * In the Persian locale every money entry is written one way: the number, then the
+     * currency's own symbol, with the decimal places of the currency record (PersianMoney).
+     * Filament's own closure stays in charge for every other locale, and for an entry that
+     * asks for a locale of its own.
+     */
+    public function money(string|BackedEnum|Closure|null $currency = null, int|Closure $divideBy = 0, string|BackedEnum|Closure|null $locale = null, int|Closure|null $decimalPlaces = null): static
+    {
+        parent::money($currency, $divideBy, $locale, $decimalPlaces);
+
+        $formatAsBefore = $this->formatStateUsing;
+
+        $this->formatStateUsing(static function (TextEntry $component, $state, ?Model $relatedRecord) use ($currency, $divideBy, $locale, $decimalPlaces, $formatAsBefore): mixed {
+            $parameters = ['state' => $state, 'relatedRecord' => $relatedRecord];
+
+            if (! PersianMoney::isActive() || blank($state) || ! is_numeric($state) || $component->evaluate($locale, $parameters) !== null) {
+                return $component->evaluate($formatAsBefore, $parameters);
+            }
+
+            $currency = $component->evaluate($currency, $parameters) ?? $component->getContainer()->getDefaultCurrency();
+
+            if ($divideBy = $component->evaluate($divideBy, $parameters)) {
+                $state /= $divideBy;
+            }
+
+            return PersianMoney::format(
+                $state,
+                $currency instanceof BackedEnum ? (string) $currency->value : $currency,
+                $component->evaluate($decimalPlaces, $parameters),
+            );
+        });
+
+        return $this;
+    }
+
+    /**
      * An entry that shows a date attribute without asking for a format would print the
      * raw Gregorian value. In the Persian locale it is shown as a Jalali date instead, with
      * the time only when the value carries one.
@@ -57,6 +94,26 @@ class JalaliTextEntry extends TextEntry
         return JalaliDate::format($date, $hasTime
             ? $this->getContainer()->getDefaultDateTimeDisplayFormat()
             : $this->getContainer()->getDefaultDateDisplayFormat());
+    }
+
+    /**
+     * Filament's table column has this check and its infolist entry does not, so it is
+     * repeated here. True when the entry was given any formatting of its own.
+     */
+    public function hasStateFormatting(): bool
+    {
+        return $this->formatStateUsing !== null
+            || $this->characterLimit !== null
+            || $this->wordLimit !== null
+            || $this->prefix !== null
+            || $this->suffix !== null
+            || $this->isHtml !== false
+            || $this->isMarkdown !== false
+            || $this->isMoney
+            || $this->isDate
+            || $this->isDateTime
+            || $this->isNumeric
+            || $this->isTime;
     }
 
     protected static function formatDateState(TextEntry $component, mixed $state, ?Model $relatedRecord, string|Closure|null $format, string|Closure|null $timezone): ?string

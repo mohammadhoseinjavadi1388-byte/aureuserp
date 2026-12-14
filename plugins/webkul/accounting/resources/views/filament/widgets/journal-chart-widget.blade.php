@@ -17,7 +17,7 @@
             :href="$this->getUrl('create')"
             tag="a"
         >
-            New
+            {{ __('accounting::filament/widgets/journal-chart-widget.new') }}
         </x-filament::button>
     </x-slot>
 
@@ -45,49 +45,27 @@
         @endforeach
     </div>
 
-    {{-- Chart --}}
-    <div class="mt-4" style="height: 300px; position: relative;">
-        <canvas 
-            id="journal-chart-{{ $journal->id }}"
-            wire:ignore
-        ></canvas>
+    @php
+        $chartData = $this->getChartData();
+    @endphp
+
+    <div class="mt-4">
+        @include('support::filament.widgets.local-chart', [
+            'data' => $chartData,
+            'type' => $chartData['type'],
+            'label' => $journal->name,
+            'maxHeight' => '300px',
+            'options' => [
+                'plugins' => [
+                    'legend' => ['display' => false],
+                ],
+                'scales' => [
+                    'y' => [
+                        'beginAtZero' => true,
+                        'ticks' => ['precision' => 0],
+                    ],
+                ],
+            ],
+        ])
     </div>
 </x-filament::section>
-
-@assets
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-@endassets
-
-@script
-<script>
-    setTimeout(() => {
-        const ctx = document.getElementById('journal-chart-{{ $journal->id }}');
-        if (ctx && !ctx.chart) {
-            const chartData = @js($this->getChartData());
-            
-            ctx.chart = new Chart(ctx, {
-                type: chartData.type,
-                data: chartData,
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    aspectRatio: 2,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                precision: 0
-                            }
-                        }
-                    }
-                }
-            });
-        }
-    }, 100);
-</script>
-@endscript

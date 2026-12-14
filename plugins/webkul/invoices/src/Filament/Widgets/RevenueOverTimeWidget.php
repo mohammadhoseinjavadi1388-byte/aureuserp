@@ -2,6 +2,7 @@
 
 namespace Webkul\Invoice\Filament\Widgets;
 
+use App\Support\PeriodLabel;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use DateInterval;
 use DatePeriod;
@@ -49,7 +50,7 @@ class RevenueOverTimeWidget extends ChartWidget
         $data = [];
 
         foreach (new DatePeriod($start, new DateInterval('P1D'), (clone $end)->addDay()) as $date) {
-            $labels[] = $date->format('M d');
+            $labels[] = PeriodLabel::day($date, 'M d');
             $data[] = $totals[$date->format('Y-m-d')] ?? 0;
         }
 

@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Support\Reports;
 
+use App\Support\PersianMoney;
 use Illuminate\Support\Number;
 use Webkul\Crm\Enums\MeasureFormat;
 
@@ -23,7 +24,7 @@ class Measure
         $value = (float) ($value ?? 0);
 
         return match ($this->format) {
-            MeasureFormat::CURRENCY => Number::currency($value, $currency ?? 'USD'),
+            MeasureFormat::CURRENCY => PersianMoney::isActive() ? PersianMoney::format($value, $currency) : Number::currency($value, $currency ?? 'USD'),
             MeasureFormat::DAYS     => Number::format($value, maxPrecision: 1),
             MeasureFormat::PERCENT  => Number::format($value, maxPrecision: 1).'%',
             MeasureFormat::INTEGER  => Number::format($value, maxPrecision: 0),

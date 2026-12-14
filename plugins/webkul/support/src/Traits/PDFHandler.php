@@ -6,12 +6,12 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Webkul\Support\SupportServiceProvider;
 
 trait PDFHandler
 {
     /**
-     * Generate a PDF from HTML content.
+     * Generate a PDF from HTML content. Right-to-left documents are prepared inside
+     * Pdf::loadHTML() (see App\Support\Pdf\RtlPdf), the same way for every PDF of the ERP.
      *
      * @param  string  $html  HTML content to convert to PDF.
      * @return Pdf Returns the generated PDF instance.
@@ -19,10 +19,6 @@ trait PDFHandler
     protected function generatePDF(string $html)
     {
         $html = mb_convert_encoding($html, 'UTF-8', 'UTF-8');
-
-        if (SupportServiceProvider::isRtl()) {
-            $html = prepare_rtl_html($html);
-        }
 
         return Pdf::loadHTML($html)
             ->setPaper('A4', 'portrait')

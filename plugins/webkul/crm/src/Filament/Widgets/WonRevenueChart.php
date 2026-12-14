@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Widgets;
 
+use App\Support\PeriodLabel;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Illuminate\Contracts\Support\Htmlable;
 use Webkul\Crm\Filament\Widgets\Concerns\HasCRMDashboardFilters;
@@ -35,7 +36,7 @@ class WonRevenueChart extends DashboardChartWidget
         $data = [];
 
         for ($cursor = $start->copy()->startOfMonth(); $cursor <= $end; $cursor->addMonth()) {
-            $labels[] = $cursor->translatedFormat('M Y');
+            $labels[] = PeriodLabel::month($cursor, 'M Y', translated: true);
             $data[] = round((float) ($revenues[$cursor->format('Y-m')] ?? 0), 2);
         }
 

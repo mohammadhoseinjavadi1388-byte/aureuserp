@@ -3,6 +3,8 @@
 namespace App\Filament\Tables\Columns;
 
 use App\Support\JalaliDate;
+use App\Support\PersianMoney;
+use BackedEnum;
 use Closure;
 use DateTimeInterface;
 use Filament\Support\Facades\FilamentTimezone;
@@ -32,6 +34,41 @@ class JalaliTextColumn extends TextColumn
     {
         $this->tooltip(static function (TextColumn $column, mixed $state, ?Model $relatedRecord) use ($format, $timezone): ?string {
             return static::formatDateState($column, $state, $relatedRecord, $format, $timezone);
+        });
+
+        return $this;
+    }
+
+    /**
+     * In the Persian locale every money column is written one way: the number, then the
+     * currency's own symbol, with the decimal places of the currency record (PersianMoney).
+     * Filament's own closure stays in charge for every other locale, and for a column that
+     * asks for a locale of its own.
+     */
+    public function money(string|BackedEnum|Closure|null $currency = null, int|Closure $divideBy = 0, string|BackedEnum|Closure|null $locale = null, int|Closure|null $decimalPlaces = null): static
+    {
+        parent::money($currency, $divideBy, $locale, $decimalPlaces);
+
+        $formatAsBefore = $this->formatStateUsing;
+
+        $this->formatStateUsing(static function (TextColumn $column, $state, ?Model $relatedRecord) use ($currency, $divideBy, $locale, $decimalPlaces, $formatAsBefore): mixed {
+            $parameters = ['state' => $state, 'relatedRecord' => $relatedRecord];
+
+            if (! PersianMoney::isActive() || blank($state) || ! is_numeric($state) || $column->evaluate($locale, $parameters) !== null) {
+                return $column->evaluate($formatAsBefore, $parameters);
+            }
+
+            $currency = $column->evaluate($currency, $parameters) ?? $column->getTable()->getDefaultCurrency();
+
+            if ($divideBy = $column->evaluate($divideBy, $parameters)) {
+                $state /= $divideBy;
+            }
+
+            return PersianMoney::format(
+                $state,
+                $currency instanceof BackedEnum ? (string) $currency->value : $currency,
+                $column->evaluate($decimalPlaces, $parameters),
+            );
         });
 
         return $this;

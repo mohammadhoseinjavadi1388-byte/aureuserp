@@ -1,6 +1,7 @@
 <?php
 
-use ArPHP\I18N\Arabic;
+use App\Support\Pdf\RtlHtml;
+use App\Support\PersianMoney;
 use Filament\Forms\Components\Field;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
@@ -67,6 +68,10 @@ if (! function_exists('db_dialect')) {
 }
 
 if (! function_exists('money')) {
+    /**
+     * Format a money amount for display. In the Persian locale every amount is written one
+     * way by PersianMoney: the number, then the currency's own symbol.
+     */
     function money(float|Closure $amount, string|Closure|null $currency = null, int $divideBy = 0, string|Closure|null $locale = null): string
     {
         $amount = $amount instanceof Closure ? $amount() : $amount;
@@ -77,6 +82,10 @@ if (! function_exists('money')) {
 
         if ($divideBy > 0) {
             $amount /= $divideBy;
+        }
+
+        if (PersianMoney::isActive()) {
+            return PersianMoney::format($amount, $currency);
         }
 
         if (SupportServiceProvider::isRtl()) {
@@ -132,49 +141,17 @@ if (! function_exists('money')) {
 }
 
 if (! function_exists('prepare_rtl_html')) {
+    /**
+     * Gets the HTML of a right-to-left document ready for the PDF engine: columns in
+     * right-to-left order, letters joined, and in Persian Jalali dates and Persian digits.
+     * Pdf::loadHTML() and Pdf::loadView() already do this for every PDF, and a document is
+     * only ever prepared once, so calling it by hand is never needed and never harmful.
+     * The result is meant for the Pdf facade only: the order of each line is fixed while the
+     * PDF is drawn.
+     */
     function prepare_rtl_html(string $html): string
     {
-        $dom = new DOMDocument('1.0', 'UTF-8');
-
-        libxml_use_internal_errors(true);
-        $dom->loadHTML('<?xml encoding="UTF-8">'.$html);
-        libxml_clear_errors();
-
-        $xpath = new DOMXPath($dom);
-
-        foreach ($xpath->query('//tr') as $row) {
-            $cells = [];
-
-            foreach ($row->childNodes as $child) {
-                if (! $child instanceof DOMElement || ! in_array(strtolower($child->nodeName), ['td', 'th'], true)) {
-                    continue;
-                }
-
-                if ($child->hasAttribute('colspan') || $child->hasAttribute('rowspan')) {
-                    continue 2;
-                }
-
-                $cells[] = $child;
-            }
-
-            for ($i = count($cells) - 1; $i > 0; $i--) {
-                $row->insertBefore($cells[$i], $cells[0]);
-            }
-        }
-
-        if (class_exists(Arabic::class)) {
-            $arabic = new Arabic;
-
-            foreach ($xpath->query('//text()[not(ancestor::style) and not(ancestor::script)]') as $node) {
-                if (trim($node->nodeValue) === '' || ! preg_match('/\p{Arabic}/u', $node->nodeValue)) {
-                    continue;
-                }
-
-                $node->nodeValue = $arabic->utf8Glyphs($node->nodeValue, PHP_INT_MAX, false);
-            }
-        }
-
-        return preg_replace('/<\?xml[^>]*>\s*/', '', $dom->saveHTML());
+        return RtlHtml::prepare($html);
     }
 }
 
@@ -477,9 +454,15 @@ if (! function_exists('allowed_company_ids')) {
 if (! function_exists('compact_money')) {
     /**
      * Abbreviate a money amount to a compact, locale-aware form (for example $786K, ₹7.9L, ¥79万).
+     * In the Persian locale PersianMoney writes it: the number, the Persian word for the
+     * magnitude, then the currency's own symbol.
      */
     function compact_money(float $amount, ?string $currency = null): string
     {
+        if (PersianMoney::isActive()) {
+            return PersianMoney::compact($amount, $currency);
+        }
+
         $currency ??= default_currency_code();
 
         $locale = config('app.locale');
