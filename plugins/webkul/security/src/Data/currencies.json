@@ -765,11 +765,11 @@
         "name": "ISK"
     },
     {
-        "symbol": "﷼",
+        "symbol": "ریال",
         "iso_numeric": "364",
-        "decimal_places": "2",
+        "decimal_places": "0",
         "full_name": "Iranian rial",
-        "rounding": "0.01",
+        "rounding": "1.00",
         "active": false,
         "name": "IRR"
     },

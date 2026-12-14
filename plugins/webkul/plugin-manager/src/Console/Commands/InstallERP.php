@@ -289,6 +289,10 @@ class InstallERP extends Command
             ? Country::query()->whereRaw('LOWER(code) = ?', [strtolower($this->countryCode)])->first()
             : null;
 
+        if (! $currency->active) {
+            $currency->update(['active' => true]);
+        }
+
         $company->update([
             'country_id'  => $country?->id ?? $company->country_id,
             'currency_id' => $currency->id,
