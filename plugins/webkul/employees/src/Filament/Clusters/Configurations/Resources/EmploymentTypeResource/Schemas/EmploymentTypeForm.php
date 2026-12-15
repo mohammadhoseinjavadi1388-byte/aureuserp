@@ -5,6 +5,7 @@ namespace Webkul\Employee\Filament\Clusters\Configurations\Resources\EmploymentT
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Webkul\Support\Models\Country;
 
 class EmploymentTypeForm
 {
@@ -23,7 +24,9 @@ class EmploymentTypeForm
                     ->searchable()
                     ->preload()
                     ->label(__('employees::filament/clusters/configurations/resources/employment-type.form.fields.country'))
-                    ->relationship('country', 'name'),
+                    ->relationship('country', 'name')
+                    ->options(fn (): array => Country::selectOptions())
+                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
             ])
             ->columns(2);
     }

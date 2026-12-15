@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Webkul\Crm\Filament\Clusters\Configurations\Resources\TagResource\Schemas\TagForm;
 use Webkul\Crm\Filament\Forms\Components\PriorityStars;
 use Webkul\Crm\Filament\Support\ProbabilityHint;
+use Webkul\Support\Models\Country;
 
 class LeadForm
 {
@@ -93,6 +94,8 @@ class LeadForm
                                                             ->hiddenLabel()
                                                             ->placeholder(__('crm::filament/clusters/leads/resources/lead.form.fields.country'))
                                                             ->relationship('country', 'name')
+                                                            ->options(fn (): array => Country::selectOptions())
+                                                            ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                             ->searchable()
                                                             ->preload()
                                                             ->live()

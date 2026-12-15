@@ -125,6 +125,8 @@ class BranchesRelationManager extends RelationManager
                                                 Select::make('country_id')
                                                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.address-information.fields.country'))
                                                     ->relationship(name: 'country', titleAttribute: 'name')
+                                                    ->options(fn (): array => Country::selectOptions())
+                                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                     ->afterStateUpdated(fn (Set $set) => $set('state_id', null))
                                                     ->searchable()
                                                     ->preload()
@@ -151,6 +153,8 @@ class BranchesRelationManager extends RelationManager
                                                                 Select::make('country_id')
                                                                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.address-information.fields.country'))
                                                                     ->relationship('country', 'name')
+                                                                    ->options(fn (): array => Country::selectOptions())
+                                                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                                     ->searchable()
                                                                     ->preload()
                                                                     ->live()
@@ -346,12 +350,10 @@ class BranchesRelationManager extends RelationManager
             ->filters([
                 TrashedFilter::make()
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.filters.trashed')),
-                SelectFilter::make('country')
+                SelectFilter::make('country_id')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.filters.country'))
                     ->multiple()
-                    ->options(function () {
-                        return Country::pluck('name', 'name');
-                    }),
+                    ->options(fn (): array => Country::selectOptions()),
             ])
             ->filtersFormColumns(2)
             ->recordActions([

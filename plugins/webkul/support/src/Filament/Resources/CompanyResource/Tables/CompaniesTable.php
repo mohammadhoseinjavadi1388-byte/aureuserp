@@ -25,6 +25,7 @@ use Illuminate\Support\Collection;
 use Webkul\Security\Settings\UserSettings;
 use Webkul\Support\Enums\CompanyStatus;
 use Webkul\Support\Models\Company;
+use Webkul\Support\Models\Country;
 
 class CompaniesTable
 {
@@ -125,7 +126,7 @@ class CompaniesTable
                 SelectFilter::make('country_id')
                     ->label(__('support::filament/resources/company.table.filters.country'))
                     ->multiple()
-                    ->relationship(name: 'country', titleAttribute: 'name'),
+                    ->options(fn (): array => Country::selectOptions()),
             ], $customFilters))
             ->filtersFormColumns(2)
             ->recordActions([

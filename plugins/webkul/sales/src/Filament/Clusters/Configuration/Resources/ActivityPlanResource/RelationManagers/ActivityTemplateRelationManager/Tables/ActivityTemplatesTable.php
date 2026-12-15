@@ -85,8 +85,11 @@ class ActivityTemplatesTable
                     ->query(fn ($query) => $query->whereNotNull('delay_count')),
             ])
             ->groups([
-                Tables\Grouping\Group::make('responsible.name')
+                Tables\Grouping\Group::make('activityType.name')
                     ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.activity-type'))
+                    ->collapsible(),
+                Tables\Grouping\Group::make('responsible.name')
+                    ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.assigned-to'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('responsible_type')
                     ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.assignment'))

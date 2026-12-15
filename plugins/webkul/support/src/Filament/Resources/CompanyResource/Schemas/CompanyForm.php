@@ -80,6 +80,8 @@ class CompanyForm
                                                 Select::make('country_id')
                                                     ->label(__('support::filament/resources/company.form.sections.address-information.fields.country'))
                                                     ->relationship(name: 'country', titleAttribute: 'name')
+                                                    ->options(fn (): array => Country::selectOptions())
+                                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                     ->afterStateUpdated(function (Set $set, $state) {
                                                         $set('state_id', null);
 
@@ -114,6 +116,8 @@ class CompanyForm
                                                                 Select::make('country_id')
                                                                     ->label(__('support::filament/resources/company.form.sections.address-information.fields.country'))
                                                                     ->relationship('country', 'name')
+                                                                    ->options(fn (): array => Country::selectOptions())
+                                                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                                     ->searchable()
                                                                     ->preload()
                                                                     ->live()

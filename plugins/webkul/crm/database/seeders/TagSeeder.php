@@ -8,6 +8,8 @@ use Webkul\Security\Models\User;
 
 class TagSeeder extends Seeder
 {
+    use MatchesTranslatedSeedNames;
+
     public function run(): void
     {
         $creator = User::find(1);
@@ -22,7 +24,7 @@ class TagSeeder extends Seeder
         ];
 
         foreach ($tags as $name => $color) {
-            if (DB::table('crm_tags')->where('name', $name)->exists()) {
+            if ($this->seededRecordId('crm_tags', 'crm-tags', $name)) {
                 continue;
             }
 

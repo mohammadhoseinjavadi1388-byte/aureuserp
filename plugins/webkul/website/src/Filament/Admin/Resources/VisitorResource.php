@@ -19,6 +19,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Support\Enums\NavigationGroup;
+use Webkul\Support\Models\Country;
 use Webkul\Website\Filament\Admin\Resources\VisitorResource\Pages\ListVisitors;
 use Webkul\Website\Filament\Admin\Resources\VisitorResource\Pages\ViewVisitor;
 use Webkul\Website\Filament\Admin\Resources\VisitorResource\RelationManagers\TracksRelationManager;
@@ -130,7 +131,8 @@ class VisitorResource extends Resource
                     ->nullable(),
                 SelectFilter::make('country_id')
                     ->label($label('fields.country'))
-                    ->relationship('country', 'name')
+                    ->options(fn (): array => Country::selectOptions())
+                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                     ->searchable()
                     ->preload(),
             ])

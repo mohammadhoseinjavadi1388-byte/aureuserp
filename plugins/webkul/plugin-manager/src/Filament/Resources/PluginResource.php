@@ -28,7 +28,7 @@ class PluginResource extends Resource
 
     public static function getPluralModelLabel(): string
     {
-        return __('plugin-manager::filament/resources/plugin.title');
+        return __('plugin-manager::filament/resources/plugin.plural-title');
     }
 
     public static function table(Table $table): Table

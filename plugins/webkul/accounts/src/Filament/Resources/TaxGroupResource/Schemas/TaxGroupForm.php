@@ -6,6 +6,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Webkul\Support\Models\Country;
 
 class TaxGroupForm
 {
@@ -23,6 +24,8 @@ class TaxGroupForm
                             ->default(current_company_id()),
                         Select::make('country_id')
                             ->relationship('country', 'name')
+                            ->options(fn (): array => Country::selectOptions())
+                            ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                             ->searchable()
                             ->label(__('accounts::filament/resources/tax-group.form.sections.fields.country'))
                             ->preload(),

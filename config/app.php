@@ -94,6 +94,14 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    /*
+    | The language the installation was set up in. Unlike "locale", which the SetLocale
+    | middleware switches to each viewer's language on every request, this value never
+    | changes at runtime, so code that must not depend on who is looking reads it.
+    */
+
+    'default_locale' => env('APP_LOCALE', 'en'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

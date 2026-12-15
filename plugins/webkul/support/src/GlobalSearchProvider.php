@@ -14,9 +14,10 @@ use UnitEnum;
 class GlobalSearchProvider extends DefaultGlobalSearchProvider
 {
     /**
-     * Joins the parts of a group heading. The middle dot reads the same way in left-to-right and right-to-left text.
+     * Joins the parts of a group heading: the module first, then the resource. The middle dot reads the same way
+     * in left-to-right and right-to-left text. The quick navigation palette splits the heading on it again.
      */
-    protected const HEADING_SEPARATOR = ' · ';
+    public const HEADING_SEPARATOR = ' · ';
 
     public function getResults(string $query): ?GlobalSearchResults
     {

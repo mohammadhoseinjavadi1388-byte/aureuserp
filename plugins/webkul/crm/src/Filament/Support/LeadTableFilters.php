@@ -15,6 +15,7 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Illuminate\Database\Eloquent\Builder;
 use Webkul\Crm\Enums\LeadType;
 use Webkul\Crm\Enums\OpportunityPriority;
+use Webkul\Support\Models\Country;
 
 class LeadTableFilters
 {
@@ -27,7 +28,15 @@ class LeadTableFilters
             TextConstraint::make('email')->label(__('crm::filament/clusters/leads/resources/lead.table.columns.email'))->icon('heroicon-o-envelope'),
             TextConstraint::make('phone')->label(__('crm::filament/clusters/leads/resources/lead.table.columns.phone'))->icon('heroicon-o-phone'),
             TextConstraint::make('city')->label(__('crm::filament/clusters/leads/resources/lead.table.columns.city'))->icon('heroicon-o-map-pin'),
-            static::relationship('country', __('crm::filament/clusters/leads/resources/lead.table.columns.country'), 'heroicon-o-globe-alt'),
+            static::relationship('country', __('crm::filament/clusters/leads/resources/lead.table.columns.country'), 'heroicon-o-globe-alt')
+                ->selectable(
+                    IsRelatedToOperator::make()
+                        ->titleAttribute('name')
+                        ->label(__('crm::filament/clusters/leads/resources/lead.table.columns.country'))
+                        ->searchable()
+                        ->multiple()
+                        ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
+                ),
             static::relationship('stage', __('crm::filament/clusters/sales/resources/opportunity.table.columns.stage'), 'heroicon-o-funnel'),
             static::relationship('user', __('crm::filament/clusters/leads/resources/lead.table.columns.salesperson'), 'heroicon-o-user-circle'),
             static::relationship('team', __('crm::filament/clusters/leads/resources/lead.table.columns.team'), 'heroicon-o-user-group', static::companyTeams()),
@@ -56,7 +65,15 @@ class LeadTableFilters
             static::relationship('source', __('crm::filament/clusters/leads/resources/lead.table.columns.source'), 'heroicon-o-speaker-wave'),
             static::relationship('medium', __('crm::filament/clusters/leads/resources/lead.form.fields.medium'), 'heroicon-o-megaphone'),
             static::relationship('campaign', __('crm::filament/clusters/leads/resources/lead.form.fields.campaign'), 'heroicon-o-flag'),
-            static::relationship('country', __('crm::filament/clusters/leads/resources/lead.table.columns.country'), 'heroicon-o-globe-alt'),
+            static::relationship('country', __('crm::filament/clusters/leads/resources/lead.table.columns.country'), 'heroicon-o-globe-alt')
+                ->selectable(
+                    IsRelatedToOperator::make()
+                        ->titleAttribute('name')
+                        ->label(__('crm::filament/clusters/leads/resources/lead.table.columns.country'))
+                        ->searchable()
+                        ->multiple()
+                        ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
+                ),
             static::relationship('lostReason', __('crm::filament/clusters/sales/resources/opportunity.table.columns.lost-reason'), 'heroicon-o-hand-thumb-down'),
             NumberConstraint::make('expected_revenue')->label(__('crm::filament/clusters/sales/resources/opportunity.table.columns.expected-revenue'))->icon('heroicon-o-banknotes'),
             NumberConstraint::make('probability')->label(__('crm::filament/clusters/sales/resources/opportunity.table.columns.probability'))->icon('heroicon-o-chart-pie'),

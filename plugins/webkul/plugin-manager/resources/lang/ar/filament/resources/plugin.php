@@ -2,7 +2,8 @@
 
 return [
 
-    'title' => 'إضافة',
+    'title'        => 'إضافة',
+    'plural-title' => 'الإضافات',
 
     'table' => [
         'version'             => 'الإصدار',

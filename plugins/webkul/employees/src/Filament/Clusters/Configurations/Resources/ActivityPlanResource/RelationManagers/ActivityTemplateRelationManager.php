@@ -195,8 +195,11 @@ class ActivityTemplateRelationManager extends RelationManager
                     ->query(fn ($query) => $query->whereNotNull('delay_count')),
             ])
             ->groups([
-                Tables\Grouping\Group::make('responsible.name')
+                Tables\Grouping\Group::make('activityType.name')
                     ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.activity-type'))
+                    ->collapsible(),
+                Tables\Grouping\Group::make('responsible.name')
+                    ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.assigned-to'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('responsible_type')
                     ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.assignment'))
@@ -204,6 +207,7 @@ class ActivityTemplateRelationManager extends RelationManager
                     ->collapsible(),
                 Tables\Grouping\Group::make('created_at')
                     ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.created-at'))
+                    ->date()
                     ->collapsible(),
                 Tables\Grouping\Group::make('updated_at')
                     ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.updated-at'))

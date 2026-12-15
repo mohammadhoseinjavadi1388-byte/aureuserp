@@ -21,6 +21,7 @@ use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegistry as Registry;
 use Webkul\Partner\Models\Partner;
+use Webkul\Support\Models\Country;
 
 class PartnerForm
 {
@@ -211,6 +212,8 @@ class PartnerForm
                                 Select::make('country_id')
                                     ->label(__('partners::filament/resources/partner.form.sections.general.address.fields.country'))
                                     ->relationship(name: 'country', titleAttribute: 'name')
+                                    ->options(fn (): array => Country::selectOptions())
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                     ->afterStateUpdated(fn (Set $set) => $set('state_id', null))
                                     ->searchable()
                                     ->preload()
@@ -240,6 +243,8 @@ class PartnerForm
                                                 Select::make('country_id')
                                                     ->label(__('partners::filament/resources/partner.form.sections.general.address.fields.country'))
                                                     ->relationship('country', 'name')
+                                                    ->options(fn (): array => Country::selectOptions())
+                                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                     ->searchable()
                                                     ->preload()
                                                     ->live()

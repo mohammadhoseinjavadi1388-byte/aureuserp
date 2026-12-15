@@ -17,10 +17,10 @@ use Webkul\TimeOff\Models\Leave;
  *
  * A day is a working day when the employee's working calendar has attendances on that weekday
  * and no public holiday covers it. When no calendar applies, the weekend of the country of the
- * employee's company is used instead (Friday in Iran), and the application language decides only
- * when no company has a country. The viewer's interface language never changes the count, so a stored
- * request has the same length whoever filed it. Every text this class returns is translated; the
- * digits stay Latin and the Persian font draws them.
+ * employee's company is used instead (Friday in Iran), and the language the installation was set up
+ * in decides only when no company has a country. The viewer's interface language never changes the
+ * count, so a stored request has the same length whoever filed it or looks at it. Every text this
+ * class returns is translated; the digits stay Latin and the Persian font draws them.
  */
 class LeaveDuration
 {
@@ -110,7 +110,8 @@ class LeaveDuration
     /**
      * The weekend, as Carbon's dayOfWeek, used when no working calendar applies: the one of the country
      * of the employee's company, or of the first company that has a country when the employee has none,
-     * and only when no company has a country, the one of the application language.
+     * and only when no company has a country, the one of the language the installation was set up in
+     * (app.default_locale, which the SetLocale middleware leaves alone), never the viewer's.
      *
      * @return list<int>
      */
@@ -129,7 +130,7 @@ class LeaveDuration
             return self::COUNTRY_WEEKENDS[strtoupper($countryCode)] ?? self::DEFAULT_WEEKEND;
         }
 
-        return self::LOCALE_WEEKENDS[(string) config('app.locale')] ?? self::DEFAULT_WEEKEND;
+        return self::LOCALE_WEEKENDS[(string) config('app.default_locale', config('app.locale'))] ?? self::DEFAULT_WEEKEND;
     }
 
     /**

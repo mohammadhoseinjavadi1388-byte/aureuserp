@@ -2,7 +2,8 @@
 
 return [
 
-    'title' => 'افزونه',
+    'title'        => 'افزونه',
+    'plural-title' => 'افزونه‌ها',
 
     'table' => [
         'version'             => 'نسخه',

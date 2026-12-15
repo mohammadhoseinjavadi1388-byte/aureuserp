@@ -47,7 +47,7 @@
     "Monday": "دوشنبه",
     "Tuesday": "سه‌شنبه",
     "Wednesday": "چهارشنبه",
-    "Thursday": "پنجشنبه",
+    "Thursday": "پنج‌شنبه",
     "Friday": "جمعه",
     "Saturday": "شنبه",
     "The unit of measure :unit defined on the order line doesn't belong to the same category as the unit of measure :product_unit defined on the product. Please correct the unit of measure defined on the order line or on the product. They should belong to the same category.": "واحد اندازه‌گیری :unit که در ردیف سفارش آمده با واحد اندازه‌گیری :product_unit که روی محصول تعریف شده در یک دسته نیست. واحد اندازه‌گیری را در ردیف سفارش یا روی محصول اصلاح کنید؛ هر دو باید در یک دسته باشند.",

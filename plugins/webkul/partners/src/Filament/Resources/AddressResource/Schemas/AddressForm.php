@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Webkul\Partner\Enums\AddressType;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 use Webkul\Partner\Filament\Resources\PartnerResource\Pages\ManageAddresses;
+use Webkul\Support\Models\Country;
 
 class AddressForm
 {
@@ -64,6 +65,8 @@ class AddressForm
             Select::make('country_id')
                 ->label(__('partners::filament/resources/address.form.country'))
                 ->relationship(name: 'country', titleAttribute: 'name')
+                ->options(fn (): array => Country::selectOptions())
+                ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                 ->afterStateUpdated(fn (Set $set) => $set('state_id', null))
                 ->searchable()
                 ->preload()
@@ -91,6 +94,8 @@ class AddressForm
                             Select::make('country_id')
                                 ->label(__('partners::filament/resources/address.form.country'))
                                 ->relationship('country', 'name')
+                                ->options(fn (): array => Country::selectOptions())
+                                ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                 ->searchable()
                                 ->preload()
                                 ->live()

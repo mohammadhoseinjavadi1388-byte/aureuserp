@@ -2,7 +2,8 @@
 
 return [
 
-    'title' => 'Plugin',
+    'title'        => 'Plugin',
+    'plural-title' => 'Plugins',
 
     'table' => [
         'version'             => 'Versão',

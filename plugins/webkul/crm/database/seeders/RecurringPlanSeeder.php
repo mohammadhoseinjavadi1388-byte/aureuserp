@@ -8,6 +8,8 @@ use Webkul\Security\Models\User;
 
 class RecurringPlanSeeder extends Seeder
 {
+    use MatchesTranslatedSeedNames;
+
     public function run(): void
     {
         $creator = User::find(1);
@@ -24,7 +26,7 @@ class RecurringPlanSeeder extends Seeder
         foreach ($plans as $name => $months) {
             $sort++;
 
-            if (DB::table('crm_recurring_plans')->where('name', $name)->exists()) {
+            if ($this->seededRecordId('crm_recurring_plans', 'crm-recurring-plans', $name)) {
                 continue;
             }
 

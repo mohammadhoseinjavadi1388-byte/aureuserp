@@ -31,6 +31,7 @@ use Webkul\Account\Models\TaxGroup;
 use Webkul\Account\Services\TaxFormulaEvaluator;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
+use Webkul\Support\Models\Country;
 
 class TaxForm
 {
@@ -171,6 +172,8 @@ class TaxForm
                                     ->searchable()
                                     ->preload()
                                     ->relationship('country', 'name')
+                                    ->options(fn (): array => Country::selectOptions())
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                     ->label(__('accounts::filament/resources/tax.form.sections.field-set.advanced-options.fields.country')),
                                 Select::make('price_include_override')
                                     ->options(TaxIncludeOverride::class)

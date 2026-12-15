@@ -18,6 +18,7 @@ use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Tax;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
+use Webkul\Support\Models\Country;
 
 class FiscalPositionForm
 {
@@ -39,6 +40,8 @@ class FiscalPositionForm
                                     ->required(),
                                 Select::make('country_id')
                                     ->relationship('country', 'name')
+                                    ->options(fn (): array => Country::selectOptions())
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                     ->searchable()
                                     ->preload()
                                     ->label(__('accounts::filament/resources/fiscal-position.form.fields.country')),

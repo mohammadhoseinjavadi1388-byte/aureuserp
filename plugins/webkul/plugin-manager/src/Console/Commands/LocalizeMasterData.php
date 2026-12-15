@@ -695,6 +695,6 @@ class LocalizeMasterData extends Command
 
         $this->line('People, demo employees, account codes, currencies and countries are never renamed.');
 
-        $this->line('Run this command again after you install another module, so the names it seeds are translated too.');
+        $this->line('A module you install later has its seeded names translated into the application language automatically. Run this command again only to translate into another language.');
     }
 }

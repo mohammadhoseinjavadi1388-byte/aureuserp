@@ -61,7 +61,8 @@ class FieldResource extends Resource
     /**
      * The resources a field can be added to, keyed by model class and labelled with the
      * resource's translated label. Without a plugin the plugin name is added to each label,
-     * so resources of different plugins that share a name can be told apart.
+     * so resources of different plugins that share a name can be told apart, unless the
+     * plugin is named like the resource, as in «محصولات».
      *
      * @return array<class-string, string>
      */
@@ -73,10 +74,26 @@ class FieldResource extends Resource
             ))
             ->mapWithKeys(fn ($resource) => [$resource::getModel() => filled($plugin)
                 ? static::resourceLabel($resource)
-                : static::resourceLabel($resource).' ('.static::pluginLabel(static::resourcePluginDirectory($resource)).')',
+                : static::resourceLabelWithPlugin($resource),
             ])
             ->sort()
             ->toArray();
+    }
+
+    /**
+     * The resource's label followed by its plugin's name in parentheses, or the label alone when both read the same.
+     */
+    protected static function resourceLabelWithPlugin(string $resource): string
+    {
+        $label = static::resourceLabel($resource);
+
+        $pluginLabel = static::pluginLabel(static::resourcePluginDirectory($resource));
+
+        if (Str::lower(Str::squish($label)) === Str::lower(Str::squish($pluginLabel))) {
+            return $label;
+        }
+
+        return "{$label} ({$pluginLabel})";
     }
 
     /**

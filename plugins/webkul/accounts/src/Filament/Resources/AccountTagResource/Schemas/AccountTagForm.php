@@ -10,6 +10,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Webkul\Account\Enums\Applicability;
+use Webkul\Support\Models\Country;
 
 class AccountTagForm
 {
@@ -26,7 +27,9 @@ class AccountTagForm
                             ->searchable()
                             ->preload()
                             ->label(__('accounts::filament/resources/account-tag.form.fields.country'))
-                            ->relationship('country', 'name'),
+                            ->relationship('country', 'name')
+                            ->options(fn (): array => Country::selectOptions())
+                            ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
                         Select::make('applicability')
                             ->options(Applicability::options())
                             ->default(Applicability::ACCOUNT->value)

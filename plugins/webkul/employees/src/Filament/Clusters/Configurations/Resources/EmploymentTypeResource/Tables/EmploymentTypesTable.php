@@ -17,6 +17,7 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint\Oper
 use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
+use Webkul\Support\Models\Country;
 
 class EmploymentTypesTable
 {
@@ -72,7 +73,7 @@ class EmploymentTypesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
                             ),
                         RelationshipConstraint::make('creator')
                             ->label(__('employees::filament/clusters/configurations/resources/employment-type.table.filters.created-by'))

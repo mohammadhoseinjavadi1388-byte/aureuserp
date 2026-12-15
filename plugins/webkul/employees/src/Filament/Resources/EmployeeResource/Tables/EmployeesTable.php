@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\Employee\Models\Employee;
+use Webkul\Support\Models\Country;
 
 class EmployeesTable
 {
@@ -414,7 +415,7 @@ class EmployeesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
                             ),
                         RelationshipConstraint::make('country')
                             ->label(__('employees::filament/resources/employee.table.filters.country'))
@@ -425,7 +426,7 @@ class EmployeesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
                             ),
                         RelationshipConstraint::make('state')
                             ->label(__('employees::filament/resources/employee.table.filters.state'))
@@ -447,7 +448,7 @@ class EmployeesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
                             ),
                         RelationshipConstraint::make('bankAccount')
                             ->label(__('employees::filament/resources/employee.table.filters.bank-account'))
