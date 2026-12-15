@@ -2,7 +2,7 @@
 
 namespace Webkul\Support\Filament\Forms\Components;
 
-use App\Filament\Forms\Components\AccessibleDateRangePicker;
+use App\Filament\Forms\Components\JalaliDateRangePicker;
 use App\Support\JalaliDate;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
@@ -17,11 +17,12 @@ use Filament\Schemas\Components\Utilities\Set;
  *
  * The picker keeps a single string state (`01/01/2026 - 31/12/2026`), but the widgets
  * read two separate filter keys. The hidden fields below mirror the picked range into
- * those keys so widgets keep working unchanged.
+ * those keys so widgets keep working unchanged. A cleared field shows «this year» as its
+ * placeholder and the keys go back to this year, the period the dashboards open on.
  *
  * In Persian the periods follow the Jalali calendar: «this month» is the current Jalali
- * month, «this year» starts on 1 Farvardin. The state itself stays Gregorian, so queries
- * and the widgets read it as before.
+ * month, «this year» starts on 1 Farvardin, and the pop-up is a Jalali calendar. The state
+ * itself stays Gregorian, so queries and the widgets read it as before.
  */
 class DashboardDateRange
 {
@@ -37,6 +38,7 @@ class DashboardDateRange
         return [
             static::picker($name, 'year')
                 ->label($label)
+                ->placeholder(__('filament-daterangepicker-filter::message.this_year'))
                 ->afterStateHydrated(function ($state, Get $get, Set $set) use ($name, $startKey, $endKey) {
                     if (filled($state)) {
                         return;
@@ -54,6 +56,10 @@ class DashboardDateRange
                 ->afterStateUpdated(function ($state, Set $set) use ($startKey, $endKey) {
                     [$start, $end] = static::split($state);
 
+                    if (blank($start) || blank($end)) {
+                        [$start, $end] = array_map(fn (Carbon $date): string => $date->toDateString(), static::period('year'));
+                    }
+
                     $set($startKey, $start);
                     $set($endKey, $end);
                 }),
@@ -68,15 +74,15 @@ class DashboardDateRange
 
     /**
      * A range picker with the presets of {@see ranges()}, opened on the current month or
-     * year of the calendar the user reads. A picked preset shows its name in the field, and
-     * in Persian the picked range is written out in Jalali dates under it, because the
-     * picker's own calendar is Gregorian.
+     * year of the calendar the user reads. A picked preset shows its name in the field. In
+     * Persian the pop-up is a Jalali calendar ({@see JalaliDateRangePicker}) and the picked
+     * range is also written out in Jalali dates under the field.
      *
      * @param  'month'|'quarter'|'year'  $defaultPeriod
      */
-    public static function picker(string $name = 'date_range', string $defaultPeriod = 'year'): AccessibleDateRangePicker
+    public static function picker(string $name = 'date_range', string $defaultPeriod = 'year'): JalaliDateRangePicker
     {
-        return AccessibleDateRangePicker::make($name)
+        return JalaliDateRangePicker::make($name)
             ->suffixIcon('heroicon-o-calendar')
             ->startDate(fn (): Carbon => static::period($defaultPeriod)[0])
             ->endDate(fn (): Carbon => static::period($defaultPeriod)[1])

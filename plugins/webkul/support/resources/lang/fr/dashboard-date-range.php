@@ -12,4 +12,12 @@ return [
         'previous-decade' => 'Décennie précédente',
         'next-decade'     => 'Décennie suivante',
     ],
+
+    'presets' => 'Plages rapides',
+
+    'status' => [
+        'pick-start' => 'Choisissez le premier jour de la plage.',
+        'pick-end'   => 'À partir du :start. Choisissez maintenant le dernier jour.',
+        'range'      => 'Du :start au :end',
+    ],
 ];

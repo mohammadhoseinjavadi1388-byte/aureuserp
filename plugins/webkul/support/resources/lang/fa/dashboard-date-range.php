@@ -12,4 +12,12 @@ return [
         'previous-decade' => 'دهه قبل',
         'next-decade'     => 'دهه بعد',
     ],
+
+    'presets' => 'بازه‌های آماده',
+
+    'status' => [
+        'pick-start' => 'روز اول بازه را انتخاب کنید.',
+        'pick-end'   => 'از :start؛ حالا روز آخر را انتخاب کنید.',
+        'range'      => 'از :start تا :end',
+    ],
 ];

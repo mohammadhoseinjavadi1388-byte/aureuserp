@@ -2,8 +2,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build && npm run build:theme && npm run build:jalali-picker",
+        "build": "vite build && npm run build:theme && npm run build:jalali-picker && npm run build:jalali-range-picker",
         "build:jalali-picker": "esbuild resources/js/filament/forms/components/jalali-date-time-picker.js --bundle --format=esm --target=es2020 --minify --legal-comments=none --outfile=public/js/filament/forms/components/jalali-date-time-picker.js",
+        "build:jalali-range-picker": "esbuild resources/js/filament/forms/components/jalali-date-range-picker.js --bundle --format=esm --target=es2020 --minify --legal-comments=none --outfile=public/js/filament/forms/components/jalali-date-range-picker.js",
         "build:theme": "tailwindcss -i resources/css/filament/admin/theme.css -o public/css/filament/admin/theme.css --minify && tailwindcss -i resources/css/filament/customer/theme.css -o public/css/filament/customer/theme.css --minify",
         "dev": "vite"
     },

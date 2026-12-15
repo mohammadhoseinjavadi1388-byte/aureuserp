@@ -12,4 +12,12 @@ return [
         'previous-decade' => 'Década anterior',
         'next-decade'     => 'Década siguiente',
     ],
+
+    'presets' => 'Rangos rápidos',
+
+    'status' => [
+        'pick-start' => 'Elige el primer día del rango.',
+        'pick-end'   => 'Desde el :start. Ahora elige el último día.',
+        'range'      => 'Del :start al :end',
+    ],
 ];
