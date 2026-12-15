@@ -2,7 +2,7 @@
 
 return [
     'model-label'        => 'اینکوترم',
-    'plural-model-label' => 'اینکوترمز',
+    'plural-model-label' => 'اینکوترم‌ها',
 
     'form' => [
         'fields' => [

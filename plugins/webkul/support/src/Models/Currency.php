@@ -66,8 +66,9 @@ class Currency extends Model
     }
 
     /**
-     * The name of the currency with this ISO code in the given language, by default the viewer's. The
-     * stored full name is kept for English, without the intl extension, and for a code intl does not know.
+     * The name of the currency with this ISO code in the given language, by default the viewer's: the
+     * intl extension's name, else the support::models/currency.names translation for codes intl does not
+     * name in that language. The stored full name is kept for English and for a code neither knows.
      */
     public static function displayNameFor(?string $code, ?string $storedName, ?string $locale = null): ?string
     {
@@ -77,7 +78,6 @@ class Currency extends Model
             blank($code)
             || $locale === ''
             || Str::startsWith(Str::lower($locale), 'en')
-            || ! class_exists(ResourceBundle::class)
         ) {
             return $storedName;
         }
@@ -85,7 +85,8 @@ class Currency extends Model
         $code = strtoupper($code);
 
         if (! array_key_exists($code, static::$translatedNames[$locale] ?? [])) {
-            static::$translatedNames[$locale][$code] = static::lookUpTranslatedName($code, $locale);
+            static::$translatedNames[$locale][$code] = static::lookUpTranslatedName($code, $locale)
+                ?? static::fallbackTranslatedName($code, $locale);
         }
 
         return static::$translatedNames[$locale][$code] ?? $storedName;
@@ -298,6 +299,10 @@ class Currency extends Model
 
     protected static function lookUpTranslatedName(string $code, string $locale): ?string
     {
+        if (! class_exists(ResourceBundle::class)) {
+            return null;
+        }
+
         try {
             $name = ResourceBundle::create($locale, 'ICUDATA-curr')?->get('Currencies')?->get($code)?->get(1);
         } catch (Throwable) {
@@ -305,6 +310,22 @@ class Currency extends Model
         }
 
         return is_string($name) && $name !== '' && strcasecmp($name, $code) !== 0 ? $name : null;
+    }
+
+    /**
+     * The name the support::models/currency.names translations give a code, in that language only.
+     */
+    protected static function fallbackTranslatedName(string $code, string $locale): ?string
+    {
+        $key = 'support::models/currency.names.'.$code;
+
+        if (! trans()->hasForLocale($key, $locale)) {
+            return null;
+        }
+
+        $name = trans($key, [], $locale);
+
+        return is_string($name) && $name !== '' ? $name : null;
     }
 
     protected static function newFactory()

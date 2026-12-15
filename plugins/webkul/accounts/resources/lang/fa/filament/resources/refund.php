@@ -58,8 +58,8 @@ return [
                         'title' => 'حسابداری',
 
                         'fields' => [
-                            'incoterm'          => 'اینکوترمز',
-                            'incoterm-location' => 'محل اینکوترمز',
+                            'incoterm'          => 'اینکوترم',
+                            'incoterm-location' => 'محل اینکوترم',
                         ],
                     ],
 
@@ -135,8 +135,8 @@ return [
                         'title' => 'حسابداری',
 
                         'entries' => [
-                            'incoterm'          => 'اینکوترمز',
-                            'incoterm-location' => 'محل اینکوترمز',
+                            'incoterm'          => 'اینکوترم',
+                            'incoterm-location' => 'محل اینکوترم',
                         ],
                     ],
 

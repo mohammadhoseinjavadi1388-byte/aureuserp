@@ -17,6 +17,7 @@ use Webkul\Crm\Filament\Actions\SendCustomersSMSBulkAction;
 use Webkul\Crm\Filament\Exports\CustomerExporter;
 use Webkul\Crm\Filament\Support\Reports\Dimension;
 use Webkul\Partner\Models\Partner;
+use Webkul\Support\Filament\Tables\TranslatedName;
 
 class CustomersTable
 {
@@ -29,7 +30,7 @@ class CustomersTable
                 ->with(['parent', 'country', 'user'])
                 ->withCount(['crmOpportunities', 'crmSaleOrders']))
             ->groups(array_map(
-                fn (CustomerBoardGroup $group): Group => Group::make($group->value)
+                fn (CustomerBoardGroup $group): Group => static::group($group)
                     ->label($group->getLabel())
                     ->getTitleFromRecordUsing(fn (Partner $record): string => static::groupTitle($record, $group))
                     ->collapsible(),
@@ -48,6 +49,19 @@ class CustomersTable
                     ],
                 ),
             ]);
+    }
+
+    /**
+     * The table group for a board grouping. A country is stored in English but read in the viewer's
+     * language, so its group is keyed by the country id and ordered by the translated name: the group
+     * checkbox then selects the right rows whatever the language.
+     */
+    public static function group(CustomerBoardGroup $group): Group
+    {
+        return match ($group) {
+            CustomerBoardGroup::COUNTRY => TranslatedName::group($group->relation(), $group->value),
+            default                     => Group::make($group->value),
+        };
     }
 
     public static function groupTitle(Partner $record, CustomerBoardGroup $group): string

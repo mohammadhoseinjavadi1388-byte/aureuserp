@@ -65,8 +65,8 @@ return [
                         'title' => 'حسابداری',
 
                         'fields' => [
-                            'incoterm'          => 'اینکوترمز',
-                            'incoterm-location' => 'محل اینکوترمز',
+                            'incoterm'          => 'اینکوترم',
+                            'incoterm-location' => 'محل اینکوترم',
                             'payment-method'    => 'روش پرداخت',
                             'auto-post'         => 'ثبت خودکار',
                             'checked'           => 'بررسی‌شده',
@@ -150,8 +150,8 @@ return [
                         'title' => 'حسابداری',
 
                         'fieldset' => [
-                            'incoterm'          => 'اینکوترمز',
-                            'incoterm-location' => 'محل اینکوترمز',
+                            'incoterm'          => 'اینکوترم',
+                            'incoterm-location' => 'محل اینکوترم',
                             'payment-method'    => 'روش پرداخت',
                             'auto-post'         => 'ثبت خودکار',
                             'checked'           => 'بررسی‌شده',

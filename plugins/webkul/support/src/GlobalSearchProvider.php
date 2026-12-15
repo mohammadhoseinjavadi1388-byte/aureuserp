@@ -3,6 +3,7 @@
 namespace Webkul\Support;
 
 use Filament\Facades\Filament;
+use Filament\GlobalSearch\GlobalSearchResult;
 use Filament\GlobalSearch\GlobalSearchResults;
 use Filament\GlobalSearch\Providers\DefaultGlobalSearchProvider;
 use Filament\Navigation\NavigationGroup;
@@ -32,12 +33,14 @@ class GlobalSearchProvider extends DefaultGlobalSearchProvider
 
         $groups = [];
 
+        $shownUrls = [];
+
         foreach ($resources as $resource) {
             if (! $resource::canGloballySearch()) {
                 continue;
             }
 
-            $resourceResults = $resource::getGlobalSearchResults($query);
+            $resourceResults = $this->withoutShownUrls($resource::getGlobalSearchResults($query), $shownUrls);
 
             if (! $resourceResults->count()) {
                 continue;
@@ -116,6 +119,30 @@ class GlobalSearchProvider extends DefaultGlobalSearchProvider
         }
 
         return $this->plainText($cluster::getClusterBreadcrumb() ?? $cluster::getNavigationLabel());
+    }
+
+    /**
+     * The results whose page no earlier result opens. Two resources can serve the same records at the
+     * same address, such as a module's company resource and the base resource it extends; the record is
+     * then listed once.
+     *
+     * @param  Collection<int, GlobalSearchResult>  $results
+     * @param  array<string, true>  $shownUrls
+     * @return Collection<int, GlobalSearchResult>
+     */
+    protected function withoutShownUrls(Collection $results, array &$shownUrls): Collection
+    {
+        return $results
+            ->reject(function (GlobalSearchResult $result) use (&$shownUrls): bool {
+                if (isset($shownUrls[$result->url])) {
+                    return true;
+                }
+
+                $shownUrls[$result->url] = true;
+
+                return false;
+            })
+            ->values();
     }
 
     /**

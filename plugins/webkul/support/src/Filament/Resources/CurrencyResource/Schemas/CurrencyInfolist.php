@@ -10,6 +10,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Webkul\Support\Filament\Infolists\Components\RepeatableEntry;
 use Webkul\Support\Filament\Infolists\Components\Repeater\TableColumn as InfolistTableColumn;
+use Webkul\Support\Models\Currency;
 
 class CurrencyInfolist
 {
@@ -33,6 +34,7 @@ class CurrencyInfolist
                                             ->label(__('support::filament/resources/currency.infolist.sections.currency-details.entries.symbol')),
                                         TextEntry::make('full_name')
                                             ->icon('heroicon-o-document-text')
+                                            ->formatStateUsing(fn (Currency $record, ?string $state): ?string => $record->display_name ?? $state)
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/currency.infolist.sections.currency-details.entries.full-name')),
                                         TextEntry::make('iso_numeric')

@@ -4,7 +4,7 @@
     $changeArrowIcon = \Webkul\Support\SupportServiceProvider::isRtl() ? 'heroicon-o-arrow-long-left' : 'heroicon-o-arrow-long-right';
 @endphp
 
-<div {{ $attributes->merge($getExtraAttributes())->class(['ml-8']) }}>
+<div {{ $attributes->merge($getExtraAttributes())->class(['ms-8']) }}>
     @switch($record->type)
         {{-- Note & Comment --}}
         @case('note')

@@ -87,8 +87,8 @@ return [
 
                         'fields' => [
                             'company'                 => 'شرکت',
-                            'incoterm'                => 'اینکوترمز',
-                            'incoterm-location'       => 'محل اینکوترمز',
+                            'incoterm'                => 'اینکوترم',
+                            'incoterm-location'       => 'محل اینکوترم',
                             'fiscal-position'         => 'وضعیت مالیاتی',
                             'fiscal-position-tooltip' => 'وضعیت‌های مالیاتی برای تطبیق مالیات‌ها و حساب‌ها بر اساس موقعیت جغرافیایی مشتری به کار می‌روند.',
                             'cash-rounding'           => 'روش گرد کردن نقدی',
@@ -257,8 +257,8 @@ return [
 
                         'entries' => [
                             'company'           => 'شرکت',
-                            'incoterm'          => 'اینکوترمز',
-                            'incoterm-location' => 'محل اینکوترمز',
+                            'incoterm'          => 'اینکوترم',
+                            'incoterm-location' => 'محل اینکوترم',
                             'payment-method'    => 'روش پرداخت',
                             'cash-rounding'     => 'روش گرد کردن نقدی',
                             'fiscal-position'   => 'وضعیت مالیاتی',

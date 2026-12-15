@@ -29,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (MissingJournalException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => $e->getMessage(),
                 ], 422);
@@ -46,7 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (ValidationException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => $e->getMessage(),
                     'errors'  => $e->errors(),
@@ -55,7 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (AuthenticationException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => 'Unauthenticated.',
                 ], 401);
@@ -63,7 +63,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (AuthorizationException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => 'This action is unauthorized.',
                 ], 403);
@@ -71,7 +71,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (AccessDeniedHttpException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => 'This action is unauthorized.',
                 ], 403);
@@ -79,7 +79,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (ModelNotFoundException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => 'Resource not found.',
                 ], 404);
@@ -87,7 +87,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (NotFoundHttpException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => 'The requested resource was not found.',
                 ], 404);
@@ -95,7 +95,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (Throwable $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 $statusCode = method_exists($e, 'getStatusCode') ? $e->getStatusCode() : 500;
 
                 if ($statusCode === 500) {

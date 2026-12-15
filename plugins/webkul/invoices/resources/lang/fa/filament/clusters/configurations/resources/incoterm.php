@@ -4,7 +4,7 @@ return [
     'model-label' => 'اینکوترم',
 
     'navigation' => [
-        'title' => 'اینکوترمز',
+        'title' => 'اینکوترم‌ها',
         'group' => 'صدور فاکتور',
     ],
 ];

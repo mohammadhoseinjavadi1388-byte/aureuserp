@@ -95,6 +95,8 @@ class QuickNavigator
      * "Create" nodes for every resource the user can open and create records in. A create page's own
      * canAccess() allows everyone by default, so the resource's policy is asked as well, the same check
      * the create page makes before it opens. Two resources that share a create page give one node.
+     * A resource the sidebar does not list, such as the base resource a module's cluster resource
+     * extends or one a setting switches off, gives none: its records are created from the listed one.
      *
      * @return array<int, array>
      */
@@ -118,6 +120,10 @@ class QuickNavigator
             }
 
             try {
+                if (! $resource::shouldRegisterNavigation()) {
+                    continue;
+                }
+
                 if (! $this->canCreateIn($resource, $pages['create']->getPage())) {
                     continue;
                 }
