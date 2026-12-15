@@ -99,7 +99,9 @@ class MoveWorkflow
 
         $this->assertNotExchangeDifference($move);
 
-        $this->assertNotInLockedPeriod($move);
+        if ($move->state === MoveState::POSTED) {
+            $this->assertNotInLockedPeriod($move);
+        }
 
         $reconciler = app(Reconciler::class);
 
@@ -370,7 +372,8 @@ class MoveWorkflow
 
     /**
      * Entries dated on or before the lock date in the accounting settings are closed: they
-     * cannot be posted, reset to draft or (once posted) cancelled. Drafts can still be edited.
+     * cannot be posted, and once posted they cannot be reset to draft or cancelled. Drafts can
+     * still be edited, and a cancelled entry (no effect on the ledger) can be reset to draft.
      */
     public function assertNotInLockedPeriod(AccountMove $move): void
     {

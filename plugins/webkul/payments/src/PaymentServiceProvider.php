@@ -23,6 +23,7 @@ class PaymentServiceProvider extends PackageServiceProvider
                 '2025_02_12_103602_add_columns_to_account_payments_table',
                 '2025_08_08_105243_alter_payments_payment_methods_table',
                 '2026_02_25_105243_alter_payments_payment_transactions_table',
+                '2026_12_15_100603_widen_payments_money_columns',
             ])
             ->runsMigrations()
             ->hasDependencies([

@@ -140,7 +140,7 @@ class PaymentTermForm
                                                     ->default(0)
                                                     ->minValue(0)
                                                     ->maxValue(fn (Get $get): ?int => static::isFixedAmountLine($get('value')) ? null : 100)
-                                                    ->suffix(fn (Get $get): ?string => static::isFixedAmountLine($get('value')) ? null : '%'),
+                                                    ->suffix(fn (Get $get): ?string => static::isFixedAmountLine($get('value')) ? current_company()?->currency?->symbol : '%'),
 
                                                 Select::make('delay_type')
                                                     ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.repeater.due-terms.fields.delay-type'))
@@ -184,14 +184,15 @@ class PaymentTermForm
     }
 
     /**
-     * Show what the due-term rows do to a sample amount, using the schedule an
-     * invoice uses, and warn when the percentage lines do not total 100%.
+     * Show what the due-term rows do to a sample invoice, using the schedule an
+     * invoice uses, and warn when the percentage lines do not total 100% or when
+     * the earlier lines already exceed the total.
      *
      * @param  array<int|string, array<string, mixed>>  $dueTerms
      */
     public static function renderPreview(array $dueTerms): HtmlString
     {
-        $total = 1000;
+        $total = static::previewSampleTotal($dueTerms);
 
         $start = Carbon::now();
 
@@ -219,12 +220,22 @@ class PaymentTermForm
 
         $html .= '<div style="margin-block-end:0.5rem;font-weight:600;">'.e(__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.title')).'</div>';
 
+        $exceedsTotal = false;
+
         foreach (PaymentTerm::previewInstallments($dueTerms, $total, $start, $company) as $index => $installment) {
+            $exceedsTotal = $exceedsTotal || $installment['company_amount'] < 0;
+
             $html .= '<div style="margin-block-end:0.5rem;"><strong>'.($index + 1).'#</strong> '
                 .__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.installment', [
-                    'amount' => '<strong>'.e(money($installment['company_amount'], $currencyName)).'</strong>',
+                    'amount' => '<strong>'.e(money(max(0.0, (float) $installment['company_amount']), $currencyName)).'</strong>',
                     'date'   => e($formatDate($installment['date'])),
                 ])
+                .'</div>';
+        }
+
+        if ($exceedsTotal) {
+            $html .= '<div role="alert" class="text-warning-700 dark:text-warning-400" style="margin-block-start:0.5rem;font-weight:600;">'
+                .e(__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.exceeds-total-warning'))
                 .'</div>';
         }
 
@@ -235,5 +246,20 @@ class PaymentTermForm
         }
 
         return new HtmlString($html.'</div>');
+    }
+
+    /**
+     * The sample invoice total of the preview: 1,000,000, or twice the fixed-amount lines
+     * when they are larger, so a term with fixed instalments still shows a sensible split.
+     *
+     * @param  array<int|string, array<string, mixed>>  $dueTerms
+     */
+    public static function previewSampleTotal(array $dueTerms): float
+    {
+        $fixedTotal = collect($dueTerms)
+            ->filter(fn (array $row): bool => static::isFixedAmountLine($row['value'] ?? null))
+            ->sum(fn (array $row): float => abs((float) ($row['value_amount'] ?? 0)));
+
+        return max(1000000.0, 2 * $fixedTotal);
     }
 }

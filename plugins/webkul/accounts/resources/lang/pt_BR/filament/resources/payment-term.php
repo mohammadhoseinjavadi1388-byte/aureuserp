@@ -39,10 +39,11 @@ return [
 
                 'preview' => [
                     'label'                 => 'Pré-visualização da condição de pagamento',
-                    'example'               => 'Exemplo: :amount em :date',
+                    'example'               => 'Fatura de exemplo de :amount com data :date',
                     'title'                 => 'Pré-visualização das condições de pagamento',
                     'installment'           => 'Parcela de :amount com vencimento em :date',
                     'percent-total-warning' => 'As linhas percentuais somam :total%. Elas devem somar 100%.',
+                    'exceeds-total-warning' => 'As linhas anteriores já ultrapassam o total da fatura, então a última parcela seria negativa.',
                 ],
             ],
         ],

@@ -77,6 +77,7 @@ class SaleServiceProvider extends PackageServiceProvider
                 '2026_09_15_000200_add_price_list_id_to_sales_orders_table',
                 '2026_12_14_200001_fill_invoice_user_from_sales_orders',
                 '2026_12_14_200002_move_sales_order_documents_to_private_disk',
+                '2026_12_15_100602_widen_sales_money_columns',
             ])
             ->runsMigrations()
             ->hasSettings([

@@ -39,10 +39,11 @@ return [
 
                 'preview' => [
                     'label'                 => 'Aperçu de la condition de paiement',
-                    'example'               => 'Exemple : :amount le :date',
+                    'example'               => 'Facture type de :amount du :date',
                     'title'                 => 'Aperçu des conditions de paiement',
                     'installment'           => 'Échéance de :amount due le :date',
                     'percent-total-warning' => 'Les lignes en pourcentage totalisent :total%. Elles doivent totaliser 100%.',
+                    'exceeds-total-warning' => 'Les lignes précédentes dépassent déjà le total de la facture, la dernière échéance serait donc négative.',
                 ],
             ],
         ],

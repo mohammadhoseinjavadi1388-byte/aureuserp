@@ -39,10 +39,11 @@ return [
 
                 'preview' => [
                     'label'                 => 'Payment term preview',
-                    'example'               => 'Example: :amount on :date',
+                    'example'               => 'Sample invoice of :amount dated :date',
                     'title'                 => 'Payment terms preview',
                     'installment'           => 'Installment of :amount due on :date',
                     'percent-total-warning' => 'The percentage lines add up to :total%. They must add up to 100%.',
+                    'exceeds-total-warning' => 'The earlier lines already add up to more than the invoice total, so the last installment would be negative.',
                 ],
             ],
         ],

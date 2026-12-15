@@ -55,8 +55,13 @@ class JournalEntriesTable
                     ->sortable(),
                 TextColumn::make('invoice_partner_display_name')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.table.columns.partner'))
+                    ->state(fn (Model $record): ?string => static::partnerDisplayName($record))
                     ->placeholder('-')
-                    ->searchable()
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $query): Builder => $query
+                        ->where('invoice_partner_display_name', 'like', "%{$search}%")
+                        ->orWhere(fn (Builder $query): Builder => $query
+                            ->whereNull('partner_id')
+                            ->whereHas('creator', fn (Builder $query): Builder => $query->where('name', 'like', "%{$search}%")))))
                     ->sortable()
                     ->toggleable(),
                 TextColumn::make('reference')
@@ -193,8 +198,27 @@ class JournalEntriesTable
                     ->exporter(JournalEntryExporter::class),
             ])
             ->modifyQueryUsing(function (Builder $query) {
-                $query->with('currency');
+                $query->with(['currency', 'creator']);
             });
+    }
+
+    /**
+     * The partner of an entry, or who created it when it has none. Older entries stored that
+     * as English text («#Created by: …»); both cases are shown in the reader's language.
+     */
+    protected static function partnerDisplayName(Model $record): ?string
+    {
+        $displayName = $record->invoice_partner_display_name;
+
+        if (filled($displayName) && ($record->partner_id || ! str_starts_with($displayName, '#Created by: '))) {
+            return $displayName;
+        }
+
+        $creatorName = $record->creator?->name;
+
+        return filled($creatorName)
+            ? __('accounts::models/move.partner-display-name.created-by', ['name' => $creatorName])
+            : null;
     }
 
     /**

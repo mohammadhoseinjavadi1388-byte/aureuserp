@@ -16,7 +16,7 @@ class PaymentDueTermFactory extends Factory
     public function definition(): array
     {
         return [
-            'payment_id'      => PaymentTerm::factory(),
+            'payment_id'      => PaymentTerm::factory()->withoutDueTerms(),
             'creator_id'      => User::query()->value('id') ?? User::factory(),
             'value'           => DueTermValue::PERCENT,
             'value_amount'    => 100.0,

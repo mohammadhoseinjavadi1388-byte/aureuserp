@@ -31,4 +31,8 @@ return [
         'invoice-payment-term'  => 'شرایط پرداخت فاکتور',
         'invoice-cash-rounding' => 'گرد کردن نقدی فاکتور',
     ],
+
+    'partner-display-name' => [
+        'created-by' => 'ثبت‌شده توسط :name',
+    ],
 ];

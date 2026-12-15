@@ -590,19 +590,15 @@ class Move extends Model implements Sortable
         $this->currency_id = $this->journal->currency_id ?? $this->journal->company->currency_id;
     }
 
-    public function computePartnerDisplayInfo()
+    /**
+     * The partner name shown in lists and searched by. Without a partner it is the address the
+     * document came from, or empty: no wording is stored, so the lists can label an entry
+     * without a partner in the reader's language.
+     */
+    public function computePartnerDisplayInfo(): void
     {
-        $vendorDisplayName = $this->partner?->name;
-
-        if (! $vendorDisplayName) {
-            if ($this->invoice_source_email) {
-                $vendorDisplayName = "@From: {$this->invoice_source_email}";
-            } else {
-                $vendorDisplayName = "#Created by: {$this->creator->name}";
-            }
-        }
-
-        $this->invoice_partner_display_name = $vendorDisplayName;
+        $this->invoice_partner_display_name = $this->partner?->name
+            ?? ($this->invoice_source_email ?: null);
     }
 
     public function computeInvoiceCurrencyRate()
@@ -612,15 +608,46 @@ class Move extends Model implements Sortable
         }
 
         if ($this->currency_id) {
-            $this->invoice_currency_rate = $this->currency->getConversionRate(
+            $rate = static::typedCurrencyRate((float) $this->currency->getConversionRate(
                 fromCurrency: $this->company->currency,
                 toCurrency: $this->currency,
                 company: $this->company,
                 date: $this->invoice_date ?? now()->toDateString(),
-            );
+            ));
+
+            $this->invoice_currency_rate = number_format($rate, 30, '.', '');
         } else {
             $this->invoice_currency_rate = 1;
         }
+    }
+
+    /**
+     * A currency rate is typed as company currency per unit (1,150,000 rial per dollar) and kept
+     * as its inverse cut to eighteen decimals, so 1/1,150,000 comes back as 0.000000869565217391
+     * and 25,000,000 dollars would book 10 rial too many. When the inverse of the rate rounds to a
+     * typed rate of at most six decimals (what the currency form shows and saves) that gives the
+     * rate back within that cut, the exact inverse of the typed rate is used. Any other rate, such
+     * as one stored with all its digits, is returned unchanged.
+     */
+    public static function typedCurrencyRate(float $rate): float
+    {
+        if ($rate <= 0.0) {
+            return $rate;
+        }
+
+        $tolerance = 5.0e-19 + $rate * 4.0e-16;
+
+        $inverse = 1 / $rate;
+
+        for ($decimals = 0; $decimals <= 6; $decimals++) {
+            $typedRate = round($inverse, $decimals);
+
+            if ($typedRate > 0.0 && abs(1 / $typedRate - $rate) <= $tolerance) {
+                return 1 / $typedRate;
+            }
+        }
+
+        return $rate;
     }
 
     public function computePartnerShippingId()

@@ -129,12 +129,21 @@ class AccountServiceProvider extends PackageServiceProvider
                 '2026_08_03_130000_seed_accounts_sequences',
                 '2026_12_14_000001_normalize_account_tag_applicability',
                 '2026_12_15_000001_move_invoice_documents_to_private_disk',
+                '2026_12_15_100102_widen_accounts_invoice_currency_rate_column',
+                '2026_12_15_100103_remove_auto_added_payment_due_terms',
+                '2026_12_15_100601_widen_accounts_money_columns',
+                '2026_12_15_100606_set_end_of_following_month_term_to_full_amount',
+                '2026_12_15_100607_clear_english_partner_display_names',
+                '2026_12_15_100608_widen_accounts_invoice_currency_rate_scale',
+                '2026_12_15_100609_set_seeded_tax_country_from_company',
             ])
             ->runsMigrations()
             ->hasSettings([
                 '2025_12_02_094021_create_accounts_default_accounts_settings',
                 '2025_12_02_094021_create_accounts_taxes_settings',
                 '2025_12_02_094021_create_customer_invoice_settings',
+                '2026_12_15_100104_add_lock_date_to_customer_invoice_settings',
+                '2026_12_15_100105_set_fiscal_country_from_company',
             ])
             ->runsSettings()
             ->hasDependencies([

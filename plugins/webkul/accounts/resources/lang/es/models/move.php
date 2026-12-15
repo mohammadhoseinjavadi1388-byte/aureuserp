@@ -31,4 +31,8 @@ return [
         'invoice-payment-term'  => 'Condición de pago de factura',
         'invoice-cash-rounding' => 'Redondeo de efectivo de factura',
     ],
+
+    'partner-display-name' => [
+        'created-by' => 'Creado por :name',
+    ],
 ];

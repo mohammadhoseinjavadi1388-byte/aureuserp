@@ -100,7 +100,9 @@ class PaymentTermInfolist
                                         TextEntry::make('value_amount')
                                             ->label(__('accounts::filament/resources/payment-term.infolist.tabs.due-terms.repeater.due-terms.entries.due'))
                                             ->placeholder('-')
-                                            ->formatStateUsing(fn ($state): string => rtrim(rtrim(number_format((float) $state, 4, '.', ''), '0'), '.')),
+                                            ->formatStateUsing(fn ($state, PaymentDueTerm $record): string => PaymentTermForm::isFixedAmountLine($record->value)
+                                                ? money((float) $state, current_company()?->currency?->name)
+                                                : rtrim(rtrim(number_format((float) $state, 4, '.', ''), '0'), '.').'%'),
 
                                         TextEntry::make('delay_type')
                                             ->label(__('accounts::filament/resources/payment-term.infolist.tabs.due-terms.repeater.due-terms.entries.delay-type'))

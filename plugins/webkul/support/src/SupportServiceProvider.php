@@ -83,6 +83,7 @@ class SupportServiceProvider extends PackageServiceProvider
                 '2026_07_30_110000_null_company_on_utm_campaigns',
                 '2026_08_03_120000_create_sequences_table',
                 '2026_12_14_000001_correct_iranian_rial_currency',
+                '2026_12_15_100101_widen_currency_rates_rate_column',
             ])
             ->runsMigrations()
             ->hasSettings([

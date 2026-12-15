@@ -31,4 +31,8 @@ return [
         'invoice-payment-term'  => 'Invoice Payment Term',
         'invoice-cash-rounding' => 'Invoice Cash Rounding',
     ],
+
+    'partner-display-name' => [
+        'created-by' => 'Created by :name',
+    ],
 ];

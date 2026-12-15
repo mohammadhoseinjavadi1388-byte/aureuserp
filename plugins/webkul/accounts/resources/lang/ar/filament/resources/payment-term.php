@@ -39,10 +39,11 @@ return [
 
                 'preview' => [
                     'label'                 => 'معاينة شرط الدفع',
-                    'example'               => 'مثال: :amount بتاريخ :date',
+                    'example'               => 'فاتورة نموذجية بمبلغ :amount بتاريخ :date',
                     'title'                 => 'معاينة شروط الدفع',
                     'installment'           => 'قسط بقيمة :amount يستحق في :date',
                     'percent-total-warning' => 'مجموع سطور النسبة المئوية :total%. يجب أن يكون المجموع 100%.',
+                    'exceeds-total-warning' => 'السطور السابقة تتجاوز إجمالي الفاتورة، لذا سيكون القسط الأخير سالبًا.',
                 ],
             ],
         ],
