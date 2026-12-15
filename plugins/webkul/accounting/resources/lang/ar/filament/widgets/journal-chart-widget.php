@@ -9,7 +9,9 @@ return [
         'late'        => 'متأخرة',
         'to-pay'      => 'للدفع',
         'entries'     => 'القيود',
-        'payments'    => 'المدفوعات',
+        'money-in'    => 'المقبوضات',
+        'money-out'   => 'المدفوعات',
+        'balance'     => 'الرصيد',
     ],
 
     'actions' => [

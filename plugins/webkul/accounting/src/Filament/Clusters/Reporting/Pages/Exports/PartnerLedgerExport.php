@@ -63,13 +63,14 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         $rows = [];
         $rowIndex = 4;
 
-        $totals = collect(['debit', 'credit'])
+        $totals = collect(['debit', 'credit', 'balance'])
             ->mapWithKeys(fn ($key) => [$key => 0])
             ->all();
 
         foreach ($this->partners as $partner) {
             $totals['debit'] += $partner['period_debit'];
             $totals['credit'] += $partner['period_credit'];
+            $totals['balance'] += $partner['ending_balance'];
 
             $rows[] = [
                 $partner['name'],
@@ -86,7 +87,7 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
             if (in_array($partner['id'], $this->expandedPartners)) {
                 if ($partner['opening_balance'] != 0) {
                     $rows[] = [
-                        '        '.__('accounting::filament/clusters/reporting.common.opening-balance'),
+                        __('accounting::filament/clusters/reporting.common.opening-balance'),
                         $this->exportDate($this->dateFrom),
                         '',
                         '',
@@ -104,7 +105,7 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
                 collect($moves)->each(function ($move) use (&$rows, &$rowIndex, &$runningBalance) {
                     $runningBalance += $move['debit'] - $move['credit'];
                     $rows[] = [
-                        '        '.$move['move_name'].($move['ref'] ? ' ('.$move['ref'].')' : ''),
+                        $move['move_name'].($move['ref'] ? ' ('.$move['ref'].')' : ''),
                         $move['journal_name'] ?? '',
                         ($move['account_code'] ? $move['account_code'].' ' : '').$move['account_name'],
                         $this->exportDate($move['invoice_date']),
@@ -126,7 +127,7 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
             '',
             $totals['debit'],
             $totals['credit'],
-            '',
+            $totals['balance'],
         ];
         $this->rowMetadata[$rowIndex] = 'grand_total';
 
@@ -207,6 +208,8 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         $lastRow = count($this->rowMetadata) + 4;
         $sheet->getStyle("F4:H{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
         $sheet->getStyle("F4:H{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
+
+        $this->applyExportIndents($sheet, $this->rowMetadata, ['opening_balance' => 1, 'move_line' => 1]);
 
         return [];
     }

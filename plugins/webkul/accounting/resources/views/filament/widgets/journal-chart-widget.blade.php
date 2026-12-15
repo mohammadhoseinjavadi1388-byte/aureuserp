@@ -23,23 +23,35 @@
 
     <div class="flex flex-col gap-3 mb-4 items-end">
         @foreach ($dashboard['stats'] as $key => $stat)
-            @if (($stat['value'] ?? 0) > 0 || ($stat['amount'] ?? null))
+            @if ($stat['visible'] ?? (($stat['value'] ?? 0) > 0 || ($stat['amount'] ?? null)))
                 <div class="flex gap-6 items-center">
-                    <x-filament::link
-                        tag="a"
-                        href="{{ $stat['url'] ?? '#' }}"
-                        class="inline-flex items-center"
-                    >
-                        @if (($stat['value'] ?? 0) > 0)
-                            {{ $stat['value'] }}
-                        @endif
+                    @if ($stat['url'] ?? null)
+                        <x-filament::link
+                            tag="a"
+                            :href="$stat['url']"
+                            class="inline-flex items-center"
+                        >
+                            @if (($stat['value'] ?? 0) > 0)
+                                {{ $stat['value'] }}
+                            @endif
 
-                        {{ $stat['label'] ?? '' }}
-                    </x-filament::link>
+                            {{ $stat['label'] ?? '' }}
+                        </x-filament::link>
+                    @else
+                        <span class="inline-flex items-center">
+                            @if (($stat['value'] ?? 0) > 0)
+                                {{ $stat['value'] }}
+                            @endif
 
-                    <span>
-                        {{ $stat['formatted_amount'] }}
-                    </span>
+                            {{ $stat['label'] ?? '' }}
+                        </span>
+                    @endif
+
+                    @isset($stat['formatted_amount'])
+                        <span>
+                            {{ $stat['formatted_amount'] }}
+                        </span>
+                    @endisset
                 </div>
             @endif
         @endforeach

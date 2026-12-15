@@ -64,6 +64,11 @@ return [
                         'discount-amount-currency' => 'Discount Amount (Currency)',
                     ],
                 ],
+
+                'balance' => [
+                    'balanced'   => 'Debit and credit are equal.',
+                    'unbalanced' => 'The entry is not balanced: debit :debit, credit :credit, difference :difference. You can save it as a draft, but it cannot be posted until it balances.',
+                ],
             ],
 
             'other-information' => [
@@ -126,8 +131,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Payment deleted',
-                    'body'  => 'The payment has been deleted successfully.',
+                    'title' => 'Journal entry deleted',
+                    'body'  => 'The journal entry has been deleted successfully.',
                 ],
             ],
         ],
@@ -135,9 +140,11 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Payments deleted',
-                    'body'  => 'The payments has been deleted successfully.',
+                    'title' => 'Journal entries deleted',
+                    'body'  => 'The journal entries have been deleted successfully.',
                 ],
+
+                'posted-kept' => '{1} :count posted entry was kept: a posted entry is never deleted. Reverse it or reset it to draft instead.|[2,*] :count posted entries were kept: a posted entry is never deleted. Reverse them or reset them to draft instead.',
             ],
         ],
 

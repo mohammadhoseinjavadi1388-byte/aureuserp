@@ -9,7 +9,9 @@ return [
         'late'        => 'Atrasadas',
         'to-pay'      => 'Por pagar',
         'entries'     => 'Asientos',
-        'payments'    => 'Pagos',
+        'money-in'    => 'Cobros',
+        'money-out'   => 'Pagos',
+        'balance'     => 'Saldo',
     ],
 
     'actions' => [

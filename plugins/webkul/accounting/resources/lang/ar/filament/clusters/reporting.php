@@ -174,8 +174,8 @@ return [
                 'group' => 'تقارير الشركاء',
             ],
             'actions' => [
-                'export-excel' => 'تصدير إكسل',
-                'export-pdf'   => 'تصدير PDF',
+                'export-excel' => 'تصدير إلى إكسل',
+                'export-pdf'   => 'تصدير إلى PDF',
             ],
             'filters' => [
                 'date-range' => 'النطاق الزمني',
@@ -189,8 +189,8 @@ return [
                 'group' => 'تقارير الشركاء',
             ],
             'actions' => [
-                'export-excel' => 'تصدير إكسل',
-                'export-pdf'   => 'تصدير PDF',
+                'export-excel' => 'تصدير إلى إكسل',
+                'export-pdf'   => 'تصدير إلى PDF',
             ],
             'filters' => [
                 'as-of'         => 'حتى تاريخ',
@@ -216,8 +216,8 @@ return [
                 'group' => 'تقارير الشركاء',
             ],
             'actions' => [
-                'export-excel' => 'تصدير إكسل',
-                'export-pdf'   => 'تصدير PDF',
+                'export-excel' => 'تصدير إلى إكسل',
+                'export-pdf'   => 'تصدير إلى PDF',
             ],
             'filters' => [
                 'as-of'         => 'حتى تاريخ',

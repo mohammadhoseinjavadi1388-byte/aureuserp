@@ -174,8 +174,8 @@ return [
                 'group' => 'گزارش‌های طرف حساب',
             ],
             'actions' => [
-                'export-excel' => 'برون‌بری Excel',
-                'export-pdf'   => 'برون‌بری PDF',
+                'export-excel' => 'برون‌بری به Excel',
+                'export-pdf'   => 'برون‌بری به PDF',
             ],
             'filters' => [
                 'date-range' => 'بازه تاریخ',
@@ -189,8 +189,8 @@ return [
                 'group' => 'گزارش‌های طرف حساب',
             ],
             'actions' => [
-                'export-excel' => 'برون‌بری Excel',
-                'export-pdf'   => 'برون‌بری PDF',
+                'export-excel' => 'برون‌بری به Excel',
+                'export-pdf'   => 'برون‌بری به PDF',
             ],
             'filters' => [
                 'as-of'         => 'تا تاریخ',
@@ -216,8 +216,8 @@ return [
                 'group' => 'گزارش‌های طرف حساب',
             ],
             'actions' => [
-                'export-excel' => 'برون‌بری Excel',
-                'export-pdf'   => 'برون‌بری PDF',
+                'export-excel' => 'برون‌بری به Excel',
+                'export-pdf'   => 'برون‌بری به PDF',
             ],
             'filters' => [
                 'as-of'         => 'تا تاریخ',

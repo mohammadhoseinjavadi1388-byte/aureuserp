@@ -35,7 +35,10 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStrict
     public function collection()
     {
         $rows = collect([
-            [null, __('accounting::filament/clusters/reporting.common.as-of-date', ['date' => $this->exportDate($this->date)])],
+            [__('accounting::filament/clusters/reporting.common.as-of', [
+                'report' => __('accounting::filament/clusters/reporting.pages.balance-sheet.navigation.title'),
+                'date'   => $this->exportDate($this->date),
+            ]), null],
             [null, null],
             [null, __('accounting::filament/clusters/reporting.common.balance')],
             [null, null],
@@ -52,21 +55,21 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStrict
                 $showSubsection = $hasAccounts || ! isset($subsection['show_if_empty']) || $subsection['show_if_empty'];
 
                 if ($showSubsection) {
-                    $rows->push(['            '.$subsection['title'], '']);
+                    $rows->push([$subsection['title'], '']);
                     $this->rowMetadata[$rowIndex++] = 'subsection_header';
 
                     if ($hasAccounts) {
                         collect($subsection['accounts'])->each(function ($account) use (&$rows, &$rowIndex) {
                             $accountName = ($account['code'] ? $account['code'].' - ' : '').$account['name'];
                             $rows->push([
-                                '                        '.$accountName,
+                                $accountName,
                                 $this->exportAmount($account['balance']),
                             ]);
                             $this->rowMetadata[$rowIndex++] = 'account_line';
                         });
 
                         $rows->push([
-                            '            '.$subsection['total_label'],
+                            $subsection['total_label'],
                             $this->exportAmount($subsection['total']),
                         ]);
                         $this->rowMetadata[$rowIndex++] = 'subsection_total';
@@ -107,10 +110,11 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStrict
 
         $lastRow = $sheet->getHighestRow();
 
-        $sheet->getStyle('B1')->applyFromArray([
-            'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
+        $sheet->getStyle('A1:B1')->applyFromArray([
+            'font'      => ['bold' => true, 'size' => 14, 'color' => ['rgb' => '000000']],
             'alignment' => ['horizontal' => $this->exportStartAlignment()],
         ]);
+        $sheet->mergeCells('A1:B1');
 
         $sheet->getStyle('B3')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
@@ -183,6 +187,8 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStrict
 
         $sheet->getStyle("B5:B{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
         $sheet->getStyle("B5:B{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
+
+        $this->applyExportIndents($sheet, $this->rowMetadata, ['subsection_header' => 1, 'account_line' => 2, 'subsection_total' => 1]);
 
         return [];
     }

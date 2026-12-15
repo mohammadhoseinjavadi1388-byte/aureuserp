@@ -28,6 +28,8 @@ class Repeater extends BaseRepeater
 
     protected bool|Closure|null $isRepeaterHasTableView = false;
 
+    protected int|Closure|null $summaryDecimalPlaces = null;
+
     public function getDefaultView(): string
     {
         if ($this->hasTableView()) {
@@ -241,6 +243,22 @@ class Repeater extends BaseRepeater
         return true;
     }
 
+    /**
+     * The decimals shown in the numeric column summaries, usually the decimal places of the
+     * currency the lines are in (none for the rial). Two when it is not set.
+     */
+    public function summaryDecimalPlaces(int|Closure|null $decimalPlaces): static
+    {
+        $this->summaryDecimalPlaces = $decimalPlaces;
+
+        return $this;
+    }
+
+    public function getSummaryDecimalPlaces(): int
+    {
+        return max(0, (int) ($this->evaluate($this->summaryDecimalPlaces) ?? 2));
+    }
+
     public function getSummaryForColumn(string $columnName): ?string
     {
         $column = collect($this->getTableColumns())
@@ -268,7 +286,7 @@ class Repeater extends BaseRepeater
         }
 
         if ($summarizer->isNumeric() && is_numeric($value)) {
-            $value = number_format($value, 2);
+            $value = number_format((float) $value, $this->getSummaryDecimalPlaces());
         }
 
         $label = $summarizer->getLabel();

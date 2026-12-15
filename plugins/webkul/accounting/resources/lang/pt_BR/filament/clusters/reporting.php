@@ -174,8 +174,8 @@ return [
                 'group' => 'Relatórios de parceiros',
             ],
             'actions' => [
-                'export-excel' => 'Exportar Excel',
-                'export-pdf'   => 'Exportar PDF',
+                'export-excel' => 'Exportar para Excel',
+                'export-pdf'   => 'Exportar para PDF',
             ],
             'filters' => [
                 'date-range' => 'Intervalo de datas',
@@ -189,8 +189,8 @@ return [
                 'group' => 'Relatórios de parceiros',
             ],
             'actions' => [
-                'export-excel' => 'Exportar Excel',
-                'export-pdf'   => 'Exportar PDF',
+                'export-excel' => 'Exportar para Excel',
+                'export-pdf'   => 'Exportar para PDF',
             ],
             'filters' => [
                 'as-of'         => 'Em',
@@ -216,8 +216,8 @@ return [
                 'group' => 'Relatórios de parceiros',
             ],
             'actions' => [
-                'export-excel' => 'Exportar Excel',
-                'export-pdf'   => 'Exportar PDF',
+                'export-excel' => 'Exportar para Excel',
+                'export-pdf'   => 'Exportar para PDF',
             ],
             'filters' => [
                 'as-of'         => 'Em',

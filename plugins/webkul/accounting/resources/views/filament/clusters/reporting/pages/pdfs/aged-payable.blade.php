@@ -135,12 +135,12 @@
             <thead>
                 <tr>
                     <th>{{ __('accounting::filament/clusters/reporting.common.partner') }}</th>
-                    <th>{{ __('accounting::filament/clusters/reporting.common.not-due') }}</th>
+                    <th>{{ __('accounting::filament/clusters/reporting.common.at-date') }}</th>
                     <th>1-{{ $period }}</th>
                     <th>{{ $period + 1 }}-{{ $period * 2 }}</th>
                     <th>{{ ($period * 2) + 1 }}-{{ $period * 3 }}</th>
                     <th>{{ ($period * 3) + 1 }}-{{ $period * 4 }}</th>
-                    <th>{{ $period * 4 }}+</th>
+                    <th>{{ __('accounting::filament/clusters/reporting.common.older') }}</th>
                     <th>{{ __('accounting::filament/clusters/reporting.common.total') }}</th>
                 </tr>
             </thead>

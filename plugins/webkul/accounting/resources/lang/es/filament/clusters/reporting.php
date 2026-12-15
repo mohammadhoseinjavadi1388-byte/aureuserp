@@ -174,8 +174,8 @@ return [
                 'group' => 'Informes de contactos',
             ],
             'actions' => [
-                'export-excel' => 'Exportar Excel',
-                'export-pdf'   => 'Exportar PDF',
+                'export-excel' => 'Exportar a Excel',
+                'export-pdf'   => 'Exportar a PDF',
             ],
             'filters' => [
                 'date-range' => 'Rango de fechas',
@@ -189,8 +189,8 @@ return [
                 'group' => 'Informes de contactos',
             ],
             'actions' => [
-                'export-excel' => 'Exportar Excel',
-                'export-pdf'   => 'Exportar PDF',
+                'export-excel' => 'Exportar a Excel',
+                'export-pdf'   => 'Exportar a PDF',
             ],
             'filters' => [
                 'as-of'         => 'A fecha de',
@@ -216,8 +216,8 @@ return [
                 'group' => 'Informes de contactos',
             ],
             'actions' => [
-                'export-excel' => 'Exportar Excel',
-                'export-pdf'   => 'Exportar PDF',
+                'export-excel' => 'Exportar a Excel',
+                'export-pdf'   => 'Exportar a PDF',
             ],
             'filters' => [
                 'as-of'         => 'A fecha de',

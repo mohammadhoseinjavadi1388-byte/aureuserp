@@ -64,6 +64,11 @@ return [
                         'discount-amount-currency' => 'Valor do desconto (Moeda)',
                     ],
                 ],
+
+                'balance' => [
+                    'balanced'   => 'Débito e crédito são iguais.',
+                    'unbalanced' => 'O lançamento não está balanceado: débito :debit, crédito :credit, diferença :difference. Você pode salvá-lo como rascunho, mas ele só poderá ser lançado quando estiver balanceado.',
+                ],
             ],
 
             'other-information' => [
@@ -126,8 +131,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagamento excluído',
-                    'body'  => 'O pagamento foi excluído com sucesso.',
+                    'title' => 'Lançamento contábil excluído',
+                    'body'  => 'O lançamento contábil foi excluído com sucesso.',
                 ],
             ],
         ],
@@ -135,9 +140,11 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagamentos excluídos',
-                    'body'  => 'Os pagamentos foram excluídos com sucesso.',
+                    'title' => 'Lançamentos contábeis excluídos',
+                    'body'  => 'Os lançamentos contábeis foram excluídos com sucesso.',
                 ],
+
+                'posted-kept' => '{1} :count lançamento lançado foi mantido: um lançamento lançado nunca é excluído. Estorne-o ou volte-o para rascunho.|[2,*] :count lançamentos lançados foram mantidos: um lançamento lançado nunca é excluído. Estorne-os ou volte-os para rascunho.',
             ],
         ],
 

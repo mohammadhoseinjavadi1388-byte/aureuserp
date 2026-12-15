@@ -174,8 +174,8 @@ return [
                 'group' => 'Partner Reports',
             ],
             'actions' => [
-                'export-excel' => 'Export Excel',
-                'export-pdf'   => 'Export PDF',
+                'export-excel' => 'Export to Excel',
+                'export-pdf'   => 'Export to PDF',
             ],
             'filters' => [
                 'date-range' => 'Date Range',
@@ -189,8 +189,8 @@ return [
                 'group' => 'Partner Reports',
             ],
             'actions' => [
-                'export-excel' => 'Export Excel',
-                'export-pdf'   => 'Export PDF',
+                'export-excel' => 'Export to Excel',
+                'export-pdf'   => 'Export to PDF',
             ],
             'filters' => [
                 'as-of'         => 'As of',
@@ -216,8 +216,8 @@ return [
                 'group' => 'Partner Reports',
             ],
             'actions' => [
-                'export-excel' => 'Export Excel',
-                'export-pdf'   => 'Export PDF',
+                'export-excel' => 'Export to Excel',
+                'export-pdf'   => 'Export to PDF',
             ],
             'filters' => [
                 'as-of'         => 'As of',

@@ -9,7 +9,9 @@ return [
         'late'        => 'معوق',
         'to-pay'      => 'در انتظار پرداخت',
         'entries'     => 'سندها',
-        'payments'    => 'پرداخت‌ها',
+        'money-in'    => 'دریافت‌ها',
+        'money-out'   => 'پرداخت‌ها',
+        'balance'     => 'مانده',
     ],
 
     'actions' => [

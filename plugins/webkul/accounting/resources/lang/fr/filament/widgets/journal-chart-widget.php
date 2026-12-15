@@ -9,7 +9,9 @@ return [
         'late'        => 'En retard',
         'to-pay'      => 'À payer',
         'entries'     => 'Écritures',
-        'payments'    => 'Paiements',
+        'money-in'    => 'Encaissements',
+        'money-out'   => 'Décaissements',
+        'balance'     => 'Solde',
     ],
 
     'actions' => [

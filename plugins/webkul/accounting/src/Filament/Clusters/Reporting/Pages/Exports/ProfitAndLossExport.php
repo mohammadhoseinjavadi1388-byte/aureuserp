@@ -39,10 +39,11 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStric
     {
         $rows = collect();
 
-        $rows->push([null, __('accounting::filament/clusters/reporting.common.period', [
-            'from' => $this->exportDate($this->dateFrom),
-            'to'   => $this->exportDate($this->dateTo),
-        ])]);
+        $rows->push([__('accounting::filament/clusters/reporting.common.from-to', [
+            'report' => __('accounting::filament/clusters/reporting.pages.profit-loss.navigation.title'),
+            'from'   => $this->exportDate($this->dateFrom),
+            'to'     => $this->exportDate($this->dateTo),
+        ]), null]);
         $rows->push([null, null]);
         $rows->push([null, __('accounting::filament/clusters/reporting.common.balance')]);
         $rows->push([null, null]);
@@ -61,7 +62,7 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStric
                 foreach ($section['accounts'] as $account) {
                     $accountName = ($account['code'] ? $account['code'].' - ' : '').$account['name'];
                     $rows->push([
-                        '            '.$accountName,
+                        $accountName,
                         $this->exportAmount($account['balance']),
                     ]);
                     $this->rowMetadata[$rowIndex] = 'account_line';
@@ -76,7 +77,7 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStric
                 $rowIndex++;
             } else {
                 $rows->push([
-                    '            '.$section['empty_message'],
+                    $section['empty_message'],
                     '',
                 ]);
                 $this->rowMetadata[$rowIndex] = 'empty_message';
@@ -112,10 +113,11 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStric
 
         $lastRow = $sheet->getHighestRow();
 
-        $sheet->getStyle('B1')->applyFromArray([
-            'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
+        $sheet->getStyle('A1:B1')->applyFromArray([
+            'font'      => ['bold' => true, 'size' => 14, 'color' => ['rgb' => '000000']],
             'alignment' => ['horizontal' => $this->exportStartAlignment()],
         ]);
+        $sheet->mergeCells('A1:B1');
 
         $sheet->getStyle('B3')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
@@ -184,6 +186,8 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStric
 
         $sheet->getStyle("B5:B{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
         $sheet->getStyle("B5:B{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
+
+        $this->applyExportIndents($sheet, $this->rowMetadata, ['account_line' => 1, 'empty_message' => 1]);
 
         return [];
     }

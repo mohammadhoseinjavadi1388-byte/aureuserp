@@ -9,7 +9,9 @@ return [
         'late'        => 'Late',
         'to-pay'      => 'To Pay',
         'entries'     => 'Entries',
-        'payments'    => 'Payments',
+        'money-in'    => 'Money in',
+        'money-out'   => 'Money out',
+        'balance'     => 'Balance',
     ],
 
     'actions' => [

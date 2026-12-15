@@ -17,9 +17,13 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\QueryBuilder;
 use Filament\Tables\Filters\QueryBuilder\Constraints\DateConstraint;
 use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
+use Filament\Support\Authorization\DenyResponse;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
+use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Accounting\Filament\Clusters\Customers\Resources\InvoiceResource;
 use Webkul\Accounting\Filament\Clusters\Vendors\Resources\BillResource;
@@ -163,6 +167,7 @@ class JournalEntriesTable
                             return $resource::getUrl('edit', ['record' => $record]);
                         }),
                     DeleteAction::make()
+                        ->hidden(fn (Model $record): bool => $record->state === MoveState::POSTED)
                         ->successNotification(
                             Notification::make()
                                 ->success()
@@ -174,6 +179,7 @@ class JournalEntriesTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(fn (Model $record): Response => static::getDeleteAuthorizationResponse($record))
                         ->successNotification(
                             Notification::make()
                                 ->success()
@@ -189,5 +195,22 @@ class JournalEntriesTable
             ->modifyQueryUsing(function (Builder $query) {
                 $query->with('currency');
             });
+    }
+
+    /**
+     * Whether a selected entry may be deleted by the bulk action. A posted entry is skipped
+     * with a message that says why and what to do instead; every other entry follows the
+     * delete policy.
+     */
+    protected static function getDeleteAuthorizationResponse(Model $record): Response
+    {
+        if ($record->state === MoveState::POSTED) {
+            return DenyResponse::make(
+                'posted',
+                fn (int $count): string => trans_choice('accounting::filament/clusters/accounting/resources/journal-entry.table.bulk-actions.delete.posted-kept', $count, ['count' => $count]),
+            );
+        }
+
+        return Gate::inspect('delete', $record);
     }
 }

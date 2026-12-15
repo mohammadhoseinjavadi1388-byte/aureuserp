@@ -81,7 +81,7 @@ class AgedPayableExport implements FromArray, WithColumnWidths, WithHeadings, Wi
             if (in_array($partnerId, $this->expandedPartners) && ! empty($partner['lines'])) {
                 foreach ($partner['lines'] as $line) {
                     $rows[] = [
-                        '        '.$line['move_name'],
+                        $line['move_name'],
                         $this->exportDate($line['invoice_date']),
                         ...collect(['at_date', 'period_1', 'period_2', 'period_3', 'period_4', 'older'])
                             ->map(fn ($key) => $line[$key] != 0 ? $line[$key] : '')
@@ -173,6 +173,8 @@ class AgedPayableExport implements FromArray, WithColumnWidths, WithHeadings, Wi
         $lastRow = count($this->rowMetadata) + 4;
         $sheet->getStyle("C4:I{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
         $sheet->getStyle("C4:I{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
+
+        $this->applyExportIndents($sheet, $this->rowMetadata, ['line' => 1]);
 
         return [];
     }

@@ -149,12 +149,14 @@
             @php
                 $totalDebit = 0;
                 $totalCredit = 0;
+                $totalBalance = 0;
             @endphp
 
             @foreach($data['partners'] as $partner)
                 @php
                     $totalDebit += $partner->period_debit;
                     $totalCredit += $partner->period_credit;
+                    $totalBalance += $partner->ending_balance;
                     $isExpanded = in_array($partner->id, $expandedPartners ?? []);
                     $runningBalance = $partner->opening_balance;
                 @endphp
@@ -214,7 +216,7 @@
                 <td></td>
                 <td class="text-right">{{ money((float) $totalDebit, $currency) }}</td>
                 <td class="text-right">{{ money((float) $totalCredit, $currency) }}</td>
-                <td></td>
+                <td class="text-right">{{ money((float) $totalBalance, $currency) }}</td>
             </tr>
         </tbody>
     </table>

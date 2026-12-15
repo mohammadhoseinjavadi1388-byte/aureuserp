@@ -84,7 +84,7 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
             if (in_array($account->id, $this->expandedAccounts)) {
                 if ($account->opening_balance != 0) {
                     $rows[] = [
-                        '        '.__('accounting::filament/clusters/reporting.common.opening-balance'),
+                        __('accounting::filament/clusters/reporting.common.opening-balance'),
                         $this->exportDate($this->dateFrom),
                         '',
                         '',
@@ -101,7 +101,7 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
                 collect($moves)->each(function ($move) use (&$rows, &$rowIndex, &$runningBalance) {
                     $runningBalance += $move['debit'] - $move['credit'];
                     $rows[] = [
-                        '        '.$move['move_name'],
+                        $move['move_name'],
                         $this->exportDate($move['date']),
                         ($move['move_type'] ?? null) == 'entry' ? ($move['name'] ?? '') : '',
                         $move['partner_name'] ?? '',
@@ -211,6 +211,8 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         $lastRow = count($this->rowMetadata) + 4;
         $sheet->getStyle("E4:G{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
         $sheet->getStyle("E4:G{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
+
+        $this->applyExportIndents($sheet, $this->rowMetadata, ['opening_balance' => 1, 'move_line' => 1]);
 
         return [];
     }

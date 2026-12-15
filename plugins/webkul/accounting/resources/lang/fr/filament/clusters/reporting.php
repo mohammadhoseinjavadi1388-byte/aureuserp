@@ -174,8 +174,8 @@ return [
                 'group' => 'Rapports partenaires',
             ],
             'actions' => [
-                'export-excel' => 'Exporter Excel',
-                'export-pdf'   => 'Exporter PDF',
+                'export-excel' => 'Exporter vers Excel',
+                'export-pdf'   => 'Exporter vers PDF',
             ],
             'filters' => [
                 'date-range' => 'Période',
@@ -189,8 +189,8 @@ return [
                 'group' => 'Rapports partenaires',
             ],
             'actions' => [
-                'export-excel' => 'Exporter Excel',
-                'export-pdf'   => 'Exporter PDF',
+                'export-excel' => 'Exporter vers Excel',
+                'export-pdf'   => 'Exporter vers PDF',
             ],
             'filters' => [
                 'as-of'         => 'À la date du',
@@ -216,8 +216,8 @@ return [
                 'group' => 'Rapports partenaires',
             ],
             'actions' => [
-                'export-excel' => 'Exporter Excel',
-                'export-pdf'   => 'Exporter PDF',
+                'export-excel' => 'Exporter vers Excel',
+                'export-pdf'   => 'Exporter vers PDF',
             ],
             'filters' => [
                 'as-of'         => 'À la date du',

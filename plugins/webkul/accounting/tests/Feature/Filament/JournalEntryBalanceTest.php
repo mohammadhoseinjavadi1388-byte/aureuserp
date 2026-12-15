@@ -57,6 +57,22 @@ function createTaxedJournalEntry(float $amount, int $taxId, bool $onCredit = fal
 
     $component->set('data.lines.a.taxes', [$taxId]);
 
+    $difference = collect($component->get('data.lines'))
+        ->sum(fn (array $line): float => (float) ($line['debit'] ?? 0) - (float) ($line['credit'] ?? 0));
+
+    $component->set('data.lines.offset', [
+        'account_id'               => AccountHelper::account('income')->id,
+        'partner_id'               => null,
+        'name'                     => 'Offset',
+        'amount_currency'          => -$difference,
+        'currency_id'              => $currencyId,
+        'taxes'                    => [],
+        'debit'                    => $difference < 0 ? abs($difference) : 0,
+        'credit'                   => $difference > 0 ? $difference : 0,
+        'discount_amount_currency' => 0,
+        'display_type'             => null,
+    ]);
+
     $component->call('create')->assertHasNoFormErrors();
 
     return Move::query()->where('move_type', MoveType::ENTRY)->latest('id')->firstOrFail();

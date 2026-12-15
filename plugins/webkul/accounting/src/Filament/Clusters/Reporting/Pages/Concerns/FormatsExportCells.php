@@ -100,4 +100,25 @@ trait FormatsExportCells
     {
         return $this->isRightToLeftExport() ? Alignment::HORIZONTAL_LEFT : Alignment::HORIZONTAL_RIGHT;
     }
+
+    /**
+     * Indent the label cell of nested rows with Excel's own indent, so a label never carries
+     * leading spaces into a copy, a filter or a lookup.
+     *
+     * @param  array<int, string>  $rowMetadata  row number => row type
+     * @param  array<string, int>  $indentLevels  row type => indent level
+     */
+    protected function applyExportIndents(Worksheet $sheet, array $rowMetadata, array $indentLevels): void
+    {
+        foreach ($rowMetadata as $rowNumber => $rowType) {
+            if (! isset($indentLevels[$rowType])) {
+                continue;
+            }
+
+            $sheet->getStyle("A{$rowNumber}")
+                ->getAlignment()
+                ->setHorizontal($this->exportStartAlignment())
+                ->setIndent($indentLevels[$rowType]);
+        }
+    }
 }

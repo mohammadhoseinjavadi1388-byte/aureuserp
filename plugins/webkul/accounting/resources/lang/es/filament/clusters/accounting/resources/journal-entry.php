@@ -64,6 +64,11 @@ return [
                         'discount-amount-currency' => 'Importe de descuento (moneda)',
                     ],
                 ],
+
+                'balance' => [
+                    'balanced'   => 'El debe y el haber son iguales.',
+                    'unbalanced' => 'El asiento no está cuadrado: debe :debit, haber :credit, diferencia :difference. Puede guardarlo como borrador, pero no se puede publicar hasta que cuadre.',
+                ],
             ],
 
             'other-information' => [
@@ -126,8 +131,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pago eliminado',
-                    'body'  => 'El pago se ha eliminado correctamente.',
+                    'title' => 'Asiento contable eliminado',
+                    'body'  => 'El asiento contable se ha eliminado correctamente.',
                 ],
             ],
         ],
@@ -135,9 +140,11 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagos eliminados',
-                    'body'  => 'Los pagos se han eliminado correctamente.',
+                    'title' => 'Asientos contables eliminados',
+                    'body'  => 'Los asientos contables se han eliminado correctamente.',
                 ],
+
+                'posted-kept' => '{1} Se conservó :count asiento publicado: un asiento publicado nunca se elimina. Reviértalo o restablézcalo a borrador.|[2,*] Se conservaron :count asientos publicados: un asiento publicado nunca se elimina. Reviértalos o restablézcalos a borrador.',
             ],
         ],
 

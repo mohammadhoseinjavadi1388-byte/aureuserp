@@ -76,7 +76,7 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
 
         collect($this->accounts)->each(function ($account) use (&$rows, &$rowIndex) {
             $rows[] = [
-                '        '.($account['code'] ?? '').' '.($account['name'] ?? ''),
+                ($account['code'] ?? '').' '.($account['name'] ?? ''),
                 $account['initial_debit'] > 0 ? $account['initial_debit'] : 0,
                 $account['initial_credit'] > 0 ? $account['initial_credit'] : 0,
                 $account['period_debit'] > 0 ? $account['period_debit'] : 0,
@@ -198,6 +198,8 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
         $lastRow = count($this->rowMetadata) + 5;
         $sheet->getStyle("B5:G{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
         $sheet->getStyle("B5:G{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
+
+        $this->applyExportIndents($sheet, $this->rowMetadata, ['account_line' => 1]);
 
         return [];
     }
