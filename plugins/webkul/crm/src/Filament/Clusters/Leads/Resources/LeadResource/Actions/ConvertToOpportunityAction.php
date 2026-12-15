@@ -20,6 +20,7 @@ use Webkul\Crm\Models\Lead;
 use Webkul\Crm\Services\LeadConverter;
 use Webkul\Crm\Services\LeadMerger;
 use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Sale\Models\Team;
 use Webkul\Security\Models\User;
 
@@ -164,9 +165,16 @@ class ConvertToOpportunityAction extends Action
             : collect();
     }
 
+    /**
+     * The customers the lead may be linked to: those of the lead's company that the user
+     * reaches, plus the customer the lead already has. Used for the options and to check the
+     * submitted customer, here and in the new-quotation action.
+     */
     public static function customersFor(Lead $record): Builder
     {
-        return Partner::query()->where(owned_by_company($record->company_id));
+        return Partner::query()
+            ->where(owned_by_company($record->company_id))
+            ->where(ReachableRecord::ownedOrSelected($record->partner_id));
     }
 
     public static function teamsFor(Lead $record): Builder

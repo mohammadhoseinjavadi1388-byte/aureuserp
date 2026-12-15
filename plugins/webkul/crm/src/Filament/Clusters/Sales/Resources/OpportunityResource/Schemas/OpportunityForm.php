@@ -20,6 +20,7 @@ use Webkul\Crm\Filament\Support\ProbabilityHint;
 use Webkul\Crm\Models\Stage;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Sale\Models\Team;
 
 class OpportunityForm
@@ -83,7 +84,9 @@ class OpportunityForm
 
                                 Select::make('partner_id')
                                     ->label(__('crm::filament/clusters/sales/resources/opportunity.form.sections.general.fields.customer'))
-                                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, Get $get): Builder => $query->where(owned_by_company($get('company_id'))))
+                                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, Get $get, mixed $state): Builder => $query
+                                        ->where(owned_by_company($get('company_id')))
+                                        ->where(ReachableRecord::ownedOrSelected($state)))
                                     ->searchable()
                                     ->preload()
                                     ->live()

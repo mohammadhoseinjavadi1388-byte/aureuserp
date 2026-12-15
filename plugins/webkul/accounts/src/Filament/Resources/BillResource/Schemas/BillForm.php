@@ -46,6 +46,7 @@ use Webkul\Account\Models\Product;
 use Webkul\Account\Models\Tax;
 use Webkul\Account\Settings\CustomerInvoiceSettings;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Settings\ProductSettings;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
@@ -101,7 +102,8 @@ class BillForm
                                                 'partner',
                                                 'name',
                                                 fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
-                                                    ->where(hide_deleted_unless_selected($state)),
+                                                    ->where(hide_deleted_unless_selected($state))
+                                                    ->where(ReachableRecord::ownedOrSelected($state)),
                                             )
                                             ->required()
                                             ->searchable()

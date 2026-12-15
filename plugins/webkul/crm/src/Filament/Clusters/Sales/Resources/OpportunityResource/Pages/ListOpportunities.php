@@ -36,6 +36,7 @@ use Webkul\Crm\Filament\Support\Reports\Sql;
 use Webkul\Crm\Filament\Widgets\RecordsChart;
 use Webkul\Crm\Models\Lead;
 use Webkul\Crm\Models\Stage;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Support\Models\Company;
 use Webkul\TableViews\Filament\Components\PresetView;
 use Wezlo\FilamentKanban\KanbanBoard;
@@ -242,7 +243,7 @@ class ListOpportunities extends ListRecords
                             ->maxLength(255),
                         Select::make('partner_id')
                             ->label(__('crm::filament/clusters/sales/resources/opportunity.form.sections.general.fields.customer'))
-                            ->relationship('partner', 'name')
+                            ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, mixed $state): Builder => $query->where(ReachableRecord::ownedOrSelected($state)))
                             ->searchable()
                             ->preload(),
                         TextInput::make('expected_revenue')

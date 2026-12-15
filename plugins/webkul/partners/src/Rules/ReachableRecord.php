@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use ReflectionMethod;
 use Webkul\Security\Models\Scopes\OwnershipScope;
 use Webkul\Security\Traits\HasOwnershipScope;
@@ -22,6 +23,8 @@ use Webkul\Security\Traits\HasOwnershipScope;
  *
  * Resources use reaches() to tell whether a related record may be shown in full. The ids the
  * user reaches are read once per request and model, so a list response costs one query.
+ *
+ * Panel selects use ownedOrSelected() so they offer the same records the API accepts.
  */
 class ReachableRecord implements ValidationRule
 {
@@ -118,6 +121,42 @@ class ReachableRecord implements ValidationRule
 
             request()->attributes->set(static::cacheKey($model), $reachableIds);
         }
+    }
+
+    /**
+     * A where() constraint for a select's options: the records the current user reaches through
+     * the model's ownership scope, plus the given ids, such as the value already selected, so a
+     * record that already points at another user's record still shows it and saves unchanged.
+     * A record the user creates from the select is theirs, so it is offered too. For a user with
+     * global record access, and for models without an ownership scope, it adds nothing.
+     *
+     * @param  int|string|array<int, int|string|null>|null  $selected
+     */
+    public static function ownedOrSelected(mixed $selected = null): Closure
+    {
+        return function (Builder $query) use ($selected): void {
+            $model = $query->getModel();
+
+            if (! static::hasOwnership($model::class)) {
+                return;
+            }
+
+            $query->ownership();
+
+            if (blank($query->getQuery()->wheres)) {
+                return;
+            }
+
+            $selectedIds = collect(Arr::wrap($selected))
+                ->flatten()
+                ->filter(fn (mixed $id): bool => filled($id) && is_scalar($id))
+                ->values()
+                ->all();
+
+            if ($selectedIds !== []) {
+                $query->orWhereIn($model->getQualifiedKeyName(), $selectedIds);
+            }
+        };
     }
 
     /**

@@ -24,6 +24,7 @@ use Webkul\Inventory\Models\Lot;
 use Webkul\Inventory\Models\Package;
 use Webkul\Inventory\Models\Product;
 use Webkul\Partner\Filament\Resources\PartnerResource;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Enums\ProductType;
 
 class ScrapForm
@@ -167,7 +168,7 @@ class ScrapForm
                                             ->disabled(fn ($record): bool => $record?->state == ScrapState::DONE),
                                         Select::make('partner_id')
                                             ->label(__('inventories::filament/clusters/operations/resources/scrap.form.sections.general.fields.owner'))
-                                            ->relationship('partner', 'name')
+                                            ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, mixed $state): Builder => $query->where(ReachableRecord::ownedOrSelected($state)))
                                             ->searchable()
                                             ->preload()
                                             ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))

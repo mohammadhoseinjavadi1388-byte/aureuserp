@@ -29,6 +29,7 @@ use Webkul\Account\Models\Tax;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Inventory\Enums as InventoryEnums;
 use Webkul\Inventory\Models\OperationType;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\PluginManager\Package;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Packaging;
@@ -88,6 +89,7 @@ class OrderForm
                                         'name',
                                         modifyQueryUsing: fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
                                             ->where(hide_deleted_unless_selected($state))
+                                            ->where(ReachableRecord::ownedOrSelected($state))
                                     )
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
                                         return $record->name.($record->trashed() ? ' (Deleted)' : '');

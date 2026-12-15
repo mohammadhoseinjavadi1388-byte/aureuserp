@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Partner\Filament\Resources\PartnerResource;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Project\Enums\TaskState;
 use Webkul\Project\Filament\Clusters\Configurations\Resources\MilestoneResource;
 use Webkul\Project\Filament\Clusters\Configurations\Resources\TagResource;
@@ -160,11 +161,17 @@ class TaskForm
                                     ->visible(TaskResource::getTaskSettings()->enable_milestones),
                                 Select::make('partner_id')
                                     ->label(__('projects::filament/resources/task.form.sections.settings.fields.customer'))
-                                    ->relationship('partner', 'name')
+                                    ->relationship(
+                                        'partner',
+                                        'name',
+                                        modifyQueryUsing: fn (Builder $query, Get $get, mixed $state): Builder => $query
+                                            ->where(ReachableRecord::ownedOrSelected([$state, static::projectCustomerId($get('project_id'))])),
+                                    )
                                     ->searchable()
                                     ->preload()
                                     ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
-                                    ->editOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema)),
+                                    ->editOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
+                                    ->editOptionAction(fn (Action $action): Action => $action->authorize(fn (Select $component): bool => ReachableRecord::reaches($component->getSelectedRecord()))),
                                 Select::make('users')
                                     ->label(__('projects::filament/resources/task.form.sections.settings.fields.assignees'))
                                     ->relationship('users', 'name')
@@ -190,5 +197,18 @@ class TaskForm
                     ]),
             ])
             ->columns(3);
+    }
+
+    /**
+     * The customer of the picked project. The form copies it in when a project is picked, so it
+     * stays selectable even when the user does not own that customer, as the API accepts it.
+     */
+    protected static function projectCustomerId(mixed $projectId): ?int
+    {
+        if (blank($projectId) || ! is_scalar($projectId)) {
+            return null;
+        }
+
+        return Project::query()->withTrashed()->find($projectId)?->partner_id;
     }
 }

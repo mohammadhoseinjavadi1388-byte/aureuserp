@@ -42,6 +42,7 @@ use Webkul\Inventory\Models\Packaging;
 use Webkul\Inventory\Models\Product;
 use Webkul\Inventory\Models\ProductQuantity;
 use Webkul\Partner\Filament\Resources\PartnerResource;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
@@ -92,6 +93,7 @@ class OperationForm
                                 titleAttribute: 'name',
                                 modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()
                                     ->where(hide_deleted_unless_selected($state))
+                                    ->where(ReachableRecord::ownedOrSelected($state))
                             )
                             ->getOptionLabelFromRecordUsing(function ($record): string {
                                 return $record->name.($record->trashed() ? ' (Deleted)' : '');
@@ -104,7 +106,7 @@ class OperationForm
                             ->disabled(fn ($record): bool => in_array($record?->state, [OperationState::DONE, OperationState::CANCELED])),
                         Select::make('partner_id')
                             ->label(__('inventories::filament/clusters/operations/resources/operation.form.sections.general.fields.contact'))
-                            ->relationship('partner', 'name')
+                            ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, mixed $state): Builder => $query->where(ReachableRecord::ownedOrSelected($state)))
                             ->searchable()
                             ->preload()
                             ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
@@ -112,7 +114,7 @@ class OperationForm
                             ->disabled(fn ($record): bool => in_array($record?->state, [OperationState::DONE, OperationState::CANCELED])),
                         Select::make('partner_id')
                             ->label(__('inventories::filament/clusters/operations/resources/operation.form.sections.general.fields.delivery-address'))
-                            ->relationship('partner', 'name')
+                            ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, mixed $state): Builder => $query->where(ReachableRecord::ownedOrSelected($state)))
                             ->searchable()
                             ->preload()
                             ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))

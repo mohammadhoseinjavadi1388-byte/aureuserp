@@ -2,7 +2,6 @@
 
 namespace Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Schemas;
 
-use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
@@ -33,6 +32,7 @@ use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressSteppe
 use Webkul\Inventory\Models\Product as InventoryProduct;
 use Webkul\Inventory\Models\Warehouse;
 use Webkul\Inventory\Support\StockScope;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\PluginManager\Package;
 use Webkul\Product\Models\Packaging;
 use Webkul\Product\Models\PriceList;
@@ -96,7 +96,7 @@ class QuotationForm
                                                 'name',
                                                 modifyQueryUsing: fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
                                                     ->where(hide_deleted_unless_selected($state))
-                                                    ->where(static::ownedPartnersUnlessSelected($state))
+                                                    ->where(ReachableRecord::ownedOrSelected($state))
                                             )
                                             ->searchable()
                                             ->preload()
@@ -1327,24 +1327,6 @@ class QuotationForm
         }
 
         return PriceList::find($priceListId);
-    }
-
-    /**
-     * Offers a user with individual or group record access only the customers the customer
-     * list shows them. The customer already on the quotation stays selectable, so an older
-     * quotation still shows its customer. Users with global access still see every customer.
-     */
-    protected static function ownedPartnersUnlessSelected(mixed $state): Closure
-    {
-        return function (Builder $query) use ($state): void {
-            $query->ownership();
-
-            if (blank($state) || blank($query->getQuery()->wheres)) {
-                return;
-            }
-
-            $query->orWhereKey($state);
-        };
     }
 
     private static function applyPartnerPriceList(?Partner $partner, Set $set, Get $get): void

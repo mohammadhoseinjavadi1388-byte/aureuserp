@@ -21,6 +21,7 @@ use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegistry as Registry;
 use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Support\Models\Country;
 
 class PartnerForm
@@ -72,10 +73,12 @@ class PartnerForm
                                     ->relationship(
                                         name: 'parent',
                                         titleAttribute: 'name',
-                                        modifyQueryUsing: fn ($query) => $query->where(function ($q) {
-                                            $q->where('account_type', 'company')
-                                                ->orWhere('sub_type', 'company');
-                                        })
+                                        modifyQueryUsing: fn (Builder $query, mixed $state): Builder => $query
+                                            ->where(function ($q) {
+                                                $q->where('account_type', 'company')
+                                                    ->orWhere('sub_type', 'company');
+                                            })
+                                            ->where(ReachableRecord::ownedOrSelected($state))
                                     )
                                     ->visible(fn (Get $get): bool => $get('account_type') === AccountType::INDIVIDUAL)
                                     ->searchable()
@@ -83,6 +86,7 @@ class PartnerForm
                                     ->columnSpan(2)
                                     ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
                                     ->editOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
+                                    ->editOptionAction(fn (Action $action): Action => $action->authorize(fn (Select $component): bool => ReachableRecord::reaches($component->getSelectedRecord())))
                                     ->createOptionAction(function (Action $action) {
                                         $action
                                             ->fillForm(function (array $arguments): array {
