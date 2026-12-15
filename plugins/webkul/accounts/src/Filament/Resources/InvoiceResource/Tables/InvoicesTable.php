@@ -37,6 +37,7 @@ class InvoicesTable
     {
         return $table
             ->reorderableColumns()
+            ->stackedOnMobile()
             ->columns(array_merge([
                 TextColumn::make('name')
                     ->placeholder('-')
@@ -48,12 +49,13 @@ class InvoicesTable
                     ->label(__('accounts::filament/resources/invoice.table.columns.state'))
                     ->sortable()
                     ->badge()
+                    ->visibleFrom('md')
                     ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('creator.name')
                     ->placeholder('-')
                     ->label(__('accounts::filament/resources/invoice.table.columns.created-by'))
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: false),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('invoice_partner_display_name')
                     ->label(__('accounts::filament/resources/invoice.table.columns.customer'))
                     ->placeholder('-')
@@ -63,7 +65,8 @@ class InvoicesTable
                     ->date()
                     ->placeholder('-')
                     ->label(__('accounts::filament/resources/invoice.table.columns.invoice-date'))
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('invoice_date_due')
                     ->state(function ($record) {
                         if ($record->payment_state == PaymentState::PAID) {
@@ -101,7 +104,8 @@ class InvoicesTable
                     })
                     ->placeholder('-')
                     ->label(__('accounts::filament/resources/invoice.table.columns.due-date'))
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('amount_untaxed_in_currency_signed')
                     ->label(__('accounts::filament/resources/invoice.table.columns.tax-excluded'))
                     ->searchable()
@@ -109,6 +113,7 @@ class InvoicesTable
                     ->sortable()
                     ->money(fn ($record) => $record->currency?->name)
                     ->summarize(Sum::make()->label(__('accounts::filament/resources/invoice.table.total')))
+                    ->visibleFrom('md')
                     ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('amount_tax_signed')
                     ->label(__('accounts::filament/resources/invoice.table.columns.tax'))
@@ -117,6 +122,7 @@ class InvoicesTable
                     ->sortable()
                     ->money(fn ($record) => $record->currency?->name)
                     ->summarize(Sum::make()->label(__('accounts::filament/resources/invoice.table.total')))
+                    ->visibleFrom('md')
                     ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('amount_total_in_currency_signed')
                     ->label(__('accounts::filament/resources/invoice.table.columns.total'))
@@ -133,6 +139,7 @@ class InvoicesTable
                     ->sortable()
                     ->summarize(Sum::make()->label(__('accounts::filament/resources/invoice.table.summarizers.total')))
                     ->money(fn ($record) => $record->currency?->name)
+                    ->visibleFrom('md')
                     ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('payment_state')
                     ->label(__('Payment State'))

@@ -10,11 +10,12 @@ use Throwable;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\NamesDocumentKind;
 use Webkul\Account\Models\Move;
 
 class CancelAction extends Action
 {
-    use AuthorizesByUpdatePermission;
+    use AuthorizesByUpdatePermission, NamesDocumentKind;
 
     protected bool|Closure $hasDatabaseTransactions = true;
 
@@ -30,7 +31,7 @@ class CancelAction extends Action
         $this->authorizeByUpdatePermission();
 
         $this
-            ->label(__('accounts::filament/resources/invoice/actions/cancel-action.title'))
+            ->label(fn (?Move $record): string => __('accounts::filament/resources/invoice/actions/cancel-action.title.'.static::documentKind($record)))
             ->color('gray')
             ->action(function (Move $record, Component $livewire): void {
                 try {
@@ -39,6 +40,11 @@ class CancelAction extends Action
                     $livewire->refreshFormData(['state', 'parent_state']);
 
                     $livewire->dispatch('refreshInvoiceSummary');
+
+                    Notification::make()
+                        ->success()
+                        ->title(__('accounts::filament/resources/invoice/actions/cancel-action.notification.success.title.'.static::documentKind($record)))
+                        ->send();
                 } catch (Throwable $e) {
                     Notification::make()
                         ->warning()

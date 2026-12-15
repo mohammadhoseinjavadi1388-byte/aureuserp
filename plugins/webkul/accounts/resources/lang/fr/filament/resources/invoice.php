@@ -177,8 +177,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Paiement supprimé',
-                    'body'  => 'Le paiement a été supprimé avec succès.',
+                    'title' => 'Facture supprimée',
+                    'body'  => 'La facture a été supprimée avec succès.',
                 ],
             ],
         ],
@@ -186,8 +186,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Paiements supprimés',
-                    'body'  => 'Les paiements ont été supprimés avec succès.',
+                    'title' => 'Factures supprimées',
+                    'body'  => 'Les factures ont été supprimées avec succès.',
                 ],
             ],
         ],
@@ -212,6 +212,17 @@ return [
                     'payment-term'     => 'Condition de paiement',
                     'journal'          => 'Journal',
                     'currency'         => 'Devise',
+                    'source-document'  => 'Document d\'origine',
+                    'original-invoice' => 'Facture d\'origine',
+                    'credit-notes'     => 'Avoirs',
+                ],
+            ],
+
+            'installments' => [
+                'title'   => 'Échéances',
+                'entries' => [
+                    'due-date' => 'Date d\'échéance',
+                    'amount'   => 'Montant',
                 ],
             ],
         ],

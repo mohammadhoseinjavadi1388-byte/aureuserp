@@ -24,5 +24,10 @@ return [
         'payment-failed' => [
             'title' => 'فشلت عملية الدفع',
         ],
+
+        'payment-registered' => [
+            'title' => 'تم تسجيل الدفعة',
+            'body'  => 'تم تسجيل دفعة بمبلغ :amount لـ :name.',
+        ],
     ],
 ];

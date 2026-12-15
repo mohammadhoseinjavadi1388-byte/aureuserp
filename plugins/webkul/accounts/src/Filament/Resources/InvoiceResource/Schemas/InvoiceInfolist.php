@@ -14,11 +14,23 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use Throwable;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Livewire\InvoiceSummary;
+use Webkul\Account\Models\Move;
+use Webkul\Account\Models\MoveLine;
 use Webkul\Field\Filament\Infolists\Components\ProgressStepper as InfolistProgressStepper;
+use Webkul\PluginManager\Package;
 use Webkul\Product\Settings\ProductSettings;
+use Webkul\Sale\Enums\OrderState;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\OrderResource;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource;
+use Webkul\Sale\Models\Order;
 use Webkul\Support\Filament\Infolists\Components\RepeatableEntry;
 use Webkul\Support\Filament\Infolists\Components\Repeater\TableColumn as InfolistTableColumn;
 
@@ -83,6 +95,25 @@ class InvoiceInfolist
                                             ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.customer'))
                                             ->visible(fn ($record) => $record->partner_id === null)
                                             ->icon('heroicon-o-user'),
+                                        TextEntry::make('invoice_origin')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.source-document'))
+                                            ->icon('heroicon-o-document-arrow-up')
+                                            ->url(fn (Move $record): ?string => static::sourceOrderUrl($record))
+                                            ->visible(fn (Move $record): bool => filled($record->invoice_origin)),
+                                        TextEntry::make('reversedEntry.name')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.original-invoice'))
+                                            ->icon('heroicon-o-document')
+                                            ->url(fn (Move $record): ?string => $record->reversedEntry
+                                                ? static::viewUrl(Str::replaceLast('CreditNoteResource', 'InvoiceResource', $resource), $record->reversedEntry)
+                                                : null)
+                                            ->visible(fn (Move $record): bool => $record->move_type === MoveType::OUT_REFUND && $record->reversed_entry_id !== null),
+                                        TextEntry::make('credit_notes')
+                                            ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.credit-notes'))
+                                            ->icon('heroicon-o-receipt-refund')
+                                            ->state(fn (Move $record): array => static::creditNotes($record)->pluck('name')->all())
+                                            ->url(fn (Move $record, ?string $state): ?string => static::creditNoteUrl($resource, $record, $state))
+                                            ->listWithLineBreaks()
+                                            ->visible(fn (Move $record): bool => $record->move_type !== MoveType::OUT_REFUND && static::creditNotes($record)->isNotEmpty()),
                                     ]),
 
                                 Group::make()
@@ -96,7 +127,6 @@ class InvoiceInfolist
                                             ->placeholder('-')
                                             ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.due-date'))
                                             ->icon('heroicon-o-clock')
-                                            ->hidden(fn ($record) => $record->invoice_payment_term_id !== null)
                                             ->date(),
                                         TextEntry::make('invoicePaymentTerm.name')
                                             ->placeholder('-')
@@ -119,6 +149,34 @@ class InvoiceInfolist
                             ])
                             ->columns(2),
                     ]),
+
+                Section::make(__('accounts::filament/resources/invoice.infolist.section.installments.title'))
+                    ->icon('heroicon-o-calendar-days')
+                    ->visible(fn (Move $record): bool => $record->state === MoveState::POSTED
+                        && $record->invoice_payment_term_id !== null
+                        && $record->paymentTermLines->count() > 1)
+                    ->schema([
+                        RepeatableEntry::make('paymentTermLines')
+                            ->label(__('accounts::filament/resources/invoice.infolist.section.installments.title'))
+                            ->hiddenLabel()
+                            ->table([
+                                InfolistTableColumn::make('date_maturity')
+                                    ->label(__('accounts::filament/resources/invoice.infolist.section.installments.entries.due-date')),
+                                InfolistTableColumn::make('amount_currency')
+                                    ->label(__('accounts::filament/resources/invoice.infolist.section.installments.entries.amount')),
+                            ])
+                            ->schema([
+                                TextEntry::make('date_maturity')
+                                    ->label(__('accounts::filament/resources/invoice.infolist.section.installments.entries.due-date'))
+                                    ->placeholder('-')
+                                    ->date(),
+                                TextEntry::make('amount_currency')
+                                    ->label(__('accounts::filament/resources/invoice.infolist.section.installments.entries.amount'))
+                                    ->state(fn (MoveLine $record): float => abs((float) $record->amount_currency))
+                                    ->money(fn (MoveLine $record): ?string => $record->currency?->name),
+                            ]),
+                    ])
+                    ->compact(),
 
                 Tabs::make()
                     ->columnSpan('full')
@@ -151,7 +209,7 @@ class InvoiceInfolist
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.unit-price')),
                                         InfolistTableColumn::make('discount')
                                             ->alignCenter()
-                                            ->toggleable(isToggledHiddenByDefault: true)
+                                            ->toggleable()
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.discount-percentage')),
                                         InfolistTableColumn::make('taxes')
                                             ->alignCenter()
@@ -167,7 +225,8 @@ class InvoiceInfolist
                                             ->placeholder('-'),
                                         TextEntry::make('quantity')
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.quantity'))
-                                            ->placeholder('-'),
+                                            ->placeholder('-')
+                                            ->numeric(maxDecimalPlaces: 4),
                                         TextEntry::make('uom')
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.unit'))
                                             ->placeholder('-')
@@ -180,6 +239,7 @@ class InvoiceInfolist
                                         TextEntry::make('discount')
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.discount-percentage'))
                                             ->placeholder('-')
+                                            ->numeric(maxDecimalPlaces: 2)
                                             ->suffix('%'),
                                         TextEntry::make('taxes')
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.taxes'))
@@ -200,15 +260,15 @@ class InvoiceInfolist
                                     ])->columns(5),
 
                                 Livewire::make($resource::getSummaryComponent(), function ($record, $livewire) {
-                                    $rounding = $record->roundingLines->sum('balance');
+                                    $totals = static::summaryTotals($record);
 
                                     return [
                                         'currency'     => $record->currency,
-                                        'subtotal'     => $record->amount_untaxed ?? 0,
-                                        'totalTax'     => $record->amount_tax ?? 0,
-                                        'amountTax'    => $record->amount_tax ?? 0,
+                                        'subtotal'     => $totals['subtotal'],
+                                        'totalTax'     => $totals['totalTax'],
+                                        'amountTax'    => $totals['totalTax'],
                                         'grandTotal'   => $record->amount_total ?? 0,
-                                        'rounding'     => $rounding,
+                                        'rounding'     => $totals['rounding'],
                                         'canReconcile' => InvoiceSummary::canReconcileOn($record, $livewire),
                                     ];
                                 }),
@@ -368,5 +428,97 @@ class InvoiceInfolist
                     ->schema($customInfolistEntries)
                     ->columns(2),
             ]);
+    }
+
+    /**
+     * The credit notes posted or drafted against an invoice, oldest first. Kept for the
+     * request, so the entry's visibility, state and links ask the database once.
+     *
+     * @return Collection<int, Move>
+     */
+    /**
+     * The rows of the totals block, so that untaxed + tax + rounding reads as the total.
+     * A cash-rounding line already sits inside amount_tax (biggest-tax strategy) or
+     * amount_untaxed (separate-line strategy), so it is taken out of that row and shown
+     * once, in the sign of the document rather than as a raw debit or credit.
+     *
+     * @return array{subtotal: float, totalTax: float, rounding: float}
+     */
+    public static function summaryTotals(Move $record): array
+    {
+        $sign = (int) $record->direction_sign;
+
+        $taxRounding = (float) $record->roundingLines->whereNotNull('tax_repartition_line_id')->sum('amount_currency');
+
+        $lineRounding = (float) $record->roundingLines->whereNull('tax_repartition_line_id')->sum('amount_currency');
+
+        return [
+            'subtotal' => (float) ($record->amount_untaxed ?? 0) - $sign * $lineRounding,
+            'totalTax' => (float) ($record->amount_tax ?? 0) - $sign * $taxRounding,
+            'rounding' => $sign * ($taxRounding + $lineRounding),
+        ];
+    }
+
+    protected static function creditNotes(Move $record): Collection
+    {
+        return once(fn (): Collection => Move::query()
+            ->where('reversed_entry_id', $record->getKey())
+            ->where('move_type', MoveType::OUT_REFUND)
+            ->orderBy('id')
+            ->get(['id', 'name', 'move_type', 'state', 'reversed_entry_id']));
+    }
+
+    /**
+     * @param  class-string  $resource
+     */
+    protected static function creditNoteUrl(string $resource, Move $record, ?string $name): ?string
+    {
+        $creditNote = static::creditNotes($record)->firstWhere('name', $name);
+
+        if (! $creditNote || ! method_exists($resource, 'getCreditNoteResource')) {
+            return null;
+        }
+
+        return static::viewUrl($resource::getCreditNoteResource(), $creditNote);
+    }
+
+    /**
+     * The sale order the invoice was made from, when the sales plugin is installed and the
+     * user may open the order. Without it the source document is shown as plain text.
+     */
+    protected static function sourceOrderUrl(Move $record): ?string
+    {
+        if (blank($record->invoice_origin) || ! Package::isPluginInstalled('sales') || ! class_exists(Order::class)) {
+            return null;
+        }
+
+        $order = Order::query()
+            ->whereHas('accountMoves', fn (Builder $query): Builder => $query->whereKey($record->getKey()))
+            ->first();
+
+        if (! $order) {
+            return null;
+        }
+
+        return static::viewUrl($order->state === OrderState::SALE ? OrderResource::class : QuotationResource::class, $order);
+    }
+
+    /**
+     * The view page of a record in a resource, or null when the resource is not part of
+     * this panel or the user may not open the record.
+     *
+     * @param  class-string  $resource
+     */
+    protected static function viewUrl(string $resource, Model $record): ?string
+    {
+        if (! class_exists($resource)) {
+            return null;
+        }
+
+        try {
+            return $resource::canView($record) ? $resource::getUrl('view', ['record' => $record]) : null;
+        } catch (Throwable) {
+            return null;
+        }
     }
 }

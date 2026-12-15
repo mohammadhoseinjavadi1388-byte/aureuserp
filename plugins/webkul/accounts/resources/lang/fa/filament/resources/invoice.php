@@ -177,8 +177,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'پرداخت حذف شد',
-                    'body'  => 'پرداخت با موفقیت حذف شد.',
+                    'title' => 'فاکتور حذف شد',
+                    'body'  => 'فاکتور با موفقیت حذف شد.',
                 ],
             ],
         ],
@@ -186,8 +186,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'پرداخت‌ها حذف شدند',
-                    'body'  => 'پرداخت‌ها با موفقیت حذف شدند.',
+                    'title' => 'فاکتورها حذف شدند',
+                    'body'  => 'فاکتورها با موفقیت حذف شدند.',
                 ],
             ],
         ],
@@ -212,6 +212,17 @@ return [
                     'payment-term'     => 'شرایط پرداخت',
                     'journal'          => 'دفتر روزنامه',
                     'currency'         => 'ارز',
+                    'source-document'  => 'سند مبدأ',
+                    'original-invoice' => 'فاکتور اصلی',
+                    'credit-notes'     => 'برگشت از فروش',
+                ],
+            ],
+
+            'installments' => [
+                'title'   => 'اقساط',
+                'entries' => [
+                    'due-date' => 'تاریخ سررسید',
+                    'amount'   => 'مبلغ',
                 ],
             ],
         ],

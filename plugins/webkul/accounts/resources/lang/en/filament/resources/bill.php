@@ -167,8 +167,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Payment deleted',
-                    'body'  => 'The payment has been deleted successfully.',
+                    'title' => 'Bill deleted',
+                    'body'  => 'The bill has been deleted successfully.',
                 ],
             ],
         ],
@@ -176,8 +176,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Payments deleted',
-                    'body'  => 'The payments has been deleted successfully.',
+                    'title' => 'Bills deleted',
+                    'body'  => 'The bills have been deleted successfully.',
                 ],
             ],
         ],

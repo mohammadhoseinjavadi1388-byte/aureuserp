@@ -16,6 +16,7 @@ use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
+use Webkul\Account\Filament\Resources\InvoiceResource\Schemas\InvoiceInfolist;
 use Webkul\Account\Livewire\InvoiceSummary;
 use Webkul\Field\Filament\Infolists\Components\ProgressStepper as InfolistProgressStepper;
 use Webkul\Product\Settings\ProductSettings;
@@ -178,7 +179,8 @@ class BillInfolist
                                             ->placeholder('-'),
                                         TextEntry::make('quantity')
                                             ->label(__('accounts::filament/resources/bill.infolist.tabs.invoice-lines.repeater.products.entries.quantity'))
-                                            ->placeholder('-'),
+                                            ->placeholder('-')
+                                            ->numeric(maxDecimalPlaces: 4),
                                         TextEntry::make('uom')
                                             ->label(__('accounts::filament/resources/bill.infolist.tabs.invoice-lines.repeater.products.entries.unit'))
                                             ->formatStateUsing(fn ($state) => $state['name'])
@@ -191,6 +193,7 @@ class BillInfolist
                                         TextEntry::make('discount')
                                             ->label(__('accounts::filament/resources/bill.infolist.tabs.invoice-lines.repeater.products.entries.discount-percentage'))
                                             ->placeholder('-')
+                                            ->numeric(maxDecimalPlaces: 2)
                                             ->suffix('%'),
                                         TextEntry::make('taxes')
                                             ->label(__('accounts::filament/resources/bill.infolist.tabs.invoice-lines.repeater.products.entries.taxes'))
@@ -210,15 +213,15 @@ class BillInfolist
                                     ]),
 
                                 Livewire::make($resource::getSummaryComponent(), function ($record, $livewire) {
-                                    $rounding = $record->roundingLines->sum('balance');
+                                    $totals = InvoiceInfolist::summaryTotals($record);
 
                                     return [
                                         'currency'     => $record->currency,
-                                        'subtotal'     => $record->amount_untaxed ?? 0,
-                                        'totalTax'     => $record->amount_tax ?? 0,
-                                        'amountTax'    => $record->amount_tax ?? 0,
+                                        'subtotal'     => $totals['subtotal'],
+                                        'totalTax'     => $totals['totalTax'],
+                                        'amountTax'    => $totals['totalTax'],
                                         'grandTotal'   => $record->amount_total ?? 0,
-                                        'rounding'     => $rounding,
+                                        'rounding'     => $totals['rounding'],
                                         'canReconcile' => InvoiceSummary::canReconcileOn($record, $livewire),
                                     ];
                                 }),

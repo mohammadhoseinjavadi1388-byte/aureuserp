@@ -9,6 +9,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Group;
@@ -138,11 +139,12 @@ class InvoiceForm
                                         Group::make()
                                             ->schema([
                                                 DatePicker::make('invoice_date_due')
-                                                    ->required()
+                                                    ->required(fn (Get $get): bool => $get('invoice_payment_term_id') === null)
                                                     ->default(now())
                                                     ->native(false)
                                                     ->live()
-                                                    ->hidden(fn (Get $get) => $get('invoice_payment_term_id') !== null)
+                                                    ->disabled(fn (Get $get): bool => $get('invoice_payment_term_id') !== null)
+                                                    ->hidden(fn (Get $get, ?Move $record): bool => static::isDueDateUnknown($get, $record))
                                                     ->label(__('accounts::filament/resources/invoice.form.section.general.fields.due-date')),
                                                 Select::make('invoice_payment_term_id')
                                                     ->relationship(
@@ -243,7 +245,7 @@ class InvoiceForm
                                         'amountTax'    => $totals['totalTax'],
                                         'subtotal'     => $totals['subtotal'],
                                         'totalTax'     => $totals['totalTax'],
-                                        'grandTotal'   => $totals['grandTotal'] + $totals['rounding'],
+                                        'grandTotal'   => $totals['grandTotal'],
                                         'currency'     => $currency,
                                         'canReconcile' => InvoiceSummary::canReconcileOn($record, $livewire),
                                     ];
@@ -425,6 +427,37 @@ class InvoiceForm
             ->value('id');
     }
 
+    /**
+     * The code of an invoice's currency, looked up once per request, for the read-only line
+     * amounts. A line subtotal is shown grouped like the totals under the table, so a missing
+     * or extra zero stands out; the stored value stays the plain number the totals read.
+     */
+    protected static function currencyCode(mixed $currencyId): ?string
+    {
+        if (blank($currencyId)) {
+            return null;
+        }
+
+        return once(fn (): ?string => Currency::query()->whereKey($currencyId)->value('name'));
+    }
+
+    /**
+     * With a payment term the due date is worked out from the term when the invoice is saved,
+     * so it is shown read-only. It is hidden only while it is not known yet: on a new invoice,
+     * or after the term was changed and before the invoice is saved again.
+     */
+    protected static function isDueDateUnknown(Get $get, ?Move $record): bool
+    {
+        $paymentTermId = $get('invoice_payment_term_id');
+
+        if ($paymentTermId === null) {
+            return false;
+        }
+
+        return $record?->invoice_date_due === null
+            || (int) $record->invoice_payment_term_id !== (int) $paymentTermId;
+    }
+
     public static function getProductRepeater(): Repeater
     {
         return Repeater::make('products')
@@ -471,12 +504,12 @@ class InvoiceForm
                 TableColumn::make('discount')
                     ->label(__('accounts::filament/resources/invoice.form.tabs.invoice-lines.repeater.products.columns.discount-percentage'))
                     ->resizable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(),
                 TableColumn::make('taxes')
                     ->label(__('accounts::filament/resources/invoice.form.tabs.invoice-lines.repeater.products.columns.taxes'))
                     ->resizable()
                     ->toggleable(),
-                TableColumn::make('price_subtotal')
+                TableColumn::make('price_subtotal_display')
                     ->label(__('accounts::filament/resources/invoice.form.tabs.invoice-lines.repeater.products.columns.sub-total'))
                     ->resizable()
                     ->toggleable(),
@@ -596,13 +629,15 @@ class InvoiceForm
                     ->afterStateHydrated(fn (Get $get, Set $set) => self::calculateLineTotals($set, $get))
                     ->afterStateUpdated(fn (Get $get, Set $set) => self::calculateLineTotals($set, $get))
                     ->live(),
-                TextInput::make('price_subtotal')
-                    ->label(__('accounts::filament/resources/invoice.form.tabs.invoice-lines.repeater.products.fields.sub-total'))
-                    ->numeric()
+                Hidden::make('price_subtotal')
                     ->default(0)
-                    ->readOnly()
-                    ->reactive()
                     ->dehydrated(),
+                TextEntry::make('price_subtotal_display')
+                    ->label(__('accounts::filament/resources/invoice.form.tabs.invoice-lines.repeater.products.fields.sub-total'))
+                    ->hiddenLabel()
+                    ->state(fn (Get $get): float => (float) $get('price_subtotal'))
+                    ->money(fn (Get $get): ?string => static::currencyCode($get('../../currency_id')))
+                    ->extraAttributes(['class' => 'tabular-nums']),
                 Hidden::make('product_uom_qty')
                     ->default(0)
                     ->dehydrated(),
@@ -899,7 +934,7 @@ class InvoiceForm
         $defaultTotals = [
             'subtotal'   => round($subtotal, 2),
             'totalTax'   => round($grandTotal - $subtotal, 2),
-            'grandTotal' => round($grandTotal, 2),
+            'grandTotal' => round($grandTotal + $rounding, 2),
             'rounding'   => round($rounding, 2),
         ];
 

@@ -177,8 +177,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'تم حذف الدفعة',
-                    'body'  => 'تم حذف الدفعة بنجاح.',
+                    'title' => 'تم حذف الفاتورة',
+                    'body'  => 'تم حذف الفاتورة بنجاح.',
                 ],
             ],
         ],
@@ -186,8 +186,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'تم حذف الدفعات',
-                    'body'  => 'تم حذف الدفعات بنجاح.',
+                    'title' => 'تم حذف الفواتير',
+                    'body'  => 'تم حذف الفواتير بنجاح.',
                 ],
             ],
         ],
@@ -212,6 +212,17 @@ return [
                     'payment-term'     => 'شروط الدفع',
                     'journal'          => 'دفتر اليومية',
                     'currency'         => 'العملة',
+                    'source-document'  => 'المستند المصدر',
+                    'original-invoice' => 'الفاتورة الأصلية',
+                    'credit-notes'     => 'الإشعارات الدائنة',
+                ],
+            ],
+
+            'installments' => [
+                'title'   => 'الأقساط',
+                'entries' => [
+                    'due-date' => 'تاريخ الاستحقاق',
+                    'amount'   => 'المبلغ',
                 ],
             ],
         ],

@@ -49,7 +49,7 @@ class PreviewAction extends Action
             ->modalHeading(__('accounts::filament/resources/invoice/actions/preview.modal.title'))
             ->modalSubmitAction(false)
             ->modalCancelActionLabel(__('accounts::filament/resources/invoice/actions/preview.modal.action.close.title'))
-            ->modalContent(fn (Move $record) => view($this->getTemplate(), ['record' => $record]))
+            ->modalContent(fn (Move $record) => view($this->getTemplate(), ['record' => $record, 'forScreen' => true]))
             ->modalFooterActions(function (Action $action): array {
                 return [
                     $action->getModalCancelAction(),

@@ -24,5 +24,10 @@ return [
         'payment-failed' => [
             'title' => 'Payment Failed',
         ],
+
+        'payment-registered' => [
+            'title' => 'Payment registered',
+            'body'  => 'A payment of :amount was registered for :name.',
+        ],
     ],
 ];

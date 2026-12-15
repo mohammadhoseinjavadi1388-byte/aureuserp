@@ -167,8 +167,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagamento excluído',
-                    'body'  => 'O pagamento foi excluído com sucesso.',
+                    'title' => 'Fatura de fornecedor excluída',
+                    'body'  => 'A fatura de fornecedor foi excluída com sucesso.',
                 ],
             ],
         ],
@@ -176,8 +176,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagamentos excluídos',
-                    'body'  => 'Os pagamentos foram excluídos com sucesso.',
+                    'title' => 'Faturas de fornecedor excluídas',
+                    'body'  => 'As faturas de fornecedor foram excluídas com sucesso.',
                 ],
             ],
         ],

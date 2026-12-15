@@ -167,8 +167,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Paiement supprimé',
-                    'body'  => 'Le paiement a été supprimé avec succès.',
+                    'title' => 'Facture fournisseur supprimée',
+                    'body'  => 'La facture fournisseur a été supprimée avec succès.',
                 ],
             ],
         ],
@@ -176,8 +176,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Paiements supprimés',
-                    'body'  => 'Les paiements ont été supprimés avec succès.',
+                    'title' => 'Factures fournisseur supprimées',
+                    'body'  => 'Les factures fournisseur ont été supprimées avec succès.',
                 ],
             ],
         ],

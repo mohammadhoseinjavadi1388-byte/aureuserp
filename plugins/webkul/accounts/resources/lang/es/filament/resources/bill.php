@@ -167,8 +167,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pago eliminado',
-                    'body'  => 'El pago se ha eliminado correctamente.',
+                    'title' => 'Factura de proveedor eliminada',
+                    'body'  => 'La factura de proveedor se ha eliminado correctamente.',
                 ],
             ],
         ],
@@ -176,8 +176,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagos eliminados',
-                    'body'  => 'Los pagos se han eliminado correctamente.',
+                    'title' => 'Facturas de proveedor eliminadas',
+                    'body'  => 'Las facturas de proveedor se han eliminado correctamente.',
                 ],
             ],
         ],

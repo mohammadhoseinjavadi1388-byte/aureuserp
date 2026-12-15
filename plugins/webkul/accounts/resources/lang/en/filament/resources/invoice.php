@@ -177,8 +177,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Payment deleted',
-                    'body'  => 'The payment has been deleted successfully.',
+                    'title' => 'Invoice deleted',
+                    'body'  => 'The invoice has been deleted successfully.',
                 ],
             ],
         ],
@@ -186,8 +186,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Payments deleted',
-                    'body'  => 'The payments has been deleted successfully.',
+                    'title' => 'Invoices deleted',
+                    'body'  => 'The invoices have been deleted successfully.',
                 ],
             ],
         ],
@@ -212,6 +212,17 @@ return [
                     'payment-term'     => 'Payment Term',
                     'journal'          => 'Journal',
                     'currency'         => 'Currency',
+                    'source-document'  => 'Source Document',
+                    'original-invoice' => 'Original Invoice',
+                    'credit-notes'     => 'Credit Notes',
+                ],
+            ],
+
+            'installments' => [
+                'title'   => 'Installments',
+                'entries' => [
+                    'due-date' => 'Due Date',
+                    'amount'   => 'Amount',
                 ],
             ],
         ],

@@ -375,6 +375,15 @@ class PayAction extends Action
                     }
 
                     $livewire->dispatch('refreshInvoiceSummary');
+
+                    Notification::make()
+                        ->success()
+                        ->title(__('accounts::filament/resources/invoice/actions/pay-action.notifications.payment-registered.title'))
+                        ->body(__('accounts::filament/resources/invoice/actions/pay-action.notifications.payment-registered.body', [
+                            'amount' => money($paymentRegister->amount, $paymentRegister->currency?->name),
+                            'name'   => $record->name,
+                        ]))
+                        ->send();
                 } catch (Throwable $e) {
                     Notification::make()
                         ->danger()

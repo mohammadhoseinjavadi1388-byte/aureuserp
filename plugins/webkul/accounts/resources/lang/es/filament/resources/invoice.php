@@ -177,8 +177,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pago eliminado',
-                    'body'  => 'El pago se ha eliminado correctamente.',
+                    'title' => 'Factura eliminada',
+                    'body'  => 'La factura se ha eliminado correctamente.',
                 ],
             ],
         ],
@@ -186,8 +186,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagos eliminados',
-                    'body'  => 'Los pagos se han eliminado correctamente.',
+                    'title' => 'Facturas eliminadas',
+                    'body'  => 'Las facturas se han eliminado correctamente.',
                 ],
             ],
         ],
@@ -212,6 +212,17 @@ return [
                     'payment-term'     => 'Condición de pago',
                     'journal'          => 'Diario',
                     'currency'         => 'Moneda',
+                    'source-document'  => 'Documento de origen',
+                    'original-invoice' => 'Factura original',
+                    'credit-notes'     => 'Notas de crédito',
+                ],
+            ],
+
+            'installments' => [
+                'title'   => 'Plazos',
+                'entries' => [
+                    'due-date' => 'Fecha de vencimiento',
+                    'amount'   => 'Importe',
                 ],
             ],
         ],

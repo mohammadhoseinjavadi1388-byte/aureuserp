@@ -24,5 +24,10 @@ return [
         'payment-failed' => [
             'title' => 'پرداخت ناموفق بود',
         ],
+
+        'payment-registered' => [
+            'title' => 'پرداخت ثبت شد',
+            'body'  => 'پرداخت :amount برای :name ثبت شد.',
+        ],
     ],
 ];

@@ -270,7 +270,7 @@ class BillForm
                                         'amountTax'    => $totals['totalTax'],
                                         'subtotal'     => $totals['subtotal'],
                                         'totalTax'     => $totals['totalTax'],
-                                        'grandTotal'   => $totals['grandTotal'] + $totals['rounding'],
+                                        'grandTotal'   => $totals['grandTotal'],
                                         'currency'     => $currency,
                                         'canReconcile' => InvoiceSummary::canReconcileOn($record, $livewire),
                                     ];
@@ -839,7 +839,7 @@ class BillForm
         $defaultTotals = [
             'subtotal'   => round($subtotal, 2),
             'totalTax'   => round($grandTotal - $subtotal, 2),
-            'grandTotal' => round($grandTotal, 2),
+            'grandTotal' => round($grandTotal + $rounding, 2),
             'rounding'   => round($rounding, 2),
         ];
 

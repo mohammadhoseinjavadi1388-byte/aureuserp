@@ -10,11 +10,12 @@ use Throwable;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\NamesDocumentKind;
 use Webkul\Account\Models\Move;
 
 class ResetToDraftAction extends Action
 {
-    use AuthorizesByUpdatePermission;
+    use AuthorizesByUpdatePermission, NamesDocumentKind;
 
     protected bool|Closure $hasDatabaseTransactions = true;
 
@@ -46,6 +47,11 @@ class ResetToDraftAction extends Action
                     $livewire->refreshFormData(['state', 'parent_state']);
 
                     $livewire->dispatch('refreshInvoiceSummary');
+
+                    Notification::make()
+                        ->success()
+                        ->title(__('accounts::filament/resources/invoice/actions/reset-to-draft-action.notification.success.title.'.static::documentKind($record)))
+                        ->send();
                 } catch (Throwable $e) {
                     Notification::make()
                         ->warning()
