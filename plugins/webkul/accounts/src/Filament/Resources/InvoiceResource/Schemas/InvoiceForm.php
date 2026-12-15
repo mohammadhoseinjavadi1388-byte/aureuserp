@@ -21,6 +21,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Size;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Webkul\Account\Enums\CommunicationStandard;
 use Webkul\Account\Enums\CommunicationType;
@@ -103,16 +104,18 @@ class InvoiceForm
                                             ->relationship(
                                                 'partner',
                                                 'name',
-                                                fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
-                                                    ->where(hide_deleted_unless_selected($state))
-                                                    ->where(ReachableRecord::ownedOrSelected($state)),
+                                                fn (Builder $query, ?Model $record) => $query->orderBy('id')->withTrashed()
+                                                    ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                                    ->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id'))),
                                             )
+                                            ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                            ->validationMessages(ReachableRecord::selectMessages())
                                             ->required()
                                             ->searchable()
                                             ->preload()
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, Get $get, $state) {
-                                                $partner = $state ? Partner::find($state) : null;
+                                            ->afterStateUpdated(function (Set $set, Get $get, $state, ?Model $record) {
+                                                $partner = ReachableRecord::findSelectable(Partner::class, $state, $record?->getAttribute('partner_id'));
 
                                                 $set('invoice_user_id', $partner?->user_id);
 
@@ -120,7 +123,7 @@ class InvoiceForm
 
                                                 $set('invoice_payment_term_id', $partner?->property_payment_term_id);
 
-                                                $set('partner_bank_id', static::getDefaultRecipientBankId($get('move_type'), $get('company_id'), $state));
+                                                $set('partner_bank_id', static::getDefaultRecipientBankId($get('move_type'), $get('company_id'), $partner?->getKey()));
                                             })
                                             ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                     ]),

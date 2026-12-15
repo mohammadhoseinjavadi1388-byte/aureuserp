@@ -13,6 +13,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Crm\Filament\Clusters\Configurations\Resources\RecurringPlanResource;
 use Webkul\Crm\Filament\Clusters\Configurations\Resources\TagResource\Schemas\TagForm;
 use Webkul\Crm\Filament\Forms\Components\PriorityStars;
@@ -84,14 +85,17 @@ class OpportunityForm
 
                                 Select::make('partner_id')
                                     ->label(__('crm::filament/clusters/sales/resources/opportunity.form.sections.general.fields.customer'))
-                                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, Get $get, mixed $state): Builder => $query
+                                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, Get $get, ?Model $record): Builder => $query
                                         ->where(owned_by_company($get('company_id')))
-                                        ->where(ReachableRecord::ownedOrSelected($state)))
+                                        ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                        ->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id'))))
+                                    ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                    ->validationMessages(ReachableRecord::selectMessages())
                                     ->searchable()
                                     ->preload()
                                     ->live()
-                                    ->afterStateUpdated(function (Set $set, mixed $state): void {
-                                        $partner = $state ? Partner::query()->find($state) : null;
+                                    ->afterStateUpdated(function (Set $set, mixed $state, ?Model $record): void {
+                                        $partner = ReachableRecord::findSelectable(Partner::class, $state, $record?->getAttribute('partner_id'));
 
                                         $set('email', $partner?->email);
 

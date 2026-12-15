@@ -14,8 +14,10 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
+use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
@@ -47,10 +49,12 @@ class PurchaseAgreementForm
                                     ->relationship(
                                         'partner',
                                         'name',
-                                        fn (Builder $query, $state) => $query->withTrashed()
-                                            ->where(hide_deleted_unless_selected($state))
-                                            ->where(ReachableRecord::ownedOrSelected($state))
+                                        fn (Builder $query, ?Model $record) => $query->withTrashed()
+                                            ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                            ->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id')))
                                     )
+                                    ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                    ->validationMessages(ReachableRecord::selectMessages())
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
                                         return $record->name.($record->trashed() ? ' (Deleted)' : '');
                                     })

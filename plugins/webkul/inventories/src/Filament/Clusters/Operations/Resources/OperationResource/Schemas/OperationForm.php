@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\View\Components\InputComponent\WrapperComponent\IconComponent;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -42,6 +43,7 @@ use Webkul\Inventory\Models\Packaging;
 use Webkul\Inventory\Models\Product;
 use Webkul\Inventory\Models\ProductQuantity;
 use Webkul\Partner\Filament\Resources\PartnerResource;
+use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Support\Filament\Forms\Components\Repeater;
@@ -91,10 +93,12 @@ class OperationForm
                             ->relationship(
                                 name: 'partner',
                                 titleAttribute: 'name',
-                                modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()
-                                    ->where(hide_deleted_unless_selected($state))
-                                    ->where(ReachableRecord::ownedOrSelected($state))
+                                modifyQueryUsing: fn (Builder $query, ?Model $record) => $query->withTrashed()
+                                    ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                    ->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id')))
                             )
+                            ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                            ->validationMessages(ReachableRecord::selectMessages())
                             ->getOptionLabelFromRecordUsing(function ($record): string {
                                 return $record->name.($record->trashed() ? ' (Deleted)' : '');
                             })
@@ -106,7 +110,9 @@ class OperationForm
                             ->disabled(fn ($record): bool => in_array($record?->state, [OperationState::DONE, OperationState::CANCELED])),
                         Select::make('partner_id')
                             ->label(__('inventories::filament/clusters/operations/resources/operation.form.sections.general.fields.contact'))
-                            ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, mixed $state): Builder => $query->where(ReachableRecord::ownedOrSelected($state)))
+                            ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $query->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id'))))
+                            ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                            ->validationMessages(ReachableRecord::selectMessages())
                             ->searchable()
                             ->preload()
                             ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
@@ -114,7 +120,9 @@ class OperationForm
                             ->disabled(fn ($record): bool => in_array($record?->state, [OperationState::DONE, OperationState::CANCELED])),
                         Select::make('partner_id')
                             ->label(__('inventories::filament/clusters/operations/resources/operation.form.sections.general.fields.delivery-address'))
-                            ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, mixed $state): Builder => $query->where(ReachableRecord::ownedOrSelected($state)))
+                            ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $query->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id'))))
+                            ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                            ->validationMessages(ReachableRecord::selectMessages())
                             ->searchable()
                             ->preload()
                             ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))

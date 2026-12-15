@@ -17,6 +17,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class BankAccountsTable
 {
@@ -77,7 +79,7 @@ class BankAccountsTable
                     ->preload(),
                 SelectFilter::make('partner_id')
                     ->label(__('partners::filament/resources/bank-account.table.filters.account-holder'))
-                    ->relationship('partner', 'name')
+                    ->relationship('partner', 'name', fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected()))
                     ->searchable()
                     ->preload(),
                 SelectFilter::make('creator_id')

@@ -21,6 +21,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Size;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Webkul\Account\Enums\CommunicationStandard;
 use Webkul\Account\Enums\CommunicationType;
@@ -101,16 +102,18 @@ class BillForm
                                             ->relationship(
                                                 'partner',
                                                 'name',
-                                                fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
-                                                    ->where(hide_deleted_unless_selected($state))
-                                                    ->where(ReachableRecord::ownedOrSelected($state)),
+                                                fn (Builder $query, ?Model $record) => $query->orderBy('id')->withTrashed()
+                                                    ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                                    ->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id'))),
                                             )
+                                            ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                            ->validationMessages(ReachableRecord::selectMessages())
                                             ->required()
                                             ->searchable()
                                             ->preload()
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, $state) {
-                                                $partner = $state ? Partner::find($state) : null;
+                                            ->afterStateUpdated(function (Set $set, $state, ?Model $record) {
+                                                $partner = ReachableRecord::findSelectable(Partner::class, $state, $record?->getAttribute('partner_id'));
 
                                                 $set('partner_bank_id', $partner?->bankAccounts->first()?->id);
 

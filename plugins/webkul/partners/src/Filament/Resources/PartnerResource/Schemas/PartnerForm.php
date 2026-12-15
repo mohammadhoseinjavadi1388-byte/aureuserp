@@ -17,6 +17,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegistry as Registry;
@@ -73,13 +74,15 @@ class PartnerForm
                                     ->relationship(
                                         name: 'parent',
                                         titleAttribute: 'name',
-                                        modifyQueryUsing: fn (Builder $query, mixed $state): Builder => $query
+                                        modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $query
                                             ->where(function ($q) {
                                                 $q->where('account_type', 'company')
                                                     ->orWhere('sub_type', 'company');
                                             })
-                                            ->where(ReachableRecord::ownedOrSelected($state))
+                                            ->where(ReachableRecord::ownedOrSelected($record?->getAttribute('parent_id')))
                                     )
+                                    ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('parent_id')]))
+                                    ->validationMessages(ReachableRecord::selectMessages())
                                     ->visible(fn (Get $get): bool => $get('account_type') === AccountType::INDIVIDUAL)
                                     ->searchable()
                                     ->preload()

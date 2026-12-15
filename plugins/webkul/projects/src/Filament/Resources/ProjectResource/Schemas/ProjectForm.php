@@ -15,8 +15,10 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Partner\Filament\Resources\PartnerResource;
+use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Project\Enums\ProjectVisibility;
 use Webkul\Project\Filament\Clusters\Configurations\Resources\TagResource;
@@ -64,7 +66,9 @@ class ProjectForm
                                     ->createOptionForm(fn (Schema $schema) => UserResource::form($schema)),
                                 Select::make('partner_id')
                                     ->label(__('projects::filament/resources/project.form.sections.additional.fields.customer'))
-                                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, mixed $state): Builder => $query->where(ReachableRecord::ownedOrSelected($state)))
+                                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $query->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id'))))
+                                    ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                    ->validationMessages(ReachableRecord::selectMessages())
                                     ->searchable()
                                     ->preload()
                                     ->createOptionForm(fn (Schema $schema) => PartnerResource::form($schema))

@@ -2,6 +2,7 @@
 
 namespace Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Tables;
 
+use Closure;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -24,7 +25,9 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Sale\Enums\OrderState;
+use Webkul\Support\Filament\Tables\TranslatedName;
 
 class QuotationsTable
 {
@@ -164,7 +167,8 @@ class QuotationsTable
                                     ->label(__('sales::filament/clusters/orders/resources/quotation.table.filters.customer'))
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->preload()
+                                    ->modifyRelationshipQueryUsing(static::reachablePartners()),
                             ),
                         RelationshipConstraint::make('journal')
                             ->label(__('sales::filament/clusters/orders/resources/quotation.table.filters.journal'))
@@ -188,7 +192,8 @@ class QuotationsTable
                                     ->label(__('sales::filament/clusters/orders/resources/quotation.table.filters.invoice-address'))
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->preload()
+                                    ->modifyRelationshipQueryUsing(static::reachablePartners()),
                             ),
                         RelationshipConstraint::make('partnerShipping')
                             ->label(__('sales::filament/clusters/orders/resources/quotation.table.filters.shipping-address'))
@@ -200,7 +205,8 @@ class QuotationsTable
                                     ->label(__('sales::filament/clusters/orders/resources/quotation.table.filters.shipping-address'))
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->preload()
+                                    ->modifyRelationshipQueryUsing(static::reachablePartners()),
                             ),
                         RelationshipConstraint::make('fiscalPosition')
                             ->label(__('sales::filament/clusters/orders/resources/quotation.table.filters.fiscal-position'))
@@ -261,8 +267,7 @@ class QuotationsTable
                     ->label(__('Sales Person'))
                     ->label(__('sales::filament/clusters/orders/resources/quotation.table.groups.sales-person'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('currency.full_name')
-                    ->label(__('Currency'))
+                TranslatedName::group('currency')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.table.groups.currency'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('company.name')
@@ -344,5 +349,15 @@ class QuotationsTable
             ->modifyQueryUsing(function (Builder $query) {
                 $query->with('currency');
             });
+    }
+
+    /**
+     * The customers and addresses a filter offers and matches: those the current user reaches. A
+     * filter has no stored value to keep, so a user with individual or group record access can
+     * neither list nor probe another user's customers through it.
+     */
+    protected static function reachablePartners(): Closure
+    {
+        return fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected());
     }
 }

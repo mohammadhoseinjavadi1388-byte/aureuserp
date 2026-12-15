@@ -37,6 +37,7 @@ use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegistry as Registry;
 use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class PartnersTable
 {
@@ -286,7 +287,8 @@ class PartnersTable
                         ->titleAttribute('name')
                         ->searchable()
                         ->multiple()
-                        ->preload(),
+                        ->preload()
+                        ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected())),
                 )
                 ->icon('heroicon-o-user'),
             'creator' => RelationshipConstraint::make('creator')

@@ -3,6 +3,7 @@
 namespace Webkul\Partner\Rules;
 
 use Closure;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -24,7 +25,8 @@ use Webkul\Security\Traits\HasOwnershipScope;
  * Resources use reaches() to tell whether a related record may be shown in full. The ids the
  * user reaches are read once per request and model, so a list response costs one query.
  *
- * Panel selects use ownedOrSelected() so they offer the same records the API accepts.
+ * Panel selects use ownedOrSelected() so they offer the same records the API accepts, and the
+ * same rule on save, so a value the browser sends that was never offered is refused as well.
  */
 class ReachableRecord implements ValidationRule
 {
@@ -125,12 +127,17 @@ class ReachableRecord implements ValidationRule
 
     /**
      * A where() constraint for a select's options: the records the current user reaches through
-     * the model's ownership scope, plus the given ids, such as the value already selected, so a
-     * record that already points at another user's record still shows it and saves unchanged.
-     * A record the user creates from the select is theirs, so it is offered too. For a user with
-     * global record access, and for models without an ownership scope, it adds nothing.
+     * the model's ownership scope, plus the given ids, such as the value stored on the record
+     * being edited, so a record that already points at another user's record still shows it and
+     * saves unchanged. A record the user creates from the select is theirs, so it is offered too.
+     * For a user with global record access, and for models without an ownership scope, it adds
+     * nothing.
      *
-     * @param  int|string|array<int, int|string|null>|null  $selected
+     * The ids must come from the server: the stored record, or a value the server itself fills
+     * in. Never pass the select's live state, as the browser can set it to any id. A closure is
+     * called only when the user's record access is limited, so it can run its own query.
+     *
+     * @param  int|string|array<int, int|string|null>|Closure|null  $selected
      */
     public static function ownedOrSelected(mixed $selected = null): Closure
     {
@@ -147,16 +154,62 @@ class ReachableRecord implements ValidationRule
                 return;
             }
 
-            $selectedIds = collect(Arr::wrap($selected))
-                ->flatten()
-                ->filter(fn (mixed $id): bool => filled($id) && is_scalar($id))
-                ->values()
-                ->all();
+            $selectedIds = static::normalizeIds($selected instanceof Closure ? $selected() : $selected);
 
             if ($selectedIds !== []) {
                 $query->orWhereIn($model->getQualifiedKeyName(), $selectedIds);
             }
         };
+    }
+
+    /**
+     * The record with the given id when the current user may pick it in a select limited with
+     * ownedOrSelected() and the same server-side ids, otherwise null. A live select uses it
+     * before it fills other fields from the picked record, so an id the browser makes up reveals
+     * nothing about a record the user does not reach.
+     *
+     * @template TModel of Model
+     *
+     * @param  class-string<TModel>  $model
+     * @param  int|string|array<int, int|string|null>|Closure|null  $selected
+     * @return TModel|null
+     */
+    public static function findSelectable(string $model, mixed $id, mixed $selected = null): ?Model
+    {
+        if (blank($id) || ! is_scalar($id)) {
+            return null;
+        }
+
+        return $model::query()->where(static::ownedOrSelected($selected))->find($id);
+    }
+
+    /**
+     * Validation messages for a select limited with ownedOrSelected(). A value outside the offered
+     * options fails the select's own "in" check before this rule runs (for a multiple select, on
+     * each value), so both read the same as the REST API.
+     *
+     * @return array<string, string>
+     */
+    public static function selectMessages(): array
+    {
+        $message = __('partners::validation.reachable-record');
+
+        return ['in' => $message, '*.in' => $message];
+    }
+
+    /**
+     * The given ids without blanks and non-scalar values.
+     *
+     * @return array<int, int|string>
+     */
+    protected static function normalizeIds(mixed $ids): array
+    {
+        return collect(Arr::wrap($ids instanceof Arrayable ? $ids->toArray() : $ids))
+            ->flatten()
+            ->filter(fn (mixed $id): bool => filled($id) && is_scalar($id))
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**

@@ -18,6 +18,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Account\Enums\TypeTaxUse;
@@ -87,10 +88,12 @@ class OrderForm
                                     ->relationship(
                                         'partner',
                                         'name',
-                                        modifyQueryUsing: fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
-                                            ->where(hide_deleted_unless_selected($state))
-                                            ->where(ReachableRecord::ownedOrSelected($state))
+                                        modifyQueryUsing: fn (Builder $query, ?Model $record) => $query->orderBy('id')->withTrashed()
+                                            ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                            ->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id')))
                                     )
+                                    ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                    ->validationMessages(ReachableRecord::selectMessages())
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
                                         return $record->name.($record->trashed() ? ' (Deleted)' : '');
                                     })
@@ -101,7 +104,11 @@ class OrderForm
                                     ->required()
                                     ->preload()
                                     ->createOptionForm(fn (Schema $schema) => VendorResource::form($schema))
-                                    ->afterStateUpdated(fn ($state, Set $set, Get $get) => static::handleVendorChange($state, $set, $get))
+                                    ->afterStateUpdated(fn ($state, Set $set, Get $get, ?Model $record) => static::handleVendorChange(
+                                        ReachableRecord::findSelectable(Partner::class, $state, $record?->getAttribute('partner_id'))?->getKey(),
+                                        $set,
+                                        $get,
+                                    ))
                                     ->live()
                                     ->reactive()
                                     ->disabled(fn ($record): bool => $record && ! in_array($record?->state, [OrderState::DRAFT, OrderState::SENT])),

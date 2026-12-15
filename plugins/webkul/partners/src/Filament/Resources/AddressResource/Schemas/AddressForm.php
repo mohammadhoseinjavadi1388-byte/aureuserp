@@ -9,9 +9,12 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Partner\Enums\AddressType;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 use Webkul\Partner\Filament\Resources\PartnerResource\Pages\ManageAddresses;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Support\Models\Country;
 
 class AddressForm
@@ -28,7 +31,14 @@ class AddressForm
                 ->columnSpan(2),
             Select::make('parent_id')
                 ->label(__('partners::filament/resources/address.form.partner'))
-                ->relationship('parent', 'name')
+                ->relationship(
+                    'parent',
+                    'name',
+                    modifyQueryUsing: fn (Builder $query, ?Model $record, mixed $livewire): Builder => $query
+                        ->where(ReachableRecord::ownedOrSelected(fn (): array => static::allowedParentIds($record, $livewire))),
+                )
+                ->rule(fn (?Model $record, mixed $livewire): ReachableRecord => new ReachableRecord(Partner::class, static::allowedParentIds($record, $livewire)))
+                ->validationMessages(ReachableRecord::selectMessages())
                 ->searchable()
                 ->preload()
                 ->required()
@@ -109,5 +119,27 @@ class AddressForm
                 ->preload(),
         ])
             ->columns(2);
+    }
+
+    /**
+     * The partners the address may belong to besides those the current user reaches, both read on
+     * the server: the partner stored on the address being edited, and the partner whose addresses
+     * list the form opens from.
+     *
+     * @return array<int, mixed>
+     */
+    protected static function allowedParentIds(?Model $record, mixed $livewire): array
+    {
+        $ids = [$record?->getAttribute('parent_id')];
+
+        if (is_object($livewire) && method_exists($livewire, 'getOwnerRecord')) {
+            $ownerRecord = $livewire->getOwnerRecord();
+
+            if ($ownerRecord instanceof Partner) {
+                $ids[] = $ownerRecord->getKey();
+            }
+        }
+
+        return $ids;
     }
 }

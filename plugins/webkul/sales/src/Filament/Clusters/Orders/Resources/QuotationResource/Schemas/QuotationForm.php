@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\View\Components\InputComponent\WrapperComponent\IconComponent;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema as DBSchema;
@@ -94,17 +95,19 @@ class QuotationForm
                                             ->relationship(
                                                 'partner',
                                                 'name',
-                                                modifyQueryUsing: fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
-                                                    ->where(hide_deleted_unless_selected($state))
-                                                    ->where(ReachableRecord::ownedOrSelected($state))
+                                                modifyQueryUsing: fn (Builder $query, ?Model $record, mixed $livewire) => $query->orderBy('id')->withTrashed()
+                                                    ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                                    ->where(ReachableRecord::ownedOrSelected(static::allowedCustomerIds($record, $livewire)))
                                             )
+                                            ->rule(fn (?Model $record, mixed $livewire): ReachableRecord => new ReachableRecord(Partner::class, static::allowedCustomerIds($record, $livewire)))
+                                            ->validationMessages(ReachableRecord::selectMessages())
                                             ->searchable()
                                             ->preload()
                                             ->required()
                                             ->createOptionForm(fn (Schema $schema) => CustomerResource::form($schema))
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, Get $get, $state) {
-                                                $partner = $state ? Partner::find($state) : null;
+                                            ->afterStateUpdated(function (Set $set, Get $get, $state, ?Model $record, mixed $livewire) {
+                                                $partner = ReachableRecord::findSelectable(Partner::class, $state, static::allowedCustomerIds($record, $livewire));
 
                                                 $set('user_id', $partner?->user?->id);
                                                 $set('payment_term_id', $partner?->propertyPaymentTerm?->id);
@@ -306,6 +309,25 @@ class QuotationForm
                     ]),
             ])
             ->columns(1);
+    }
+
+    /**
+     * The customers the form keeps or fills in although the user may not own them, all read on the
+     * server: the one stored on the quotation, and on a quotation created from an opportunity the
+     * customer stored on that opportunity, which the page loads only when the user may view it.
+     *
+     * @return array<int, int|null>
+     */
+    protected static function allowedCustomerIds(?Model $record, mixed $livewire): array
+    {
+        $opportunity = is_object($livewire) && method_exists($livewire, 'getOpportunity')
+            ? $livewire->getOpportunity()
+            : null;
+
+        return [
+            $record?->getAttribute('partner_id'),
+            $opportunity instanceof Model ? $opportunity->getAttribute('partner_id') : null,
+        ];
     }
 
     private static function canUseInventoryWarehouses(): bool

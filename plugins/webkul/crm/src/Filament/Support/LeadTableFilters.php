@@ -15,6 +15,7 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Illuminate\Database\Eloquent\Builder;
 use Webkul\Crm\Enums\LeadType;
 use Webkul\Crm\Enums\OpportunityPriority;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Support\Models\Country;
 
 class LeadTableFilters
@@ -54,7 +55,7 @@ class LeadTableFilters
     {
         return static::make([
             TextConstraint::make('name')->label(__('crm::filament/clusters/sales/resources/opportunity.table.columns.name'))->icon('heroicon-o-document-text'),
-            static::relationship('partner', __('crm::filament/clusters/sales/resources/opportunity.table.columns.customer'), 'heroicon-o-building-office'),
+            static::relationship('partner', __('crm::filament/clusters/sales/resources/opportunity.table.columns.customer'), 'heroicon-o-building-office', static::reachablePartners()),
             TextConstraint::make('email')->label(__('crm::filament/clusters/sales/resources/opportunity.table.columns.email'))->icon('heroicon-o-envelope'),
             TextConstraint::make('phone')->label(__('crm::filament/clusters/sales/resources/opportunity.table.columns.phone'))->icon('heroicon-o-phone'),
             static::relationship('stage', __('crm::filament/clusters/sales/resources/opportunity.table.columns.stage'), 'heroicon-o-funnel'),
@@ -207,6 +208,18 @@ class LeadTableFilters
                     ->preload()
                     ->modifyRelationshipQueryUsing($modifyQuery),
             );
+    }
+
+    /**
+     * The customers a filter offers and matches: those the current user reaches, without archived
+     * ones. A filter has no stored value to keep, so a user with individual or group record access
+     * can neither list nor probe another user's customers through it.
+     */
+    protected static function reachablePartners(): Closure
+    {
+        return fn (Builder $query): Builder => $query
+            ->where(hide_deleted_unless_selected())
+            ->where(ReachableRecord::ownedOrSelected());
     }
 
     protected static function companyTeams(): Closure

@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Partner\Filament\Resources\PartnerResource;
+use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Project\Enums\TaskState;
 use Webkul\Project\Filament\Clusters\Configurations\Resources\MilestoneResource;
@@ -164,9 +165,11 @@ class TaskForm
                                     ->relationship(
                                         'partner',
                                         'name',
-                                        modifyQueryUsing: fn (Builder $query, Get $get, mixed $state): Builder => $query
-                                            ->where(ReachableRecord::ownedOrSelected([$state, static::projectCustomerId($get('project_id'))])),
+                                        modifyQueryUsing: fn (Builder $query, Get $get, ?Model $record, mixed $livewire): Builder => $query
+                                            ->where(ReachableRecord::ownedOrSelected(fn (): array => static::allowedCustomerIds($record, $get('project_id'), $livewire))),
                                     )
+                                    ->rule(fn (Get $get, ?Model $record, mixed $livewire): ReachableRecord => new ReachableRecord(Partner::class, static::allowedCustomerIds($record, $get('project_id'), $livewire)))
+                                    ->validationMessages(ReachableRecord::selectMessages())
                                     ->searchable()
                                     ->preload()
                                     ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
@@ -200,8 +203,25 @@ class TaskForm
     }
 
     /**
+     * The customers the form keeps or fills in although the user may not own them, all read on the
+     * server: the one stored on the task, the customer of the picked project, and on a sub-task
+     * form the customer of the parent task.
+     *
+     * @return array<int, int|null>
+     */
+    protected static function allowedCustomerIds(?Model $record, mixed $projectId, mixed $livewire): array
+    {
+        return [
+            $record?->getAttribute('partner_id'),
+            static::projectCustomerId($projectId),
+            static::parentTaskCustomerId($livewire),
+        ];
+    }
+
+    /**
      * The customer of the picked project. The form copies it in when a project is picked, so it
-     * stays selectable even when the user does not own that customer, as the API accepts it.
+     * stays selectable even when the user does not own that customer, as the API accepts it. The
+     * project is read through its ownership scope, so only a project the user reaches counts.
      */
     protected static function projectCustomerId(mixed $projectId): ?int
     {
@@ -210,5 +230,20 @@ class TaskForm
         }
 
         return Project::query()->withTrashed()->find($projectId)?->partner_id;
+    }
+
+    /**
+     * The customer of the parent task on a sub-task page, which copies it into a new sub-task. The
+     * page loaded the parent task through the task resource, so the user reaches it.
+     */
+    protected static function parentTaskCustomerId(mixed $livewire): ?int
+    {
+        if (! is_object($livewire) || ! method_exists($livewire, 'getOwnerRecord')) {
+            return null;
+        }
+
+        $parentTask = $livewire->getOwnerRecord();
+
+        return $parentTask instanceof Task ? $parentTask->partner_id : null;
     }
 }
