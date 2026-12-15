@@ -12,6 +12,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\AuthorizesOrderUpdate;
@@ -84,6 +85,9 @@ class SendByEmailAction extends Action
                             ->downloadable()
                             ->openable()
                             ->disk(QuotationDocument::DISK)
+                            ->directory(fn (): string => QuotationDocument::uploadFolder())
+                            ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => QuotationDocument::uploadFileName($file))
+                            ->storeFileNamesIn('file_name')
                             ->visibility('private')
                             ->preventFilePathTampering(),
                     ]);

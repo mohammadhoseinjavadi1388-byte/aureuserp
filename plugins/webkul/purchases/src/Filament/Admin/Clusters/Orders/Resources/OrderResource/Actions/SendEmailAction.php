@@ -11,13 +11,13 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Str;
 use Livewire\Component;
 use Webkul\Account\Models\Partner;
 use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Facades\PurchaseOrder;
 use Webkul\Purchase\Models\Order;
+use Webkul\Purchase\Services\DocumentGenerator;
 
 class SendEmailAction extends Action
 {
@@ -49,43 +49,18 @@ class SendEmailAction extends Action
                 TextInput::make('subject')
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order/actions/send-email.form.fields.subject'))
                     ->required()
-                    ->default("Purchase Order #{$record->name}"),
+                    ->default(fn (): string => __('purchases::filament/admin/clusters/orders/resources/order/actions/send-email.form.defaults.subject', [
+                        'name' => $record->name,
+                    ])),
 
                 MarkdownEditor::make('message')
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order/actions/send-email.form.fields.message'))
                     ->required()
-                    ->default(function () use ($record) {
-                        $userName = Auth::user()->name;
-
-                        $acceptRespondUrl = URL::signedRoute('purchases.quotations.respond', [
-                            'order'  => $record->id,
-                            'action' => 'accept',
-                        ]);
-
-                        $declineRespondUrl = URL::signedRoute('purchases.quotations.respond', [
-                            'order'  => $record->id,
-                            'action' => 'decline',
-                        ]);
-
-                        return <<<MD
-Dear {$record->partner->name}
-
-Here is in attachment a request for quotation **{$record->name}**.
-
-If you have any questions, please do not hesitate to contact us.
-
-[Accept]({$acceptRespondUrl}) | [Decline]({$declineRespondUrl})
-
-Best regards,
-
---
-{$userName}
-MD;
-                    }),
+                    ->default(fn (): string => static::defaultMessage($record)),
 
                 TextEntry::make('attachment')
                     ->label(__('chatter::filament/resources/actions/chatter/message-action.setup.form.fields.attachments'))
-                    ->state(fn (): string => (Str::slug('request-for-quotation-'.str_replace('/', '-', (string) $record->name)) ?: 'document').'.pdf')
+                    ->state(fn (): string => app(DocumentGenerator::class)->requestForQuotationFileName($record))
                     ->icon('heroicon-o-paper-clip')
                     ->extraAttributes(['class' => 'bridge-latin']),
             ])
@@ -124,6 +99,30 @@ MD;
                 OrderState::DRAFT,
                 OrderState::SENT,
             ]));
+    }
+
+    /**
+     * The e-mail text the dialog starts with, in the application language: the vendor, the
+     * request for quotation, the signed links with which the vendor accepts or declines it,
+     * and the name of the person who sends it.
+     */
+    protected static function defaultMessage(Order $record): string
+    {
+        $prefix = 'purchases::filament/admin/clusters/orders/resources/order/actions/send-email.form.defaults';
+
+        $respondUrl = fn (string $action): string => URL::signedRoute('purchases.quotations.respond', [
+            'order'  => $record->id,
+            'action' => $action,
+        ]);
+
+        return implode("\n\n", [
+            __($prefix.'.greeting', ['vendor' => $record->partner?->name]),
+            __($prefix.'.body', ['name' => $record->name]),
+            __($prefix.'.questions'),
+            '['.__($prefix.'.accept').']('.$respondUrl('accept').') | ['.__($prefix.'.decline').']('.$respondUrl('decline').')',
+            __($prefix.'.regards'),
+            "--\n".Auth::user()?->name,
+        ]);
     }
 
     /**

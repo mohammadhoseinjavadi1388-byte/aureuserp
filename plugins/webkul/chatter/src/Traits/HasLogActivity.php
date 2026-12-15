@@ -2,7 +2,6 @@
 
 namespace Webkul\Chatter\Traits;
 
-use App\Support\JalaliDate;
 use BackedEnum;
 use Carbon\CarbonInterface;
 use Exception;
@@ -12,6 +11,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Throwable;
+use UnitEnum;
+use Webkul\Chatter\Models\Message;
 
 trait HasLogActivity
 {
@@ -190,6 +191,13 @@ trait HasLogActivity
         return null;
     }
 
+    /**
+     * The change of a column, with its values stored the locale-neutral way (see
+     * formatAttributeValue()), the column it belongs to, and how the chatter formats it for
+     * the reader (see logAttributeFormat()).
+     *
+     * @return array{type: string, old_value: mixed, new_value: mixed, attribute: string, format?: string, enum?: class-string<BackedEnum>}|null
+     */
     protected function getDirectAttributeChanges(string $key, array $original, array $current): ?array
     {
         if (array_key_exists($key, $current)) {
@@ -201,6 +209,8 @@ trait HasLogActivity
                     'type'      => is_null($oldValue) ? 'added' : 'modified',
                     'old_value' => $oldValue,
                     'new_value' => $newValue,
+                    'attribute' => $key,
+                    ...$this->logAttributeFormat($key, $current[$key] ?? $original[$key] ?? null),
                 ];
             }
         }
@@ -253,11 +263,12 @@ trait HasLogActivity
     }
 
     /**
-     * The value of an attribute as the chatter shows it, written the same way whether it comes
-     * from the original attributes (cast) or from the changed ones (raw), so an unchanged value
-     * is not logged as a change and the two sides of a change read alike: a yes/no attribute
-     * reads «Yes → No» in the user's language, an enum its label, a date the user's calendar,
-     * and a decimal amount a grouped number without trailing zeros.
+     * The value of an attribute as the change log stores it: locale-neutral, so the chatter can
+     * show it to every reader in their own language and calendar (see Message::changeRows()).
+     * A yes/no attribute is stored as true or false, an enum as its backing value, a date as
+     * 2026-12-15, a date-time as ISO 8601 and a decimal amount as a plain number with a dot and
+     * no trailing zeros. The original attributes (cast) and the changed ones (raw) are written
+     * alike, so an unchanged value is not logged as a change.
      */
     protected function formatAttributeValue(string $key, $value): mixed
     {
@@ -265,34 +276,75 @@ trait HasLogActivity
             return null;
         }
 
+        $format = $this->logAttributeFormat($key, $value);
+
+        return match ($format['format'] ?? null) {
+            'boolean'  => is_bool($value) ? $value : filter_var($value, FILTER_VALIDATE_BOOLEAN),
+            'enum'     => static::logEnumValue($format['enum'], $value),
+            'date'     => static::logDateValue($value, isDateOnly: true),
+            'datetime' => static::logDateValue($value, isDateOnly: false),
+            'decimal'  => is_numeric($value) ? Message::plainNumber($value) : $value,
+            default    => static::logPlainValue($value),
+        };
+    }
+
+    /**
+     * How the chatter formats a logged attribute for the reader: as yes/no, as the label of an
+     * enum (whose class is stored with the change), as a date or a date-time in the reader's
+     * calendar, or as a grouped number. Nothing is returned for any other attribute.
+     *
+     * @return array{format?: 'boolean'|'enum'|'date'|'datetime'|'decimal', enum?: class-string<BackedEnum>}
+     */
+    protected function logAttributeFormat(string $key, mixed $value): array
+    {
         if (is_bool($value) || $this->hasCast($key, ['bool', 'boolean'])) {
-            return static::formatLogBoolean($value);
+            return ['format' => 'boolean'];
         }
 
         if ($enum = $this->logAttributeEnum($key)) {
-            return static::formatLogEnum($enum, $value);
+            return ['format' => 'enum', 'enum' => $enum];
         }
 
         if ($value instanceof CarbonInterface || $this->isDateAttribute($key) || $this->isDateCastableWithCustomFormat($key)) {
-            return $this->formatLogDate($key, $value);
+            return ['format' => $this->isDateOnlyAttribute($key) ? 'date' : 'datetime'];
         }
 
-        if (is_numeric($value) && $this->hasCast($key, ['decimal', 'float', 'double', 'real'])) {
-            return static::formatLogNumber($value);
+        if ($this->hasCast($key, ['decimal', 'float', 'double', 'real'])) {
+            return ['format' => 'decimal'];
         }
 
-        if (
-            is_string($value)
-            && json_decode($value, true)
-        ) {
-            $value = json_decode($value, true);
-        }
+        return [];
+    }
 
-        if (is_array($value)) {
-            static::ksortRecursive($value);
-        }
+    /**
+     * The labels of the logged attributes in the current language, keyed by attribute
+     * ("state", "partner.name"). The chatter reads them to name a logged change in the
+     * reader's language.
+     *
+     * @return array<string, string>
+     */
+    public function getChatterLogAttributeLabels(): array
+    {
+        return $this->getLogAttributes();
+    }
 
-        return $value;
+    /**
+     * The enum of a logged attribute, for the chatter to read the label of a logged value.
+     *
+     * @return class-string<BackedEnum>|null
+     */
+    public function getChatterLogAttributeEnum(string $key): ?string
+    {
+        return $this->logAttributeEnum($key);
+    }
+
+    /**
+     * How a logged attribute's values are shown (boolean, enum, date, datetime or decimal), for
+     * the chatter to read changes that were logged before the format was stored with them.
+     */
+    public function getChatterLogAttributeFormat(string $key): ?string
+    {
+        return $this->logAttributeFormat($key, null)['format'] ?? null;
     }
 
     /**
@@ -315,44 +367,44 @@ trait HasLogActivity
     }
 
     /**
-     * Yes or no in the user's language. The raw value of a boolean column may be 1, "0" or a
-     * real boolean.
+     * Whether a date attribute holds a date without a time of day.
      */
-    protected static function formatLogBoolean(mixed $value): string
+    protected function isDateOnlyAttribute(string $key): bool
     {
-        $isTrue = is_bool($value) ? $value : filter_var($value, FILTER_VALIDATE_BOOLEAN);
+        $cast = (string) ($this->getCasts()[$key] ?? '');
 
-        return $isTrue
-            ? __('chatter::traits/has-log-activity.values.yes')
-            : __('chatter::traits/has-log-activity.values.no');
+        return $this->hasCast($key, ['date', 'immutable_date'])
+            || str_starts_with($cast, 'date:')
+            || str_starts_with($cast, 'immutable_date:');
     }
 
     /**
-     * The label of an enum case, or the stored value when no case matches it.
+     * The backing value of an enum case, or the stored value when no case matches it.
      *
      * @param  class-string<BackedEnum>  $enum
      */
-    protected static function formatLogEnum(string $enum, mixed $value): mixed
+    protected static function logEnumValue(string $enum, mixed $value): mixed
     {
+        if ($value instanceof BackedEnum) {
+            return $value->value;
+        }
+
+        if ($value instanceof UnitEnum) {
+            return $value->name;
+        }
+
         try {
-            $case = $value instanceof BackedEnum ? $value : $enum::tryFrom($value);
+            return $enum::tryFrom($value)?->value ?? $value;
         } catch (Throwable) {
             return $value;
         }
-
-        if (! $case instanceof BackedEnum) {
-            return $value;
-        }
-
-        return method_exists($case, 'getLabel') ? $case->getLabel() : $case->value;
     }
 
     /**
-     * A date in the user's calendar: «1405/09/24» in Persian, 2026-12-15 otherwise, with the
-     * time for a date-time attribute. The original value is a Carbon instance and the changed
-     * one a raw string, so both are read as dates first.
+     * A date as 2026-12-15, or a date-time in ISO 8601 with its offset. The original value is
+     * a Carbon instance and the changed one a raw string, so both are read as dates first.
      */
-    protected function formatLogDate(string $key, mixed $value): mixed
+    protected static function logDateValue(mixed $value, bool $isDateOnly): mixed
     {
         try {
             $date = $value instanceof CarbonInterface ? $value : Carbon::parse($value);
@@ -360,34 +412,31 @@ trait HasLogActivity
             return $value;
         }
 
-        $cast = (string) ($this->getCasts()[$key] ?? '');
-
-        $isDateOnly = $this->hasCast($key, ['date', 'immutable_date'])
-            || str_starts_with($cast, 'date:')
-            || str_starts_with($cast, 'immutable_date:');
-
-        $format = $isDateOnly ? 'Y/m/d' : 'Y/m/d H:i';
-
-        if (JalaliDate::isActive()) {
-            return JalaliDate::format($date, $format);
-        }
-
-        return $date->format($isDateOnly ? 'Y-m-d' : 'Y-m-d H:i');
+        return $isDateOnly ? $date->format('Y-m-d') : $date->toIso8601String();
     }
 
     /**
-     * A decimal amount with grouped digits and no trailing zeros, so the stored «0.0000» and the
-     * typed «980000000» read «0» and «980,000,000». Digits stay Latin; the font draws them.
+     * Any other value as it is; a JSON string is stored as the data it holds, with its keys
+     * sorted.
      */
-    protected static function formatLogNumber(int|float|string $value): string
+    protected static function logPlainValue(mixed $value): mixed
     {
-        $number = (string) $value;
+        if ($value instanceof BackedEnum) {
+            return $value->value;
+        }
 
-        $decimals = str_contains($number, '.')
-            ? strlen(rtrim(substr($number, strpos($number, '.') + 1), '0'))
-            : 0;
+        if (
+            is_string($value)
+            && json_decode($value, true)
+        ) {
+            $value = json_decode($value, true);
+        }
 
-        return number_format((float) $value, $decimals, '.', ',');
+        if (is_array($value)) {
+            static::ksortRecursive($value);
+        }
+
+        return $value;
     }
 
     /**

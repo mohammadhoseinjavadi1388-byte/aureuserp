@@ -37,7 +37,7 @@ return [
 
                 'all_success' => [
                     'title' => 'پیش‌فاکتورها ارسال شدند!',
-                    'body'  => ':plural شما با موفقیت برای این گیرندگان ارسال شد: :recipients',
+                    'body'  => ':plural با موفقیت برای این گیرندگان ارسال شد: :recipients',
                 ],
 
                 'all_failed' => [
@@ -47,8 +47,8 @@ return [
 
                 'partial_success' => [
                     'title'       => 'برخی پیش‌فاکتورها ارسال شدند',
-                    'sent_part'   => 'با موفقیت ارسال شد برای: :recipients',
-                    'failed_part' => 'ارسال ناموفق برای: :failures',
+                    'sent_part'   => 'با موفقیت برای این گیرندگان ارسال شد: :recipients',
+                    'failed_part' => 'ارسال برای این گیرندگان ناموفق بود: :failures',
                 ],
 
                 'failure_item' => ':partner (:reason)',

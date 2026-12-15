@@ -12,11 +12,15 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Symfony\Component\Mime\MimeTypes;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
+use Webkul\Account\Http\Controllers\InvoiceDocumentController;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\Partner;
+use Webkul\Chatter\Models\Attachment;
 use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Support\Traits\PDFHandler;
 
@@ -89,7 +93,10 @@ class PrintAndSendAction extends Action
                         ->downloadable()
                         ->openable()
                         ->multiple()
-                        ->disk('local')
+                        ->disk(InvoiceDocumentController::DISK)
+                        ->directory(fn (): string => InvoiceDocumentController::FOLDER.'/'.Str::uuid())
+                        ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => $this->uploadFileName($file))
+                        ->storeFileNamesIn('file_names')
                         ->visibility('private')
                         ->preventFilePathTampering()
                         ->hiddenLabel(),
@@ -101,15 +108,22 @@ class PrintAndSendAction extends Action
         $this->modalIcon('heroicon-m-paper-airplane');
         $this->icon('heroicon-o-envelope');
         $this->action(function (Move $record, array $data): void {
-            $invoicePdf = $this->prepareInvoice($record);
+            $uploads = array_values(array_filter($data['files'] ?? [], 'is_string'));
+
+            $files = [$this->prepareInvoice($record), ...$uploads];
+
+            $clientNames = is_array($data['file_names'] ?? null) ? $data['file_names'] : [];
 
             try {
                 AccountFacade::printAndSendMove($record, [
                     ...$data,
-                    'files' => [$invoicePdf, ...array_values($data['files'] ?? [])],
+                    'files'      => $files,
+                    'file_names' => collect($uploads)
+                        ->mapWithKeys(fn (string $path): array => [$path => $this->attachmentName($clientNames[$path] ?? null, $path)])
+                        ->all(),
                 ]);
             } finally {
-                $this->deleteInvoicePdf($invoicePdf);
+                $this->deleteUnlinkedFiles($files);
             }
         });
         $this->modalSubmitAction(function ($action) {
@@ -139,18 +153,88 @@ class PrintAndSendAction extends Action
     }
 
     /**
-     * Delete the rendered invoice PDF and its folder once the mail has been sent: the mail
-     * is sent synchronously and nothing else links the file.
+     * Delete, with its folder, every file of the send that the logged message does not link:
+     * all of them when no e-mail went out or the send failed. The mail is sent synchronously,
+     * so nothing else needs them; the files the message links stay in the invoice's chatter.
+     *
+     * @param  array<int, string>  $paths
      */
-    private function deleteInvoicePdf(string $path): void
+    private function deleteUnlinkedFiles(array $paths): void
     {
-        $disk = Storage::disk('local');
+        $disk = Storage::disk(InvoiceDocumentController::DISK);
 
-        $disk->delete($path);
+        foreach ($paths as $path) {
+            if (! is_string($path) || Attachment::query()->withoutGlobalScopes()->where('file_path', $path)->exists()) {
+                continue;
+            }
 
-        if ($disk->files(dirname($path)) === [] && $disk->directories(dirname($path)) === []) {
-            $disk->deleteDirectory(dirname($path));
+            $disk->delete($path);
+
+            $folder = dirname($path);
+
+            if (str_contains($folder, '/') && $disk->files($folder) === [] && $disk->directories($folder) === []) {
+                $disk->deleteDirectory($folder);
+            }
         }
+    }
+
+    /**
+     * The name a file the user adds to the e-mail is stored under: the user's own file name,
+     * cleaned by cleanFileName(), and the extension of what the file really is. Each file is
+     * stored in its own random folder, so two files of the same name never meet. The storage
+     * layer refuses invisible characters in a path, so a zero-width non-joiner (common in
+     * Persian names) becomes a space here; attachmentName() keeps it in the name people see.
+     */
+    private function uploadFileName(TemporaryUploadedFile $file): string
+    {
+        $name = $this->cleanFileName(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), keepZeroWidthNonJoiner: false);
+
+        $extension = strtolower($file->getClientOriginalExtension());
+
+        if (! in_array($extension, MimeTypes::getDefault()->getExtensions((string) $file->getMimeType()), true)) {
+            $extension = $file->guessExtension() ?: 'bin';
+        }
+
+        return ($name !== '' ? $name : 'attachment').'.'.$extension;
+    }
+
+    /**
+     * The name a file the user added is mailed and shown in the chatter under: the file name
+     * the user's browser gave (kept by the dialog), cleaned by cleanFileName(), with the
+     * extension of the stored file. The browser name is form data the user could change, so
+     * it is cleaned again here and never decides the extension. Falls back to the stored name.
+     */
+    private function attachmentName(mixed $clientName, string $storedPath): string
+    {
+        $name = is_string($clientName) ? $this->cleanFileName(pathinfo($clientName, PATHINFO_FILENAME), keepZeroWidthNonJoiner: true) : '';
+
+        if ($name === '') {
+            return basename($storedPath);
+        }
+
+        $extension = pathinfo($storedPath, PATHINFO_EXTENSION);
+
+        return $extension !== '' ? $name.'.'.$extension : $name;
+    }
+
+    /**
+     * A file name without its extension, with every character that does not belong in a file
+     * name, a mail header or a link replaced by a dash, repeated dashes and spaces collapsed,
+     * and at most 100 characters.
+     */
+    private function cleanFileName(string $name, bool $keepZeroWidthNonJoiner): string
+    {
+        $name = (string) preg_replace('/[^\p{L}\p{M}\p{N}\x{200C} ()_.-]+/u', '-', $name);
+
+        if (! $keepZeroWidthNonJoiner) {
+            $name = str_replace("\u{200C}", ' ', $name);
+        }
+
+        $ends = '/^[\s._\x{200C}-]+|[\s._\x{200C}-]+$/u';
+
+        $name = (string) preg_replace([$ends, '/-{2,}/', '/\s{2,}/u'], ['', '-', ' '], $name);
+
+        return (string) preg_replace($ends, '', mb_substr($name, 0, 100));
     }
 
     /**

@@ -5,6 +5,7 @@ namespace Webkul\Purchase\Services;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
 use Webkul\Account\Models\Partner;
 use Webkul\Purchase\Enums as PurchaseEnums;
 use Webkul\Purchase\Events\OrderCanceled;
@@ -25,11 +26,16 @@ class OrderWorkflow
         protected DocumentGenerator $documents,
     ) {}
 
+    /**
+     * Mail the request for quotation to the vendors and log it in the order's chatter with the
+     * PDF that was mailed. The PDF is rendered straight into the chatter folder; when no e-mail
+     * goes out it is deleted again.
+     */
     public function sendRequestForQuotation(Order $record, array $data): Order
     {
-        $pdfPath = $this->documents->requestForQuotationPdf($record);
+        $pdfPath = $this->documents->requestForQuotationPdf($record, DocumentGenerator::CHATTER_FOLDER);
 
-        if (! $this->mailVendors($data, $pdfPath)) {
+        if (! $this->mailVendorsOrDiscard($data, $pdfPath)) {
             return $record;
         }
 
@@ -42,11 +48,16 @@ class OrderWorkflow
         return $record;
     }
 
+    /**
+     * Mail the purchase order to the vendors and log it in the order's chatter with the PDF
+     * that was mailed. The PDF is rendered straight into the chatter folder; when no e-mail
+     * goes out it is deleted again.
+     */
     public function sendOrder(Order $record, array $data): Order
     {
-        $pdfPath = $this->documents->purchaseOrderPdf($record);
+        $pdfPath = $this->documents->purchaseOrderPdf($record, DocumentGenerator::CHATTER_FOLDER);
 
-        if ($this->mailVendors($data, $pdfPath)) {
+        if ($this->mailVendorsOrDiscard($data, $pdfPath)) {
             $this->attachToChatter($record, $data, $pdfPath);
         }
 
@@ -58,6 +69,27 @@ class OrderWorkflow
         return Partner::whereIn('id', $vendorIds)
             ->where(fn ($query) => $query->whereNull('email')->orWhere('email', ''))
             ->count();
+    }
+
+    /**
+     * Mail the PDF to the vendors and return how many got it. When none did, or the mail
+     * failed, the PDF is deleted, so a send leaves no file that nothing links.
+     */
+    protected function mailVendorsOrDiscard(array $data, string $pdfPath): int
+    {
+        try {
+            $mailed = $this->mailVendors($data, $pdfPath);
+        } catch (Throwable $exception) {
+            $this->documents->delete($pdfPath);
+
+            throw $exception;
+        }
+
+        if ($mailed === 0) {
+            $this->documents->delete($pdfPath);
+        }
+
+        return $mailed;
     }
 
     protected function mailVendors(array $data, string $pdfPath): int
@@ -75,8 +107,8 @@ class OrderWorkflow
     }
 
     /**
-     * Log the sent message in the order's chatter with a private copy of the PDF (see
-     * DocumentGenerator).
+     * Log the sent message in the order's chatter and link the PDF that was mailed, which is
+     * already in the chatter folder of the private disk (see DocumentGenerator).
      */
     protected function attachToChatter(Order $record, array $data, string $pdfPath): void
     {
@@ -85,11 +117,7 @@ class OrderWorkflow
             'type' => 'comment',
         ]);
 
-        $copy = $this->documents->keepForChatter($pdfPath);
-
-        if ($copy) {
-            $this->documents->attachToMessage($record, $message, $copy);
-        }
+        $this->documents->attachToMessage($record, $message, $pdfPath);
     }
 
     public function confirm(Order $record): Order

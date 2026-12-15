@@ -10,7 +10,6 @@ use Webkul\Crm\Filament\Clusters\Sales\Resources\QuotationResource;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
 use Webkul\Sale\Models\Order;
-use Webkul\Sale\Services\QuotationDocument;
 
 class SendQuotationsEmailBulkAction extends BulkAction
 {
@@ -56,10 +55,10 @@ class SendQuotationsEmailBulkAction extends BulkAction
     {
         try {
             $result = SaleOrder::sendQuotationOrOrderByEmail($order, [
-                'file'        => app(QuotationDocument::class)->store($order),
-                'partners'    => [$order->partner_id],
-                'subject'     => __('crm::filament/clusters/sales/resources/quotation.actions.send-email.subject', ['customer' => $order->partner->name, 'name' => $order->name]),
-                'description' => __('crm::filament/clusters/sales/resources/quotation.actions.send-email.body', [
+                'attach_quotation' => true,
+                'partners'         => [$order->partner_id],
+                'subject'          => __('crm::filament/clusters/sales/resources/quotation.actions.send-email.subject', ['customer' => $order->partner->name, 'name' => $order->name]),
+                'description'      => __('crm::filament/clusters/sales/resources/quotation.actions.send-email.body', [
                     'customer' => e($order->partner->name),
                     'name'     => e($order->name),
                     'amount'   => e(money((float) $order->amount_total, $order->currency?->name)),

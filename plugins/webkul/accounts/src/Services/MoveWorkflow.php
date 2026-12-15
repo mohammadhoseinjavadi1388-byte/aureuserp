@@ -7,6 +7,7 @@ use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\DisplayType;
 use Webkul\Account\Enums\MoveState;
@@ -186,13 +187,27 @@ class MoveWorkflow
         return app(MoveCalculator::class)->recompute($reversal);
     }
 
+    /**
+     * Mail the entry to the chosen partners and log the mail in its chatter. When a mail went
+     * out, the sent files (the invoice PDF and the files the user added, all on the private
+     * disk under pdfs/) are linked to the logged message, so the chatter keeps what was sent;
+     * InvoiceDocumentController serves them to the people who may view the entry. A file is
+     * mailed and shown under its name in `file_names` (the name the user's file had), or else
+     * under its stored name.
+     *
+     * @param  array{partners: array<int, int|string>, subject: ?string, description: ?string, files: array<int, string>, file_names?: array<string, string>}  $data
+     */
     public function sendByEmail(AccountMove $move, array $data): AccountMove
     {
         $partners = Partner::whereIn('id', $data['partners'])->get();
 
         $view = 'accounts::mail/invoice/actions/invoice';
 
-        $attachments = array_map(fn ($file) => ['path' => $file, 'name' => basename($file)], $data['files']);
+        $fileName = fn (string $file): string => filled($data['file_names'][$file] ?? null) && is_string($data['file_names'][$file])
+            ? $data['file_names'][$file]
+            : basename($file);
+
+        $attachments = array_map(fn ($file) => ['path' => $file, 'name' => $fileName($file)], $data['files']);
 
         $lastPartner = null;
 
@@ -211,11 +226,26 @@ class MoveWorkflow
             );
         }
 
-        $move->addMessage([
+        $message = $move->addMessage([
             'from' => ['company' => current_company()->toArray()],
             'body' => view($view, ['payload' => $this->buildEmailPayload($move, $lastPartner, $data)])->render(),
             'type' => 'comment',
         ], Auth::user()->id);
+
+        $disk = Storage::disk('local');
+
+        foreach ($lastPartner ? $data['files'] : [] as $file) {
+            if ($disk->exists($file)) {
+                $move->attachments()->create([
+                    'file_path'          => $file,
+                    'original_file_name' => $fileName($file),
+                    'mime_type'          => $disk->mimeType($file) ?: 'application/octet-stream',
+                    'file_size'          => $disk->size($file) ?: 0,
+                    'creator_id'         => Auth::id(),
+                    'message_id'         => $message->id,
+                ]);
+            }
+        }
 
         Notification::make()
             ->success()

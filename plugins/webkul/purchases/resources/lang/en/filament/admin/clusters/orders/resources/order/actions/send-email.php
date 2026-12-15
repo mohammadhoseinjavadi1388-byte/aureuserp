@@ -10,6 +10,16 @@ return [
             'subject' => 'Subject',
             'message' => 'Message',
         ],
+
+        'defaults' => [
+            'subject'   => 'Request for Quotation #:name',
+            'greeting'  => 'Dear :vendor',
+            'body'      => 'Here is in attachment a request for quotation **:name**.',
+            'questions' => 'If you have any questions, please do not hesitate to contact us.',
+            'accept'    => 'Accept',
+            'decline'   => 'Decline',
+            'regards'   => 'Best regards,',
+        ],
     ],
 
     'action' => [

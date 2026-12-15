@@ -18,11 +18,13 @@ class OrderMailer
     /**
      * Mail the quotation to the chosen partners. With `attach_quotation` the quotation PDF is
      * rendered now, once for all recipients, straight into the chatter folder, and linked to
-     * each logged message; when no mail goes out it is deleted again, so opening and closing
-     * the send dialog never leaves a file behind. A file the user added (`file`) is mailed as
-     * well and a copy of it is kept in the chatter.
+     * each logged message. A file the user added (`file`, stored by the send dialog in its own
+     * folder of the chatter folder) is mailed and linked the same way under the name the user
+     * gave it (`file_name`, see QuotationDocument::attachmentName()), so each file is kept
+     * once. When no mail goes out both are deleted again, so a send that fails leaves no file
+     * behind.
      *
-     * @param  array{partners: array<int, int|string>, subject: ?string, description: ?string, attach_quotation?: bool, file?: ?string}  $data
+     * @param  array{partners: array<int, int|string>, subject: ?string, description: ?string, attach_quotation?: bool, file?: ?string, file_name?: ?string}  $data
      * @return array{sent: array<int, string>, failed: array<string, string>}
      */
     public function sendQuotation(Order $record, array $data): array
@@ -33,7 +35,9 @@ class OrderMailer
 
         $quotationPdf = null;
 
-        $chatterCopy = null;
+        $addedFile = $this->documents->keepForChatter($data['file'] ?? null);
+
+        $addedFileName = $addedFile !== null ? QuotationDocument::attachmentName($data['file_name'] ?? null, $addedFile) : null;
 
         foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
             if (empty($partner->email)) {
@@ -46,16 +50,21 @@ class OrderMailer
                 $quotationPdf = $this->documents->storeForChatter($record);
             }
 
+            $files = [];
+
+            if ($quotationPdf !== null) {
+                $files[$quotationPdf] = basename($quotationPdf);
+            }
+
+            if ($addedFile !== null) {
+                $files[$addedFile] = $addedFileName;
+            }
+
             try {
-                $message = $this->deliverQuotation($record, $partner, $data, array_values(array_filter([
-                    $quotationPdf,
-                    $data['file'] ?? null,
-                ])));
+                $message = $this->deliverQuotation($record, $partner, $data, $files);
 
-                $chatterCopy ??= $this->documents->keepForChatter($data['file'] ?? null);
-
-                foreach (array_filter([$quotationPdf, $chatterCopy]) as $path) {
-                    $this->documents->attachToMessage($record, $message, $path);
+                foreach ($files as $path => $name) {
+                    $this->documents->attachToMessage($record, $message, $path, $name);
                 }
 
                 $sent[] = $partner->name;
@@ -66,8 +75,10 @@ class OrderMailer
             }
         }
 
-        if ($sent === [] && $quotationPdf !== null) {
-            $this->documents->delete($quotationPdf);
+        if ($sent === []) {
+            foreach (array_filter([$quotationPdf, $addedFile]) as $path) {
+                $this->documents->delete($path);
+            }
         }
 
         if ($sent !== [] && $record->state === OrderState::DRAFT) {
@@ -81,9 +92,9 @@ class OrderMailer
 
     /**
      * Mail the quotation to one partner and log the mail in the order's chatter. The files
-     * come from the private disk (see QuotationDocument).
+     * come from the private disk (see QuotationDocument) and are mailed under the given names.
      *
-     * @param  array<int, string>  $files
+     * @param  array<string, string>  $files  path on the private disk => name in the e-mail
      */
     protected function deliverQuotation(Order $record, Partner $partner, array $data, array $files): Message
     {
@@ -95,11 +106,11 @@ class OrderMailer
             mailClass: SaleOrderQuotation::class,
             view: $view,
             payload: $payload,
-            attachments: array_map(fn (string $path): array => [
+            attachments: array_map(fn (string $path, string $name): array => [
                 'disk' => QuotationDocument::DISK,
                 'path' => $path,
-                'name' => basename($path),
-            ], $files)
+                'name' => $name,
+            ], array_keys($files), $files)
         );
 
         return $record->addMessage([
