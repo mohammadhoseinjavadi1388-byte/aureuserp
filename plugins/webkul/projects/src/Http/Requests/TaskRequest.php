@@ -4,8 +4,11 @@ namespace Webkul\Project\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Project\Enums\TaskState;
 use Webkul\Project\Models\Milestone;
+use Webkul\Project\Models\Project;
 use Webkul\Project\Models\Task;
 
 class TaskRequest extends FormRequest
@@ -20,15 +23,17 @@ class TaskRequest extends FormRequest
         $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
         $requiredRule = $isUpdate ? ['sometimes', 'required'] : ['required'];
 
+        $storedTask = $this->storedTask();
+
         return [
             'title'           => [...$requiredRule, 'string', 'max:255'],
             'description'     => ['nullable', 'string'],
             'state'           => [...$requiredRule, 'string', Rule::enum(TaskState::class)],
             'stage_id'        => [...$requiredRule, 'integer', 'exists:projects_task_stages,id'],
-            'project_id'      => ['nullable', 'integer', 'exists:projects_projects,id'],
+            'project_id'      => ['nullable', 'integer', new ReachableRecord(Project::class, [$storedTask?->project_id])],
             'milestone_id'    => ['nullable', 'integer', 'exists:projects_milestones,id'],
-            'partner_id'      => ['nullable', 'integer', 'exists:partners_partners,id'],
-            'parent_id'       => ['nullable', 'integer', 'exists:projects_tasks,id'],
+            'partner_id'      => ['nullable', 'integer', new ReachableRecord(Partner::class, [$storedTask?->partner_id, $this->projectCustomerId($storedTask)])],
+            'parent_id'       => ['nullable', 'integer', new ReachableRecord(Task::class, [$storedTask?->parent_id])],
             'deadline'        => ['nullable', 'date'],
             'allocated_hours' => ['nullable', 'numeric', 'min:0'],
             'priority'        => ['nullable', 'boolean'],
@@ -37,6 +42,32 @@ class TaskRequest extends FormRequest
             'tags'            => ['nullable', 'array'],
             'tags.*'          => ['integer', 'exists:projects_tags,id'],
         ];
+    }
+
+    /**
+     * The task being updated, read through its ownership scope, or null when one is created.
+     * Its project, customer and parent task stay valid on an update.
+     */
+    protected function storedTask(): ?Task
+    {
+        $taskId = $this->route('task');
+
+        return filled($taskId) ? Task::query()->withTrashed()->find($taskId) : null;
+    }
+
+    /**
+     * The customer of the task's project. The panel fills it in as the task's customer when a
+     * project is picked, so it is accepted even when the user does not own that customer.
+     */
+    protected function projectCustomerId(?Task $storedTask): ?int
+    {
+        $projectId = $this->has('project_id') ? $this->input('project_id') : $storedTask?->project_id;
+
+        if (blank($projectId) || ! is_scalar($projectId)) {
+            return null;
+        }
+
+        return Project::query()->withTrashed()->find($projectId)?->partner_id;
     }
 
     public function withValidator($validator): void

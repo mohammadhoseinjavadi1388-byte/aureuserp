@@ -4,7 +4,10 @@ namespace Webkul\Account\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Webkul\Account\Models\Move;
 use Webkul\Account\Models\Product;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class InvoiceRequest extends FormRequest
 {
@@ -27,7 +30,7 @@ class InvoiceRequest extends FormRequest
         $requiredRule = $isUpdate ? ['sometimes', 'required'] : ['required'];
 
         $rules = [
-            'partner_id'                       => [...$requiredRule, 'integer', 'exists:partners_partners,id'],
+            'partner_id'                       => [...$requiredRule, 'integer', new ReachableRecord(Partner::class, [$this->storedMove()?->partner_id])],
             'currency_id'                      => [...$requiredRule, 'integer', 'exists:currencies,id'],
             'journal_id'                       => [...$requiredRule, 'integer', 'exists:accounts_journals,id'],
             'invoice_date'                     => [...$requiredRule, 'date'],
@@ -56,6 +59,17 @@ class InvoiceRequest extends FormRequest
         ];
 
         return $rules;
+    }
+
+    /**
+     * The invoice, bill, credit note or refund being updated, read through its ownership scope,
+     * or null when one is created. Its partner stays valid on an update.
+     */
+    protected function storedMove(): ?Move
+    {
+        $moveId = $this->route('invoice') ?? $this->route('bill') ?? $this->route('credit_note') ?? $this->route('refund');
+
+        return filled($moveId) && is_scalar($moveId) ? Move::query()->find($moveId) : null;
     }
 
     /**

@@ -5,17 +5,26 @@ namespace Webkul\Support\Http\Resources\V1;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Webkul\Partner\Http\Resources\V1\PartnerResource;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Security\Http\Resources\V1\UserResource;
 
 class CompanyResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
+     * Transform the resource into an array. A company outside the current user's record scope
+     * shows only the id and name the panel shows for it on a related record.
      *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        if (! ReachableRecord::reaches($this->resource)) {
+            return [
+                'id'   => $this->id,
+                'name' => $this->name,
+            ];
+        }
+
         return [
             'id'                  => $this->id,
             'sort'                => $this->sort,

@@ -5,8 +5,11 @@ namespace Webkul\Purchase\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Models\Product;
 use Webkul\Purchase\Enums\RequisitionType;
+use Webkul\Purchase\Models\Requisition;
 use Webkul\Support\Rules\WithinAllowedCompanies;
 
 class PurchaseAgreementRequest extends FormRequest
@@ -30,7 +33,7 @@ class PurchaseAgreementRequest extends FormRequest
         $requiredRule = $isUpdate ? ['sometimes', 'required'] : ['required'];
 
         $rules = [
-            'partner_id'        => [...$requiredRule, 'integer', 'exists:partners_partners,id'],
+            'partner_id'        => [...$requiredRule, 'integer', new ReachableRecord(Partner::class, [$this->storedAgreement()?->partner_id])],
             'type'              => [...$requiredRule, 'string', Rule::enum(RequisitionType::class)],
             'currency_id'       => [...$requiredRule, 'integer', 'exists:currencies,id'],
             'company_id'        => [...$requiredRule, 'integer', 'exists:companies,id', new WithinAllowedCompanies],
@@ -48,6 +51,17 @@ class PurchaseAgreementRequest extends FormRequest
         ];
 
         return $rules;
+    }
+
+    /**
+     * The purchase agreement being updated, or null when one is created. Its vendor stays valid
+     * on an update.
+     */
+    protected function storedAgreement(): ?Requisition
+    {
+        $agreementId = $this->route('purchase_agreement');
+
+        return filled($agreementId) ? Requisition::query()->withTrashed()->find($agreementId) : null;
     }
 
     /**

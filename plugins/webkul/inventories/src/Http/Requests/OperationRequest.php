@@ -6,8 +6,11 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Webkul\Inventory\Enums\MoveType;
 use Webkul\Inventory\Enums\OperationType as OperationTypeEnum;
+use Webkul\Inventory\Models\Operation;
 use Webkul\Inventory\Models\OperationType;
 use Webkul\Inventory\Support\CrossCompanyTransferGuard;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Models\Product;
 
 class OperationRequest extends FormRequest
@@ -23,7 +26,7 @@ class OperationRequest extends FormRequest
         $requiredRule = $isUpdate ? ['sometimes', 'required'] : ['required'];
 
         return [
-            'partner_id'                   => ['nullable', 'integer', 'exists:partners_partners,id'],
+            'partner_id'                   => ['nullable', 'integer', new ReachableRecord(Partner::class, [$this->storedOperation()?->partner_id])],
             'operation_type_id'            => ['nullable', 'integer', 'exists:inventories_operation_types,id'],
             'source_location_id'           => ['nullable', 'integer', 'exists:inventories_locations,id'],
             'destination_location_id'      => ['nullable', 'integer', 'exists:inventories_locations,id'],
@@ -45,6 +48,18 @@ class OperationRequest extends FormRequest
             'moves.*.quantity'             => ['nullable', 'numeric', 'min:0', 'max:99999999999'],
             'moves.*.is_picked'            => ['nullable', 'boolean'],
         ];
+    }
+
+    /**
+     * The transfer being updated, read through its ownership scope, or null when one is created.
+     * Receipts, deliveries, internal transfers and dropships name the route parameter differently.
+     * Its partner stays valid on an update.
+     */
+    protected function storedOperation(): ?Operation
+    {
+        $operationId = $this->route('receipt') ?? $this->route('delivery') ?? $this->route('internal_transfer') ?? $this->route('dropship');
+
+        return filled($operationId) && is_scalar($operationId) ? Operation::query()->find($operationId) : null;
     }
 
     public function withValidator($validator): void

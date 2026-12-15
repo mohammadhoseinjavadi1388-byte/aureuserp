@@ -6,6 +6,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Webkul\Partner\Enums\AccountType;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Support\Rules\WithinAllowedCompanies;
 
 class PartnerRequest extends FormRequest
@@ -47,7 +49,7 @@ class PartnerRequest extends FormRequest
             'zip'              => ['nullable', 'string', 'max:20'],
             'state_id'         => ['nullable', 'integer', 'exists:states,id'],
             'country_id'       => ['nullable', 'integer', 'exists:countries,id'],
-            'parent_id'        => ['nullable', 'integer', 'exists:partners_partners,id'],
+            'parent_id'        => ['nullable', 'integer', new ReachableRecord(Partner::class, [$this->storedPartner()?->parent_id])],
             'title_id'         => ['nullable', 'integer', 'exists:partners_titles,id'],
             'company_id'       => ['nullable', 'integer', 'exists:companies,id', new WithinAllowedCompanies],
             'industry_id'      => ['nullable', 'integer', 'exists:partners_industries,id'],
@@ -55,6 +57,20 @@ class PartnerRequest extends FormRequest
         ];
 
         return $rules;
+    }
+
+    /**
+     * The partner being updated, read through its ownership scope, or null when one is created.
+     * The partner, customer and vendor endpoints name the route parameter differently.
+     * The parent it already has stays valid on an update, so saving it unchanged never fails.
+     */
+    protected function storedPartner(): ?Partner
+    {
+        $partnerId = $this->route('partner') ?? $this->route('customer') ?? $this->route('vendor');
+
+        return filled($partnerId) && is_scalar($partnerId)
+            ? Partner::query()->ownership()->withTrashed()->find($partnerId)
+            : null;
     }
 
     /**
