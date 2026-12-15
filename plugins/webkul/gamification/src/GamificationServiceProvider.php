@@ -34,6 +34,7 @@ class GamificationServiceProvider extends PackageServiceProvider
             ->hasSettings([
                 '2026_12_13_100010_create_gamification_settings',
                 '2026_12_14_100041_add_money_daily_caps_to_gamification_settings',
+                '2026_12_15_100501_set_gamification_work_days_to_saturday_through_wednesday',
             ])
             ->runsSettings()
             ->hasInstallCommand(function (InstallCommand $command) {

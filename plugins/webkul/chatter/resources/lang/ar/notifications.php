@@ -32,5 +32,6 @@ return [
         ],
     ],
 
-    'someone' => 'شخص ما',
+    'someone'         => 'شخص ما',
+    'record-fallback' => ':model رقم :id',
 ];

@@ -52,10 +52,11 @@ class ChatterNotificationService
         $authorPartnerId = $this->resolveAuthorPartnerId($causer);
 
         $from = $this->resolveFrom($message, $causer, $record);
-        $recordName = $this->resolveRecordName($record);
         $recordUrl = $this->resolveRecordUrl($record);
 
         $accounts = $this->partnerAccounts($followers->pluck('partner_id'));
+
+        $laterAssigneePartnerIds = $this->partnerIdsOfUsers($this->assigneesOfSameSave($message, $record));
 
         foreach ($followers as $follower) {
             $partner = $follower->partner;
@@ -68,14 +69,18 @@ class ChatterNotificationService
                 continue;
             }
 
+            if (in_array((int) $partner->id, $laterAssigneePartnerIds, true)) {
+                continue;
+            }
+
             $locale = $this->recipientLocale($accounts->get($partner->id));
 
             $payload = $this->withLocale($locale, fn (): array => [
                 'record_url'  => $recordUrl,
-                'record_name' => $recordName,
+                'record_name' => $this->resolveRecordName($record),
                 'model_name'  => $this->resolveModelLabel($record),
                 'subject'     => __('chatter::filament/resources/actions/chatter/message-action.setup.actions.mail.subject', [
-                    'record_name' => $recordName,
+                    'record_name' => $this->resolveRecordName($record),
                 ]),
                 'content'     => $this->buildContent($message),
                 'from'        => $from,
@@ -104,13 +109,12 @@ class ChatterNotificationService
         }
 
         $causerUserId = $this->resolveCauserUserId($message->causer);
-        $recordName = $this->resolveRecordName($record);
         $recordUrl = $this->resolveRecordUrl($record);
 
-        $mentionedUserIds = $this->notifyMentions($message, $record, $causerUserId, $recordName, $recordUrl);
+        $mentionedUserIds = $this->notifyMentions($message, $record, $causerUserId, $recordUrl);
 
         if ($message->type === 'activity') {
-            $this->notifyActivityAssignee($message, $causerUserId, $mentionedUserIds, $recordName, $recordUrl);
+            $this->notifyActivityAssignee($message, $record, $causerUserId, $mentionedUserIds, $recordUrl);
 
             return;
         }
@@ -124,16 +128,16 @@ class ChatterNotificationService
         }
 
         if ($assignedUserId && $assignedUserId !== $causerUserId && ! in_array($assignedUserId, $mentionedUserIds, true)) {
-            $this->sendAssignedNotification($message, $assignedUserId, $recordName, $recordUrl);
+            $this->sendAssignedNotification($message, $record, $assignedUserId, $recordUrl);
         }
 
-        $excludedIds = array_merge([$causerUserId, $assignedUserId], $mentionedUserIds);
+        $excludedIds = array_merge([$causerUserId, $assignedUserId], $mentionedUserIds, $this->assigneesOfSameSave($message, $record));
 
         $recipients = $this->resolveFollowerUsers($record, $excludedIds);
 
         foreach ($recipients as $user) {
             $this->notifyInLanguage($user, fn (): array => [
-                __($titleKey, ['causer' => $this->resolveCauserName($message), 'record' => $recordName]),
+                __($titleKey, ['causer' => $this->resolveCauserName($message), 'record' => $this->resolveRecordName($record)]),
                 $message->type === 'notification'
                     ? ($this->summarizeChanges($message) ?? $this->plainBody($message))
                     : $this->plainBody($message),
@@ -152,7 +156,54 @@ class ChatterNotificationService
         return $record->resolveChatterAssignedUserId($properties);
     }
 
-    protected function sendAssignedNotification(Message $message, int $assigneeId, string $recordName, string $recordUrl): void
+    /**
+     * The people a later message of the same save hands the record to, such as the person
+     * put on a task that is being created. That message tells them «… assigned X to you»,
+     * so the creation itself is not announced to them a second time.
+     *
+     * @return array<int, int>
+     */
+    protected function assigneesOfSameSave(Message $message, Model $record): array
+    {
+        if ($message->type !== 'notification' || $message->event !== 'created' || ! $message->created_at) {
+            return [];
+        }
+
+        return Message::query()
+            ->where('messageable_type', $message->messageable_type)
+            ->where('messageable_id', $message->messageable_id)
+            ->where('type', 'notification')
+            ->where('id', '>', $message->getKey())
+            ->where('causer_type', $message->causer_type)
+            ->where('causer_id', $message->causer_id)
+            ->where('created_at', '<=', $message->created_at->copy()->addSeconds(10))
+            ->get()
+            ->map(fn (Message $later): ?int => $this->resolveAssignedUserId($later, $record) ?? ($later->assigned_to ? (int) $later->assigned_to : null))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  array<int, int>  $userIds
+     * @return array<int, int>
+     */
+    protected function partnerIdsOfUsers(array $userIds): array
+    {
+        if ($userIds === []) {
+            return [];
+        }
+
+        return User::query()
+            ->whereIn('id', $userIds)
+            ->whereNotNull('partner_id')
+            ->pluck('partner_id')
+            ->map(fn (mixed $partnerId): int => (int) $partnerId)
+            ->all();
+    }
+
+    protected function sendAssignedNotification(Message $message, Model $record, int $assigneeId, string $recordUrl): void
     {
         $assignee = User::find($assigneeId);
 
@@ -161,8 +212,8 @@ class ChatterNotificationService
         }
 
         $this->notifyInLanguage($assignee, fn (): array => [
-            __('chatter::notifications.database.assigned.title', ['causer' => $this->resolveCauserName($message), 'record' => $recordName]),
-            __('chatter::notifications.database.assigned.body', ['record' => $recordName]),
+            __('chatter::notifications.database.assigned.title', ['causer' => $this->resolveCauserName($message), 'record' => $this->resolveRecordName($record)]),
+            __('chatter::notifications.database.assigned.body', ['record' => $this->resolveRecordName($record)]),
         ], 'heroicon-o-user-plus', 'info', $recordUrl);
     }
 
@@ -256,7 +307,7 @@ class ChatterNotificationService
      *
      * @return array<int, int> ids of the mentioned users who were notified
      */
-    protected function notifyMentions(Message $message, Model $record, ?int $causerUserId, string $recordName, string $recordUrl): array
+    protected function notifyMentions(Message $message, Model $record, ?int $causerUserId, string $recordUrl): array
     {
         $mentionedIds = ChatterMentions::extractUserIds($message->body);
 
@@ -279,7 +330,7 @@ class ChatterNotificationService
             }
 
             $this->notifyInLanguage($user, fn (): array => [
-                __('chatter::notifications.database.mention.title', ['causer' => $this->resolveCauserName($message), 'record' => $recordName]),
+                __('chatter::notifications.database.mention.title', ['causer' => $this->resolveCauserName($message), 'record' => $this->resolveRecordName($record)]),
                 $this->plainBody($message),
             ], 'heroicon-o-at-symbol', 'warning', $recordUrl);
         }
@@ -287,7 +338,7 @@ class ChatterNotificationService
         return $users->pluck('id')->all();
     }
 
-    protected function notifyActivityAssignee(Message $message, ?int $causerUserId, array $mentionedUserIds, string $recordName, string $recordUrl): void
+    protected function notifyActivityAssignee(Message $message, Model $record, ?int $causerUserId, array $mentionedUserIds, string $recordUrl): void
     {
         $assigneeId = $message->assigned_to;
 
@@ -302,7 +353,7 @@ class ChatterNotificationService
         }
 
         $this->notifyInLanguage($assignee, fn (): array => [
-            __('chatter::notifications.database.activity.title', ['causer' => $this->resolveCauserName($message), 'record' => $recordName]),
+            __('chatter::notifications.database.activity.title', ['causer' => $this->resolveCauserName($message), 'record' => $this->resolveRecordName($record)]),
             $this->plainBody($message),
         ], 'heroicon-o-clock', 'info', $recordUrl);
     }
@@ -509,14 +560,35 @@ class ChatterNotificationService
         return $from;
     }
 
+    /**
+     * The name a person reads for the record, in the current language. A model may name
+     * itself (getChatterRecordName()); otherwise its name or title is used, and a record
+     * that has neither is called by its kind and number («Time Off #6»), never by a bare id.
+     */
     protected function resolveRecordName(mixed $record): string
     {
+        if (method_exists($record, 'getChatterRecordName')) {
+            $name = $record->getChatterRecordName();
+
+            if (filled($name)) {
+                return (string) $name;
+            }
+        }
+
         $attribute = property_exists($record, 'recordTitleAttribute') ? $record->recordTitleAttribute : null;
 
-        return (string) ($record->name
+        $name = $record->name
             ?? ($attribute ? $record->getAttribute($attribute) : null)
-            ?? $record->title
-            ?? $record->getKey());
+            ?? $record->title;
+
+        if (filled($name)) {
+            return (string) $name;
+        }
+
+        return __('chatter::notifications.record-fallback', [
+            'model' => $record instanceof Model ? $this->resolveModelLabel($record) : __('chatter::traits/has-chatter.model-label'),
+            'id'    => $record->getKey(),
+        ]);
     }
 
     /**

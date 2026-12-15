@@ -71,6 +71,22 @@ return [
 
     'loading' => 'در حال بارگذاری...',
 
+    'sorting' => [
+
+        'fields' => [
+
+            'column' => [
+                'label' => 'مرتب‌سازی براساس',
+            ],
+
+            'direction' => [
+                'label' => 'جهت مرتب‌سازی',
+            ],
+
+        ],
+
+    ],
+
     'reordering' => [
         'position' => ':label، جایگاه :position از :count.',
         'moved'    => ':label به جایگاه :position از :count منتقل شد.',

@@ -14,7 +14,7 @@ return [
         'total'   => 'Total Invoiced',
         'count'   => 'Invoice Count',
         'paid'    => 'Paid Invoices',
-        'unpaid'  => 'Unpaid Invoices',
+        'unpaid'  => 'Open invoices (unpaid or partly paid)',
     ],
 
     'bill-stats'        => [
@@ -22,7 +22,7 @@ return [
         'total'   => 'Total Billed',
         'count'   => 'Bill Count',
         'paid'    => 'Paid Bills',
-        'unpaid'  => 'Unpaid Bills',
+        'unpaid'  => 'Open bills (unpaid or partly paid)',
     ],
 
     'revenue-over-time' => [

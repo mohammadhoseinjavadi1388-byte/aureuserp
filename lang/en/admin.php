@@ -32,4 +32,12 @@ return [
     'date-picker' => [
         'year-range' => 'Enter a year from :first to :last.',
     ],
+
+    'dashboard-quick-links' => [
+        'label' => 'Work lists',
+    ],
+    'file-upload' => [
+        'placeholder' => 'Drag files here, or :action',
+        'choose'      => 'choose files',
+    ],
 ];

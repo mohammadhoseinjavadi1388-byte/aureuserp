@@ -13,4 +13,11 @@ return [
         'activity_done'   => 'For the person it is assigned to, when someone else scheduled it at least the waiting time before, the person marks it done themselves, and it is done on or before the earliest due date it ever had.',
         'task_done'       => 'For each person on the task, when someone else made it, the person has been on it for at least the waiting time, and it is finished on or before the earliest deadline it ever had. Only that earliest deadline counts: the task does not score when it never had a deadline, when the person set that earliest deadline themselves, or when it was set less than the waiting time before the task was finished, even if someone else later gave another deadline.',
     ],
+    'summary'         => [
+        'invoice_paid'    => 'For the salesperson, when a posted invoice is fully paid with recorded money.',
+        'order_confirmed' => 'For the salesperson, when someone else posts the order\'s first invoice.',
+        'opportunity_won' => 'For the salesperson, when a won opportunity has an order that already scored.',
+        'activity_done'   => 'For the assignee, when an activity someone else planned is done on time.',
+        'task_done'       => 'For each person on the task, when a task someone else made is finished by its first deadline.',
+    ],
 ];

@@ -32,4 +32,12 @@ return [
     'date-picker' => [
         'year-range' => 'Saisissez une année entre :first et :last.',
     ],
+
+    'dashboard-quick-links' => [
+        'label' => 'Listes de travail',
+    ],
+    'file-upload' => [
+        'placeholder' => 'Glissez les fichiers ici ou :action',
+        'choose'      => 'choisissez-les',
+    ],
 ];

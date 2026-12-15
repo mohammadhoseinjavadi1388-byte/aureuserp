@@ -142,6 +142,7 @@ class ActivityAction extends Action
                                         ->live()
                                         ->visible(fn (Get $get) => ! $get('activity_plan_id'))
                                         ->options(User::all()->pluck('name', 'id')->toArray())
+                                        ->default(fn (): ?int => Filament::auth()->id() ?? Auth::id())
                                         ->required(),
                                 ])->columns(2),
                             RichEditor::make('body')

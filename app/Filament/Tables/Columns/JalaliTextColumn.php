@@ -105,13 +105,36 @@ class JalaliTextColumn extends TextColumn
 
         $parameters = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
-        $date = Carbon::parse($state)
-            ->setTimezone($column->evaluate($timezone, $parameters) ?? $column->getTimezone($state, $relatedRecord));
+        $date = Carbon::parse($state);
+
+        $date = $date->setTimezone($column->evaluate($timezone, $parameters) ?? static::defaultTimezone($column, $date, $state, $relatedRecord));
 
         $format = $column->evaluate($format, $parameters) ?? $column->getTable()->getDefaultDateDisplayFormat();
 
         return JalaliDate::isActive()
             ? JalaliDate::format($date, $format)
             : $date->translatedFormat($format);
+    }
+
+    /**
+     * Filament reads date() in the application zone (UTC) and dateTime() in the display zone.
+     * A date() whose stored value carries a time of day is a moment (a deadline picked in
+     * Tehran is stored as the evening before in UTC), so it is read in the display zone too
+     * and shows the day that was picked. A plain date is stored at midnight and stays in the
+     * application zone, so it never moves a day. time() and a zone of the column's own are kept.
+     */
+    protected static function defaultTimezone(TextColumn $column, Carbon $date, mixed $state, ?Model $relatedRecord): string
+    {
+        $timezone = $column->getTimezone($state, $relatedRecord);
+
+        if ($column->isDateTime() || $column->isTime() || ($timezone !== config('app.timezone'))) {
+            return $timezone;
+        }
+
+        if ($date->avoidMutation()->setTimezone($timezone)->format('H:i:s') === '00:00:00') {
+            return $timezone;
+        }
+
+        return FilamentTimezone::get();
     }
 }

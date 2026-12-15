@@ -1,3 +1,7 @@
+@props([
+    'company' => null,
+])
+
 @php
     $mailLocale = app()->getLocale();
     $mailDirection = config("app.supported_locales.{$mailLocale}.rtl") ? 'rtl' : 'ltr';
@@ -17,19 +21,10 @@
             padding: 20px;
         }
 
-        .powered-by {
+        .sender {
             margin-top: 10px;
             font-size: 12px;
-            color: #999;
-        }
-
-        .powered-by a {
             color: #666;
-            text-decoration: none;
-        }
-
-        .powered-by a:hover {
-            text-decoration: underline;
         }
     </style>
 </head>
@@ -38,10 +33,9 @@
     <div dir="{{ $mailDirection }}">
         {{ $slot }}
 
-
-        <div class="powered-by">
-            {{ __('chatter::views/mail/follower-mail.powered-by') }} <a href="{{ config('app.url') }}">{{ config('app.name') }}</a>
-        </div>
+        @if (filled($company))
+            <div class="sender">{{ $company }}</div>
+        @endif
     </div>
 </body>
 

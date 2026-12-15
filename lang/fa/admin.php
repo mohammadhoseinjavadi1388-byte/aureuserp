@@ -32,4 +32,12 @@ return [
     'date-picker' => [
         'year-range' => 'سال باید بین :first و :last باشد.',
     ],
+
+    'dashboard-quick-links' => [
+        'label' => 'فهرست‌های کار',
+    ],
+    'file-upload' => [
+        'placeholder' => 'فایل را اینجا بکشید یا :action',
+        'choose'      => 'انتخاب کنید',
+    ],
 ];

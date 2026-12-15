@@ -17,6 +17,7 @@ return [
         'team-helper-text'   => 'Déjalo vacío para que sea un objetivo de toda la empresa. El objetivo pertenece a la empresa en la que trabajas al crearlo, o a la empresa de su equipo.',
         'starts-on'          => 'Primer día',
         'ends-on'            => 'Último día',
+        'overlap'            => 'Estos días se solapan con el objetivo «:title». La página Hoy muestra un solo objetivo a la vez por equipo, o para toda la empresa, así que cambia los días o termina primero ese objetivo.',
     ],
     'table'      => [
         'columns'  => [

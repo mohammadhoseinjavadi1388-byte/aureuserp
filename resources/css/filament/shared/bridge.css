@@ -203,7 +203,8 @@ html:not([dir]) .fi-body {
 .fi-app-menu-item,
 .fi-topbar-item-btn,
 .fi-pagination-item-btn,
-.fi-progress-stepper-step {
+.fi-progress-stepper-step,
+.bridge-quick-link {
     transition:
         transform 150ms ease-out,
         background-color 150ms ease-out,
@@ -221,7 +222,8 @@ html:not([dir]) .fi-body {
 .fi-sidebar-item-btn:active,
 .fi-topbar-item-btn:active,
 .fi-pagination-item-btn:active,
-label.fi-progress-stepper-step:not(.fi-disabled):active {
+label.fi-progress-stepper-step:not(.fi-disabled):active,
+.bridge-quick-link:active {
     transform: scale(0.97);
     transition-duration: var(--bridge-press-duration);
 }
@@ -250,6 +252,7 @@ label.fi-progress-stepper-step:not(.fi-disabled):active {
 .fi-pagination-item-btn:focus-visible,
 .fi-app-menu-item:focus-visible,
 .fi-ta-header-cell-sort-btn:focus-visible,
+.bridge-quick-link:focus-visible,
 input[type='checkbox'].fi-checkbox-input:focus-visible,
 input[type='radio'].fi-radio-input:focus-visible,
 label.fi-progress-stepper-step:has(> input:focus-visible) {
@@ -907,6 +910,16 @@ input:checked + label.fi-btn:not(.fi-color) > .fi-icon {
     font-feature-settings: normal;
 }
 
+/* A code, an identifier or a postcode reads left to right, like a phone number
+   or an email address. The value sits at the start side of its field, and a
+   Persian placeholder keeps its own direction. The selector outweighs the
+   right-to-left input rule of support::rtl.styles. */
+[dir='rtl'] .fi-fo-field .fi-input-wrp input.fi-input:is([id$='.zip'], [id$='.code'], [id$='.reference'], [id$='.barcode'], [id$='.tax_id'], [id$='.registration_number'], [id$='.company_id'], [id$='.company_registry'], [id$='.account_number']) {
+    direction: ltr;
+    text-align: start;
+    unicode-bidi: plaintext;
+}
+
 /* Code keeps its fixed-width face. Vazirmatn stands before the generic
    `monospace`, which would otherwise answer for Persian letters with a font of
    its own choosing, so it is the face Persian letters in code fall back to. */
@@ -1197,6 +1210,43 @@ input[type='radio'].fi-radio-input.fi-invalid {
     border-end-end-radius: var(--bridge-radius-card);
 }
 
+/* Dashboard quick links ---------------------------------------------------
+   The module's work lists under its dashboard title: flat surface chips with
+   a 1px ring, like a secondary button, the icon after the label. */
+
+.bridge-quick-links-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.bridge-quick-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--bridge-radius-control);
+    background-color: var(--bridge-surface);
+    box-shadow: inset 0 0 0 1px var(--bridge-border);
+    color: var(--bridge-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.bridge-quick-link:hover {
+    background-color: var(--bridge-surface-hover);
+}
+
+.bridge-quick-link-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: var(--bridge-tx-low);
+}
+
 /* Sign-in: a flat canvas, one white panel, a tall field and a wide button - */
 
 .fi-simple-layout {
@@ -1230,6 +1280,15 @@ input[type='radio'].fi-radio-input.fi-invalid {
    record cards of a table are touch targets like any other. */
 @media (pointer: coarse) {
     .fi-btn:not(.fi-ta-table .fi-btn) {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .fi-tabs-item,
+    .fi-tabs.fi-page-sub-navigation-tabs .fi-tabs-item,
+    .fi-tabs.fi-chip-tabs .fi-tabs-item,
+    .fi-tabs.fi-record-navigation-tabs .fi-tabs-item,
+    .bridge-quick-link {
         min-height: 2.75rem;
     }
 
@@ -1292,7 +1351,8 @@ input[type='radio'].fi-radio-input.fi-invalid {
     .fi-app-menu-item,
     .fi-topbar-item-btn,
     .fi-pagination-item-btn,
-    .fi-progress-stepper-step {
+    .fi-progress-stepper-step,
+    .bridge-quick-link {
         transition:
             background-color 150ms ease-out,
             color 150ms ease-out,
@@ -1307,7 +1367,8 @@ input[type='radio'].fi-radio-input.fi-invalid {
     .fi-sidebar-item-btn:active,
     .fi-topbar-item-btn:active,
     .fi-pagination-item-btn:active,
-    .fi-progress-stepper-step:active {
+    .fi-progress-stepper-step:active,
+    .bridge-quick-link:active {
         transform: none !important;
         opacity: 0.7;
     }
@@ -1389,6 +1450,7 @@ input[type='radio'].fi-radio-input.fi-invalid {
 @media (forced-colors: active) {
     .fi-input-wrp,
     .fi-btn,
+    .bridge-quick-link,
     .fi-toggle,
     .fi-section:not(.fi-section-not-contained):not(.fi-aside),
     .fi-ta-ctn,

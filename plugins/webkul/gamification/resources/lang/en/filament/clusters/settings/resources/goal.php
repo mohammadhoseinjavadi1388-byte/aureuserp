@@ -17,6 +17,7 @@ return [
         'team-helper-text'   => 'Leave empty to make this a goal for the whole company. The goal belongs to the company you are working in when you create it, or to the company of its team.',
         'starts-on'          => 'First day',
         'ends-on'            => 'Last day',
+        'overlap'            => 'These days overlap the goal «:title». Today shows one goal at a time for each team, or for the whole company, so change the days or end that goal first.',
     ],
     'table'      => [
         'columns'  => [

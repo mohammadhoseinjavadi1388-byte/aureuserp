@@ -2,7 +2,7 @@
 
 return [
     'navigation' => [
-        'title' => 'فاکتور',
+        'title' => 'فاکتورها',
     ],
 
     'filters'    => [

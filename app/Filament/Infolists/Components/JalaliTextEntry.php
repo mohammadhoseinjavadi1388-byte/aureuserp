@@ -7,8 +7,8 @@ use App\Support\PersianMoney;
 use BackedEnum;
 use Closure;
 use DateTimeInterface;
-use Filament\Support\Facades\FilamentTimezone;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -124,13 +124,36 @@ class JalaliTextEntry extends TextEntry
 
         $parameters = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
-        $date = Carbon::parse($state)
-            ->setTimezone($component->evaluate($timezone, $parameters) ?? $component->getTimezone($state, $relatedRecord));
+        $date = Carbon::parse($state);
+
+        $date = $date->setTimezone($component->evaluate($timezone, $parameters) ?? static::defaultTimezone($component, $date, $state, $relatedRecord));
 
         $format = $component->evaluate($format, $parameters) ?? $component->getContainer()->getDefaultDateDisplayFormat();
 
         return JalaliDate::isActive()
             ? JalaliDate::format($date, $format)
             : $date->translatedFormat($format);
+    }
+
+    /**
+     * Filament reads date() in the application zone (UTC) and dateTime() in the display zone.
+     * A date() whose stored value carries a time of day is a moment (a deadline picked in
+     * Tehran is stored as the evening before in UTC), so it is read in the display zone too
+     * and shows the day that was picked. A plain date is stored at midnight and stays in the
+     * application zone, so it never moves a day. time() and a zone of the component's own are kept.
+     */
+    protected static function defaultTimezone(TextEntry $component, Carbon $date, mixed $state, ?Model $relatedRecord): string
+    {
+        $timezone = $component->getTimezone($state, $relatedRecord);
+
+        if ($component->isDateTime() || $component->isTime() || ($timezone !== config('app.timezone'))) {
+            return $timezone;
+        }
+
+        if ($date->avoidMutation()->setTimezone($timezone)->format('H:i:s') === '00:00:00') {
+            return $timezone;
+        }
+
+        return FilamentTimezone::get();
     }
 }

@@ -14,7 +14,7 @@ return [
         'total'   => 'Total Faturado',
         'count'   => 'Quantidade de Faturas',
         'paid'    => 'Faturas Pagas',
-        'unpaid'  => 'Faturas em Aberto',
+        'unpaid'  => 'Faturas em aberto (não pagas ou pagas em parte)',
     ],
 
     'bill-stats'        => [
@@ -22,7 +22,7 @@ return [
         'total'   => 'Total Faturado',
         'count'   => 'Quantidade de Faturas',
         'paid'    => 'Faturas Pagas',
-        'unpaid'  => 'Faturas em Aberto',
+        'unpaid'  => 'Faturas de fornecedor em aberto (não pagas ou pagas em parte)',
     ],
 
     'revenue-over-time' => [

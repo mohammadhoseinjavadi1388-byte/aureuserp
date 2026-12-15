@@ -82,6 +82,14 @@ return [
     'timezone' => env('APP_TIMEZONE', 'UTC'),
 
     /*
+    | The time zone people read times in. Stored values stay in "timezone" above (UTC), and
+    | every date-time on screen, in the chatter and in the game's day is shown in this zone.
+    | A Persian installation reads Tehran time unless APP_DISPLAY_TIMEZONE says otherwise.
+    */
+
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', env('APP_LOCALE', 'en') === 'fa' ? 'Asia/Tehran' : env('APP_TIMEZONE', 'UTC')),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

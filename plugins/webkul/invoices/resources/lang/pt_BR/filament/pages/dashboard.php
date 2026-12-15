@@ -2,7 +2,7 @@
 
 return [
     'navigation' => [
-        'title' => 'Fatura',
+        'title' => 'Faturas',
     ],
 
     'filters'    => [

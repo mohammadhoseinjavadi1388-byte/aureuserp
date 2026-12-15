@@ -13,4 +13,11 @@ return [
         'activity_done'   => 'Para a pessoa designada, quando outra pessoa a agendou com pelo menos o tempo de espera de antecedência, a própria pessoa a marca como feita e isso acontece até a data de vencimento mais antiga que ela teve.',
         'task_done'       => 'Para cada pessoa na tarefa, quando outra pessoa a criou, a pessoa está nela há pelo menos o tempo de espera e ela é concluída até o prazo mais antigo que teve. Só conta esse prazo mais antigo: a tarefa não pontua se nunca teve prazo, se a própria pessoa definiu esse prazo mais antigo ou se ele foi definido menos do que o tempo de espera antes de a tarefa ser concluída, mesmo que outra pessoa tenha dado depois outro prazo.',
     ],
+    'summary'         => [
+        'invoice_paid'    => 'Para o vendedor, quando uma fatura lançada é paga integralmente com dinheiro registrado.',
+        'order_confirmed' => 'Para o vendedor, quando outra pessoa lança a primeira fatura do pedido.',
+        'opportunity_won' => 'Para o vendedor, quando uma oportunidade ganha tem um pedido que já pontuou.',
+        'activity_done'   => 'Para a pessoa atribuída, quando uma atividade planejada por outra pessoa é feita no prazo.',
+        'task_done'       => 'Para cada pessoa na tarefa, quando uma tarefa criada por outra pessoa é concluída até o seu primeiro prazo.',
+    ],
 ];

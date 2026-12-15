@@ -49,6 +49,29 @@ class JalaliDate
     }
 
     /**
+     * The zone people read times in (config app.display_timezone, Tehran on a Persian
+     * installation). Values are stored in the application time zone (UTC).
+     */
+    public static function displayTimezone(): string
+    {
+        return config('app.display_timezone') ?: config('app.timezone');
+    }
+
+    /**
+     * A stored moment as people read it: a date-time still in the storage zone is moved to
+     * the display zone. A value that already carries another zone (the game's day, a column
+     * that asked for a zone of its own) is left as it is.
+     */
+    public static function inDisplayTimezone(CarbonInterface $date): CarbonInterface
+    {
+        if (! static::isInStorageTimezone($date)) {
+            return $date;
+        }
+
+        return $date->avoidMutation()->setTimezone(static::displayTimezone());
+    }
+
+    /**
      * @return array{0: int, 1: int, 2: int} Jalali year, month and day
      */
     public static function fromGregorian(int $year, int $month, int $day): array
@@ -134,7 +157,9 @@ class JalaliDate
     /**
      * Two shapes only, so every screen reads the same way: a format that names the month
      * gives «22 آذر 1405», a numeric one gives «1405/09/22». A time is added when the
-     * format asks for one. Digits stay Latin here; the Persian font draws them as Persian.
+     * format asks for one, and a date-time is read in the display time zone (a time of day
+     * alone, such as working hours, is not moved). Digits stay Latin here; the Persian font
+     * draws them as Persian.
      *
      * @param  string  $format  a PHP date() format, as passed to Filament's date() and dateTime()
      */
@@ -148,6 +173,10 @@ class JalaliDate
         $namesWeekday = (bool) preg_match('/[Dl]/', $letters);
         $hasSeconds = str_contains($letters, 's');
         $hasYear = (bool) preg_match('/[YyocrU]/', $letters);
+
+        if ($hasDate && $hasTime) {
+            $date = static::inDisplayTimezone($date);
+        }
 
         $time = $hasTime ? $date->format($hasSeconds ? 'H:i:s' : 'H:i') : '';
 
@@ -170,5 +199,21 @@ class JalaliDate
         $text = $hasYear ? sprintf('%04d/%02d/%02d', $year, $month, $day) : sprintf('%02d/%02d', $month, $day);
 
         return $hasTime ? $text.' '.$time : $text;
+    }
+
+    /**
+     * True when the value is in the zone values are stored in. «UTC», «Z» and «+00:00» are
+     * the same zone written three ways, so they are compared by offset.
+     */
+    protected static function isInStorageTimezone(CarbonInterface $date): bool
+    {
+        $storageTimezone = config('app.timezone');
+
+        if ($date->getTimezone()->getName() === $storageTimezone) {
+            return true;
+        }
+
+        return in_array($date->getTimezone()->getName(), ['UTC', 'Z', '+00:00', 'GMT'], true)
+            && $date->avoidMutation()->setTimezone($storageTimezone)->getOffset() === 0;
     }
 }

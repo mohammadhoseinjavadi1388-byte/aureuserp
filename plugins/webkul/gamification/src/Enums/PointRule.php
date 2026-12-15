@@ -40,6 +40,14 @@ enum PointRule: string implements HasLabel
     }
 
     /**
+     * One sentence that says when the rule scores; getHelp() holds the full conditions.
+     */
+    public function getSummary(): string
+    {
+        return __('gamification::enums/point-rule.summary.'.$this->value);
+    }
+
+    /**
      * Name of the settings property that holds this rule's points.
      */
     public function pointsSetting(): string

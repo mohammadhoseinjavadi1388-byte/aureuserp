@@ -14,7 +14,7 @@ return [
         'total'   => 'Total Facturado',
         'count'   => 'Cantidad de Facturas',
         'paid'    => 'Facturas Pagadas',
-        'unpaid'  => 'Facturas Impagas',
+        'unpaid'  => 'Facturas abiertas (impagadas o pagadas en parte)',
     ],
 
     'bill-stats'        => [
@@ -22,7 +22,7 @@ return [
         'total'   => 'Total Facturado',
         'count'   => 'Cantidad de Facturas',
         'paid'    => 'Facturas Pagadas',
-        'unpaid'  => 'Facturas Impagas',
+        'unpaid'  => 'Facturas de proveedor abiertas (impagadas o pagadas en parte)',
     ],
 
     'revenue-over-time' => [

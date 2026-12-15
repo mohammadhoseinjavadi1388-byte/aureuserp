@@ -9,12 +9,15 @@ use Webkul\Gamification\Settings\GamificationSettings;
 /**
  * The game's idea of "today". A day starts and ends in the configured time zone,
  * not in the server's, so a streak does not break at 3:30 in the morning in Tehran.
+ * Without a zone of its own the game uses the zone every screen shows times in.
  */
 class Clock
 {
     public function timezone(): string
     {
-        return settings(GamificationSettings::class)->timezone ?: config('app.timezone');
+        return settings(GamificationSettings::class)->timezone
+            ?: config('app.display_timezone')
+            ?: config('app.timezone');
     }
 
     public function now(): CarbonImmutable

@@ -17,6 +17,7 @@ return [
         'team-helper-text'   => 'Deixe vazio para que seja uma meta de toda a empresa. A meta pertence à empresa em que você está trabalhando ao criá-la, ou à empresa da equipe.',
         'starts-on'          => 'Primeiro dia',
         'ends-on'            => 'Último dia',
+        'overlap'            => 'Estes dias se sobrepõem à meta «:title». A página Hoje mostra uma meta por vez para cada equipe, ou para a empresa inteira, então mude os dias ou encerre essa meta primeiro.',
     ],
     'table'      => [
         'columns'  => [

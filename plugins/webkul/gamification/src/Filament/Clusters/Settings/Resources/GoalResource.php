@@ -2,13 +2,17 @@
 
 namespace Webkul\Gamification\Filament\Clusters\Settings\Resources;
 
+use App\Support\PersianMoney;
+use Closure;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\RawJs;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -75,11 +79,18 @@ class GoalResource extends Resource
                     ->options(GoalMetric::class)
                     ->required()
                     ->native(false)
+                    ->live()
                     ->disabled(fn (?Goal $record): bool => static::hasStarted($record))
                     ->helperText(__('gamification::filament/clusters/settings/resources/goal.form.metric-helper-text', ['count' => Goals::SMALLEST_GROUP_FOR_NUMBERS])),
                 TextInput::make('target')
                     ->label(__('gamification::filament/clusters/settings/resources/goal.form.target'))
                     ->required()
+                    ->mask(fn (Get $get): ?RawJs => static::isMoneyMetric($get('metric'))
+                        ? RawJs::make('$money($input, \'.\', \',\', '.static::currencyDecimals().')')
+                        : null)
+                    ->stripCharacters(',')
+                    ->suffix(fn (Get $get): ?string => static::isMoneyMetric($get('metric')) ? static::currencyLabel() : null)
+                    ->extraInputAttributes(['dir' => 'ltr'])
                     ->numeric()
                     ->minValue(1)
                     ->maxValue(self::LARGEST_TARGET)
@@ -102,7 +113,14 @@ class GoalResource extends Resource
                     ->label(__('gamification::filament/clusters/settings/resources/goal.form.ends-on'))
                     ->required()
                     ->native(false)
-                    ->afterOrEqual('starts_on'),
+                    ->afterOrEqual('starts_on')
+                    ->rule(fn (Get $get, ?Goal $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
+                        $overlapping = static::overlappingGoal($record, $get('team_id'), $get('starts_on'), $value);
+
+                        if ($overlapping !== null) {
+                            $fail(__('gamification::filament/clusters/settings/resources/goal.form.overlap', ['title' => $overlapping->title]));
+                        }
+                    }),
             ])
             ->columns(2);
     }
@@ -170,6 +188,61 @@ class GoalResource extends Resource
     {
         return $record !== null
             && $record->starts_on->toDateString() <= app(Clock::class)->today()->toDateString();
+    }
+
+    /**
+     * Today shows one goal per team, and one for the whole company, so a second goal for the
+     * same team (or the same company without a team) that runs on any of the same days would
+     * stay hidden behind the first. This finds that goal, leaving out the one being edited.
+     */
+    protected static function overlappingGoal(?Goal $record, mixed $teamId, mixed $startsOn, mixed $endsOn): ?Goal
+    {
+        if (blank($startsOn) || blank($endsOn)) {
+            return null;
+        }
+
+        $companyId = $record?->company_id ?? app(CompanyContext::class)->currentId();
+
+        return Goal::query()
+            ->when($record !== null, fn (Builder $query): Builder => $query->whereKeyNot($record->getKey()))
+            ->when(
+                filled($teamId),
+                fn (Builder $query): Builder => $query->where('team_id', $teamId),
+                fn (Builder $query): Builder => $query->whereNull('team_id')
+                    ->when($companyId !== null, fn (Builder $query): Builder => $query->where('company_id', $companyId)),
+            )
+            ->whereDate('starts_on', '<=', $endsOn)
+            ->whereDate('ends_on', '>=', $startsOn)
+            ->orderBy('starts_on')
+            ->first();
+    }
+
+    protected static function isMoneyMetric(mixed $metric): bool
+    {
+        $metric = $metric instanceof GoalMetric ? $metric : GoalMetric::tryFrom((string) $metric);
+
+        return $metric?->isMoney() ?? false;
+    }
+
+    protected static function currencyDecimals(): int
+    {
+        $decimals = current_company()?->currency?->decimal_places;
+
+        return $decimals === null ? 2 : max(0, (int) $decimals);
+    }
+
+    /**
+     * The currency a money goal is counted in, named the way amounts are shown elsewhere.
+     */
+    protected static function currencyLabel(): ?string
+    {
+        $currency = current_company()?->currency;
+
+        if ($currency === null) {
+            return null;
+        }
+
+        return PersianMoney::isActive() && filled($currency->symbol) ? $currency->symbol : $currency->name;
     }
 
     /**

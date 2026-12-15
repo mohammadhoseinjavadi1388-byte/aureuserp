@@ -17,6 +17,7 @@ return [
         'team-helper-text'   => 'Laissez vide pour en faire un objectif pour toute l\'entreprise. L\'objectif appartient à l\'entreprise dans laquelle vous travaillez au moment de sa création, ou à celle de son équipe.',
         'starts-on'          => 'Premier jour',
         'ends-on'            => 'Dernier jour',
+        'overlap'            => 'Ces jours chevauchent l\'objectif « :title ». La page Aujourd\'hui n\'affiche qu\'un objectif à la fois par équipe, ou pour toute l\'entreprise : changez les jours ou terminez d\'abord cet objectif.',
     ],
     'table'      => [
         'columns'  => [

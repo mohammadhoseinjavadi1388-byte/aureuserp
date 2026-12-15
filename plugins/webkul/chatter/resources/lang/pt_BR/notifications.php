@@ -32,5 +32,6 @@ return [
         ],
     ],
 
-    'someone' => 'Alguém',
+    'someone'         => 'Alguém',
+    'record-fallback' => ':model nº :id',
 ];

@@ -13,4 +13,11 @@ return [
         'activity_done'   => 'Para la persona asignada, cuando otra persona la programó con al menos el tiempo de espera de antelación, la propia persona la marca como hecha y lo hace a más tardar en la fecha de vencimiento más temprana que tuvo.',
         'task_done'       => 'Para cada persona de la tarea, cuando otra persona la creó, la persona lleva en ella al menos el tiempo de espera y se termina a más tardar en la fecha límite más temprana que tuvo. Solo cuenta esa fecha límite más temprana: la tarea no puntúa si nunca tuvo fecha límite, si la propia persona puso esa fecha más temprana o si se puso menos del tiempo de espera antes de terminar la tarea, aunque otra persona diera después otra fecha límite.',
     ],
+    'summary'         => [
+        'invoice_paid'    => 'Para el vendedor, cuando una factura publicada se paga por completo con dinero registrado.',
+        'order_confirmed' => 'Para el vendedor, cuando otra persona publica la primera factura del pedido.',
+        'opportunity_won' => 'Para el vendedor, cuando una oportunidad ganada tiene un pedido que ya puntuó.',
+        'activity_done'   => 'Para la persona asignada, cuando una actividad que planificó otra persona se hace a tiempo.',
+        'task_done'       => 'Para cada persona de la tarea, cuando una tarea creada por otra persona se termina antes de su primera fecha límite.',
+    ],
 ];

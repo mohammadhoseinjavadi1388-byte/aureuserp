@@ -536,8 +536,8 @@ class Message extends Model
 
     /**
      * A stored date in the reader's calendar: «1405/09/24» in Persian, 2026-12-15 otherwise. A
-     * date-time is shown in the application's time zone with its time; with $hasTime null the
-     * time is shown only when it is not midnight.
+     * date-time is shown in the display time zone with its time; with $hasTime null the time
+     * is shown only when the stored value is not midnight, so a plain date never moves a day.
      */
     protected static function dateLabel(mixed $value, ?bool $hasTime): mixed
     {
@@ -553,9 +553,13 @@ class Message extends Model
 
         if ($hasTime !== false) {
             $date = $date->setTimezone(config('app.timezone'));
+
+            $hasTime ??= $date->format('H:i:s') !== '00:00:00';
         }
 
-        $hasTime ??= $date->format('H:i:s') !== '00:00:00';
+        if ($hasTime) {
+            $date = $date->setTimezone(JalaliDate::displayTimezone());
+        }
 
         if (JalaliDate::isActive()) {
             return JalaliDate::format($date, $hasTime ? 'Y/m/d H:i' : 'Y/m/d');

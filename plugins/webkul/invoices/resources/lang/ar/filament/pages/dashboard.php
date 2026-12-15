@@ -2,7 +2,7 @@
 
 return [
     'navigation' => [
-        'title' => 'الفاتورة',
+        'title' => 'الفواتير',
     ],
 
     'filters'    => [

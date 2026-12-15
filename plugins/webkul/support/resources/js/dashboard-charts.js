@@ -342,10 +342,29 @@ const dashboardChartEntrance = {
             return
         }
 
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            chart.options.animation = false
+
+            return
+        }
+
         const type = typeof config === 'string' ? config : config.type
         const easing = (typeof config === 'object' && config.easing) ? config.easing : 'easeOutQuart'
         const duration = (typeof config === 'object' && config.duration) ? config.duration : 800
-        const stagger = (typeof config === 'object' && config.stagger) ? config.stagger : 60
+        const pointCount = Math.max(
+            1,
+            chart.data?.labels?.length ?? 0,
+            ...(chart.data?.datasets ?? []).map((dataset) => dataset.data?.length ?? 0),
+        )
+
+        /**
+         * The points start one after another, but the whole entrance never takes more than
+         * twice the duration: a year of daily points would otherwise take eight seconds.
+         */
+        const stagger = Math.min(
+            (typeof config === 'object' && config.stagger) ? config.stagger : 60,
+            duration / pointCount,
+        )
 
         if (type === 'progressive-line') {
             chart.options.animation = { duration, easing }
