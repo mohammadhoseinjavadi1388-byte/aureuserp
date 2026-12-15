@@ -7,8 +7,9 @@ use Webkul\Partner\Http\Controllers\API\V1\IndustryController;
 use Webkul\Partner\Http\Controllers\API\V1\PartnerController;
 use Webkul\Partner\Http\Controllers\API\V1\TagController;
 use Webkul\Partner\Http\Controllers\API\V1\TitleController;
+use Webkul\Support\Http\Middleware\SetLocaleFromAcceptLanguage;
 
-Route::name('admin.api.v1.partners.')->prefix('admin/api/v1/partners')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.partners.')->prefix('admin/api/v1/partners')->middleware(['auth:sanctum', SetLocaleFromAcceptLanguage::class])->group(function () {
     Route::apiResource('titles', TitleController::class);
 
     Route::softDeletableApiResource('tags', TagController::class);

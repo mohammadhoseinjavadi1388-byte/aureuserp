@@ -19,8 +19,9 @@ use Webkul\Inventory\Http\Controllers\API\V1\ScrapController;
 use Webkul\Inventory\Http\Controllers\API\V1\StorageCategoryController;
 use Webkul\Inventory\Http\Controllers\API\V1\TagController;
 use Webkul\Inventory\Http\Controllers\API\V1\WarehouseController;
+use Webkul\Support\Http\Middleware\SetLocaleFromAcceptLanguage;
 
-Route::name('admin.api.v1.inventories.')->prefix('admin/api/v1/inventories')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.inventories.')->prefix('admin/api/v1/inventories')->middleware(['auth:sanctum', SetLocaleFromAcceptLanguage::class])->group(function () {
     Route::softDeletableApiResource('warehouses', WarehouseController::class);
     Route::softDeletableApiResource('locations', LocationController::class);
     Route::softDeletableApiResource('routes', RouteController::class);

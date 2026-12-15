@@ -264,7 +264,6 @@ class QuotationsTable
                     ->label(__('sales::filament/clusters/orders/resources/quotation.table.groups.team'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('user.name')
-                    ->label(__('Sales Person'))
                     ->label(__('sales::filament/clusters/orders/resources/quotation.table.groups.sales-person'))
                     ->collapsible(),
                 TranslatedName::group('currency')

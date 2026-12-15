@@ -92,10 +92,10 @@ class PartnerForm
                                     ->editOptionAction(fn (Action $action): Action => $action->authorize(fn (Select $component): bool => ReachableRecord::reaches($component->getSelectedRecord())))
                                     ->createOptionAction(function (Action $action) {
                                         $action
-                                            ->fillForm(function (array $arguments): array {
-                                                return [
-                                                    'account_type' => AccountType::COMPANY->value,
-                                                ];
+                                            ->mountUsing(function (?Schema $schema): void {
+                                                $schema?->fill();
+
+                                                $schema?->fillPartially(['account_type' => AccountType::COMPANY->value], ['account_type']);
                                             })
                                             ->mutateDataUsing(function (array $data) {
                                                 $data['account_type'] = AccountType::COMPANY->value;

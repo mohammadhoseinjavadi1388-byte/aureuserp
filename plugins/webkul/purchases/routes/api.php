@@ -8,8 +8,9 @@ use Webkul\Purchase\Http\Controllers\API\V1\PurchaseOrderController;
 use Webkul\Purchase\Http\Controllers\API\V1\PurchaseOrderLineController;
 use Webkul\Purchase\Http\Controllers\API\V1\PurchaseOrderReceiptController;
 use Webkul\Purchase\Http\Controllers\API\V1\VendorPriceListController;
+use Webkul\Support\Http\Middleware\SetLocaleFromAcceptLanguage;
 
-Route::name('admin.api.v1.purchases.')->prefix('admin/api/v1/purchases')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.purchases.')->prefix('admin/api/v1/purchases')->middleware(['auth:sanctum', SetLocaleFromAcceptLanguage::class])->group(function () {
     Route::apiResource('vendor-price-lists', VendorPriceListController::class);
 
     Route::apiResource('purchase-orders', PurchaseOrderController::class);

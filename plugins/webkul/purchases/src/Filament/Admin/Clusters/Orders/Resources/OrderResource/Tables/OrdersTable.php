@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Models\Order;
 
@@ -151,6 +152,7 @@ class OrdersTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected()))
                                     ->preload(),
                             )
                             ->icon('heroicon-o-user'),

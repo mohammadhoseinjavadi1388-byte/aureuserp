@@ -29,6 +29,7 @@ use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Enums\PaymentState;
 use Webkul\Account\Filament\Exports\InvoiceExporter;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class InvoicesTable
 {
@@ -248,6 +249,7 @@ class InvoicesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected()))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('journal')

@@ -18,8 +18,10 @@ use Filament\Tables\Filters\QueryBuilder;
 use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint;
 use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint\Operators\IsRelatedToOperator;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Recruitment\Models\Candidate;
 
 class CandidatesTable
@@ -101,6 +103,7 @@ class CandidatesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected()))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('degree')

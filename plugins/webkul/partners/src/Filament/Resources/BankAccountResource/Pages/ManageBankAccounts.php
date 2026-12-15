@@ -7,7 +7,6 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Webkul\Partner\Filament\Resources\BankAccountResource;
-use Webkul\Partner\Models\BankAccount;
 
 class ManageBankAccounts extends ManageRecords
 {
@@ -32,9 +31,9 @@ class ManageBankAccounts extends ManageRecords
     {
         return [
             'all' => Tab::make(__('partners::filament/resources/bank-account/pages/manage-bank-accounts.tabs.all'))
-                ->badge(BankAccount::count()),
+                ->badge(static::getResource()::getEloquentQuery()->count()),
             'archived' => Tab::make(__('partners::filament/resources/bank-account/pages/manage-bank-accounts.tabs.archived'))
-                ->badge(BankAccount::onlyTrashed()->count())
+                ->badge(static::getResource()::getEloquentQuery()->onlyTrashed()->count())
                 ->modifyQueryUsing(function ($query) {
                     return $query->onlyTrashed();
                 }),

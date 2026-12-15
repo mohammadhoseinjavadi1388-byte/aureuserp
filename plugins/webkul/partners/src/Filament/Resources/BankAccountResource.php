@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Webkul\Partner\Filament\Resources\BankAccountResource\Schemas\BankAccountForm;
 use Webkul\Partner\Filament\Resources\BankAccountResource\Tables\BankAccountsTable;
 use Webkul\Partner\Models\BankAccount;
+use Webkul\Partner\Models\Partner;
 
 class BankAccountResource extends Resource
 {
@@ -38,9 +39,28 @@ class BankAccountResource extends Resource
         return __('partners::filament/resources/bank-account.navigation.title');
     }
 
+    /**
+     * Only accounts whose holder the current user reaches through the partner ownership scope, the
+     * same one the contacts list applies: a user with individual or team record access sees, opens
+     * and edits only the bank accounts of their own contacts. Global users see every account.
+     */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->whereHas('partner');
+        return static::scopeToReachableHolders(parent::getEloquentQuery());
+    }
+
+    /**
+     * Limits a bank account query to the accounts whose holder the current user reaches through the
+     * partner ownership scope, archived holders included. A user whose partner scope is global gets
+     * the query back unchanged, so filters and lists built on it keep every account for them.
+     */
+    public static function scopeToReachableHolders(Builder $query): Builder
+    {
+        if (blank(Partner::query()->ownership()->getQuery()->wheres)) {
+            return $query;
+        }
+
+        return $query->whereHas('partner', fn (Builder $holder): Builder => $holder->withTrashed()->ownership());
     }
 
     public static function form(Schema $schema): Schema

@@ -17,10 +17,13 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint;
 use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint\Operators\IsRelatedToOperator;
 use Filament\Tables\Table;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Webkul\Account\Filament\Exports\PaymentExporter;
 use Webkul\Account\Models\Payment;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
+use Webkul\Partner\Filament\Resources\BankAccountResource;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class PaymentsTable
 {
@@ -143,6 +146,7 @@ class PaymentsTable
                                     ->label(__('accounts::filament/resources/payment.table.filters.customer-bank-account'))
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => BankAccountResource::scopeToReachableHolders($query))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('paymentMethodLine')
@@ -191,6 +195,7 @@ class PaymentsTable
                                     ->label(__('accounts::filament/resources/payment.table.filters.partner'))
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected()))
                                     ->preload(),
                             ),
                         DateConstraint::make('created_at')

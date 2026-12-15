@@ -19,9 +19,10 @@ use Webkul\Account\Http\Controllers\API\V1\RefundController;
 use Webkul\Account\Http\Controllers\API\V1\TaxController;
 use Webkul\Account\Http\Controllers\API\V1\TaxGroupController;
 use Webkul\Account\Http\Controllers\API\V1\VendorController;
+use Webkul\Support\Http\Middleware\SetLocaleFromAcceptLanguage;
 
 // Protected routes (require authentication)
-Route::name('admin.api.v1.accounts.')->prefix('admin/api/v1/accounts')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.accounts.')->prefix('admin/api/v1/accounts')->middleware(['auth:sanctum', SetLocaleFromAcceptLanguage::class])->group(function () {
     Route::softDeletableApiResource('payment-terms', PaymentTermController::class);
 
     Route::apiResource('payment-terms.due-terms', PaymentDueTermController::class);

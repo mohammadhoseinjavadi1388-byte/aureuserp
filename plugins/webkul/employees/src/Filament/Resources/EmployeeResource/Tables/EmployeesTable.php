@@ -34,6 +34,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\Employee\Models\Employee;
+use Webkul\Partner\Filament\Resources\BankAccountResource;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Support\Filament\Tables\TranslatedName;
 use Webkul\Support\Models\Country;
 
@@ -339,6 +341,7 @@ class EmployeesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected()))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('leaveManager')
@@ -460,6 +463,7 @@ class EmployeesTable
                                     ->titleAttribute('account_holder_name')
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => BankAccountResource::scopeToReachableHolders($query))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('departureReason')

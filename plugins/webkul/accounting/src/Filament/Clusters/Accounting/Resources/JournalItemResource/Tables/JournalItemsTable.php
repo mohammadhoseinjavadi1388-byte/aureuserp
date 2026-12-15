@@ -18,6 +18,7 @@ use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Webkul\Accounting\Filament\Exports\JournalItemExporter;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class JournalItemsTable
 {
@@ -191,6 +192,7 @@ class JournalItemsTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected()))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('journal')
