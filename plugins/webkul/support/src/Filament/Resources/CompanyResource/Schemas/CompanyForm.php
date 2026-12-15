@@ -137,6 +137,8 @@ class CompanyForm
                                                 name: 'currency',
                                                 titleAttribute: 'name',
                                             )
+                                            ->getOptionLabelFromRecordUsing(fn (Currency $record): string => (string) ($record->display_name ?? $record->name))
+                                            ->getSearchResultsUsing(fn (?string $search): array => Currency::selectOptions($search))
                                             ->label(__('support::filament/resources/company.form.sections.additional-information.fields.default-currency'))
                                             ->searchable()
                                             ->required()

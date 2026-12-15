@@ -18,6 +18,7 @@ use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Filament\Resources\InvoiceResource\Schemas\InvoiceInfolist;
 use Webkul\Account\Livewire\InvoiceSummary;
+use Webkul\Account\Models\MoveLine;
 use Webkul\Field\Filament\Infolists\Components\ProgressStepper as InfolistProgressStepper;
 use Webkul\Product\Settings\ProductSettings;
 use Webkul\Support\Filament\Infolists\Components\RepeatableEntry;
@@ -119,7 +120,7 @@ class BillInfolist
                                                     ->placeholder('-')
                                                     ->icon('heroicon-o-arrow-path')
                                                     ->label(__('accounts::filament/resources/bill.infolist.section.general.entries.journal')),
-                                                TextEntry::make('currency.name')
+                                                TextEntry::make('currency.display_name')
                                                     ->placeholder('-')
                                                     ->icon('heroicon-o-arrow-path')
                                                     ->label(__('accounts::filament/resources/bill.infolist.section.general.entries.currency')),
@@ -284,7 +285,7 @@ class BillInfolist
                                         TextEntry::make('currency')
                                             ->label(__('accounts::filament/resources/bill.infolist.tabs.journal-items.repeater.entries.currency'))
                                             ->placeholder('-')
-                                            ->formatStateUsing(fn ($state) => $state['name'] ?? '-'),
+                                            ->state(fn (MoveLine $record): ?string => $record->currency?->display_name),
                                         TextEntry::make('date_maturity')
                                             ->label(__('accounts::filament/resources/bill.infolist.tabs.journal-items.repeater.entries.due-date'))
                                             ->placeholder('-')
@@ -303,11 +304,11 @@ class BillInfolist
                                         TextEntry::make('debit')
                                             ->label(__('accounts::filament/resources/bill.infolist.tabs.journal-items.repeater.entries.debit'))
                                             ->placeholder('-')
-                                            ->money(fn ($record) => $record->currency?->name),
+                                            ->money(fn (MoveLine $record): ?string => InvoiceInfolist::companyCurrencyCode($record)),
                                         TextEntry::make('credit')
                                             ->label(__('accounts::filament/resources/bill.infolist.tabs.journal-items.repeater.entries.credit'))
                                             ->placeholder('-')
-                                            ->money(fn ($record) => $record->currency?->name),
+                                            ->money(fn (MoveLine $record): ?string => InvoiceInfolist::companyCurrencyCode($record)),
                                     ])->columns(5),
                             ]),
 

@@ -176,6 +176,10 @@ class BranchesRelationManager extends RelationManager
                                                 titleAttribute: 'name',
                                                 modifyQueryUsing: fn (Builder $query) => $query->active(),
                                             )
+                                            ->getOptionLabelFromRecordUsing(fn (Currency $record): string => (string) ($record->display_name ?? $record->name))
+                                            ->getSearchResultsUsing(fn (?string $search): array => collect(Currency::selectOptions($search))
+                                                ->only(Currency::active()->pluck('id')->all())
+                                                ->all())
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.additional-information.fields.default-currency'))
                                             ->searchable()
                                             ->required()

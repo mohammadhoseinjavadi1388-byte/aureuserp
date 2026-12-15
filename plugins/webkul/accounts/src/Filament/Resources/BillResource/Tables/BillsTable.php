@@ -28,6 +28,8 @@ use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Enums\PaymentState;
 use Webkul\Account\Filament\Exports\BillExporter;
+use Webkul\Account\Filament\Resources\InvoiceResource\Tables\InvoicesTable;
+use Webkul\Account\Models\Move;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\Partner\Rules\ReachableRecord;
 
@@ -37,6 +39,7 @@ class BillsTable
     {
         return $table
             ->reorderableColumns()
+            ->stackedOnMobile()
             ->columns(array_merge([
                 TextColumn::make('name')
                     ->placeholder('-')
@@ -48,6 +51,7 @@ class BillsTable
                     ->label(__('accounts::filament/resources/bill.table.columns.state'))
                     ->sortable()
                     ->badge()
+                    ->visibleFrom('md')
                     ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('invoice_partner_display_name')
                     ->label(__('accounts::filament/resources/bill.table.columns.vendor'))
@@ -58,45 +62,15 @@ class BillsTable
                     ->date()
                     ->placeholder('-')
                     ->label(__('accounts::filament/resources/bill.table.columns.bill-date'))
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('invoice_date_due')
-                    ->state(function ($record) {
-                        if ($record->payment_state == PaymentState::PAID) {
-                            return null;
-                        }
-
-                        if (! $record->invoice_date_due) {
-                            return '-';
-                        }
-
-                        if ($record->invoice_date_due->isToday()) {
-                            return __('accounts::filament/resources/bill.table.columns.due-today');
-                        }
-
-                        return $record->invoice_date_due->diffForHumans();
-                    })
-                    ->color(function ($record) {
-                        if ($record->payment_state == PaymentState::PAID) {
-                            return null;
-                        }
-
-                        if (! $record->invoice_date_due) {
-                            return null;
-                        }
-
-                        if ($record->invoice_date_due->isToday()) {
-                            return 'warning';
-                        }
-
-                        if ($record->invoice_date_due->isPast()) {
-                            return 'danger';
-                        }
-
-                        return null;
-                    })
+                    ->state(fn (Move $record): ?string => InvoicesTable::dueDateState($record, __('accounts::filament/resources/bill.table.columns.due-today')))
+                    ->color(fn (Move $record): ?string => InvoicesTable::dueDateColor($record))
                     ->placeholder('-')
                     ->label(__('accounts::filament/resources/bill.table.columns.due-date'))
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('amount_untaxed_in_currency_signed')
                     ->label(__('accounts::filament/resources/bill.table.columns.tax-excluded'))
                     ->searchable()
@@ -104,6 +78,7 @@ class BillsTable
                     ->sortable()
                     ->money(fn ($record) => $record->currency?->name)
                     ->summarize(Sum::make()->label(__('accounts::filament/resources/bill.table.total')))
+                    ->visibleFrom('md')
                     ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('amount_tax_signed')
                     ->label(__('accounts::filament/resources/bill.table.columns.tax'))
@@ -112,6 +87,7 @@ class BillsTable
                     ->sortable()
                     ->money(fn ($record) => $record->currency?->name)
                     ->summarize(Sum::make()->label(__('accounts::filament/resources/bill.table.total')))
+                    ->visibleFrom('md')
                     ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('amount_total_in_currency_signed')
                     ->label(__('accounts::filament/resources/bill.table.columns.total'))
@@ -128,6 +104,7 @@ class BillsTable
                     ->sortable()
                     ->summarize(Sum::make()->label(__('accounts::filament/resources/bill.table.summarizers.total')))
                     ->money(fn ($record) => $record->currency?->name)
+                    ->visibleFrom('md')
                     ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('payment_state')
                     ->label(__('Payment State'))

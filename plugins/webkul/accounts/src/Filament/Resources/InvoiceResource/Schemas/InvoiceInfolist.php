@@ -111,6 +111,7 @@ class InvoiceInfolist
                                             ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.credit-notes'))
                                             ->icon('heroicon-o-receipt-refund')
                                             ->state(fn (Move $record): array => static::creditNotes($record)->pluck('name')->all())
+                                            ->formatStateUsing(fn (Move $record, ?string $state): string => static::creditNoteLabel($record, $state))
                                             ->url(fn (Move $record, ?string $state): ?string => static::creditNoteUrl($resource, $record, $state))
                                             ->listWithLineBreaks()
                                             ->visible(fn (Move $record): bool => $record->move_type !== MoveType::OUT_REFUND && static::creditNotes($record)->isNotEmpty()),
@@ -139,7 +140,7 @@ class InvoiceInfolist
                                                     ->placeholder('-')
                                                     ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.journal'))
                                                     ->icon('heroicon-o-book-open'),
-                                                TextEntry::make('currency.name')
+                                                TextEntry::make('currency.display_name')
                                                     ->placeholder('-')
                                                     ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.currency'))
                                                     ->icon('heroicon-o-banknotes'),
@@ -331,7 +332,7 @@ class InvoiceInfolist
                                         TextEntry::make('currency')
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.currency'))
                                             ->placeholder('-')
-                                            ->formatStateUsing(fn ($state) => $state['name'] ?? '-'),
+                                            ->state(fn (MoveLine $record): ?string => $record->currency?->display_name),
                                         TextEntry::make('date_maturity')
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.due-date'))
                                             ->placeholder('-')
@@ -350,11 +351,11 @@ class InvoiceInfolist
                                         TextEntry::make('debit')
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.debit'))
                                             ->placeholder('-')
-                                            ->money(fn ($record) => $record->currency?->name),
+                                            ->money(fn (MoveLine $record): ?string => static::companyCurrencyCode($record)),
                                         TextEntry::make('credit')
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.journal-items.repeater.entries.credit'))
                                             ->placeholder('-')
-                                            ->money(fn ($record) => $record->currency?->name),
+                                            ->money(fn (MoveLine $record): ?string => static::companyCurrencyCode($record)),
                                     ])->columns(5),
                             ]),
 
@@ -431,12 +432,6 @@ class InvoiceInfolist
     }
 
     /**
-     * The credit notes posted or drafted against an invoice, oldest first. Kept for the
-     * request, so the entry's visibility, state and links ask the database once.
-     *
-     * @return Collection<int, Move>
-     */
-    /**
      * The rows of the totals block, so that untaxed + tax + rounding reads as the total.
      * A cash-rounding line already sits inside amount_tax (biggest-tax strategy) or
      * amount_untaxed (separate-line strategy), so it is taken out of that row and shown
@@ -459,6 +454,12 @@ class InvoiceInfolist
         ];
     }
 
+    /**
+     * The credit notes posted or drafted against an invoice, oldest first. Kept for the
+     * request, so the entry's visibility, state and links ask the database once.
+     *
+     * @return Collection<int, Move>
+     */
     protected static function creditNotes(Move $record): Collection
     {
         return once(fn (): Collection => Move::query()
@@ -466,6 +467,35 @@ class InvoiceInfolist
             ->where('move_type', MoveType::OUT_REFUND)
             ->orderBy('id')
             ->get(['id', 'name', 'move_type', 'state', 'reversed_entry_id']));
+    }
+
+    /**
+     * A credit note's number with its state (draft, posted or cancelled), so a draft credit
+     * note is not read as one that already reduced the invoice.
+     */
+    protected static function creditNoteLabel(Move $record, ?string $name): string
+    {
+        $state = static::creditNotes($record)->firstWhere('name', $name)?->state;
+
+        if (! $state instanceof MoveState) {
+            return (string) $name;
+        }
+
+        return __('accounts::filament/resources/invoice.infolist.section.general.entries.credit-note-with-state', [
+            'name'  => (string) $name,
+            'state' => $state->getLabel(),
+        ]);
+    }
+
+    /**
+     * Debit and credit are kept in the company's currency (balance = debit - credit), whatever
+     * the document's own currency is, so they are formatted with the company currency.
+     */
+    public static function companyCurrencyCode(MoveLine $record): ?string
+    {
+        return $record->companyCurrency?->name
+            ?? $record->move?->company?->currency?->name
+            ?? $record->currency?->name;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Webkul\Account\Filament\Resources\InvoiceResource\Pages;
 
+use App\Support\JalaliDate;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,12 +70,23 @@ class ListInvoices extends ListRecords
                 }),
             'overdue' => PresetView::make(__('accounts::filament/resources/invoice/pages/list-invoice.tabs.overdue'))
                 ->icon('heroicon-s-banknotes')
-                ->modifyQueryUsing(function (Builder $query) {
-                    $query->where('state', MoveState::POSTED)
-                        ->where('payment_state', PaymentState::NOT_PAID)
-                        ->where('invoice_date_due', '<', today());
-                }),
+                ->modifyQueryUsing(fn (Builder $query): Builder => static::overdue($query)),
         ];
+    }
+
+    /**
+     * Posted documents past their due date that still have money due, unpaid or partly paid
+     * alike. Today is the business's own day (Tehran time on a Persian install).
+     */
+    protected static function overdue(Builder $query): Builder
+    {
+        return $query->where('state', MoveState::POSTED)
+            ->whereIn('payment_state', [
+                PaymentState::NOT_PAID,
+                PaymentState::PARTIAL,
+            ])
+            ->where('amount_residual', '>', 0)
+            ->whereDate('invoice_date_due', '<', today(JalaliDate::displayTimezone())->toDateString());
     }
 
     protected function getHeaderActions(): array

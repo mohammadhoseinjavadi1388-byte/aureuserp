@@ -3,16 +3,16 @@
 namespace Webkul\Account\Filament\Resources\InvoiceResource\Actions;
 
 use Filament\Actions\Action;
-use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Account\Enums\MoveState;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\NamesDocumentKind;
 use Webkul\Account\Models\Move;
 use Webkul\Support\Traits\PDFHandler;
 
 class PreviewAction extends Action
 {
-    use PDFHandler;
+    use NamesDocumentKind, PDFHandler;
 
     protected string $template = '';
 
@@ -63,14 +63,15 @@ class PreviewAction extends Action
     }
 
     /**
-     * Send the invoice PDF straight to the browser. Nothing is written to a public
-     * disk, so the document is only reachable by the user who may see the invoice.
+     * Send the document's PDF straight to the browser, named after its kind and number.
+     * Nothing is written to a public disk, so the document is only reachable by the user
+     * who may see it.
      */
     private function streamInvoice(Move $record): StreamedResponse
     {
         $pdf = $this->generatePDF(view($this->getTemplate(), ['record' => $record])->render());
 
-        $fileName = (Str::slug('invoice-'.str_replace('/', '-', (string) $record->name)) ?: 'invoice').'.pdf';
+        $fileName = static::documentFileName($record).'.pdf';
 
         return response()->streamDownload(function () use ($pdf): void {
             echo $pdf->output();

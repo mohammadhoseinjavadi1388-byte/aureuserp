@@ -49,7 +49,7 @@ class Invoices extends BaseDashboard
     public function filtersForm(Schema $form): Schema
     {
         return $form->schema([
-            Section::make(__('filament-tables::table.filters.heading'))
+            Section::make(__('invoices::filament/pages/dashboard.filters.heading'))
                 ->id('invoice-dashboard-filters')
                 ->collapsible()
                 ->extraAlpineAttributes([

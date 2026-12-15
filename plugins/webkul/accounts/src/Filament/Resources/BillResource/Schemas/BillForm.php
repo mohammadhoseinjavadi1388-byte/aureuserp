@@ -34,6 +34,7 @@ use Webkul\Account\Enums\TypeTaxUse;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Facades\Tax as TaxFacade;
 use Webkul\Account\Filament\Resources\BankAccountResource;
+use Webkul\Account\Filament\Resources\InvoiceResource\Schemas\InvoiceForm;
 use Webkul\Account\Filament\Resources\JournalResource;
 use Webkul\Account\Livewire\InvoiceSummary;
 use Webkul\Account\Models\Bill;
@@ -112,7 +113,7 @@ class BillForm
                                             ->searchable()
                                             ->preload()
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, $state, ?Model $record) {
+                                            ->afterStateUpdated(function (Set $set, Get $get, $state, ?Model $record) {
                                                 $partner = ReachableRecord::findSelectable(Partner::class, $state, $record?->getAttribute('partner_id'));
 
                                                 $set('partner_bank_id', $partner?->bankAccounts->first()?->id);
@@ -120,6 +121,8 @@ class BillForm
                                                 $set('preferred_payment_method_line_id', $partner?->property_outbound_payment_method_line_id);
 
                                                 $set('invoice_payment_term_id', $partner?->property_supplier_payment_term_id);
+
+                                                InvoiceForm::refreshDueDate($set, $get);
                                             })
                                             ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         TextInput::make('reference')
@@ -133,10 +136,11 @@ class BillForm
                                             ->label(__('accounts::filament/resources/bill.form.section.general.fields.bill-date'))
                                             ->native(false)
                                             ->required()
+                                            ->live()
+                                            ->afterStateUpdated(fn (Set $set, Get $get) => InvoiceForm::refreshDueDate($set, $get))
                                             ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         DatePicker::make('date')
                                             ->label(__('accounts::filament/resources/bill.form.section.general.fields.accounting-date'))
-                                            ->default(now())
                                             ->native(false)
                                             ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         TextInput::make('payment_reference')
@@ -172,11 +176,13 @@ class BillForm
                                         Group::make()
                                             ->schema([
                                                 DatePicker::make('invoice_date_due')
-                                                    ->required()
-                                                    ->default(now())
+                                                    ->required(fn (Get $get): bool => $get('invoice_payment_term_id') === null)
                                                     ->native(false)
                                                     ->live()
-                                                    ->hidden(fn (Get $get) => $get('invoice_payment_term_id') !== null)
+                                                    ->disabled(fn (Get $get): bool => $get('invoice_payment_term_id') !== null)
+                                                    ->placeholder(fn (Get $get): ?string => $get('invoice_payment_term_id') !== null
+                                                        ? __('accounts::filament/resources/bill.form.section.general.fields.due-date-from-term')
+                                                        : null)
                                                     ->label(__('accounts::filament/resources/bill.form.section.general.fields.due-date')),
                                                 Select::make('invoice_payment_term_id')
                                                     ->relationship(
@@ -186,6 +192,7 @@ class BillForm
                                                     )
                                                     ->required(fn (Get $get) => $get('invoice_date_due') === null)
                                                     ->live()
+                                                    ->afterStateUpdated(fn (Set $set, Get $get) => InvoiceForm::refreshDueDate($set, $get))
                                                     ->searchable()
                                                     ->preload()
                                                     ->label(__('accounts::filament/resources/bill.form.section.general.fields.payment-term'))
@@ -238,6 +245,8 @@ class BillForm
                                                         titleAttribute: 'name',
                                                         modifyQueryUsing: fn (Builder $query) => $query->active(),
                                                     )
+                                                    ->getOptionLabelFromRecordUsing(fn (Currency $record): string => (string) ($record->display_name ?? $record->name))
+                                                    ->getSearchResultsUsing(fn (?string $search): array => collect(Currency::selectOptions($search))->only(Currency::active()->pluck('id')->all())->all())
                                                     ->required()
                                                     ->searchable()
                                                     ->preload()

@@ -2,10 +2,27 @@
 
 namespace Webkul\Support\Filament\Concerns;
 
+use App\Support\JalaliDate;
 use Filament\Support\Facades\FilamentColor;
 
 trait HasChartTheme
 {
+    /**
+     * The locale Chart.js formats tick and tooltip numbers with: the page's language, not the
+     * browser's, so an English page in a Persian browser keeps Latin digits and a Persian page
+     * groups its numbers the Persian way while keeping Latin digit characters (the font draws
+     * them as Persian, as everywhere else in the panel). Put it on a chart's top-level options
+     * as 'locale'.
+     */
+    protected function chartLocale(): string
+    {
+        if (JalaliDate::isActive()) {
+            return 'fa-u-nu-latn';
+        }
+
+        return str_replace('_', '-', app()->getLocale());
+    }
+
     protected function brandColor(string $name, int $shade = 500, ?float $alpha = null): string
     {
         $value = FilamentColor::getColor($name)[$shade]

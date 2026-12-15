@@ -2,6 +2,8 @@
 
 namespace Webkul\Account\Filament\Resources\InvoiceResource\Tables;
 
+use App\Support\JalaliDate;
+use Carbon\CarbonInterface;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -24,10 +26,12 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Enums\PaymentState;
 use Webkul\Account\Filament\Exports\InvoiceExporter;
+use Webkul\Account\Models\Move;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\Partner\Rules\ReachableRecord;
 
@@ -68,40 +72,8 @@ class InvoicesTable
                     ->sortable()
                     ->visibleFrom('md'),
                 TextColumn::make('invoice_date_due')
-                    ->state(function ($record) {
-                        if ($record->payment_state == PaymentState::PAID) {
-                            return null;
-                        }
-
-                        if (! $record->invoice_date_due) {
-                            return '-';
-                        }
-
-                        if ($record->invoice_date_due->isToday()) {
-                            return __('accounts::filament/resources/invoice.table.columns.due-today');
-                        }
-
-                        return $record->invoice_date_due->diffForHumans();
-                    })
-                    ->color(function ($record) {
-                        if ($record->payment_state == PaymentState::PAID) {
-                            return null;
-                        }
-
-                        if (! $record->invoice_date_due) {
-                            return null;
-                        }
-
-                        if ($record->invoice_date_due->isToday()) {
-                            return 'warning';
-                        }
-
-                        if ($record->invoice_date_due->isPast()) {
-                            return 'danger';
-                        }
-
-                        return null;
-                    })
+                    ->state(fn (Move $record): ?string => static::dueDateState($record, __('accounts::filament/resources/invoice.table.columns.due-today')))
+                    ->color(fn (Move $record): ?string => static::dueDateColor($record))
                     ->placeholder('-')
                     ->label(__('accounts::filament/resources/invoice.table.columns.due-date'))
                     ->sortable()
@@ -373,5 +345,59 @@ class InvoicesTable
             ->modifyQueryUsing(function (Builder $query) {
                 $query->with('currency');
             });
+    }
+
+    /**
+     * How far away an unpaid document's due date is, in whole days of the calendar people
+     * work in (the display time zone), so the list agrees with the overdue view and the
+     * dashboard around midnight too.
+     */
+    public static function dueDateState(Move $record, string $dueTodayLabel): ?string
+    {
+        if ($record->payment_state == PaymentState::PAID) {
+            return null;
+        }
+
+        if (! $record->invoice_date_due) {
+            return '-';
+        }
+
+        $today = static::displayToday();
+
+        $dueDate = $record->invoice_date_due->copy()->startOfDay();
+
+        if ($dueDate->isSameDay($today)) {
+            return $dueTodayLabel;
+        }
+
+        return $dueDate->diffForHumans($today, CarbonInterface::DIFF_RELATIVE_TO_NOW);
+    }
+
+    /**
+     * Amber when an unpaid document falls due today, red once that day has passed.
+     */
+    public static function dueDateColor(Move $record): ?string
+    {
+        if ($record->payment_state == PaymentState::PAID || ! $record->invoice_date_due) {
+            return null;
+        }
+
+        $today = static::displayToday();
+
+        $dueDate = $record->invoice_date_due->copy()->startOfDay();
+
+        if ($dueDate->isSameDay($today)) {
+            return 'warning';
+        }
+
+        return $dueDate->lt($today) ? 'danger' : null;
+    }
+
+    /**
+     * Today's date where people are, at midnight in the zone the due dates are stored in.
+     */
+    protected static function displayToday(): CarbonInterface
+    {
+        return Carbon::parse(today(JalaliDate::displayTimezone())->toDateString());
     }
 }

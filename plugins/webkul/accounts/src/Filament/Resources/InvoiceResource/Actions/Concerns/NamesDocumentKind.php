@@ -2,6 +2,7 @@
 
 namespace Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns;
 
+use Illuminate\Support\Str;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Models\Move;
 
@@ -24,5 +25,17 @@ trait NamesDocumentKind
             MoveType::IN_REFUND                          => 'refund',
             default                                      => 'entry',
         };
+    }
+
+    /**
+     * The file name, without its extension, a document's PDF is downloaded and mailed under:
+     * its kind and its number (bill-bill-2026-00001), so a bill, credit note or refund is
+     * never saved as invoice-....pdf.
+     */
+    protected static function documentFileName(Move $record): string
+    {
+        $kind = static::documentKind($record);
+
+        return Str::slug($kind.'-'.str_replace('/', '-', (string) $record->name)) ?: $kind;
     }
 }

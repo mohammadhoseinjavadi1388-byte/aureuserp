@@ -52,6 +52,7 @@ class BillStatsWidget extends BaseWidget
                 'heroicon-o-exclamation-circle',
                 'danger',
                 fn (?Carbon $start, ?Carbon $end): Builder => $this->stateScope([PaymentState::NOT_PAID, PaymentState::PARTIAL], $start, $end),
+                higherIsBetter: false,
             ),
         ];
     }

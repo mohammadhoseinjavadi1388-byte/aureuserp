@@ -89,6 +89,7 @@ class CustomerRevenueChart extends ChartWidget
         $total = array_sum($this->resolveChartData()['data']);
 
         return [
+            'locale'              => $this->chartLocale(),
             'maintainAspectRatio' => false,
             'cutout'              => '62%',
             'layout'              => ['padding' => 26],

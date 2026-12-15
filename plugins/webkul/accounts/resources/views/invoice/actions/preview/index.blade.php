@@ -277,7 +277,7 @@
                             <td class="numeric">{{ floatval($item->discount) }}%</td>
                         @endif
 
-                        <td class="taxes">{{ $item->taxes->pluck('name')->implode(', ') ?: '-' }}</td>
+                        <td class="taxes">{{ $item->taxes->pluck('name')->implode($isRtl ? '، ' : ', ') ?: '-' }}</td>
                         <td class="numeric">{{ money($item->price_subtotal, $record->currency->name) }}</td>
                     </tr>
                     @endforeach

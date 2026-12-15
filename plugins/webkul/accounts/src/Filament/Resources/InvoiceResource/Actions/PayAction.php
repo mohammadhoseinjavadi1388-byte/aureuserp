@@ -29,6 +29,7 @@ use Webkul\Account\Models\Move;
 use Webkul\Account\Models\PaymentMethodLine;
 use Webkul\Account\Models\PaymentRegister;
 use Webkul\Accounting\Models\Journal;
+use Webkul\Support\Models\Currency;
 
 class PayAction extends Action
 {
@@ -319,6 +320,8 @@ class PayAction extends Action
                                             titleAttribute: 'name',
                                             modifyQueryUsing: fn (Builder $query) => $query->active(),
                                         )
+                                        ->getOptionLabelFromRecordUsing(fn (Currency $record): string => (string) ($record->display_name ?? $record->name))
+                                        ->getSearchResultsUsing(fn (?string $search): array => collect(Currency::selectOptions($search))->only(Currency::active()->pluck('id')->all())->all())
                                         ->default(function ($record, Get $get) {
                                             $journal = Journal::find($get('journal_id'));
 

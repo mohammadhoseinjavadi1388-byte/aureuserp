@@ -6,6 +6,7 @@ return [
     ],
 
     'filters'    => [
+        'heading'            => 'فیلترها',
         'date-range'         => 'بازه زمانی',
         'product'            => 'محصول',
         'all-products'       => 'همه محصولات',

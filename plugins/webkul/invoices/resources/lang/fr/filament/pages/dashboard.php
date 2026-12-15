@@ -6,6 +6,7 @@ return [
     ],
 
     'filters'    => [
+        'heading'            => 'Filtres',
         'date-range'         => 'Période',
         'product'            => 'Produit',
         'all-products'       => 'Tous les Produits',

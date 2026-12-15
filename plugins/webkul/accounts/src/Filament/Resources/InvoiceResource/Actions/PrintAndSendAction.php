@@ -17,6 +17,7 @@ use Symfony\Component\Mime\MimeTypes;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\NamesDocumentKind;
 use Webkul\Account\Http\Controllers\InvoiceDocumentController;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\Partner;
@@ -26,7 +27,7 @@ use Webkul\Support\Traits\PDFHandler;
 
 class PrintAndSendAction extends Action
 {
-    use AuthorizesByUpdatePermission, PDFHandler;
+    use AuthorizesByUpdatePermission, NamesDocumentKind, PDFHandler;
 
     public static function getDefaultName(): ?string
     {
@@ -145,11 +146,12 @@ class PrintAndSendAction extends Action
     }
 
     /**
-     * The invoice file name without its extension, the same one savePDF() gives the file.
+     * The document's file name without its extension (its kind and number), the same one
+     * savePDF() gives the file and the e-mail attaches it under.
      */
     private function invoiceFileName(Move $record): string
     {
-        return Str::slug('invoice-'.str_replace('/', '-', (string) $record->name)) ?: 'document';
+        return static::documentFileName($record);
     }
 
     /**

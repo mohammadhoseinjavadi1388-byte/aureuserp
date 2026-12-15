@@ -25,7 +25,12 @@ trait HasDashboardMetrics
         return 'amount_total';
     }
 
-    protected function buildStat(string $label, string $icon, string $color, Closure $queryFactory, bool $money = false, bool $abs = false): Stat
+    /**
+     * A figure for the chosen period with its change against the previous period of the same
+     * length. For a figure that should shrink (open or unpaid documents), pass $higherIsBetter
+     * false so that growth reads as a warning instead of a green arrow.
+     */
+    protected function buildStat(string $label, string $icon, string $color, Closure $queryFactory, bool $money = false, bool $abs = false, bool $higherIsBetter = true): Stat
     {
         [$start, $end] = $this->periodRange();
 
@@ -49,7 +54,7 @@ trait HasDashboardMetrics
 
         $title = $money ? money($current, $this->dashboardCurrency()) : null;
 
-        return $this->themedStat($label, $icon, $color, $value, $current, $previous, $series, $title);
+        return $this->themedStat($label, $icon, $color, $value, $current, $previous, $series, $title, $higherIsBetter);
     }
 
     protected function aggregate(Builder $query, bool $money): float
@@ -60,6 +65,8 @@ trait HasDashboardMetrics
     }
 
     /**
+     * One value per day of the period, its first and last day included and nothing after it.
+     *
      * @return list<float>
      */
     protected function dailyBuckets(Builder $query, bool $money): array
@@ -76,7 +83,7 @@ trait HasDashboardMetrics
 
         $series = [];
 
-        foreach (new DatePeriod($start, new DateInterval('P1D'), (clone $end)->addDay()) as $date) {
+        foreach (new DatePeriod($start->copy()->startOfDay(), new DateInterval('P1D'), $end->copy()->startOfDay(), DatePeriod::INCLUDE_END_DATE) as $date) {
             $group = $byDay->get($date->format('Y-m-d'));
 
             $series[] = $group

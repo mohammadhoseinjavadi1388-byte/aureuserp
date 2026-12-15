@@ -2,6 +2,7 @@
 
 namespace Webkul\Account\Filament\Resources\InvoiceResource\Schemas;
 
+use Carbon\CarbonInterface;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
@@ -24,6 +25,7 @@ use Filament\Support\Enums\Size;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Webkul\Account\Enums\CommunicationStandard;
 use Webkul\Account\Enums\CommunicationType;
 use Webkul\Account\Enums\DisplayType;
@@ -44,6 +46,8 @@ use Webkul\Account\Models\Journal;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\MoveLine;
 use Webkul\Account\Models\Partner;
+use Webkul\Account\Models\PaymentDueTerm;
+use Webkul\Account\Models\PaymentTerm;
 use Webkul\Account\Models\Product;
 use Webkul\Account\Models\Tax;
 use Webkul\Account\Settings\CustomerInvoiceSettings;
@@ -124,6 +128,8 @@ class InvoiceForm
 
                                                 $set('invoice_payment_term_id', $partner?->property_payment_term_id);
 
+                                                static::refreshDueDate($set, $get);
+
                                                 $set('partner_bank_id', static::getDefaultRecipientBankId($get('move_type'), $get('company_id'), $partner?->getKey()));
                                             })
                                             ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
@@ -135,6 +141,8 @@ class InvoiceForm
                                             ->label(__('accounts::filament/resources/invoice.form.section.general.fields.invoice-date'))
                                             ->default(now())
                                             ->native(false)
+                                            ->live()
+                                            ->afterStateUpdated(fn (Set $set, Get $get) => static::refreshDueDate($set, $get))
                                             ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         Group::make()
                                             ->schema([
@@ -144,7 +152,9 @@ class InvoiceForm
                                                     ->native(false)
                                                     ->live()
                                                     ->disabled(fn (Get $get): bool => $get('invoice_payment_term_id') !== null)
-                                                    ->hidden(fn (Get $get, ?Move $record): bool => static::isDueDateUnknown($get, $record))
+                                                    ->placeholder(fn (Get $get): ?string => $get('invoice_payment_term_id') !== null
+                                                        ? __('accounts::filament/resources/invoice.form.section.general.fields.due-date-from-term')
+                                                        : null)
                                                     ->label(__('accounts::filament/resources/invoice.form.section.general.fields.due-date')),
                                                 Select::make('invoice_payment_term_id')
                                                     ->relationship(
@@ -163,6 +173,7 @@ class InvoiceForm
                                                     })
                                                     ->required(fn (Get $get) => $get('invoice_date_due') === null)
                                                     ->live()
+                                                    ->afterStateUpdated(fn (Set $set, Get $get) => static::refreshDueDate($set, $get))
                                                     ->searchable()
                                                     ->preload()
                                                     ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL]))
@@ -214,6 +225,8 @@ class InvoiceForm
                                                         titleAttribute: 'name',
                                                         modifyQueryUsing: fn (Builder $query) => $query->active(),
                                                     )
+                                                    ->getOptionLabelFromRecordUsing(fn (Currency $record): string => (string) ($record->display_name ?? $record->name))
+                                                    ->getSearchResultsUsing(fn (?string $search): array => collect(Currency::selectOptions($search))->only(Currency::active()->pluck('id')->all())->all())
                                                     ->required()
                                                     ->searchable()
                                                     ->preload()
@@ -442,20 +455,49 @@ class InvoiceForm
     }
 
     /**
-     * With a payment term the due date is worked out from the term when the invoice is saved,
-     * so it is shown read-only. It is hidden only while it is not known yet: on a new invoice,
-     * or after the term was changed and before the invoice is saved again.
+     * Keeps the due date in step with the document date and the payment term while the form is
+     * edited. With a term the due date is read-only and shows what the term gives (the date of
+     * the last instalment, as the accounting engine works it out on save). Without a term the
+     * user's own due date stays, but it is never earlier than the document date.
      */
-    protected static function isDueDateUnknown(Get $get, ?Move $record): bool
+    public static function refreshDueDate(Set $set, Get $get): void
     {
+        $documentDate = $get('invoice_date') ?: $get('date');
+
         $paymentTermId = $get('invoice_payment_term_id');
 
-        if ($paymentTermId === null) {
-            return false;
+        if (filled($paymentTermId)) {
+            $set('invoice_date_due', static::dueDateFromPaymentTerm($paymentTermId, $documentDate));
+
+            return;
         }
 
-        return $record?->invoice_date_due === null
-            || (int) $record->invoice_payment_term_id !== (int) $paymentTermId;
+        $dueDate = $get('invoice_date_due');
+
+        if (filled($documentDate) && (blank($dueDate) || Carbon::parse($dueDate)->lt(Carbon::parse($documentDate)))) {
+            $set('invoice_date_due', Carbon::parse($documentDate)->toDateString());
+        }
+    }
+
+    /**
+     * The due date a payment term gives a document dated $documentDate: the date of its last
+     * instalment, the same date Move::computeInvoiceDateDue() stores on save. Null when the
+     * term has no instalments; the field then says it is worked out on save.
+     */
+    public static function dueDateFromPaymentTerm(mixed $paymentTermId, mixed $documentDate): ?string
+    {
+        $paymentTerm = PaymentTerm::withTrashed()->with('dueTerms')->find($paymentTermId);
+
+        if (! $paymentTerm || $paymentTerm->dueTerms->isEmpty()) {
+            return null;
+        }
+
+        $reference = filled($documentDate) ? Carbon::parse($documentDate) : today();
+
+        return $paymentTerm->dueTerms
+            ->map(fn (PaymentDueTerm $dueTerm): CarbonInterface => $dueTerm->getDueDate($reference))
+            ->max()
+            ->toDateString();
     }
 
     public static function getProductRepeater(): Repeater
