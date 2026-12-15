@@ -3,23 +3,25 @@
 namespace Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions;
 
 use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 use Livewire\Component;
-use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\AuthorizesOrderUpdate;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\ChoosesReachableRecipients;
 use Webkul\Sale\Models\Order;
 use Webkul\Sale\Services\QuotationDocument;
 
 class SendByEmailAction extends Action
 {
-    use AuthorizesOrderUpdate;
+    use AuthorizesOrderUpdate, ChoosesReachableRecipients;
 
     public static function getDefaultName(): ?string
     {
@@ -34,9 +36,9 @@ class SendByEmailAction extends Action
             ->color(fn (): string => $this->getRecord()->state === OrderState::DRAFT ? 'primary' : 'gray')
             ->beforeFormFilled(function (Order $record, Action $action) {
                 $action->fillForm([
-                    'file'        => app(QuotationDocument::class)->store($record),
-                    'partners'    => [$record->partner_id],
-                    'subject'     => __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.defaults.subject', [
+                    'partners'         => [$record->partner_id],
+                    'attach_quotation' => true,
+                    'subject'          => __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.defaults.subject', [
                         'partner' => $record->partner->name,
                         'name'    => $record->name,
                     ]),
@@ -49,10 +51,11 @@ class SendByEmailAction extends Action
             })
             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.title'))
             ->schema(
-                function (Schema $schema) {
+                function (Schema $schema, Order $record) {
                     return $schema->components([
                         Select::make('partners')
-                            ->options(Partner::all()->pluck('name', 'id'))
+                            ->options(fn (): array => static::reachableRecipientOptions($record))
+                            ->rule(static::reachableRecipientRule($record))
                             ->multiple()
                             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.partners'))
                             ->searchable()
@@ -63,8 +66,13 @@ class SendByEmailAction extends Action
                         RichEditor::make('description')
                             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.description'))
                             ->hiddenLabel(),
+                        Checkbox::make('attach_quotation')
+                            ->label(new HtmlString(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.attach-quotation', [
+                                'file' => '<span class="bridge-latin" dir="ltr">'.e(app(QuotationDocument::class)->fileName($record)).'</span>',
+                            ])))
+                            ->helperText(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.attach-quotation-help')),
                         FileUpload::make('file')
-                            ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.attachment'))
+                            ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.extra-attachment'))
                             ->acceptedFileTypes([
                                 'image/jpeg',
                                 'image/png',
@@ -77,7 +85,7 @@ class SendByEmailAction extends Action
                             ->openable()
                             ->disk(QuotationDocument::DISK)
                             ->visibility('private')
-                            ->hiddenLabel(),
+                            ->preventFilePathTampering(),
                     ]);
                 }
             )

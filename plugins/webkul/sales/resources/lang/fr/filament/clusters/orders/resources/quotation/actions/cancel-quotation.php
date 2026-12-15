@@ -16,6 +16,11 @@ return [
                     'title' => 'Devis annulé',
                     'body'  => 'Le devis a été annulé et l\'e-mail a été envoyé avec succès.',
                 ],
+
+                'email-failed' => [
+                    'title' => 'Devis annulé, e-mail non envoyé',
+                    'body'  => 'Le devis a été annulé, mais l\'e-mail n\'a pas pu être envoyé : :reason',
+                ],
             ],
         ],
 

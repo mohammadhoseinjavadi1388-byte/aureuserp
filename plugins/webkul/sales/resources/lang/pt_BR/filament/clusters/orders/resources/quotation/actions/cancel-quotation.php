@@ -16,6 +16,11 @@ return [
                     'title' => 'Orçamento cancelada',
                     'body'  => 'A orçamento foi cancelada e o e-mail foi enviado com sucesso.',
                 ],
+
+                'email-failed' => [
+                    'title' => 'Orçamento cancelado, e-mail não enviado',
+                    'body'  => 'O orçamento foi cancelado, mas não foi possível enviar o e-mail: :reason',
+                ],
             ],
         ],
 

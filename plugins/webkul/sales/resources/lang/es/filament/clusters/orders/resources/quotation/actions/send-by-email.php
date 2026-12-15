@@ -12,10 +12,13 @@ return [
 
     'form' => [
         'fields' => [
-            'partners'    => 'Contactos',
-            'subject'     => 'Asunto',
-            'description' => 'Descripción',
-            'attachment'  => 'Adjunto',
+            'partners'              => 'Contactos',
+            'subject'               => 'Asunto',
+            'description'           => 'Descripción',
+            'attachment'            => 'Adjunto',
+            'attach-quotation'      => 'Adjuntar el PDF del presupuesto (:file)',
+            'attach-quotation-help' => 'El PDF se genera a partir del presupuesto tal como está al enviarlo.',
+            'extra-attachment'      => 'Otro adjunto',
         ],
 
         'defaults' => [

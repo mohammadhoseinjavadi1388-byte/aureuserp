@@ -17,6 +17,9 @@ use Knuckles\Scribe\Attributes\Subgroup;
 use Knuckles\Scribe\Attributes\UrlParam;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
+use Throwable;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Services\PriceListResolver;
 use Webkul\Sale\Enums\OrderState;
@@ -24,6 +27,7 @@ use Webkul\Sale\Facades\SaleOrder as SaleOrderFacade;
 use Webkul\Sale\Http\Requests\OrderRequest;
 use Webkul\Sale\Http\Resources\V1\OrderResource;
 use Webkul\Sale\Models\Order;
+use Webkul\Sale\Models\Quotation;
 use Webkul\Support\Models\UOM;
 
 #[Group('Sales API Management')]
@@ -234,12 +238,28 @@ class OrderController extends Controller
 
         $data = $request->validate([
             'partners'    => ['nullable', 'array'],
-            'partners.*'  => ['integer', 'exists:partners_partners,id'],
-            'subject'     => ['required_with:partners_partners', 'string', 'max:255'],
-            'description' => ['required_with:partners_partners', 'string'],
+            'partners.*'  => ['integer', new ReachableRecord(Partner::class, [
+                $order->partner_id,
+                $order->partner_invoice_id,
+                $order->partner_shipping_id,
+            ])],
+            'subject'     => ['required_with:partners', 'string', 'max:255'],
+            'description' => ['required_with:partners', 'string'],
         ]);
 
-        $order = SaleOrderFacade::cancelSaleOrder($order, ! empty($data['partners']) ? $data : []);
+        try {
+            $order = SaleOrderFacade::cancelSaleOrder($order, ! empty($data['partners']) ? $data : []);
+        } catch (Throwable $exception) {
+            if ($order->refresh()->state !== OrderState::CANCEL) {
+                throw $exception;
+            }
+
+            return (new OrderResource($order->load(['partner', 'paymentTerm', 'currency', 'priceList', 'lines.product', 'lines.uom'])))
+                ->additional([
+                    'message'    => 'Order canceled, but the cancellation e-mail could not be sent.',
+                    'mail_error' => $exception->getMessage(),
+                ]);
+        }
 
         return (new OrderResource($order->load(['partner', 'paymentTerm', 'currency', 'priceList', 'lines.product', 'lines.uom'])))
             ->additional(['message' => 'Order canceled successfully.']);
@@ -302,7 +322,7 @@ class OrderController extends Controller
     {
         $order = Order::findOrFail($id);
 
-        Gate::authorize('delete', $order);
+        Gate::authorize('delete', $this->deletableAs($order));
 
         $order->delete();
 
@@ -344,6 +364,22 @@ class OrderController extends Controller
         return response()->json([
             'message' => 'Order permanently deleted.',
         ]);
+    }
+
+    /**
+     * The record the delete is authorized on, chosen the way the panel chooses its resource:
+     * a confirmed order is deleted as an order (order policy), anything else as a quotation
+     * (quotation policy), so a user who may delete only quotations can delete their own
+     * quotation here as on the quotation pages. A user who may delete orders keeps that right
+     * for quotations as well.
+     */
+    protected function deletableAs(Order $order): Order
+    {
+        if ($order->state === OrderState::SALE || Gate::allows('delete', $order)) {
+            return $order;
+        }
+
+        return (new Quotation)->newFromBuilder($order->getAttributes());
     }
 
     protected function syncOrderLines(Order $order, array $linesData): void

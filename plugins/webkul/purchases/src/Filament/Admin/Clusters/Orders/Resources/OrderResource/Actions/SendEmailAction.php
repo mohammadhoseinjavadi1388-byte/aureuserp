@@ -4,19 +4,20 @@ namespace Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource
 
 use Exception;
 use Filament\Actions\Action;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Webkul\Account\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Facades\PurchaseOrder;
 use Webkul\Purchase\Models\Order;
-use Webkul\Purchase\Services\DocumentGenerator;
 
 class SendEmailAction extends Action
 {
@@ -38,11 +39,8 @@ class SendEmailAction extends Action
             ->schema(fn (Order $record) => [
                 Select::make('vendors')
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order/actions/send-email.form.fields.to'))
-                    ->options(fn () => Partner::get()->mapWithKeys(fn ($partner) => [
-                        $partner->id => $partner->email
-                            ? "{$partner->name} <{$partner->email}>"
-                            : $partner->name,
-                    ])->toArray())
+                    ->options(fn (): array => static::reachableVendorOptions($record))
+                    ->rule(new ReachableRecord(Partner::class, [$record->partner_id]))
                     ->multiple()
                     ->searchable()
                     ->preload()
@@ -85,21 +83,11 @@ Best regards,
 MD;
                     }),
 
-                FileUpload::make('attachment')
-                    ->hiddenLabel()
-                    ->disk(DocumentGenerator::DISK)
-                    ->visibility('private')
-                    ->default(fn () => PurchaseOrder::generateRFQPdf($record))
-                    ->acceptedFileTypes([
-                        'image/jpeg',
-                        'image/png',
-                        'image/gif',
-                        'image/bmp',
-                        'image/webp',
-                        'application/pdf',
-                    ])
-                    ->downloadable()
-                    ->openable(),
+                TextEntry::make('attachment')
+                    ->label(__('chatter::filament/resources/actions/chatter/message-action.setup.form.fields.attachments'))
+                    ->state(fn (): string => (Str::slug('request-for-quotation-'.str_replace('/', '-', (string) $record->name)) ?: 'document').'.pdf')
+                    ->icon('heroicon-o-paper-clip')
+                    ->extraAttributes(['class' => 'bridge-latin']),
             ])
             ->action(function (array $data, Order $record, Component $livewire) {
                 try {
@@ -136,5 +124,33 @@ MD;
                 OrderState::DRAFT,
                 OrderState::SENT,
             ]));
+    }
+
+    /**
+     * The vendors a user may e-mail: the contacts the user reaches through the contact
+     * ownership scope, plus the order's own vendor. A user with global record access sees
+     * every contact, as before. The submitted ids are checked again by ReachableRecord,
+     * because a Livewire request can post any id.
+     *
+     * @return array<int|string, string>
+     */
+    protected static function reachableVendorOptions(Order $record): array
+    {
+        $label = fn (Partner $partner): string => $partner->email
+            ? "{$partner->name} <{$partner->email}>"
+            : $partner->name;
+
+        $ownVendor = Partner::query()
+            ->whereKey($record->partner_id)
+            ->get()
+            ->mapWithKeys(fn (Partner $partner): array => [$partner->id => $label($partner)]);
+
+        $reachable = Partner::query()
+            ->ownership()
+            ->orderBy('name')
+            ->get()
+            ->mapWithKeys(fn (Partner $partner): array => [$partner->id => $label($partner)]);
+
+        return $ownVendor->union($reachable)->all();
     }
 }

@@ -12,10 +12,13 @@ return [
 
     'form' => [
         'fields' => [
-            'partners'    => 'Partenaires',
-            'subject'     => 'Objet',
-            'description' => 'Description',
-            'attachment'  => 'Pièce jointe',
+            'partners'              => 'Partenaires',
+            'subject'               => 'Objet',
+            'description'           => 'Description',
+            'attachment'            => 'Pièce jointe',
+            'attach-quotation'      => 'Joindre le PDF du devis (:file)',
+            'attach-quotation-help' => 'Le PDF est généré à partir du devis tel qu\'il est au moment de l\'envoi.',
+            'extra-attachment'      => 'Autre pièce jointe',
         ],
 
         'defaults' => [

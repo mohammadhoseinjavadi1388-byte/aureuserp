@@ -16,6 +16,11 @@ return [
                     'title' => 'Presupuesto cancelado',
                     'body'  => 'El presupuesto se ha cancelado y el correo se ha enviado correctamente.',
                 ],
+
+                'email-failed' => [
+                    'title' => 'Presupuesto cancelado, correo no enviado',
+                    'body'  => 'El presupuesto se ha cancelado, pero no se pudo enviar el correo: :reason',
+                ],
             ],
         ],
 

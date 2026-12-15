@@ -7,13 +7,17 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Support\Traits\PDFHandler;
 
 class PrintAndSendAction extends Action
@@ -42,7 +46,6 @@ class PrintAndSendAction extends Action
 
         $this->beforeFormFilled(function (Move $record, Action $action): void {
             $action->fillForm([
-                'files'       => $this->prepareInvoice($record),
                 'partners'    => [$record->partner_id],
                 'subject'     => __('accounts::filament/resources/invoice/actions/print-and-send.email.subject', [
                     'partner' => $record->partner?->name,
@@ -53,10 +56,11 @@ class PrintAndSendAction extends Action
         });
 
         $this->schema(
-            function (Schema $schema) {
+            function (Schema $schema, Move $record) {
                 return $schema->components([
                     Select::make('partners')
-                        ->options(Partner::all()->pluck('name', 'id'))
+                        ->options(fn (): array => static::reachableRecipientOptions($record))
+                        ->rule(new ReachableRecord(Partner::class, [$record->partner_id]))
                         ->multiple()
                         ->label(__('accounts::filament/resources/invoice/actions/print-and-send.modal.form.partners'))
                         ->searchable()
@@ -67,6 +71,11 @@ class PrintAndSendAction extends Action
                     RichEditor::make('description')
                         ->label(__('accounts::filament/resources/invoice/actions/print-and-send.modal.form.description'))
                         ->hiddenLabel(),
+                    TextEntry::make('invoice_document')
+                        ->label(__('accounts::filament/resources/invoice/actions/print-and-send.modal.form.files'))
+                        ->state(fn (): string => $this->invoiceFileName($record).'.pdf')
+                        ->icon('heroicon-o-paper-clip')
+                        ->extraAttributes(['class' => 'bridge-latin']),
                     FileUpload::make('files')
                         ->label(__('accounts::filament/resources/invoice/actions/print-and-send.modal.form.files'))
                         ->acceptedFileTypes([
@@ -82,6 +91,7 @@ class PrintAndSendAction extends Action
                         ->multiple()
                         ->disk('local')
                         ->visibility('private')
+                        ->preventFilePathTampering()
                         ->hiddenLabel(),
                 ]);
             }
@@ -90,7 +100,18 @@ class PrintAndSendAction extends Action
         $this->modalSubmitActionLabel(__('accounts::filament/resources/invoice/actions/print-and-send.modal.action.submit.title'));
         $this->modalIcon('heroicon-m-paper-airplane');
         $this->icon('heroicon-o-envelope');
-        $this->action(fn (Move $record, array $data) => AccountFacade::printAndSendMove($record, $data));
+        $this->action(function (Move $record, array $data): void {
+            $invoicePdf = $this->prepareInvoice($record);
+
+            try {
+                AccountFacade::printAndSendMove($record, [
+                    ...$data,
+                    'files' => [$invoicePdf, ...array_values($data['files'] ?? [])],
+                ]);
+            } finally {
+                $this->deleteInvoicePdf($invoicePdf);
+            }
+        });
         $this->modalSubmitAction(function ($action) {
             $action->label(__('accounts::filament/resources/invoice/actions/print-and-send.modal.action.submit.title'));
             $action->icon('heroicon-m-paper-airplane');
@@ -98,14 +119,60 @@ class PrintAndSendAction extends Action
     }
 
     /**
-     * Render the invoice PDF to the private disk and return its path.
+     * Render the invoice PDF to the private disk and return its path. It is made only when
+     * the invoice is sent, so opening and closing the dialog leaves no file behind.
      */
-    private function prepareInvoice(Move $record): ?string
+    private function prepareInvoice(Move $record): string
     {
         return $this->savePDF(
             view('accounts::invoice/actions/preview.index', compact('record'))->render(),
-            'invoice-'.str_replace('/', '-', (string) $record->name),
+            $this->invoiceFileName($record),
         );
+    }
+
+    /**
+     * The invoice file name without its extension, the same one savePDF() gives the file.
+     */
+    private function invoiceFileName(Move $record): string
+    {
+        return Str::slug('invoice-'.str_replace('/', '-', (string) $record->name)) ?: 'document';
+    }
+
+    /**
+     * Delete the rendered invoice PDF and its folder once the mail has been sent: the mail
+     * is sent synchronously and nothing else links the file.
+     */
+    private function deleteInvoicePdf(string $path): void
+    {
+        $disk = Storage::disk('local');
+
+        $disk->delete($path);
+
+        if ($disk->files(dirname($path)) === [] && $disk->directories(dirname($path)) === []) {
+            $disk->deleteDirectory(dirname($path));
+        }
+    }
+
+    /**
+     * The customers a user may e-mail: the contacts the user reaches through the contact
+     * ownership scope, plus the invoice's own customer. A user with global record access
+     * sees every contact, as before. The submitted ids are checked again by ReachableRecord,
+     * because a Livewire request can post any id.
+     *
+     * @return array<int|string, string>
+     */
+    protected static function reachableRecipientOptions(Move $record): array
+    {
+        $ownCustomer = Partner::query()
+            ->whereKey($record->partner_id)
+            ->pluck('name', 'id');
+
+        $reachable = Partner::query()
+            ->ownership()
+            ->orderBy('name')
+            ->pluck('name', 'id');
+
+        return $ownCustomer->union($reachable)->all();
     }
 
     /**

@@ -12,10 +12,13 @@ return [
 
     'form' => [
         'fields' => [
-            'partners'    => 'Partners',
-            'subject'     => 'Subject',
-            'description' => 'Description',
-            'attachment'  => 'Attachment',
+            'partners'              => 'Partners',
+            'subject'               => 'Subject',
+            'description'           => 'Description',
+            'attachment'            => 'Attachment',
+            'attach-quotation'      => 'Attach the quotation PDF (:file)',
+            'attach-quotation-help' => 'The PDF is made from the quotation as it stands when you send it.',
+            'extra-attachment'      => 'Other attachment',
         ],
 
         'defaults' => [

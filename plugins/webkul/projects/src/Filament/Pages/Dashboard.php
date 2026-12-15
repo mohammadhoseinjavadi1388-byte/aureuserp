@@ -89,7 +89,7 @@ class Dashboard extends BaseDashboard
                             ->multiple()
                             ->searchable()
                             ->preload()
-                            ->options(fn () => Partner::pluck('name', 'id'))
+                            ->options(fn () => Partner::query()->ownership()->orderBy('name')->pluck('name', 'id'))
                             ->reactive(),
                         ...DashboardDateRange::make(
                             __('projects::filament/pages/dashboard.filters-form.date-range'),

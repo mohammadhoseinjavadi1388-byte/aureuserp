@@ -12,10 +12,13 @@ return [
 
     'form' => [
         'fields' => [
-            'partners'    => 'طرف حساب‌ها',
-            'subject'     => 'موضوع',
-            'description' => 'توضیحات',
-            'attachment'  => 'پیوست',
+            'partners'              => 'طرف حساب‌ها',
+            'subject'               => 'موضوع',
+            'description'           => 'توضیحات',
+            'attachment'            => 'پیوست',
+            'attach-quotation'      => 'پیوست PDF پیش‌فاکتور (:file)',
+            'attach-quotation-help' => 'فایل PDF هنگام ارسال از آخرین وضعیت پیش‌فاکتور ساخته می‌شود.',
+            'extra-attachment'      => 'پیوست دیگر',
         ],
 
         'defaults' => [

@@ -12,10 +12,13 @@ return [
 
     'form' => [
         'fields' => [
-            'partners'    => 'الشركاء',
-            'subject'     => 'الموضوع',
-            'description' => 'الوصف',
-            'attachment'  => 'المرفق',
+            'partners'              => 'الشركاء',
+            'subject'               => 'الموضوع',
+            'description'           => 'الوصف',
+            'attachment'            => 'المرفق',
+            'attach-quotation'      => 'إرفاق ملف PDF لعرض السعر (:file)',
+            'attach-quotation-help' => 'يُنشأ ملف PDF من عرض السعر كما هو لحظة الإرسال.',
+            'extra-attachment'      => 'مرفق آخر',
         ],
 
         'defaults' => [

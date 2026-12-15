@@ -2,7 +2,6 @@
 
 namespace Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions;
 
-use Closure;
 use Exception;
 use Filament\Actions\Action;
 use Filament\Forms\Components\RichEditor;
@@ -11,17 +10,15 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Livewire\Component;
-use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder as SaleManagerFacade;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\AuthorizesOrderUpdate;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\ChoosesReachableRecipients;
 use Webkul\Sale\Models\Order;
 
 class CancelQuotationAction extends Action
 {
-    use AuthorizesOrderUpdate;
-
-    protected bool|Closure $hasDatabaseTransactions = true;
+    use AuthorizesOrderUpdate, ChoosesReachableRecipients;
 
     public static function getDefaultName(): ?string
     {
@@ -39,35 +36,27 @@ class CancelQuotationAction extends Action
             ->modalHeading(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.modal.heading'))
             ->modalDescription(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.modal.description'))
             ->action(function (Order $record, array $data, array $arguments, Component $livewire) {
-                if ($arguments['cancel'] ?? false) {
-                    SaleManagerFacade::cancelSaleOrder($record);
+                $sendsEmail = ! ($arguments['cancel'] ?? false);
 
-                    Notification::make()
-                        ->success()
-                        ->title(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.cancel.notification.cancelled.title'))
-                        ->body(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.cancel.notification.cancelled.body'))
-                        ->send();
-                } else {
-
-                    try {
-                        SaleManagerFacade::cancelSaleOrder($record, $data ?? []);
-                    } catch (Exception $e) {
-                        Notification::make()
-                            ->danger()
-                            ->body($e->getMessage())
-                            ->send();
-
-                        $this->halt(shouldRollBackDatabaseTransaction: true);
-
-                        return;
+                try {
+                    SaleManagerFacade::cancelSaleOrder($record, $sendsEmail ? $data : []);
+                } catch (Exception $e) {
+                    if (! $this->notifyFailure($record, $e)) {
+                        $this->halt();
                     }
 
-                    Notification::make()
-                        ->success()
-                        ->title(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.cancelled.title'))
-                        ->body(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.cancelled.body'))
-                        ->send();
+                    $livewire->refreshFormData(['state']);
+
+                    return;
                 }
+
+                $notification = $sendsEmail ? 'send-and-cancel' : 'cancel';
+
+                Notification::make()
+                    ->success()
+                    ->title(__("sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.{$notification}.notification.cancelled.title"))
+                    ->body(__("sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.{$notification}.notification.cancelled.body"))
+                    ->send();
 
                 $livewire->refreshFormData(['state']);
             })
@@ -92,7 +81,8 @@ class CancelQuotationAction extends Action
                 function (Schema $schema, $record) {
                     return $schema->components([
                         Select::make('partners')
-                            ->options(Partner::all()->pluck('name', 'id'))
+                            ->options(fn (): array => static::reachableRecipientOptions($record))
+                            ->rule(static::reachableRecipientRule($record))
                             ->multiple()
                             ->default([$record->partner_id])
                             ->searchable()
@@ -120,5 +110,32 @@ class CancelQuotationAction extends Action
             )
             ->hidden(fn ($record) => ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT, OrderState::SALE]))
             ->authorizeOrderUpdate();
+    }
+
+    /**
+     * The workflow cancels the order in its own transaction and mails only after it is
+     * committed. When the order ended up cancelled, only the e-mail failed, so say that and
+     * return true; otherwise nothing changed, the error is shown as it is and false returned.
+     */
+    protected function notifyFailure(Order $record, Exception $exception): bool
+    {
+        if ($record->refresh()->state === OrderState::CANCEL) {
+            Notification::make()
+                ->warning()
+                ->title(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.email-failed.title'))
+                ->body(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.email-failed.body', [
+                    'reason' => $exception->getMessage(),
+                ]))
+                ->send();
+
+            return true;
+        }
+
+        Notification::make()
+            ->danger()
+            ->body($exception->getMessage())
+            ->send();
+
+        return false;
     }
 }

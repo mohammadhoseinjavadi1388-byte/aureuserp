@@ -31,15 +31,34 @@ class QuotationDocument
      */
     public function store(Order $record): string
     {
-        $path = 'pdfs/'.Str::uuid().'/'.$this->fileName($record);
+        return $this->render($record, 'pdfs');
+    }
 
-        $pdf = Pdf::loadView('sales::sales.quotation', ['record' => $record, 'isPdf' => true])
-            ->setPaper('A4', 'portrait')
-            ->setOption('defaultFont', 'Arial');
+    /**
+     * Render the quotation PDF straight into the chatter folder of the private disk and
+     * return its path. Used when a quotation is sent, so the PDF is made only then and the
+     * file that is mailed is the one the chatter message links, with no second copy.
+     */
+    public function storeForChatter(Order $record): string
+    {
+        return $this->render($record, self::CHATTER_FOLDER);
+    }
 
-        Storage::disk(self::DISK)->put($path, $pdf->output());
+    /**
+     * Delete a file this class rendered and nothing links, such as the PDF of a send in
+     * which no e-mail went out.
+     */
+    public function delete(string $path): void
+    {
+        $disk = Storage::disk(self::DISK);
 
-        return $path;
+        $disk->delete($path);
+
+        $folder = dirname($path);
+
+        if ($folder !== '.' && $disk->files($folder) === [] && $disk->directories($folder) === []) {
+            $disk->deleteDirectory($folder);
+        }
     }
 
     /**
@@ -82,8 +101,25 @@ class QuotationDocument
     /**
      * A readable, URL-safe file name such as quotation-so-00002.pdf.
      */
-    protected function fileName(Order $record): string
+    public function fileName(Order $record): string
     {
         return (Str::slug('quotation-'.str_replace('/', '-', (string) $record->name)) ?: 'quotation').'.pdf';
+    }
+
+    /**
+     * Render the quotation PDF into a new random folder under the given folder of the
+     * private disk and return its path on that disk.
+     */
+    protected function render(Order $record, string $folder): string
+    {
+        $path = $folder.'/'.Str::uuid().'/'.$this->fileName($record);
+
+        $pdf = Pdf::loadView('sales::sales.quotation', ['record' => $record, 'isPdf' => true])
+            ->setPaper('A4', 'portrait')
+            ->setOption('defaultFont', 'Arial');
+
+        Storage::disk(self::DISK)->put($path, $pdf->output());
+
+        return $path;
     }
 }

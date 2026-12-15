@@ -16,6 +16,11 @@ return [
                     'title' => 'Quotation cancelled',
                     'body'  => 'Quotation has been cancelled and email has been sent successfully.',
                 ],
+
+                'email-failed' => [
+                    'title' => 'Quotation cancelled, e-mail not sent',
+                    'body'  => 'The quotation has been cancelled, but the e-mail could not be sent: :reason',
+                ],
             ],
         ],
 
