@@ -120,14 +120,14 @@ class TaxRequest extends FormRequest
         if ($baseCount !== 1) {
             $validator->errors()->add(
                 $field,
-                "The {$field} must have exactly 1 base line (found {$baseCount})."
+                __('accounts::validation.tax-base-line', ['attribute' => $validator->getDisplayableAttribute($field), 'count' => $baseCount])
             );
         }
 
         if ($taxCount < 1) {
             $validator->errors()->add(
                 $field,
-                "The {$field} must have at least 1 tax line (found {$taxCount})."
+                __('accounts::validation.tax-tax-line', ['attribute' => $validator->getDisplayableAttribute($field), 'count' => $taxCount])
             );
         }
     }

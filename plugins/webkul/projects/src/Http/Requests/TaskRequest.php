@@ -89,7 +89,7 @@ class TaskRequest extends FormRequest
             }
 
             if (! $effectiveProjectId) {
-                $validator->errors()->add('project_id', 'The project field is required when milestone is selected.');
+                $validator->errors()->add('project_id', __('projects::validation.milestone-needs-project'));
 
                 return;
             }
@@ -100,7 +100,7 @@ class TaskRequest extends FormRequest
                 ->exists();
 
             if (! $exists) {
-                $validator->errors()->add('milestone_id', 'The selected milestone does not belong to the selected project.');
+                $validator->errors()->add('milestone_id', __('projects::validation.milestone-not-in-project'));
             }
         });
     }

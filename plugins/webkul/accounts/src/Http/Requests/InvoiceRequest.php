@@ -87,11 +87,11 @@ class InvoiceRequest extends FormRequest
             if ($shouldCheck && ! $this->input('invoice_date_due') && ! $this->input('invoice_payment_term_id')) {
                 $validator->errors()->add(
                     'invoice_date_due',
-                    'Either invoice due date or payment term must be provided.'
+                    __('accounts::validation.due-date-or-payment-term')
                 );
                 $validator->errors()->add(
                     'invoice_payment_term_id',
-                    'Either invoice due date or payment term must be provided.'
+                    __('accounts::validation.due-date-or-payment-term')
                 );
             }
 
@@ -111,7 +111,7 @@ class InvoiceRequest extends FormRequest
 
                             $validator->errors()->add(
                                 "invoice_lines.{$index}.product_id",
-                                "The product '{$product->name}' is configurable and cannot be used in invoices. Please select a product variant instead."
+                                __('accounts::validation.configurable-product', ['product' => $product->name])
                             );
                         }
                     }
@@ -128,8 +128,8 @@ class InvoiceRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'invoice_date_due.prohibited_if'        => 'The invoice due date cannot be provided when payment term is specified.',
-            'invoice_payment_term_id.prohibited_if' => 'The payment term cannot be provided when invoice due date is specified.',
+            'invoice_date_due.prohibited_if'        => __('accounts::validation.due-date-prohibited'),
+            'invoice_payment_term_id.prohibited_if' => __('accounts::validation.payment-term-prohibited'),
         ];
     }
 

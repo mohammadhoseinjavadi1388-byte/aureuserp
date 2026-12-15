@@ -103,5 +103,12 @@
     "Server Error": "خطای سرور",
     "Service Unavailable": "سرویس در دسترس نیست",
     "This action is unauthorized.": "اجازهٔ انجام این کار را ندارید.",
-    "Back to the home page": "بازگشت به صفحهٔ اصلی"
+    "Back to the home page": "بازگشت به صفحهٔ اصلی",
+    "Deleted": "حذف‌شده",
+    "(and :count more error)": "(و :count خطای دیگر)",
+    "(and :count more errors)": "(و :count خطای دیگر)",
+    "Unauthenticated.": "وارد نشده‌اید.",
+    "Resource not found.": "مورد درخواستی پیدا نشد.",
+    "The requested resource was not found.": "مورد درخواستی پیدا نشد.",
+    "Server error occurred.": "خطایی در سرور رخ داد."
 }

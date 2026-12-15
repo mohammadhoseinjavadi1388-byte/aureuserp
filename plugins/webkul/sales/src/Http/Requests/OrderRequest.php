@@ -99,7 +99,7 @@ class OrderRequest extends FormRequest
 
                             $validator->errors()->add(
                                 "lines.{$index}.product_id",
-                                "The product '{$product->name}' is configurable and cannot be used in orders. Please select a product variant instead."
+                                __('sales::validation.configurable-product', ['product' => $product->name])
                             );
                         }
                     }

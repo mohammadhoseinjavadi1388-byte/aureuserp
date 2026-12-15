@@ -8,5 +8,12 @@
     "Server Error": "Error del servidor",
     "Service Unavailable": "Servicio no disponible",
     "This action is unauthorized.": "No tiene permiso para realizar esta acción.",
-    "Back to the home page": "Volver a la página de inicio"
+    "Back to the home page": "Volver a la página de inicio",
+    "Deleted": "Eliminado",
+    "(and :count more error)": "(y :count error más)",
+    "(and :count more errors)": "(y :count errores más)",
+    "Unauthenticated.": "No autenticado.",
+    "Resource not found.": "Recurso no encontrado.",
+    "The requested resource was not found.": "No se encontró el recurso solicitado.",
+    "Server error occurred.": "Se produjo un error en el servidor."
 }

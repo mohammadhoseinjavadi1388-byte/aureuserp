@@ -20,16 +20,25 @@ class SetLocaleFromAcceptLanguage
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $this->preferredLocale($request);
-
-        if ($locale !== null && App::getLocale() !== $locale) {
-            App::setLocale($locale);
-        }
+        static::applyTo($request);
 
         return $next($request);
     }
 
-    protected function preferredLocale(Request $request): ?string
+    /**
+     * Switches the application to the request's preferred supported language. The API exception
+     * renderers call it too, because an authentication failure is raised before this middleware runs.
+     */
+    public static function applyTo(Request $request): void
+    {
+        $locale = static::preferredLocale($request);
+
+        if ($locale !== null && App::getLocale() !== $locale) {
+            App::setLocale($locale);
+        }
+    }
+
+    protected static function preferredLocale(Request $request): ?string
     {
         if (blank($request->headers->get('Accept-Language'))) {
             return null;
