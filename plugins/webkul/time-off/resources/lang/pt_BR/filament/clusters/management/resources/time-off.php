@@ -69,6 +69,10 @@ return [
                     'title' => 'Ausência aprovada',
                     'body'  => 'A ausência foi aprovada com sucesso.',
                 ],
+                'first-approval' => [
+                    'title' => 'Primeira aprovação registrada',
+                    'body'  => 'A ausência agora aguarda a segunda aprovação.',
+                ],
             ],
 
             'delete' => [
@@ -118,6 +122,8 @@ return [
             'date-from'         => 'Data inicial',
             'date-to'           => 'Data até',
             'status'            => 'Status',
+            'first-approver'    => 'Primeiro aprovador',
+            'second-approver'   => 'Segundo aprovador',
         ],
     ],
 ];

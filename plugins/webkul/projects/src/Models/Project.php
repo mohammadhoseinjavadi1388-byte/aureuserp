@@ -193,12 +193,37 @@ class Project extends Model implements Sortable
         return ProjectFactory::new();
     }
 
+    /**
+     * Gives the project the three usual task stages (to do, in progress, done), so tasks can be added
+     * to it at once. They are named in the language the installation was set up in, like other shared
+     * records. A project that already has stages keeps them.
+     */
+    public function createDefaultTaskStages(): void
+    {
+        if ($this->taskStages()->withoutGlobalScopes()->exists()) {
+            return;
+        }
+
+        $locale = (string) (config('app.default_locale') ?: app()->getLocale());
+
+        foreach (['to-do', 'in-progress', 'done'] as $stage) {
+            $this->taskStages()->create([
+                'name'       => __('projects::models/project.default-task-stages.'.$stage, [], $locale),
+                'company_id' => $this->company_id,
+            ]);
+        }
+    }
+
     protected static function boot()
     {
         parent::boot();
 
         static::creating(function ($project) {
             $project->creator_id ??= Auth::id();
+        });
+
+        static::created(function (self $project): void {
+            $project->createDefaultTaskStages();
         });
     }
 }

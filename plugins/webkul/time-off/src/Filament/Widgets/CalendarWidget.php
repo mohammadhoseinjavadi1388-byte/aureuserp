@@ -2,8 +2,10 @@
 
 namespace Webkul\TimeOff\Filament\Widgets;
 
+use App\Support\JalaliDate;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -68,13 +70,16 @@ class CalendarWidget extends FullCalendarWidget
     {
         $workingWeekdays = LeaveDuration::workingWeekdays(Auth::user()?->employee);
         $weekendWeekdays = json_encode(array_values(array_diff(range(0, 6), $workingWeekdays)));
+        $isJalali = JalaliDate::isActive();
 
         return [
             'initialView'      => 'dayGridMonth',
             'headerToolbar'    => [
                 'left'   => 'prev,next today',
                 'center' => 'title',
-                'right'  => 'multiMonthYear,dayGridMonth,timeGridWeek,listWeek',
+                'right'  => $isJalali
+                    ? 'dayGridMonth,timeGridWeek,listWeek'
+                    : 'multiMonthYear,dayGridMonth,timeGridWeek,listWeek',
             ],
             'buttonText' => [
                 'today'          => __('time-off::filament/widgets/calendar-widget.config.button-text.today'),
@@ -85,7 +90,7 @@ class CalendarWidget extends FullCalendarWidget
             ],
             'height'           => 'auto',
             'aspectRatio'      => 1.8,
-            'firstDay'         => 1,
+            'firstDay'         => $isJalali ? CarbonInterface::SATURDAY : CarbonInterface::MONDAY,
             'moreLinkClick'    => 'popover',
             'eventDisplay'     => 'block',
             'displayEventTime' => false,

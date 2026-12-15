@@ -30,6 +30,8 @@ return [
                     'name'                        => 'الاسم',
                     'name-placeholder-individual' => 'محمد أحمد',
                     'name-placeholder-company'    => 'شركة النموذج',
+                    'name-duplicate-hint'         => 'توجد جهة اتصال بهذا الاسم بالفعل.',
+                    'name-duplicate-open'         => 'عرضها',
                     'short-name'                  => 'الاسم المختصر',
                     'tags'                        => 'الوسوم',
                     'color'                       => 'اللون',

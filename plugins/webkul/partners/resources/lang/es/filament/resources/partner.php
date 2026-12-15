@@ -30,6 +30,8 @@ return [
                     'name'                        => 'Nombre',
                     'name-placeholder-individual' => 'Juan Pérez',
                     'name-placeholder-company'    => 'ACME S.A.',
+                    'name-duplicate-hint'         => 'Ya existe un contacto con este nombre.',
+                    'name-duplicate-open'         => 'Abrirlo',
                     'short-name'                  => 'Nombre corto',
                     'tags'                        => 'Etiquetas',
                     'color'                       => 'Color',

@@ -30,6 +30,8 @@ return [
                     'name'                        => 'Nom',
                     'name-placeholder-individual' => 'Jean Dupont',
                     'name-placeholder-company'    => 'ACME SARL',
+                    'name-duplicate-hint'         => 'Un contact portant ce nom existe déjà.',
+                    'name-duplicate-open'         => 'L\'ouvrir',
                     'short-name'                  => 'Nom court',
                     'tags'                        => 'Étiquettes',
                     'color'                       => 'Couleur',

@@ -17,6 +17,7 @@ use Webkul\Support\Models\Company;
 use Webkul\Support\Traits\BelongsToCompany;
 use Webkul\TimeOff\Enums\RequestDateFromPeriod;
 use Webkul\TimeOff\Enums\State;
+use Webkul\TimeOff\Services\LeaveNotifier;
 
 class Leave extends Model
 {
@@ -167,6 +168,16 @@ class Leave extends Model
             $leave->creator_id = $authUser->id;
 
             $leave->company_id ??= current_company_id();
+        });
+
+        static::created(function (self $leave): void {
+            LeaveNotifier::stateReached($leave);
+        });
+
+        static::updated(function (self $leave): void {
+            if ($leave->wasChanged('state')) {
+                LeaveNotifier::stateReached($leave);
+            }
         });
     }
 }

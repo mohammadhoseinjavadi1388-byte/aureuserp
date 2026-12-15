@@ -31,10 +31,7 @@ class ListTimeOff extends ListRecords
             'second_approval' => PresetView::make(__('time-off::filament/clusters/management/resources/time-off/pages/list-time-off.preset-views.second-approval'))
                 ->icon('heroicon-o-shield-check')
                 ->favorite()
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereIn('state', [
-                    State::CONFIRM->value,
-                    State::VALIDATE_TWO->value,
-                ])),
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('state', State::VALIDATE_ONE->value)),
             'approved' => PresetView::make(__('time-off::filament/clusters/management/resources/time-off/pages/list-time-off.preset-views.approved'))
                 ->icon('heroicon-o-check-badge')
                 ->favorite()

@@ -156,6 +156,7 @@ class EmployeeInfolist
                                                         ->icon('heroicon-o-clock'),
                                                     TextEntry::make('time_zone')
                                                         ->label(__('employees::filament/resources/employee.infolist.tabs.work-information.entries.timezone'))
+                                                        ->formatStateUsing(fn (?string $state): ?string => filled($state) ? (EmployeeForm::timeZoneOptions()[$state] ?? $state) : $state)
                                                         ->placeholder('—')
                                                         ->icon('heroicon-o-clock'),
                                                 ]),
@@ -302,6 +303,7 @@ class EmployeeInfolist
                                                         ->copyMessageDuration(1500),
                                                     TextEntry::make('ssnid')
                                                         ->label(__('employees::filament/resources/employee.infolist.tabs.private-information.entries.ssnid'))
+                                                        ->visible(fn (Employee $record): bool => filled($record->ssnid) || EmployeeForm::companyIsInCountry($record->company_id, ['US']))
                                                         ->icon('heroicon-o-document-check')
                                                         ->placeholder('—')
                                                         ->copyable()
@@ -309,6 +311,7 @@ class EmployeeInfolist
                                                         ->copyMessageDuration(1500),
                                                     TextEntry::make('sinid')
                                                         ->label(__('employees::filament/resources/employee.infolist.tabs.private-information.entries.sinid'))
+                                                        ->visible(fn (Employee $record): bool => filled($record->sinid) || EmployeeForm::companyIsInCountry($record->company_id, ['CA']))
                                                         ->placeholder('—')
                                                         ->icon('heroicon-o-document')
                                                         ->copyable()

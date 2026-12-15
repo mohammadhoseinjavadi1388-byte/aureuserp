@@ -69,6 +69,10 @@ return [
                     'title' => 'Time Off approved',
                     'body'  => 'The time off has been approved successfully.',
                 ],
+                'first-approval' => [
+                    'title' => 'First approval recorded',
+                    'body'  => 'The time off now waits for the second approval.',
+                ],
             ],
 
             'delete' => [
@@ -118,6 +122,8 @@ return [
             'date-from'         => 'Date From',
             'date-to'           => 'Date To',
             'status'            => 'Status',
+            'first-approver'    => 'First Approver',
+            'second-approver'   => 'Second Approver',
         ],
     ],
 ];

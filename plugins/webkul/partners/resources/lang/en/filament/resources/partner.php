@@ -30,6 +30,8 @@ return [
                     'name'                        => 'Name',
                     'name-placeholder-individual' => 'John Doe',
                     'name-placeholder-company'    => 'ACME Corp',
+                    'name-duplicate-hint'         => 'A contact with this name already exists.',
+                    'name-duplicate-open'         => 'Open it',
                     'short-name'                  => 'Short Name',
                     'tags'                        => 'Tags',
                     'color'                       => 'Color',

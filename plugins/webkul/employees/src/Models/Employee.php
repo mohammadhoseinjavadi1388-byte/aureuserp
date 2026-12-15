@@ -245,6 +245,10 @@ class Employee extends Model
     {
         parent::boot();
 
+        static::creating(function (self $employee): void {
+            $employee->calendar_id ??= Calendar::defaultIdForCompany($employee->company_id ? (int) $employee->company_id : null);
+        });
+
         static::saved(function (self $employee) {
             $employee->creator_id ??= Auth::id();
 

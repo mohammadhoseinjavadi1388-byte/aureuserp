@@ -11,14 +11,25 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Webkul\Project\Models\Timesheet;
+use Webkul\Project\Settings\TimeSettings;
 
 class TopAssigneesWidget extends BaseWidget
 {
-    use HasWidgetShield, InteractsWithPageFilters;
+    use HasWidgetShield, InteractsWithPageFilters {
+        HasWidgetShield::canView as canViewWithShield;
+    }
 
     protected static ?string $pollingInterval = '15s';
 
     protected static bool $isLazy = false;
+
+    /**
+     * Hours come only from timesheets, so the ranking says nothing while timesheets are turned off.
+     */
+    public static function canView(): bool
+    {
+        return static::canViewWithShield() && app(TimeSettings::class)->enable_timesheets;
+    }
 
     protected static function getPagePermission(): ?string
     {

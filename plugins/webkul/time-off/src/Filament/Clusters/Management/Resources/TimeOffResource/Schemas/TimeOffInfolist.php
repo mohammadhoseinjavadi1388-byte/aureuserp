@@ -19,6 +19,29 @@ class TimeOffInfolist
                     ->schema([
                         Group::make()
                             ->schema([
+                                TextEntry::make('employee.name')
+                                    ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.employee-name'))
+                                    ->icon('heroicon-o-user'),
+
+                                TextEntry::make('department.name')
+                                    ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.department-name'))
+                                    ->icon('heroicon-o-building-office')
+                                    ->placeholder('—'),
+
+                                TextEntry::make('state')
+                                    ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.status'))
+                                    ->badge(),
+
+                                TextEntry::make('firstApprover.name')
+                                    ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.first-approver'))
+                                    ->icon('heroicon-o-check')
+                                    ->visible(fn ($record): bool => filled($record->first_approver_id)),
+
+                                TextEntry::make('secondApprover.name')
+                                    ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.second-approver'))
+                                    ->icon('heroicon-o-check-badge')
+                                    ->visible(fn ($record): bool => filled($record->second_approver_id)),
+
                                 TextEntry::make('holidayStatus.name')
                                     ->label(__('time-off::filament/clusters/my-time/resources/my-time-off.infolist.entries.time-off-type'))
                                     ->icon('heroicon-o-calendar'),

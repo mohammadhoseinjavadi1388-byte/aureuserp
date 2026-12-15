@@ -8,6 +8,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Resources\Pages\Page as ResourcePage;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -68,6 +69,20 @@ class PartnerForm
                                     ->maxLength(255)
                                     ->columnSpan(2)
                                     ->placeholder(fn (Get $get): string => $get('account_type') === AccountType::INDIVIDUAL ? __('partners::filament/resources/partner.form.sections.general.fields.name-placeholder-individual') : __('partners::filament/resources/partner.form.sections.general.fields.name-placeholder-company'))
+                                    ->live(onBlur: true)
+                                    ->hint(fn (?string $state, ?Model $record): ?string => static::findNamesake($state, $record)
+                                        ? __('partners::filament/resources/partner.form.sections.general.fields.name-duplicate-hint')
+                                        : null)
+                                    ->hintIcon(fn (?string $state, ?Model $record): ?string => static::findNamesake($state, $record) ? 'heroicon-o-exclamation-triangle' : null)
+                                    ->hintColor('warning')
+                                    ->hintAction(
+                                        Action::make('openNamesake')
+                                            ->label(__('partners::filament/resources/partner.form.sections.general.fields.name-duplicate-open'))
+                                            ->link()
+                                            ->url(fn (Get $get, ?Model $record, $livewire): ?string => static::namesakeUrl($livewire, static::findNamesake($get('name'), $record)))
+                                            ->openUrlInNewTab()
+                                            ->visible(fn (Get $get, ?Model $record, $livewire): bool => filled(static::namesakeUrl($livewire, static::findNamesake($get('name'), $record))))
+                                    )
                                     ->extraInputAttributes(['style' => 'font-size: 1.25rem;height: 2.5rem;']),
                                 Select::make('parent_id')
                                     ->label(__('partners::filament/resources/partner.form.sections.general.fields.company'))
@@ -312,5 +327,52 @@ class PartnerForm
                     ->columns(2),
             ], Registry::renderForm('salesPurchase.append')))
             ->columns(2);
+    }
+
+    /**
+     * Another contact the user can see with exactly this name, so the form can warn before a duplicate is
+     * saved. It never blocks saving: two people can share a name.
+     */
+    public static function findNamesake(?string $name, ?Model $record): ?Partner
+    {
+        static $found = [];
+
+        $name = trim((string) $name);
+
+        if ($name === '') {
+            return null;
+        }
+
+        $cacheKey = $name.'|'.$record?->getKey();
+
+        if (! array_key_exists($cacheKey, $found)) {
+            $found[$cacheKey] = Partner::query()
+                ->ownership()
+                ->where('name', $name)
+                ->when($record?->getKey(), fn (Builder $query, int|string $recordId): Builder => $query->whereKeyNot($recordId))
+                ->orderBy('id')
+                ->first(['id', 'name']);
+        }
+
+        return $found[$cacheKey];
+    }
+
+    /**
+     * The view page of the namesake in the contact screen the user is on (contacts, customers or vendors).
+     * Inside a modal on another screen there is no such page, so no link is shown.
+     */
+    public static function namesakeUrl(mixed $livewire, ?Partner $namesake): ?string
+    {
+        if (! $namesake || ! $livewire instanceof ResourcePage) {
+            return null;
+        }
+
+        $resource = $livewire::getResource();
+
+        if (! is_a($resource, PartnerResource::class, true) || ! $resource::hasPage('view') || ! $resource::canView($namesake)) {
+            return null;
+        }
+
+        return $resource::getUrl('view', ['record' => $namesake]);
     }
 }

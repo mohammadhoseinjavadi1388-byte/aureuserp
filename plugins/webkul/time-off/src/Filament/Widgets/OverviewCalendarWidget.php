@@ -2,8 +2,10 @@
 
 namespace Webkul\TimeOff\Filament\Widgets;
 
+use App\Support\JalaliDate;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -38,8 +40,25 @@ class OverviewCalendarWidget extends FullCalendarWidget
         return __('time-off::filament/widgets/overview-calendar-widget.heading.title');
     }
 
+    /**
+     * FullCalendar's year view cuts the year into Gregorian months and names each block after the
+     * Jalali month its first day falls in, so in Persian the overview opens on the month grid, whose
+     * title names the Jalali months it covers, and the week starts on Saturday.
+     */
     public function config(): array
     {
+        if (JalaliDate::isActive()) {
+            return [
+                'initialView'   => 'dayGridMonth',
+                'firstDay'      => CarbonInterface::SATURDAY,
+                'headerToolbar' => [
+                    'left'   => 'prev,next today',
+                    'center' => 'title',
+                    'right'  => 'dayGridMonth,dayGridWeek,dayGridDay',
+                ],
+            ];
+        }
+
         return [
             'initialView'   => 'multiMonthYear',
             'headerToolbar' => [

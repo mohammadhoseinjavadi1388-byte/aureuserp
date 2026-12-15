@@ -51,6 +51,10 @@ return [
                     'company'             => 'شرکت',
                     'company-placeholder' => 'همه شرکت‌ها',
                 ],
+
+                'notifications' => [
+                    'uom-changed' => 'واحد اندازه‌گیری به :unit تغییر کرد. می‌توانید آن را در بخش قیمت‌گذاری عوض کنید.',
+                ],
             ],
 
             'pricing' => [

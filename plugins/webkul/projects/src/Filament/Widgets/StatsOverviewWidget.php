@@ -8,6 +8,7 @@ use Flowframe\Trend\Trend;
 use Flowframe\Trend\TrendValue;
 use Illuminate\Support\Carbon;
 use Webkul\Project\Models\Task;
+use Webkul\Project\Settings\TimeSettings;
 use Webkul\Support\Filament\Widgets\DashboardStatsWidget;
 
 class StatsOverviewWidget extends DashboardStatsWidget
@@ -134,7 +135,7 @@ class StatsOverviewWidget extends DashboardStatsWidget
             return $hours.':'.str_pad((string) $minutes, 2, '0', STR_PAD_LEFT);
         };
 
-        return [
+        $stats = [
             $this->themedStat(
                 __('projects::filament/widgets/stats-overview.total-tasks'),
                 'heroicon-o-clipboard-document-list',
@@ -144,6 +145,14 @@ class StatsOverviewWidget extends DashboardStatsWidget
                 (float) $previous['total_tasks'],
                 $data['charts']['tasks'],
             ),
+        ];
+
+        if (! app(TimeSettings::class)->enable_timesheets) {
+            return $stats;
+        }
+
+        return [
+            ...$stats,
             $this->themedStat(
                 __('projects::filament/widgets/stats-overview.total-hours-spent'),
                 'heroicon-o-clock',

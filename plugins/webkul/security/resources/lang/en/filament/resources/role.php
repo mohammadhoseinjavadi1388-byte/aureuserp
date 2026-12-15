@@ -82,4 +82,9 @@ return [
             ],
         ],
     ],
+
+    'system-roles' => [
+        'admin'       => 'Administrator',
+        'super-admin' => 'Super Administrator',
+    ],
 ];

@@ -69,6 +69,10 @@ return [
                     'title' => 'Congé approuvé',
                     'body'  => 'Le congé a été approuvé avec succès.',
                 ],
+                'first-approval' => [
+                    'title' => 'Première validation enregistrée',
+                    'body'  => 'Le congé attend maintenant la seconde validation.',
+                ],
             ],
 
             'delete' => [
@@ -118,6 +122,8 @@ return [
             'date-from'         => 'Date de début',
             'date-to'           => 'Date de fin',
             'status'            => 'Statut',
+            'first-approver'    => 'Premier approbateur',
+            'second-approver'   => 'Second approbateur',
         ],
     ],
 ];

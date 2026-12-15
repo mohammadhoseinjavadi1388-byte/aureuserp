@@ -30,6 +30,8 @@ return [
                     'name'                        => 'نام',
                     'name-placeholder-individual' => 'علی رضایی',
                     'name-placeholder-company'    => 'شرکت نمونه',
+                    'name-duplicate-hint'         => 'مخاطبی با همین نام وجود دارد.',
+                    'name-duplicate-open'         => 'نمایش آن',
                     'short-name'                  => 'نام کوتاه',
                     'tags'                        => 'برچسب‌ها',
                     'color'                       => 'رنگ',

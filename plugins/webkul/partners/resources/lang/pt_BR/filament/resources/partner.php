@@ -30,6 +30,8 @@ return [
                     'name'                        => 'Nome',
                     'name-placeholder-individual' => 'João Silva',
                     'name-placeholder-company'    => 'ACME Ltda',
+                    'name-duplicate-hint'         => 'Já existe um contato com este nome.',
+                    'name-duplicate-open'         => 'Abrir',
                     'short-name'                  => 'Nome curto',
                     'tags'                        => 'Tags',
                     'color'                       => 'Cor',

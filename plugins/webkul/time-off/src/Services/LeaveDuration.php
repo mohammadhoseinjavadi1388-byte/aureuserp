@@ -5,6 +5,7 @@ namespace Webkul\TimeOff\Services;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Webkul\Employee\Models\Calendar;
 use Webkul\Employee\Models\Employee;
 use Webkul\Support\Models\CalendarAttendance;
 use Webkul\Support\Models\CalendarLeave;
@@ -15,10 +16,11 @@ use Webkul\TimeOff\Models\Leave;
 /**
  * Counts and describes the length of a time-off request.
  *
- * A day is a working day when the employee's working calendar has attendances on that weekday
- * and no public holiday covers it. When no calendar applies, the weekend of the country of the
- * employee's company is used instead (Friday in Iran), and the language the installation was set up
- * in decides only when no company has a country. The viewer's interface language never changes the
+ * A day is a working day when the working calendar that applies to the employee has attendances on
+ * that weekday and no public holiday covers it. That calendar is the employee's own, otherwise the one
+ * of the employee's company, otherwise the only calendar that belongs to no company. When no calendar
+ * applies, the weekend of the country of the employee's company is used instead (Friday in Iran), and
+ * the language the installation was set up in decides only when no company has a country. The viewer's interface language never changes the
  * count, so a stored request has the same length whoever filed it or looks at it. Every text this
  * class returns is translated; the digits stay Latin and the Persian font draws them.
  */
@@ -41,7 +43,7 @@ class LeaveDuration
 
     /**
      * The usual weekend of the countries where it is not Saturday and Sunday, keyed by ISO country code.
-     * A working calendar on the employee always wins over this list.
+     * A working calendar that applies to the employee always wins over this list.
      *
      * @var array<string, list<int>>
      */
@@ -85,9 +87,11 @@ class LeaveDuration
      */
     public static function workingWeekdays(?Employee $employee): array
     {
-        if ($employee?->calendar_id) {
+        $calendarId = static::workingCalendarId($employee);
+
+        if ($calendarId) {
             $weekdays = CalendarAttendance::query()
-                ->where('calendar_id', $employee->calendar_id)
+                ->where('calendar_id', $calendarId)
                 ->whereNull('display_type')
                 ->whereNull('resource_id')
                 ->where('day_period', '!=', 'lunch')
@@ -105,6 +109,20 @@ class LeaveDuration
         }
 
         return array_values(array_diff(array_values(static::WEEKDAYS), static::defaultWeekend($employee)));
+    }
+
+    /**
+     * The working calendar that applies to the employee: the employee's own; otherwise the calendar of the
+     * employee's company (an active one first); otherwise the only calendar that belongs to no company.
+     * Null when none of these exists, or when several company-less calendars leave the choice open.
+     */
+    public static function workingCalendarId(?Employee $employee): ?int
+    {
+        if ($employee?->calendar_id) {
+            return (int) $employee->calendar_id;
+        }
+
+        return Calendar::defaultIdForCompany($employee?->company_id ? (int) $employee->company_id : null);
     }
 
     /**
@@ -134,23 +152,25 @@ class LeaveDuration
     }
 
     /**
-     * The dates, as Y-m-d keys, that a public holiday of the employee's calendar or company covers.
+     * The dates, as Y-m-d keys, that a public holiday of the employee's working calendar or company covers.
      *
      * @return array<string, true>
      */
     public static function publicHolidays(CarbonInterface $start, CarbonInterface $end, ?Employee $employee): array
     {
+        $calendarId = static::workingCalendarId($employee);
+
         $holidays = CalendarLeave::query()
             ->withoutGlobalScope(CompanyScope::class)
             ->where('time_type', 'leave')
             ->whereNull('resource_id')
             ->where('date_from', '<=', $end->format('Y-m-d').' 23:59:59')
             ->where('date_to', '>=', $start->format('Y-m-d'))
-            ->where(function (Builder $query) use ($employee): void {
+            ->where(function (Builder $query) use ($calendarId): void {
                 $query->whereNull('calendar_id');
 
-                if ($employee?->calendar_id) {
-                    $query->orWhere('calendar_id', $employee->calendar_id);
+                if ($calendarId) {
+                    $query->orWhere('calendar_id', $calendarId);
                 }
             })
             ->where(function (Builder $query) use ($employee): void {

@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
+use Webkul\Employee\Filament\Resources\EmployeeResource\Schemas\EmployeeForm;
 use Webkul\Employee\Models\Employee;
 use Webkul\Partner\Filament\Resources\BankAccountResource;
 use Webkul\Partner\Rules\ReachableRecord;
@@ -144,11 +145,7 @@ class EmployeesTable
                     ->multiple()
                     ->preload(),
                 SelectFilter::make('time_zone')
-                    ->options(function () {
-                        return collect(timezone_identifiers_list())->mapWithKeys(function ($timezone) {
-                            return [$timezone => $timezone];
-                        });
-                    })
+                    ->options(fn (): array => EmployeeForm::timeZoneOptions())
                     ->searchable()
                     ->label(__('employees::filament/resources/employee.table.filters.timezone'))
                     ->multiple()

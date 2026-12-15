@@ -8,6 +8,8 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Webkul\Chatter\Filament\Actions\ChatterAction;
 use Webkul\TimeOff\Filament\Clusters\Management\Resources\TimeOffResource;
+use Webkul\TimeOff\Filament\Clusters\Management\Resources\TimeOffResource\Actions\ApproveTimeOffAction;
+use Webkul\TimeOff\Filament\Clusters\Management\Resources\TimeOffResource\Actions\RefuseTimeOffAction;
 
 class ViewTimeOff extends ViewRecord
 {
@@ -28,6 +30,8 @@ class ViewTimeOff extends ViewRecord
             ChatterAction::make()
                 ->resource(static::$resource)
                 ->activityPlans($this->getRecord()->activityPlans()),
+            ApproveTimeOffAction::make(),
+            RefuseTimeOffAction::make(),
             EditAction::make(),
             DeleteAction::make()
                 ->successNotification(

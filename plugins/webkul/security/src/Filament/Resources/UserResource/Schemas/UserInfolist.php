@@ -9,6 +9,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Webkul\Security\Models\Role;
 
 class UserInfolist
 {
@@ -36,6 +37,7 @@ class UserInfolist
                                             ->label(__('security::filament/resources/user.infolist.sections.general-information.entries.email')),
                                         TextEntry::make('language')
                                             ->icon('heroicon-o-language')
+                                            ->formatStateUsing(fn (?string $state): ?string => config('app.supported_locales.'.$state.'.native') ?? $state)
                                             ->placeholder('—')
                                             ->label(__('security::filament/resources/user.infolist.sections.lang-and-status.entries.language')),
                                     ])
@@ -48,7 +50,7 @@ class UserInfolist
                                             ->placeholder('—')
                                             ->label(__('security::filament/resources/user.infolist.sections.permissions.entries.roles'))
                                             ->listWithLineBreaks()
-                                            ->formatStateUsing(fn ($state) => ucfirst($state))
+                                            ->formatStateUsing(fn ($state) => Role::displayName(ucfirst((string) $state)))
                                             ->bulleted(),
                                         TextEntry::make('teams.name')
                                             ->badge()

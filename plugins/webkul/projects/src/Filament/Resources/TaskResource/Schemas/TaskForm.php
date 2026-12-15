@@ -46,7 +46,12 @@ class TaskForm
                             ->inline()
                             ->required()
                             ->options(fn (Get $get, ?Task $record) => TaskStage::where('project_id', $get('project_id') ?? $record?->project_id)->orderBy('sort')->get()->mapWithKeys(fn ($stage) => [$stage->id => $stage->name]))
-                            ->default(fn (Get $get) => TaskResource::getDefaultStageId($get('project_id'))),
+                            ->default(fn (Get $get) => TaskResource::getDefaultStageId($get('project_id')))
+                            ->validationMessages([
+                                'required' => fn (Get $get, ?Task $record): string => filled($get('project_id') ?? $record?->project_id)
+                                    ? __('projects::filament/resources/task.form.sections.general.fields.stage-missing')
+                                    : __('projects::filament/resources/task.form.sections.general.fields.stage-needs-project'),
+                            ]),
                         Section::make(__('projects::filament/resources/task.form.sections.general.title'))
                             ->schema([
                                 TextInput::make('title')
