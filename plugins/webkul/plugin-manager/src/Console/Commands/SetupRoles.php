@@ -271,7 +271,7 @@ class SetupRoles extends Command
 
             ...$this->grant(self::READ, ['product'], ['product', 'category']),
 
-            ...$this->grant(self::READ, ['sale'], ['order', 'quotation', 'customer', 'order::invoice', 'order::to::invoice']),
+            ...$this->grant(self::READ, ['sale'], ['order', 'quotation', 'customer', 'order::invoice', 'quotation::invoice', 'order::to::invoice']),
         ];
     }
 

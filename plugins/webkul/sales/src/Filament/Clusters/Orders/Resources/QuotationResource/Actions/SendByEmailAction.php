@@ -37,7 +37,7 @@ class SendByEmailAction extends Action
             ->color(fn (): string => $this->getRecord()->state === OrderState::DRAFT ? 'primary' : 'gray')
             ->beforeFormFilled(function (Order $record, Action $action) {
                 $action->fillForm([
-                    'partners'         => [$record->partner_id],
+                    'partners'         => static::defaultRecipientIds($record),
                     'attach_quotation' => true,
                     'subject'          => __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.defaults.subject', [
                         'partner' => $record->partner->name,
@@ -95,6 +95,7 @@ class SendByEmailAction extends Action
             )
             ->modalIcon('heroicon-s-envelope')
             ->modalHeading(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.modal.heading'))
+            ->modalSubmitActionLabel(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.modal.submit'))
             ->hidden(fn (Order $record) => in_array($record->state, [OrderState::SALE, OrderState::CANCEL]))
             ->authorizeOrderUpdate()
             ->action(function (Order $record, array $data, Component $livewire) {

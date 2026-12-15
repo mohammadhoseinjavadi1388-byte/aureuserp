@@ -116,10 +116,11 @@ return [
                 'action'     => 'Conversion action',
                 'duplicates' => 'Similar leads and opportunities to merge',
 
-                'customer'          => 'Customer',
-                'existing-customer' => 'Existing Customer',
-                'salesperson'       => 'Salesperson',
-                'team'              => 'Sales Team',
+                'customer'                => 'Customer',
+                'existing-customer'       => 'Existing Customer',
+                'existing-customer-found' => 'A customer with the same name, e-mail or phone already exists and is selected. Choose «Create a new customer» only if this is a different one.',
+                'salesperson'             => 'Salesperson',
+                'team'                    => 'Sales Team',
             ],
 
             'notification' => [

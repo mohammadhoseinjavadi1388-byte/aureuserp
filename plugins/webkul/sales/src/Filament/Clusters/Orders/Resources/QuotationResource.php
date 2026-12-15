@@ -8,6 +8,7 @@ use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Field\Filament\Traits\HasCustomFields;
 use Webkul\Sale\Enums\OrderState;
@@ -55,6 +56,19 @@ class QuotationResource extends Resource
     public static function getGloballySearchableAttributes(): array
     {
         return ['name', 'partner.name', 'client_order_ref'];
+    }
+
+    /**
+     * A confirmed order is found once, under «Orders», when the user can open that list.
+     * Otherwise it stays under «Quotations», where they can still reach it.
+     */
+    public static function getGlobalSearchEloquentQuery(): Builder
+    {
+        return parent::getGlobalSearchEloquentQuery()
+            ->when(
+                static::class === self::class && OrderResource::canViewAny(),
+                fn (Builder $query): Builder => $query->where('state', '!=', OrderState::SALE),
+            );
     }
 
     /**

@@ -12,6 +12,7 @@ return [
         'title'                 => ':document شماره :name',
         'date'                  => 'تاریخ :document',
         'expiration-date'       => 'تاریخ انقضا',
+        'payment-terms'         => 'شرایط پرداخت',
         'product'               => 'محصول',
         'quantity'              => 'تعداد',
         'unit'                  => 'واحد',

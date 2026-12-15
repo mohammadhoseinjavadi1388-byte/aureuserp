@@ -8,6 +8,7 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Group;
@@ -396,7 +397,7 @@ class QuotationForm
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.product'))
                     ->resizable()
                     ->wrapHeader(false)
-                    ->width(300)
+                    ->width(230)
                     ->markAsRequired()
                     ->toggleable(),
                 TableColumn::make('product_qty')
@@ -446,6 +447,7 @@ class QuotationForm
                 TableColumn::make('price_unit')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.unit-price'))
                     ->markAsRequired()
+                    ->width(150)
                     ->resizable()
                     ->wrapHeader(false),
                 TableColumn::make('margin')
@@ -462,17 +464,19 @@ class QuotationForm
                     ->visible(fn () => settings(PriceSettings::class)->enable_margin),
                 TableColumn::make('taxes')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.taxes'))
+                    ->width(120)
                     ->toggleable()
                     ->resizable()
                     ->wrapHeader(false),
                 TableColumn::make('discount')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.discount-percentage'))
-                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->toggleable()
                     ->resizable()
                     ->wrapHeader(false)
                     ->visible(fn () => settings(PriceSettings::class)->enable_discount),
-                TableColumn::make('price_subtotal')
+                TableColumn::make('price_subtotal_amount')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.amount'))
+                    ->width(160)
                     ->toggleable()
                     ->resizable()
                     ->wrapHeader(false),
@@ -729,10 +733,15 @@ class QuotationForm
                     ->visible(fn (PriceSettings $settings) => $settings->enable_discount)
                     ->afterStateUpdated(fn (Set $set, Get $get) => self::calculateLineTotals($set, $get))
                     ->disabled(fn (): bool => $record?->locked || in_array($record?->state, [OrderState::CANCEL])),
-                TextInput::make('price_subtotal')
-                    ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.fields.amount'))
+                Hidden::make('price_subtotal')
                     ->default(0)
-                    ->disabled(),
+                    ->dehydrated(false),
+                TextEntry::make('price_subtotal_amount')
+                    ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.fields.amount'))
+                    ->hiddenLabel()
+                    ->dehydrated(false)
+                    ->state(fn (Get $get): string => money((float) ($get('price_subtotal') ?? 0), static::currencyCode($get('../../currency_id'))))
+                    ->extraAttributes(['class' => 'tabular-nums']),
                 Hidden::make('product_uom_qty')
                     ->default(0),
                 Hidden::make('price_tax')
@@ -1437,6 +1446,19 @@ class QuotationForm
         }
 
         return null;
+    }
+
+    /**
+     * The code of the order's currency, used to show a line amount the way the
+     * totals under the table show it.
+     */
+    private static function currencyCode(mixed $currencyId): ?string
+    {
+        if (blank($currencyId)) {
+            return null;
+        }
+
+        return once(fn (): ?string => Currency::query()->whereKey($currencyId)->value('name'));
     }
 
     private static function calculateLineTotals($set, $get, ?string $prefix = ''): void

@@ -1,10 +1,14 @@
 <?php
 
 return [
-    'title' => 'Cancel',
+    'title'       => 'Cancel Quotation',
+    'order-title' => 'Cancel Order',
+
     'modal' => [
-        'heading'     => 'Cancel Quotation',
-        'description' => 'Are you sure you want to cancel this Quotation?',
+        'heading'           => 'Cancel Quotation',
+        'description'       => 'Are you sure you want to cancel this Quotation?',
+        'order-heading'     => 'Cancel Order',
+        'order-description' => 'Are you sure you want to cancel this order?',
     ],
 
     'footer-actions' => [

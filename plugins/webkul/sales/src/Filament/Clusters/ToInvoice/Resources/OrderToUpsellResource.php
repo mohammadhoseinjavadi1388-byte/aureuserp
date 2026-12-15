@@ -14,6 +14,11 @@ class OrderToUpsellResource extends QuotationResource
 {
     protected static ?string $cluster = ToInvoice::class;
 
+    /**
+     * These lists show orders that global search already finds under «Orders».
+     */
+    protected static bool $isGloballySearchable = false;
+
     protected static ?string $model = Order::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-arrow-up';

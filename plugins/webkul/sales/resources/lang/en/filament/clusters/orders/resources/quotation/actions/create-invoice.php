@@ -11,6 +11,7 @@ return [
         'invoice-created' => [
             'title' => 'Invoice created',
             'body'  => 'Invoice has been created successfully.',
+            'view'  => 'View invoice',
         ],
 
         'no-invoiceable-lines' => [

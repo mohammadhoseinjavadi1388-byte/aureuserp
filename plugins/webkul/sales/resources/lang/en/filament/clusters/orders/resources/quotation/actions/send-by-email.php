@@ -8,11 +8,12 @@ return [
 
     'modal' => [
         'heading' => 'Send Quotation By Email',
+        'submit'  => 'Send',
     ],
 
     'form' => [
         'fields' => [
-            'partners'              => 'Partners',
+            'partners'              => 'Recipients',
             'subject'               => 'Subject',
             'description'           => 'Description',
             'attachment'            => 'Attachment',
@@ -23,7 +24,7 @@ return [
 
         'defaults' => [
             'subject'     => ':partner Quotation (Ref :name)',
-            'description' => 'Dear :partner,<br/><br/>Your quotation <strong>:name</strong> amounting to <strong>:amount</strong> is ready for review.<br/><br/>Should you have any questions or require further assistance, please feel free to reach out to us.',
+            'description' => 'Hello,<br/><br/>Your quotation <strong>:name</strong> amounting to <strong>:amount</strong> is ready for review.<br/><br/>Should you have any questions or require further assistance, please feel free to reach out to us.',
         ],
     ],
 
@@ -32,7 +33,7 @@ return [
             'email' => [
                 'no_recipients' => [
                     'title' => 'No Recipients Selected',
-                    'body'  => 'Please select at least one partner to send quotations to.',
+                    'body'  => 'Please select at least one recipient to send quotations to.',
                 ],
 
                 'all_success' => [

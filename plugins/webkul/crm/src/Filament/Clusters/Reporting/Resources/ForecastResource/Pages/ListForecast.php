@@ -2,7 +2,10 @@
 
 namespace Webkul\Crm\Filament\Clusters\Reporting\Resources\ForecastResource\Pages;
 
+use App\Support\JalaliDate;
+use App\Support\PeriodLabel;
 use App\Support\PersianMoney;
+use Carbon\CarbonInterface;
 use Filament\Notifications\Notification;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,6 +42,14 @@ class ListForecast extends ReportPage
 
     protected const UPCOMING_MONTHS = 3;
 
+    /**
+     * The Jalali months the board knows, keyed by the Gregorian date each one starts on, kept
+     * for the current request only.
+     *
+     * @var array<string, array{start: CarbonInterface, end: CarbonInterface, label: string}>|null
+     */
+    protected ?array $jalaliMonths = null;
+
     public function table(Table $table): Table
     {
         return $this->isViewLayout(ViewLayout::KANBAN)
@@ -53,7 +64,7 @@ class ListForecast extends ReportPage
             ->withGlobalScope(SoftDeletingScope::class, new SoftDeletingScope)
             ->where(fn (Builder $query): Builder => $query
                 ->whereNull('crm_leads.expected_closing_date')
-                ->orWhereDate('crm_leads.expected_closing_date', '>=', today()->startOfMonth()));
+                ->orWhereDate('crm_leads.expected_closing_date', '>=', static::firstBoardDay()));
 
         return $this->ignoreKanbanActivityFilter ? $query : $this->applyKanbanActivityFilter($query);
     }
@@ -82,35 +93,30 @@ class ListForecast extends ReportPage
     {
         $query = $this->getKanbanQuery($this->getKanbanBoard());
 
-        $monthExpression = Sql::month('crm_leads.expected_closing_date');
-
-        $months = (clone $query)
-            ->reorder()
-            ->whereNotNull('crm_leads.expected_closing_date')
-            ->selectRaw("{$monthExpression} as closing_month")
-            ->distinct()
-            ->pluck('closing_month')
-            ->map(fn (mixed $month): string => (string) $month);
-
-        for ($offset = 0; $offset <= self::UPCOMING_MONTHS; $offset++) {
-            $months->push(today()->startOfMonth()->addMonths($offset)->format('Y-m'));
-        }
-
         $records = (clone $query)->orderBy('crm_leads.expected_closing_date')->orderByDesc('crm_leads.expected_revenue')->get();
 
-        $currentMonth = today()->format('Y-m');
+        $months = static::upcomingMonths();
 
-        $columns = collect([self::NONE_COLUMN])
-            ->merge($months->unique()->sort()->values())
-            ->map(function (string $month) use ($records, $currentMonth): KanbanColumn {
+        foreach ($records as $record) {
+            if ($record->expected_closing_date) {
+                $months[static::monthKey($record->expected_closing_date)] ??= static::monthLabel($record->expected_closing_date);
+            }
+        }
+
+        ksort($months);
+
+        $currentMonth = static::monthKey(today());
+
+        $columns = collect([self::NONE_COLUMN => Dimension::getNoneLabel()] + $months)
+            ->map(function (string $label, string $month) use ($records, $currentMonth): KanbanColumn {
                 $column = new KanbanColumn(
                     value: $month,
-                    label: $month === self::NONE_COLUMN ? Dimension::getNoneLabel() : Dimension::monthLabel($month),
+                    label: $label,
                     color: $month === $currentMonth ? 'primary' : 'gray',
                 );
 
                 $column->records = $records
-                    ->filter(fn (Lead $record): bool => ($record->expected_closing_date?->format('Y-m') ?? self::NONE_COLUMN) === $month)
+                    ->filter(fn (Lead $record): bool => static::monthKey($record->expected_closing_date) === $month)
                     ->values();
 
                 $column->count = $column->records->count();
@@ -123,7 +129,146 @@ class ListForecast extends ReportPage
 
     protected function kanbanColumnKeyExpression(): string
     {
-        return Sql::month('crm_leads.expected_closing_date');
+        if (! JalaliDate::isActive()) {
+            return Sql::month('crm_leads.expected_closing_date');
+        }
+
+        $branches = collect($this->jalaliBoardMonths())
+            ->map(fn (array $month, string $key): string => sprintf(
+                "WHEN crm_leads.expected_closing_date >= '%s' AND crm_leads.expected_closing_date < '%s' THEN '%s'",
+                $month['start']->toDateString(),
+                $month['end']->toDateString(),
+                $key,
+            ))
+            ->implode(' ');
+
+        return "(CASE {$branches} ELSE NULL END)";
+    }
+
+    /**
+     * The first day the board shows: the first day of this Jalali month in Persian, of this
+     * Gregorian month otherwise.
+     */
+    protected static function firstBoardDay(): CarbonInterface
+    {
+        return JalaliDate::isActive()
+            ? static::jalaliMonthOf(today())['start']
+            : today()->startOfMonth();
+    }
+
+    /**
+     * The Jalali month a date falls in.
+     *
+     * @return array{start: CarbonInterface, end: CarbonInterface, label: string} the end is exclusive
+     */
+    protected static function jalaliMonthOf(CarbonInterface $date): array
+    {
+        return PeriodLabel::months($date, $date, 'F Y', translated: true)[0];
+    }
+
+    /**
+     * The column of a closing date. In Persian a column is one Jalali month, keyed by the
+     * Gregorian date it starts on («2026-11-22» for Azar 1405); otherwise a Gregorian month
+     * keyed «Y-m».
+     */
+    protected static function monthKey(?CarbonInterface $date): string
+    {
+        if (! $date) {
+            return self::NONE_COLUMN;
+        }
+
+        return JalaliDate::isActive()
+            ? static::jalaliMonthOf($date)['start']->toDateString()
+            : $date->format('Y-m');
+    }
+
+    protected static function monthLabel(CarbonInterface $date): string
+    {
+        return JalaliDate::isActive()
+            ? static::jalaliMonthOf($date)['label']
+            : Dimension::monthLabel($date->format('Y-m'));
+    }
+
+    /**
+     * This month and the upcoming ones, which the board always shows.
+     *
+     * @return array<string, string> labels keyed by column
+     */
+    protected static function upcomingMonths(): array
+    {
+        $months = [];
+        $cursor = static::firstBoardDay();
+
+        for ($offset = 0; $offset <= self::UPCOMING_MONTHS; $offset++) {
+            $months[static::monthKey($cursor)] = static::monthLabel($cursor);
+
+            $cursor = JalaliDate::isActive()
+                ? static::jalaliMonthOf($cursor)['end']
+                : $cursor->copy()->addMonthNoOverflow();
+        }
+
+        return $months;
+    }
+
+    /**
+     * The first and the exclusive last day of the month a column stands for, or null when the
+     * value is not a column of the board.
+     *
+     * @return array{start: CarbonInterface, end: CarbonInterface}|null
+     */
+    protected static function monthOfColumn(string $value): ?array
+    {
+        if (! JalaliDate::isActive()) {
+            if (! preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $value)) {
+                return null;
+            }
+
+            $start = Carbon::createFromFormat('!Y-m', $value);
+
+            return ['start' => $start, 'end' => $start->copy()->addMonthNoOverflow()];
+        }
+
+        if (! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts)
+            || ! checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+            return null;
+        }
+
+        $month = static::jalaliMonthOf(Carbon::createFromFormat('!Y-m-d', $value));
+
+        return $month['start']->toDateString() === $value ? $month : null;
+    }
+
+    /**
+     * The Jalali months that hold a closing date from this month on, together with the
+     * upcoming months, so every column of the board has its range in the column expression.
+     *
+     * @return array<string, array{start: CarbonInterface, end: CarbonInterface, label: string}>
+     */
+    protected function jalaliBoardMonths(): array
+    {
+        if ($this->jalaliMonths !== null) {
+            return $this->jalaliMonths;
+        }
+
+        $months = [];
+
+        foreach (array_keys(static::upcomingMonths()) as $key) {
+            $months[$key] = static::jalaliMonthOf(Carbon::parse($key));
+        }
+
+        Lead::withoutGlobalScopes()
+            ->whereDate('expected_closing_date', '>=', static::firstBoardDay())
+            ->distinct()
+            ->pluck('expected_closing_date')
+            ->each(function (mixed $date) use (&$months): void {
+                $month = static::jalaliMonthOf(Carbon::parse($date));
+
+                $months[$month['start']->toDateString()] ??= $month;
+            });
+
+        ksort($months);
+
+        return $this->jalaliMonths = $months;
     }
 
     public function moveRecord(string $recordId, string $newColumnValue, array $orderedIds): void
@@ -140,16 +285,15 @@ class ListForecast extends ReportPage
             return;
         }
 
-        if ($newColumnValue !== self::NONE_COLUMN
-            && ! preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $newColumnValue)) {
+        $month = $newColumnValue === self::NONE_COLUMN ? null : static::monthOfColumn($newColumnValue);
+
+        if ($newColumnValue !== self::NONE_COLUMN && ! $month) {
             return;
         }
 
-        $from = $record->expected_closing_date?->format('Y-m') ?? self::NONE_COLUMN;
+        $from = static::monthKey($record->expected_closing_date);
 
-        $record->expected_closing_date = $newColumnValue === self::NONE_COLUMN
-            ? null
-            : Carbon::createFromFormat('!Y-m', $newColumnValue)->endOfMonth()->toDateString();
+        $record->expected_closing_date = $month ? $month['end']->copy()->subDay()->toDateString() : null;
 
         $record->save();
 

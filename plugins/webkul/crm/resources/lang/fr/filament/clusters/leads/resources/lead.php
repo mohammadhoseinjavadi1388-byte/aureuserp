@@ -116,10 +116,11 @@ return [
                 'action'     => 'Action de conversion',
                 'duplicates' => 'Pistes et opportunités similaires à fusionner',
 
-                'customer'          => 'Client',
-                'existing-customer' => 'Client existant',
-                'salesperson'       => 'Vendeur',
-                'team'              => 'Équipe commerciale',
+                'customer'                => 'Client',
+                'existing-customer'       => 'Client existant',
+                'existing-customer-found' => 'Un client avec le même nom, e-mail ou téléphone existe déjà et il est sélectionné. Choisissez «Créer un nouveau client» uniquement s’il s’agit d’un autre client.',
+                'salesperson'             => 'Vendeur',
+                'team'                    => 'Équipe commerciale',
             ],
 
             'notification' => [

@@ -22,6 +22,11 @@ class OrderToInvoiceResource extends QuotationResource
     protected static ?string $cluster = ToInvoice::class;
 
     /**
+     * These lists show orders that global search already finds under «Orders».
+     */
+    protected static bool $isGloballySearchable = false;
+
+    /**
      * Names one record of this list: a single sales order, not the list itself.
      */
     public static function getModelLabel(): string

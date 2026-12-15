@@ -100,6 +100,11 @@ class LeadScoring
         $lost = 1 - $won;
         $factors = [];
 
+        if ($totalWon <= 0
+            || $totalLost <= 0) {
+            return ['probability' => min(round(100 * $won, 2), 99.99), 'factors' => []];
+        }
+
         $values = [[LeadScoringVariable::STAGE->value, (string) $lead->stage_id], ...$this->leadValues($lead, $this->enabledVariables())];
 
         foreach ($values as [$variable, $value]) {
@@ -108,6 +113,10 @@ class LeadScoring
             }
 
             [$wonCount, $lostCount] = $frequencies[$variable][$value] ?? [0, 0];
+
+            if ($wonCount + $lostCount <= 0) {
+                continue;
+            }
 
             $wonShare = ($wonCount + self::SMOOTHING) / ($totalWon + self::SMOOTHING);
             $lostShare = ($lostCount + self::SMOOTHING) / ($totalLost + self::SMOOTHING);
@@ -142,7 +151,7 @@ class LeadScoring
     public function refresh(Lead $lead): void
     {
         if ($lead->trashed()
-            || $lead->stage?->is_won) {
+            || $this->isWon($lead)) {
             return;
         }
 
@@ -184,7 +193,24 @@ class LeadScoring
     {
         $this->rebuild();
 
+        $this->settleWonLeads();
+
         return $this->rescoreOpenLeads();
+    }
+
+    /**
+     * A won record is certain: its automatic probability is 100, whatever an older
+     * score wrote over it.
+     */
+    public function settleWonLeads(): int
+    {
+        return Lead::query()
+            ->withoutGlobalScopes()
+            ->whereNull('deleted_at')
+            ->where('is_automated_probability', true)
+            ->where('probability', '<>', 100)
+            ->whereHas('stage', fn ($query) => $query->where('is_won', true))
+            ->update(['probability' => 100]);
     }
 
     public static function scheduleRefresh(): void
@@ -200,6 +226,26 @@ class LeadScoring
 
             app(static::class)->rebuildAndRescore();
         });
+    }
+
+    /**
+     * Reads the stage again when the loaded one is not the record's current stage,
+     * so a stage change made in the same request is seen.
+     */
+    protected function isWon(Lead $lead): bool
+    {
+        if (! $lead->stage_id) {
+            return false;
+        }
+
+        $stage = $lead->relationLoaded('stage') ? $lead->getRelation('stage') : null;
+
+        if ($stage instanceof Stage
+            && (int) $stage->getKey() === (int) $lead->stage_id) {
+            return (bool) $stage->is_won;
+        }
+
+        return (bool) Stage::query()->whereKey($lead->stage_id)->value('is_won');
     }
 
     protected function leadValues(Lead $lead, array $variables): array

@@ -1,10 +1,14 @@
 <?php
 
 return [
-    'title' => 'Annuler',
+    'title'       => 'Annuler le devis',
+    'order-title' => 'Annuler la commande',
+
     'modal' => [
-        'heading'     => 'Annuler le devis',
-        'description' => 'Êtes-vous sûr de vouloir annuler ce devis ?',
+        'heading'           => 'Annuler le devis',
+        'description'       => 'Êtes-vous sûr de vouloir annuler ce devis ?',
+        'order-heading'     => 'Annuler la commande',
+        'order-description' => 'Êtes-vous sûr de vouloir annuler cette commande ?',
     ],
 
     'footer-actions' => [

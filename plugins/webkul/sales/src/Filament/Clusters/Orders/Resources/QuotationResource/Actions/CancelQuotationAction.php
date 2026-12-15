@@ -30,11 +30,17 @@ class CancelQuotationAction extends Action
         parent::setUp();
 
         $this
-            ->color('gray')
-            ->label(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.title'))
+            ->color('danger')
+            ->label(fn (Order $record): string => $record->state === OrderState::SALE
+                ? __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.order-title')
+                : __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.title'))
             ->modalIcon('heroicon-s-x-circle')
-            ->modalHeading(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.modal.heading'))
-            ->modalDescription(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.modal.description'))
+            ->modalHeading(fn (Order $record): string => $record->state === OrderState::SALE
+                ? __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.modal.order-heading')
+                : __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.modal.heading'))
+            ->modalDescription(fn (Order $record): string => $record->state === OrderState::SALE
+                ? __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.modal.order-description')
+                : __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.modal.description'))
             ->action(function (Order $record, array $data, array $arguments, Component $livewire) {
                 $sendsEmail = ! ($arguments['cancel'] ?? false);
 
@@ -84,7 +90,7 @@ class CancelQuotationAction extends Action
                             ->options(fn (): array => static::reachableRecipientOptions($record))
                             ->rule(static::reachableRecipientRule($record))
                             ->multiple()
-                            ->default([$record->partner_id])
+                            ->default(static::defaultRecipientIds($record))
                             ->searchable()
                             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.form.fields.partner'))
                             ->preload(),

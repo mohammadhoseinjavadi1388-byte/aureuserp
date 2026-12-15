@@ -12,6 +12,7 @@ return [
         'title'                 => ':document ID n.º :name',
         'date'                  => 'Fecha de :document',
         'expiration-date'       => 'Fecha de vencimiento',
+        'payment-terms'         => 'Condiciones de pago',
         'product'               => 'Producto',
         'quantity'              => 'Cantidad',
         'unit'                  => 'Unidad',

@@ -8,11 +8,12 @@ return [
 
     'modal' => [
         'heading' => 'Enviar orçamento por e-mail',
+        'submit'  => 'Enviar',
     ],
 
     'form' => [
         'fields' => [
-            'partners'              => 'Parceiros',
+            'partners'              => 'Destinatários',
             'subject'               => 'Assunto',
             'description'           => 'Descrição',
             'attachment'            => 'Anexo',
@@ -23,7 +24,7 @@ return [
 
         'defaults' => [
             'subject'     => 'Orçamento de :partner (Ref. :name)',
-            'description' => 'Prezado(a) :partner,<br/><br/>Seu orçamento <strong>:name</strong> no valor de <strong>:amount</strong> está pronto para análise.<br/><br/>Se tiver alguma dúvida ou precisar de ajuda, fique à vontade para entrar em contato conosco.',
+            'description' => 'Olá,<br/><br/>Seu orçamento <strong>:name</strong> no valor de <strong>:amount</strong> está pronto para análise.<br/><br/>Se tiver alguma dúvida ou precisar de ajuda, fique à vontade para entrar em contato conosco.',
         ],
     ],
 
@@ -32,7 +33,7 @@ return [
             'email' => [
                 'no_recipients' => [
                     'title' => 'Nenhum destinatário selecionado',
-                    'body'  => 'Selecione pelo menos um parceiro para enviar orçamentos.',
+                    'body'  => 'Selecione pelo menos um destinatário para enviar orçamentos.',
                 ],
 
                 'all_success' => [

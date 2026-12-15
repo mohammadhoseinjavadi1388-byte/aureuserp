@@ -8,11 +8,12 @@ return [
 
     'modal' => [
         'heading' => 'Enviar presupuesto por correo electrónico',
+        'submit'  => 'Enviar',
     ],
 
     'form' => [
         'fields' => [
-            'partners'              => 'Contactos',
+            'partners'              => 'Destinatarios',
             'subject'               => 'Asunto',
             'description'           => 'Descripción',
             'attachment'            => 'Adjunto',
@@ -23,7 +24,7 @@ return [
 
         'defaults' => [
             'subject'     => 'Presupuesto de :partner (Ref. :name)',
-            'description' => 'Estimado/a :partner:<br/><br/>Su presupuesto <strong>:name</strong> por un importe de <strong>:amount</strong> está listo para su revisión.<br/><br/>Si tiene alguna pregunta o necesita ayuda, no dude en ponerse en contacto con nosotros.',
+            'description' => 'Hola:<br/><br/>Su presupuesto <strong>:name</strong> por un importe de <strong>:amount</strong> está listo para su revisión.<br/><br/>Si tiene alguna pregunta o necesita ayuda, no dude en ponerse en contacto con nosotros.',
         ],
     ],
 
@@ -32,7 +33,7 @@ return [
             'email' => [
                 'no_recipients' => [
                     'title' => 'Ningún destinatario seleccionado',
-                    'body'  => 'Seleccione al menos un contacto al que enviar los presupuestos.',
+                    'body'  => 'Seleccione al menos un destinatario al que enviar los presupuestos.',
                 ],
 
                 'all_success' => [

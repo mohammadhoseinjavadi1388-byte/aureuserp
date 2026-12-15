@@ -8,11 +8,12 @@ return [
 
     'modal' => [
         'heading' => 'إرسال عرض السعر بالبريد الإلكتروني',
+        'submit'  => 'إرسال',
     ],
 
     'form' => [
         'fields' => [
-            'partners'              => 'الشركاء',
+            'partners'              => 'المستلمون',
             'subject'               => 'الموضوع',
             'description'           => 'الوصف',
             'attachment'            => 'المرفق',
@@ -23,7 +24,7 @@ return [
 
         'defaults' => [
             'subject'     => 'عرض سعر :partner (المرجع :name)',
-            'description' => 'عزيزنا :partner،<br/><br/>عرض السعر <strong>:name</strong> بمبلغ <strong>:amount</strong> جاهز للمراجعة.<br/><br/>إذا كانت لديك أي أسئلة أو احتجت إلى مساعدة، فلا تتردد في التواصل معنا.',
+            'description' => 'مرحبًا،<br/><br/>عرض السعر <strong>:name</strong> بمبلغ <strong>:amount</strong> جاهز للمراجعة.<br/><br/>إذا كانت لديك أي أسئلة أو احتجت إلى مساعدة، فلا تتردد في التواصل معنا.',
         ],
     ],
 
@@ -32,7 +33,7 @@ return [
             'email' => [
                 'no_recipients' => [
                     'title' => 'لم يتم تحديد مستلمين',
-                    'body'  => 'يرجى تحديد شريك واحد على الأقل لإرسال عروض الأسعار إليه.',
+                    'body'  => 'يرجى تحديد مستلم واحد على الأقل لإرسال عروض الأسعار إليه.',
                 ],
 
                 'all_success' => [

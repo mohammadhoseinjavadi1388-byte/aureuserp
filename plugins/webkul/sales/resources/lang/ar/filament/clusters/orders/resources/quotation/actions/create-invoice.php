@@ -11,6 +11,7 @@ return [
         'invoice-created' => [
             'title' => 'تم إنشاء الفاتورة',
             'body'  => 'تم إنشاء الفاتورة بنجاح.',
+            'view'  => 'عرض الفاتورة',
         ],
 
         'no-invoiceable-lines' => [

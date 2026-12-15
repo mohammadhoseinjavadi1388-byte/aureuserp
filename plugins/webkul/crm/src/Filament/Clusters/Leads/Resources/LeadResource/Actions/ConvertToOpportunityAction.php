@@ -19,6 +19,7 @@ use Webkul\Crm\Filament\Support\SimilarLeads;
 use Webkul\Crm\Models\Lead;
 use Webkul\Crm\Services\LeadConverter;
 use Webkul\Crm\Services\LeadMerger;
+use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Models\Partner;
 use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Sale\Models\Team;
@@ -43,18 +44,22 @@ class ConvertToOpportunityAction extends Action
             ->modalSubmitActionLabel(__('crm::filament/clusters/leads/resources/lead.actions.convert.modal.submit'))
             ->modalWidth('lg')
             ->visible(fn (Lead $record): bool => $record->isLead() && ! $record->trashed() && LeadResource::canEdit($record))
-            ->fillForm(fn (Lead $record): array => [
-                'action'        => LeadConversionAction::CONVERT,
-                'duplicate_ids' => static::mergeableDuplicates($record)->map(fn (Lead $duplicate): int|string => $duplicate->getKey())->values()->all(),
-                'customer'      => match (true) {
-                    filled($record->partner_id)                                     => LeadConversionCustomer::LINK,
-                    filled($record->company_name) || filled($record->contact_name)  => LeadConversionCustomer::CREATE,
-                    default                                                         => LeadConversionCustomer::NONE,
-                },
-                'partner_id' => $record->partner_id,
-                'user_id'    => $record->user_id,
-                'team_id'    => $record->team_id,
-            ])
+            ->fillForm(function (Lead $record): array {
+                $matchingCustomerId = static::matchingCustomer($record)?->getKey();
+
+                return [
+                    'action'        => LeadConversionAction::CONVERT,
+                    'duplicate_ids' => static::mergeableDuplicates($record)->map(fn (Lead $duplicate): int|string => $duplicate->getKey())->values()->all(),
+                    'customer'      => match (true) {
+                        filled($record->partner_id), filled($matchingCustomerId)         => LeadConversionCustomer::LINK,
+                        filled($record->company_name) || filled($record->contact_name)  => LeadConversionCustomer::CREATE,
+                        default                                                         => LeadConversionCustomer::NONE,
+                    },
+                    'partner_id' => $record->partner_id ?? $matchingCustomerId,
+                    'user_id'    => $record->user_id,
+                    'team_id'    => $record->team_id,
+                ];
+            })
             ->schema([
                 Radio::make('action')
                     ->label(__('crm::filament/clusters/leads/resources/lead.actions.convert.form.action'))
@@ -88,6 +93,11 @@ class ConvertToOpportunityAction extends Action
                         ->pluck('name', 'id')
                         ->all())
                     ->getOptionLabelUsing(fn ($value, Lead $record): ?string => static::customersFor($record)->find($value)?->name)
+                    ->helperText(fn (Lead $record, Get $get): ?string => blank($record->partner_id)
+                        && filled($get('partner_id'))
+                        && (string) $get('partner_id') === (string) static::matchingCustomer($record)?->getKey()
+                            ? __('crm::filament/clusters/leads/resources/lead.actions.convert.form.existing-customer-found')
+                            : null)
                     ->visible(fn (Get $get): bool => $get('customer') === LeadConversionCustomer::LINK)
                     ->required(fn (Get $get): bool => $get('customer') === LeadConversionCustomer::LINK),
                 Select::make('user_id')
@@ -175,6 +185,54 @@ class ConvertToOpportunityAction extends Action
         return Partner::query()
             ->where(owned_by_company($record->company_id))
             ->where(ReachableRecord::ownedOrSelected($record->partner_id));
+    }
+
+    /**
+     * The existing customer a new lead most likely belongs to, as Odoo looks it up before it
+     * creates one: a company with the lead's company name, then a contact with the lead's
+     * e-mail, then one with the lead's phone (compared on digits only). Only customers the
+     * user reaches are considered, so a salesperson is never offered someone else's customer.
+     */
+    public static function matchingCustomer(Lead $record): ?Partner
+    {
+        if (filled($record->partner_id)) {
+            return null;
+        }
+
+        $customers = fn (): Builder => static::customersFor($record)
+            ->where('account_type', '!=', AccountType::ADDRESS)
+            ->orderBy('id');
+
+        if (filled($companyName = trim((string) $record->company_name))) {
+            $company = $customers()
+                ->where('account_type', AccountType::COMPANY)
+                ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower($companyName)])
+                ->first();
+
+            if ($company) {
+                return $company;
+            }
+        }
+
+        if ($email = Lead::normalizeEmail($record->email)) {
+            $partner = $customers()->whereRaw('LOWER(TRIM(email)) = ?', [$email])->first();
+
+            if ($partner) {
+                return $partner;
+            }
+        }
+
+        if (! $phone = Lead::sanitizePhone($record->phone)) {
+            return null;
+        }
+
+        $lastDigits = '%'.substr($phone, -4);
+
+        return $customers()
+            ->where(fn (Builder $query): Builder => $query->where('phone', 'like', $lastDigits)->orWhere('mobile', 'like', $lastDigits))
+            ->limit(200)
+            ->get()
+            ->first(fn (Partner $partner): bool => in_array($phone, [Lead::sanitizePhone($partner->phone), Lead::sanitizePhone($partner->mobile)], true));
     }
 
     public static function teamsFor(Lead $record): Builder

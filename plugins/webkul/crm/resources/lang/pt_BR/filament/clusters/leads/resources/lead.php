@@ -116,10 +116,11 @@ return [
                 'action'     => 'Ação de conversão',
                 'duplicates' => 'Leads e oportunidades semelhantes para mesclar',
 
-                'customer'          => 'Cliente',
-                'existing-customer' => 'Cliente existente',
-                'salesperson'       => 'Vendedor',
-                'team'              => 'Equipe de vendas',
+                'customer'                => 'Cliente',
+                'existing-customer'       => 'Cliente existente',
+                'existing-customer-found' => 'Já existe um cliente com o mesmo nome, e-mail ou telefone e ele está selecionado. Escolha «Criar um novo cliente» apenas se for outro cliente.',
+                'salesperson'             => 'Vendedor',
+                'team'                    => 'Equipe de vendas',
             ],
 
             'notification' => [

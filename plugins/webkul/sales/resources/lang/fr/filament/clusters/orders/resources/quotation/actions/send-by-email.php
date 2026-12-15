@@ -8,11 +8,12 @@ return [
 
     'modal' => [
         'heading' => 'Envoyer le devis par e-mail',
+        'submit'  => 'Envoyer',
     ],
 
     'form' => [
         'fields' => [
-            'partners'              => 'Partenaires',
+            'partners'              => 'Destinataires',
             'subject'               => 'Objet',
             'description'           => 'Description',
             'attachment'            => 'Pièce jointe',
@@ -23,7 +24,7 @@ return [
 
         'defaults' => [
             'subject'     => 'Devis :partner (Réf. :name)',
-            'description' => 'Cher/Chère :partner,<br/><br/>Votre devis <strong>:name</strong> d\'un montant de <strong>:amount</strong> est prêt à être examiné.<br/><br/>Pour toute question ou si vous avez besoin d\'aide, n\'hésitez pas à nous contacter.',
+            'description' => 'Bonjour,<br/><br/>Votre devis <strong>:name</strong> d\'un montant de <strong>:amount</strong> est prêt à être examiné.<br/><br/>Pour toute question ou si vous avez besoin d\'aide, n\'hésitez pas à nous contacter.',
         ],
     ],
 
@@ -32,7 +33,7 @@ return [
             'email' => [
                 'no_recipients' => [
                     'title' => 'Aucun destinataire sélectionné',
-                    'body'  => 'Veuillez sélectionner au moins un partenaire pour envoyer les devis.',
+                    'body'  => 'Veuillez sélectionner au moins un destinataire pour envoyer les devis.',
                 ],
 
                 'all_success' => [

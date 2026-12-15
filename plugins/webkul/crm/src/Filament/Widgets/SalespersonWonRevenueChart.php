@@ -32,14 +32,13 @@ class SalespersonWonRevenueChart extends DashboardChartWidget
 
         $names = User::query()->whereIn('id', $revenues->keys())->pluck('name', 'id');
 
-        $ramp = $this->chartRamp();
 
         return [
             'datasets' => [
                 [
                     'label'           => __('crm::filament/widgets/crm-dashboard.salespeople.revenue'),
                     'data'            => $revenues->values()->map(fn ($revenue): float => round((float) $revenue, 2))->all(),
-                    'backgroundColor' => $revenues->values()->keys()->map(fn (int $index): string => $ramp[$index % count($ramp)])->all(),
+                    'backgroundColor' => $this->brandColor('primary'),
                     'borderRadius'    => 8,
                     'borderSkipped'   => 'bottom',
                     'maxBarThickness' => 34,

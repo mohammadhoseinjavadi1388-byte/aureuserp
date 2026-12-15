@@ -9,17 +9,19 @@
             }
         @endif
 
-        .quotation-document,
-        .quotation-document table,
-        .quotation-document th,
-        .quotation-document td,
-        .quotation-document div,
-        .quotation-document span,
-        .quotation-document p,
-        .quotation-document b,
-        .quotation-document strong {
-            font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
-        }
+        @if (($isPdf ?? false) || ! $isRtl)
+            .quotation-document,
+            .quotation-document table,
+            .quotation-document th,
+            .quotation-document td,
+            .quotation-document div,
+            .quotation-document span,
+            .quotation-document p,
+            .quotation-document b,
+            .quotation-document strong {
+                font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
+            }
+        @endif
 
         .quotation-document {
             font-size: 14px;
@@ -44,6 +46,12 @@
         .company-info {
             width: 50%;
             float: {{ $isRtl ? 'right' : 'left' }};
+        }
+
+        .company-logo {
+            max-height: 60px;
+            max-width: 200px;
+            margin-bottom: 8px;
         }
 
         .company-name {
@@ -210,6 +218,32 @@
         $formatAmount = fn (mixed $value): string => $isRtl
             ? money((float) $value, $record->currency->name)
             : $record->currency->symbol.' '.number_format((float) $value, 2);
+
+        $formatDate = fn (\Carbon\CarbonInterface $date): string => \App\Support\JalaliDate::isActive()
+            ? \App\Support\JalaliDate::format($date, 'Y/m/d')
+            : $date->format('Y-m-d');
+
+        $separator = $isRtl ? '، ' : ', ';
+
+        $addressLines = fn (object $address): array => array_values(array_filter([
+            collect([$address->street1, $address->street2])->filter(fn (mixed $part): bool => filled($part))->join($separator),
+            collect([$address->city, $address->state?->name, $address->zip])->filter(fn (mixed $part): bool => filled($part))->join($separator),
+            $address->country?->name,
+        ], fn (mixed $line): bool => filled($line)));
+
+        $logoPath = $record->company->partner?->avatar;
+
+        $logoDisk = \Illuminate\Support\Facades\Storage::disk('public');
+
+        $logoSource = null;
+
+        if (filled($logoPath) && $logoDisk->exists($logoPath)) {
+            $logoSource = ($isPdf ?? false)
+                ? 'data:'.($logoDisk->mimeType($logoPath) ?: 'image/png').';base64,'.base64_encode((string) $logoDisk->get($logoPath))
+                : $logoDisk->url($logoPath);
+        }
+
+        $customerAddress = $record->partner->addresses->first() ?? $record->partner;
     @endphp
 
     <div class="quotation-document">
@@ -218,42 +252,22 @@
             <div class="header">
                 <!-- Company Address -->
                 <div class="company-info">
+                    @if ($logoSource)
+                        <img class="company-logo" src="{{ $logoSource }}" alt="{{ $record->company->name }}">
+                    @endif
+
                     <div class="company-name">{{ $record->company->name }}</div>
 
-                    @if ($record->company->street1)
-                        <div>
-                            {{ $record->company->street1 }}
-
-                            @if ($record->company->street2)
-                                ,{{ $record->company->street2 }}
-                            @endif
-                        </div>
-                    @endif
-
-                    @if ($record->company->city)
-                        <div>
-                            {{ $record->company->city }}
-
-                            @if ($record->company->state)
-                                , {{ $record->company->state->name }}
-                            @endif
-
-                            @if ($record->company->zip)
-                                , {{ $record->company->zip }}
-                            @endif
-                        </div>
-                    @endif
-
-                    @if ($record->company->country)
-                        <div>{{ $record->company->country->name }}</div>
-                    @endif
+                    @foreach ($addressLines($record->company) as $line)
+                        <div>{{ $line }}</div>
+                    @endforeach
 
                     @if ($record->company->email)
-                        <div>{{ __('support::support.documents.email') }}: {{ $record->company->email }}</div>
+                        <div>{{ __('support::support.documents.email') }}: <span dir="ltr">{{ $record->company->email }}</span></div>
                     @endif
 
                     @if ($record->company->phone)
-                        <div>{{ __('support::support.documents.phone') }}: {{ $record->company->phone }}</div>
+                        <div>{{ __('support::support.documents.phone') }}: <span dir="ltr">{{ $record->company->phone }}</span></div>
                     @endif
                 </div>
 
@@ -261,48 +275,16 @@
                 <div class="vendor-info">
                     <div class="customer-name">{{ $record->partner->name }}</div>
 
-                    @if ($record->partner->addresses->count())
-                        <div>
-                            @php
-                                $partnerAddress = $record->partner->addresses->first();
-                            @endphp
+                    @foreach ($addressLines($customerAddress) as $line)
+                        <div>{{ $line }}</div>
+                    @endforeach
 
-                            {{ $partnerAddress->street1 }}
+                    @if ($customerAddress->email)
+                        <div>{{ __('support::support.documents.email') }}: <span dir="ltr">{{ $customerAddress->email }}</span></div>
+                    @endif
 
-                            @if ($partnerAddress->street2)
-                                ,{{ $partnerAddress->street2 }}
-                            @endif
-                        </div>
-
-                        <div>
-                            {{ $partnerAddress->city }},
-
-                            @if ($partnerAddress->state)
-                                {{ $partnerAddress->state->name }},
-                            @endif
-
-                            {{ $partnerAddress->zip }}
-                        </div>
-
-                        @if ($partnerAddress->country)
-                            <div>
-                                {{ $partnerAddress->country->name }}
-                            </div>
-                        @endif
-
-                        @if ($partnerAddress->email)
-                            <div>
-                                {{ __('support::support.documents.email') }}:
-                                {{ $partnerAddress->email }}
-                            </div>
-                        @endif
-
-                        @if ($partnerAddress->phone)
-                            <div>
-                                {{ __('support::support.documents.phone') }}:
-                                {{ $partnerAddress->phone }}
-                            </div>
-                        @endif
+                    @if ($customerAddress->phone)
+                        <div>{{ __('support::support.documents.phone') }}: <span dir="ltr">{{ $customerAddress->phone }}</span></div>
                     @endif
                 </div>
 
@@ -324,14 +306,21 @@
                     @if ($record->date_order)
                         <td width="33%">
                             <strong>{{ __('sales::app.documents.date', ['document' => $title]) }}</strong><br>
-                            {{ $record->date_order }}
+                            {{ $formatDate($record->date_order) }}
                         </td>
                     @endif
 
                     @if ($record->validity_date)
                         <td width="33%">
                             <strong>{{ __('sales::app.documents.expiration-date') }}</strong><br>
-                            {{ $record->validity_date }}
+                            {{ $formatDate($record->validity_date) }}
+                        </td>
+                    @endif
+
+                    @if ($record->paymentTerm)
+                        <td width="33%">
+                            <strong>{{ __('sales::app.documents.payment-terms') }}</strong><br>
+                            {{ $record->paymentTerm->name }}
                         </td>
                     @endif
                 </tr>

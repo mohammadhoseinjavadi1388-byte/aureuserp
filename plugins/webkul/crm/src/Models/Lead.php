@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use Webkul\Account\Filament\Resources\PartnerResource\Schemas\AccountPartnerSchema;
 use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Crm\Database\Factories\LeadFactory;
@@ -19,6 +20,7 @@ use Webkul\Crm\Enums\LeadType;
 use Webkul\Crm\Enums\OpportunityPriority;
 use Webkul\Crm\Services\LeadAssignment;
 use Webkul\Crm\Services\LeadScoring;
+use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Models\Quotation;
 use Webkul\Sale\Models\Team;
@@ -216,16 +218,27 @@ class Lead extends Model
         return $this;
     }
 
+    /**
+     * Creates the customer of the lead and returns it. A lead with both a company and a contact
+     * name becomes the company with the contact person under it, as in Odoo: the person gets
+     * the job title, e-mail and phone, the company the address and website. The customer also
+     * gets the company's default receivable and payable accounts, so it can be edited and
+     * saved later without choosing accounting accounts.
+     */
     public function createCustomer(): Partner
     {
-        return Partner::query()->create([
-            'account_type' => filled($this->company_name) ? 'company' : 'individual',
+        $hasCompany = filled($this->company_name);
+
+        $hasContactPerson = $hasCompany && filled($this->contact_name);
+
+        $customer = Partner::query()->create([
+            'account_type' => $hasCompany ? AccountType::COMPANY : AccountType::INDIVIDUAL,
             'sub_type'     => 'partner',
             'name'         => $this->company_name ?: ($this->contact_name ?: $this->name),
-            'email'        => $this->email,
-            'phone'        => $this->phone,
+            'email'        => $hasContactPerson ? null : $this->email,
+            'phone'        => $hasContactPerson ? null : $this->phone,
             'website'      => $this->website,
-            'job_title'    => filled($this->company_name) ? null : $this->job_title,
+            'job_title'    => $hasCompany ? null : $this->job_title,
             'street1'      => $this->street1,
             'street2'      => $this->street2,
             'city'         => $this->city,
@@ -234,7 +247,41 @@ class Lead extends Model
             'country_id'   => $this->country_id,
             'company_id'   => $this->company_id,
             'creator_id'   => Auth::id(),
+            ...static::defaultCustomerAccounts($this->company_id),
         ]);
+
+        if ($hasContactPerson) {
+            Partner::query()->create([
+                'account_type' => AccountType::INDIVIDUAL,
+                'sub_type'     => 'partner',
+                'name'         => $this->contact_name,
+                'email'        => $this->email,
+                'phone'        => $this->phone,
+                'job_title'    => $this->job_title,
+                'parent_id'    => $customer->getKey(),
+                'company_id'   => $this->company_id,
+                'creator_id'   => Auth::id(),
+                ...static::defaultCustomerAccounts($this->company_id),
+            ]);
+        }
+
+        return $customer;
+    }
+
+    /**
+     * The receivable and payable accounts the accounting plugin gives a new customer, when that
+     * plugin keeps them on contacts.
+     *
+     * @return array<string, int>
+     */
+    protected static function defaultCustomerAccounts(?int $companyId): array
+    {
+        if (! class_exists(AccountPartnerSchema::class)
+            || ! (new Partner)->isFillable('property_account_receivable_id')) {
+            return [];
+        }
+
+        return AccountPartnerSchema::defaultAccountIds($companyId);
     }
 
     public static function normalizeEmail(?string $email): ?string
@@ -470,6 +517,11 @@ class Lead extends Model
 
         static::saved(function (self $lead): void {
             $scoringFields = ['stage_id', 'team_id', 'country_id', 'state_id', 'utm_source_id', 'email', 'phone', 'probability', 'is_automated_probability', 'type'];
+
+            if ($lead->wasChanged('stage_id')
+                && $lead->relationLoaded('stage')) {
+                $lead->unsetRelation('stage');
+            }
 
             if ($lead->wasRecentlyCreated
                 || $lead->wasChanged($scoringFields)) {

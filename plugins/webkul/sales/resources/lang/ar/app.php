@@ -12,6 +12,7 @@ return [
         'title'                 => ':document رقم :name',
         'date'                  => 'تاريخ :document',
         'expiration-date'       => 'تاريخ الانتهاء',
+        'payment-terms'         => 'شروط الدفع',
         'product'               => 'المنتج',
         'quantity'              => 'الكمية',
         'unit'                  => 'الوحدة',

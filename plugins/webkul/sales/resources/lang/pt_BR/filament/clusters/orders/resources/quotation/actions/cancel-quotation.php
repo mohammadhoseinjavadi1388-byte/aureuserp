@@ -1,10 +1,14 @@
 <?php
 
 return [
-    'title' => 'Cancelar',
+    'title'       => 'Cancelar orçamento',
+    'order-title' => 'Cancelar pedido',
+
     'modal' => [
-        'heading'     => 'Cancelar orçamento',
-        'description' => 'Tem certeza de que deseja cancelar esta orçamento?',
+        'heading'           => 'Cancelar orçamento',
+        'description'       => 'Tem certeza de que deseja cancelar esta orçamento?',
+        'order-heading'     => 'Cancelar pedido',
+        'order-description' => 'Tem certeza de que deseja cancelar este pedido?',
     ],
 
     'footer-actions' => [
