@@ -12,6 +12,8 @@ return [
                 'subject'                 => 'موضوع',
                 'write-message-here'      => 'پیام خود را اینجا بنویسید',
                 'attachments-helper-text' => 'حداکثر حجم فایل: 10MB. انواع مجاز: تصویر، PDF، Word، Excel، متن',
+                'body'                    => 'یادداشت',
+                'attachments'             => 'پیوست‌ها',
             ],
         ],
 

@@ -11,13 +11,14 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Facades\Account as AccountFacade;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\Partner;
 use Webkul\Support\Traits\PDFHandler;
 
 class PrintAndSendAction extends Action
 {
-    use PDFHandler;
+    use AuthorizesByUpdatePermission, PDFHandler;
 
     public static function getDefaultName(): ?string
     {
@@ -27,6 +28,8 @@ class PrintAndSendAction extends Action
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->authorizeByUpdatePermission();
 
         $this
             ->label(__('accounts::filament/resources/invoice/actions/print-and-send.title'))

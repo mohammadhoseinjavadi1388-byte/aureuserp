@@ -11,6 +11,8 @@ return [
                 'company'              => 'Empresa',
                 'company-placeholder'  => 'Todas las empresas',
                 'early-discount'       => 'Descuento por pronto pago',
+                'discount-percentage'  => 'Porcentaje de descuento',
+                'discount-days'        => 'Días de descuento',
                 'discount-days-prefix' => 'si se paga dentro de',
                 'discount-days-suffix' => 'días',
                 'reduced-tax'          => 'Impuesto reducido',

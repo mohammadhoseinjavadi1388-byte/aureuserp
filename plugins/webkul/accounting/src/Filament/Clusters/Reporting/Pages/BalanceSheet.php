@@ -24,6 +24,7 @@ use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NormalizeDateFi
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\ShowsCurrencyNotice;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Exports\BalanceSheetExport;
 use Webkul\Accounting\Support\CompanyRateMap;
+use Webkul\Support\Filament\Forms\Components\DashboardDateRange;
 
 class BalanceSheet extends Page implements HasForms
 {
@@ -308,7 +309,7 @@ class BalanceSheet extends Page implements HasForms
 
     protected function buildEquitySection($accounts, $balances, $date, CompanyRateMap $rateMap, $journalIds): array
     {
-        $currentYearStart = now()->startOfYear();
+        $currentYearStart = DashboardDateRange::yearStart($date);
 
         $currentYearEarnings = $this->calculateEarnings($rateMap, $currentYearStart, $date, $journalIds);
 

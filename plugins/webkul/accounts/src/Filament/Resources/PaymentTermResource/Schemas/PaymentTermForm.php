@@ -65,6 +65,7 @@ class PaymentTermForm
                                     ->maxValue(100)
                                     ->minValue(0)
                                     ->suffix(__('%'))
+                                    ->label(__('accounts::filament/resources/payment-term.form.sections.fields.discount-percentage'))
                                     ->hiddenLabel(),
                                 TextInput::make('discount_days')
                                     ->required()
@@ -72,6 +73,7 @@ class PaymentTermForm
                                     ->minValue(0)
                                     ->prefix(__('accounts::filament/resources/payment-term.form.sections.fields.discount-days-prefix'))
                                     ->suffix(__('accounts::filament/resources/payment-term.form.sections.fields.discount-days-suffix'))
+                                    ->label(__('accounts::filament/resources/payment-term.form.sections.fields.discount-days'))
                                     ->hiddenLabel(),
                             ])->columns(4),
                         Group::make()
@@ -94,6 +96,7 @@ class PaymentTermForm
                                     ->schema([
                                         // LEFT COLUMN: Repeater
                                         Repeater::make('dueTerms')
+                                            ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.title'))
                                             ->hiddenLabel()
                                             ->relationship('dueTerms')
                                             ->compact()

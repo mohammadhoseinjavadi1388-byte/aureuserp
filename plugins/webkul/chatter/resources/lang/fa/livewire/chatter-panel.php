@@ -8,8 +8,20 @@ return [
         'loading'         => 'در حال بارگذاری گفتگو...',
     ],
 
+    'chat-infolist' => [
+        'title'   => 'پیام‌ها',
+        'entries' => [
+            'author'  => 'نویسنده',
+            'content' => 'پیام',
+        ],
+    ],
+
     'activity-infolist' => [
-        'title' => 'فعالیت‌ها',
+        'title'   => 'فعالیت‌ها',
+        'entries' => [
+            'author'  => 'نویسنده',
+            'content' => 'جزئیات فعالیت',
+        ],
     ],
 
     'cancel-activity-plan-action' => [
@@ -34,6 +46,7 @@ return [
                 'assigned-to'   => 'واگذارشده به',
 
                 'message-placeholder' => 'پیام خود را اینجا بنویسید...',
+                'body'                => 'یادداشت',
             ],
         ],
 

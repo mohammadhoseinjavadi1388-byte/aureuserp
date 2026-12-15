@@ -24,6 +24,7 @@ use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\PaymentState;
 use Webkul\Account\Enums\PaymentType;
 use Webkul\Account\Facades\Account as AccountFacade;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\PaymentMethodLine;
 use Webkul\Account\Models\PaymentRegister;
@@ -31,6 +32,8 @@ use Webkul\Accounting\Models\Journal;
 
 class PayAction extends Action
 {
+    use AuthorizesByUpdatePermission;
+
     protected bool|Closure $hasDatabaseTransactions = true;
 
     public static function getDefaultName(): ?string
@@ -94,6 +97,8 @@ class PayAction extends Action
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->authorizeByUpdatePermission();
 
         $this
             ->label(__('accounts::filament/resources/invoice/actions/pay-action.title'))
@@ -196,10 +201,10 @@ class PayAction extends Action
                                     }
                                 )
                                 ->getOptionLabelFromRecordUsing(function ($record): string {
-                                    return $record->account_number.' - '.$record->bank?->name.($record->trashed() ? ' (Deleted)' : '');
+                                    return $record->account_number.' - '.$record->bank?->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                 })
                                 ->disableOptionWhen(function ($label) {
-                                    return str_contains($label, ' (Deleted)');
+                                    return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                 })
                                 ->label(__('accounts::filament/resources/invoice/actions/pay-action.form.fields.recipient-bank-account'))
                                 ->default(fn () => $this->resolvePartnerBankId($paymentRegister, $paymentRegister->journal_id))

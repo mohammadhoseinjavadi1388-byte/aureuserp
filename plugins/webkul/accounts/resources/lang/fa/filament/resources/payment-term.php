@@ -11,6 +11,8 @@ return [
                 'company'              => 'شرکت',
                 'company-placeholder'  => 'همه شرکت‌ها',
                 'early-discount'       => 'تخفیف پرداخت زودهنگام',
+                'discount-percentage'  => 'درصد تخفیف',
+                'discount-days'        => 'روزهای تخفیف',
                 'discount-days-prefix' => 'در صورت پرداخت ظرف',
                 'discount-days-suffix' => 'روز',
                 'reduced-tax'          => 'مالیات کاهش‌یافته',

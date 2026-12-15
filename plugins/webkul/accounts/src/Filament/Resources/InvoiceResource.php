@@ -19,12 +19,14 @@ use Webkul\Account\Filament\Resources\InvoiceResource\Schemas\InvoiceInfolist;
 use Webkul\Account\Filament\Resources\InvoiceResource\Tables\InvoicesTable;
 use Webkul\Account\Livewire\InvoiceSummary;
 use Webkul\Account\Models\Invoice;
+use Webkul\Account\Traits\FormatsGlobalSearchDates;
 use Webkul\Field\Filament\Traits\HasCustomFields;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 
 class InvoiceResource extends Resource
 {
+    use FormatsGlobalSearchDates;
     use HasCustomFields;
 
     protected static ?string $model = Invoice::class;
@@ -51,8 +53,8 @@ class InvoiceResource extends Resource
     {
         return [
             __('accounts::filament/resources/invoice.global-search.customer') => $record?->partner?->name ?? '—',
-            __('accounts::filament/resources/invoice.global-search.date')     => $record?->invoice_date ?? '—',
-            __('accounts::filament/resources/invoice.global-search.due-date') => $record?->invoice_date_due ?? '—',
+            __('accounts::filament/resources/invoice.global-search.date')     => static::formatGlobalSearchDate($record?->invoice_date),
+            __('accounts::filament/resources/invoice.global-search.due-date') => static::formatGlobalSearchDate($record?->invoice_date_due),
         ];
     }
 

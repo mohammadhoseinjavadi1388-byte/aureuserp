@@ -16,13 +16,14 @@ use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Filament\Resources\CreditNoteResource;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\MoveReversal;
 use Webkul\Support\Traits\PDFHandler;
 
 class ReverseAction extends Action
 {
-    use PDFHandler;
+    use AuthorizesByUpdatePermission, PDFHandler;
 
     protected bool|Closure $hasDatabaseTransactions = true;
 
@@ -51,6 +52,8 @@ class ReverseAction extends Action
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->authorizeByUpdatePermission();
 
         $this
             ->label(__('accounts::filament/resources/invoice/actions/reverse.title'))

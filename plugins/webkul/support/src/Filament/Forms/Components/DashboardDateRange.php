@@ -2,14 +2,15 @@
 
 namespace Webkul\Support\Filament\Forms\Components;
 
+use App\Filament\Forms\Components\AccessibleDateRangePicker;
 use App\Support\JalaliDate;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Exception;
 use Filament\Forms\Components\Hidden;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
-use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
 
 /**
  * Dashboard filter date range.
@@ -73,9 +74,9 @@ class DashboardDateRange
      *
      * @param  'month'|'quarter'|'year'  $defaultPeriod
      */
-    public static function picker(string $name = 'date_range', string $defaultPeriod = 'year'): DateRangePicker
+    public static function picker(string $name = 'date_range', string $defaultPeriod = 'year'): AccessibleDateRangePicker
     {
-        return DateRangePicker::make($name)
+        return AccessibleDateRangePicker::make($name)
             ->suffixIcon('heroicon-o-calendar')
             ->startDate(fn (): Carbon => static::period($defaultPeriod)[0])
             ->endDate(fn (): Carbon => static::period($defaultPeriod)[1])
@@ -152,6 +153,21 @@ class DashboardDateRange
             static::jalaliMonthStart($monthIndex),
             static::jalaliMonthStart($monthIndex + $length)->subDay()->endOfDay(),
         ];
+    }
+
+    /**
+     * The first day of the year that holds the date: 1 Farvardin in Persian, 1 January in
+     * every other locale. Reports use it to split this year's earnings from earlier ones.
+     */
+    public static function yearStart(CarbonInterface $date): Carbon
+    {
+        if (! JalaliDate::isActive()) {
+            return Carbon::instance($date)->copy()->startOfYear();
+        }
+
+        [$year] = JalaliDate::fromGregorian($date->year, $date->month, $date->day);
+
+        return static::jalaliMonthStart($year * 12);
     }
 
     /**

@@ -10,9 +10,12 @@ use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\FormatsExportCells;
 
 class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings, WithStyles
 {
+    use FormatsExportCells;
+
     protected array $partners;
 
     protected Carbon $asOfDate;
@@ -37,18 +40,21 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
     public function headings(): array
     {
         return [
-            ['Aged Receivable - As of '.$this->asOfDate->format('m/d/Y')],
+            [__('accounting::filament/clusters/reporting.common.as-of', [
+                'report' => __('accounting::filament/clusters/reporting.pages.aged-receivable.navigation.title'),
+                'date'   => $this->exportDate($this->asOfDate, 'm/d/Y'),
+            ])],
             [],
             [
-                'Partner',
-                'Invoice Date',
-                'At Date',
+                __('accounting::filament/clusters/reporting.common.partner'),
+                __('accounting::filament/clusters/reporting.common.invoice-date'),
+                __('accounting::filament/clusters/reporting.common.at-date'),
                 '1-'.$this->period,
                 ($this->period + 1).'-'.($this->period * 2),
                 (($this->period * 2) + 1).'-'.($this->period * 3),
                 (($this->period * 3) + 1).'-'.($this->period * 4),
-                'Older',
-                'Total',
+                __('accounting::filament/clusters/reporting.common.older'),
+                __('accounting::filament/clusters/reporting.common.total'),
             ],
         ];
     }
@@ -77,7 +83,7 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
                 foreach ($partner['lines'] as $line) {
                     $rows[] = [
                         '        '.$line['move_name'],
-                        Carbon::parse($line['invoice_date'])->format('m/d/Y'),
+                        $this->exportDate($line['invoice_date'], 'm/d/Y'),
                         ...collect(['at_date', 'period_1', 'period_2', 'period_3', 'period_4', 'older'])
                             ->map(fn ($key) => $line[$key] != 0 ? $line[$key] : '')
                             ->toArray(),
@@ -92,7 +98,7 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
         }
 
         $rows[] = [
-            'Total Aged Receivable',
+            __('accounting::filament/clusters/reporting.common.total-of', ['report' => __('accounting::filament/clusters/reporting.pages.aged-receivable.navigation.title')]),
             '',
             ...collect(['at_date', 'period_1', 'period_2', 'period_3', 'period_4', 'older'])
                 ->map(fn ($key) => $totals[$key] != 0 ? $totals[$key] : '')
@@ -163,7 +169,7 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
         }
 
         $lastRow = count($this->rowMetadata) + 4;
-        $sheet->getStyle("C4:I{$lastRow}")->getNumberFormat()->setFormatCode('#,##0.00');
+        $sheet->getStyle("C4:I{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
         $sheet->getStyle("C4:I{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
         return [];

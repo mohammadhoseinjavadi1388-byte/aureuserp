@@ -9,9 +9,12 @@ use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\FormatsExportCells;
 
 class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyles
 {
+    use FormatsExportCells;
+
     protected array $profitLossData;
 
     protected Carbon $dateFrom;
@@ -31,9 +34,12 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
     {
         $rows = collect();
 
-        $rows->push([null, 'From '.$this->dateFrom->format('M d, Y').' to '.$this->dateTo->format('M d, Y')]);
+        $rows->push([null, __('accounting::filament/clusters/reporting.common.period', [
+            'from' => $this->exportDate($this->dateFrom),
+            'to'   => $this->exportDate($this->dateTo),
+        ])]);
         $rows->push([null, null]);
-        $rows->push([null, 'Balance']);
+        $rows->push([null, __('accounting::filament/clusters/reporting.common.balance')]);
         $rows->push([null, null]);
 
         $rowIndex = 5;
@@ -51,7 +57,7 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
                     $accountName = ($account['code'] ? $account['code'].' - ' : '').$account['name'];
                     $rows->push([
                         '            '.$accountName,
-                        number_format($account['balance'], 2),
+                        $this->exportAmount($account['balance']),
                     ]);
                     $this->rowMetadata[$rowIndex] = 'account_line';
                     $rowIndex++;
@@ -59,7 +65,7 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
 
                 $rows->push([
                     $section['total_label'],
-                    number_format($section['total'], 2),
+                    $this->exportAmount($section['total']),
                 ]);
                 $this->rowMetadata[$rowIndex] = 'section_total';
                 $rowIndex++;
@@ -77,8 +83,10 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
         }
 
         $rows->push([
-            $this->profitLossData['is_profit'] ? 'Net Profit' : 'Net Loss',
-            number_format(abs($this->profitLossData['net_income']), 2),
+            $this->profitLossData['is_profit']
+                ? __('accounting::filament/clusters/reporting.common.net-profit')
+                : __('accounting::filament/clusters/reporting.common.net-loss'),
+            $this->exportAmount(abs($this->profitLossData['net_income'])),
         ]);
         $this->rowMetadata[$rowIndex] = 'net_income';
 

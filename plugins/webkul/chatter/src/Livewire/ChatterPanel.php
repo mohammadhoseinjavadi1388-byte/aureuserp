@@ -617,6 +617,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
                                         ->required(),
                                 ])->columns(2),
                             RichEditor::make('body')
+                                ->label(__('chatter::livewire/chatter-panel.edit-activity.form.fields.body'))
                                 ->hiddenLabel()
                                 ->mentions([ChatterMentions::provider()])
                                 ->hidden(fn (Get $get) => $get('activity_type_id') ? ActivityType::find($get('activity_type_id'))?->category == 'meeting' : false)
@@ -650,6 +651,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function deleteMessageAction(): Action
     {
         return Action::make('deleteMessage')
+            ->label(__('chatter::livewire/chatter-panel.delete-message-action.title'))
             ->requiresConfirmation()
             ->action(function (array $arguments) {
                 $this->record->removeMessage($arguments['id']);
@@ -679,12 +681,15 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
             ->components([
                 MessageRepeatableEntry::make('messages')
                     ->state($state)
+                    ->label(__('chatter::livewire/chatter-panel.chat-infolist.title'))
                     ->hiddenLabel()
                     ->gap(false)
                     ->schema([
                         MessageTitleTextEntry::make('user')
+                            ->label(__('chatter::livewire/chatter-panel.chat-infolist.entries.author'))
                             ->hiddenLabel(),
                         MessageContentTextEntry::make('content')
+                            ->label(__('chatter::livewire/chatter-panel.chat-infolist.entries.content'))
                             ->hiddenLabel(),
                     ])
                     ->placeholder(__('chatter::livewire/chatter-panel.placeholders.no-record-found')),
@@ -718,11 +723,14 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
                         ->compact()
                         ->schema([
                             ActivitiesRepeatableEntry::make('activities')
+                                ->label(__('chatter::livewire/chatter-panel.activity-infolist.title'))
                                 ->hiddenLabel()
                                 ->schema([
                                     ActivityTitleTextEntry::make('user')
+                                        ->label(__('chatter::livewire/chatter-panel.activity-infolist.entries.author'))
                                         ->hiddenLabel(),
                                     ActivityContentTextEntry::make('content')
+                                        ->label(__('chatter::livewire/chatter-panel.activity-infolist.entries.content'))
                                         ->hiddenLabel(),
                                 ])
                                 ->placeholder(__('chatter::livewire/chatter-panel.placeholders.no-record-found')),

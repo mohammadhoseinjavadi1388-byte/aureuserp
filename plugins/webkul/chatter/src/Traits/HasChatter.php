@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Throwable;
 use Webkul\Chatter\Models\Attachment;
 use Webkul\Chatter\Models\Follower;
@@ -521,7 +520,7 @@ trait HasChatter
             $panel = Filament::getCurrentPanel() ?? Filament::getPanel('admin');
 
             if (! $panel) {
-                return Str::headline(class_basename(static::class));
+                return $this->chatterFallbackModelLabel();
             }
 
             $recordUrl = $this->getChatterResourceUrl();
@@ -550,7 +549,15 @@ trait HasChatter
             report($e);
         }
 
-        return Str::headline(class_basename(static::class));
+        return $this->chatterFallbackModelLabel();
+    }
+
+    /**
+     * The translated name used when no panel resource shows this record, so a notification never reads a class name such as «Move».
+     */
+    protected function chatterFallbackModelLabel(): string
+    {
+        return __('chatter::traits/has-chatter.model-label');
     }
 
     /**
@@ -568,28 +575,66 @@ trait HasChatter
     }
 
     /**
-     * The first resource for this model that has a view or edit page, with the name of that page.
+     * The first resource for this model whose view or edit page can link to this record, with the name of that page. A resource of this exact model wins; otherwise a resource of a subclass model whose list contains this record is used (a contact shown by the customers resource, for example). Pages nested under a parent record are skipped because the record alone cannot build their URL.
      *
      * @param  array<class-string>  $resources
      * @return array{0: class-string|null, 1: string|null}
      */
     protected function findChatterResource(array $resources): array
     {
+        $panelId = (Filament::getCurrentPanel() ?? Filament::getPanel('admin'))?->getId();
+
+        if (! $panelId) {
+            return [null, null];
+        }
+
         foreach ($resources as $resource) {
             if ($resource::getModel() !== static::class) {
                 continue;
             }
 
-            $pages = $resource::getPages();
+            if ($page = $this->linkableChatterPage($resource, $panelId)) {
+                return [$resource, $page];
+            }
+        }
 
-            foreach (['view', 'edit'] as $page) {
-                if (array_key_exists($page, $pages)) {
-                    return [$resource, $page];
+        foreach ($resources as $resource) {
+            if (! is_subclass_of($resource::getModel(), static::class)) {
+                continue;
+            }
+
+            try {
+                if (! $resource::getEloquentQuery()->whereKey($this->getKey())->exists()) {
+                    continue;
                 }
+            } catch (Throwable) {
+                continue;
+            }
+
+            if ($page = $this->linkableChatterPage($resource, $panelId)) {
+                return [$resource, $page];
             }
         }
 
         return [null, null];
+    }
+
+    /**
+     * The view or edit page of the resource that can build a URL from this record alone, or null.
+     *
+     * @param  class-string  $resource
+     */
+    protected function linkableChatterPage(string $resource, string $panelId): ?string
+    {
+        $pages = $resource::getPages();
+
+        foreach (['view', 'edit'] as $page) {
+            if (array_key_exists($page, $pages) && $this->chatterPageUrl($resource, $page, $panelId) !== null) {
+                return $page;
+            }
+        }
+
+        return null;
     }
 
     protected function ownsChatterRecord(Model $record): bool

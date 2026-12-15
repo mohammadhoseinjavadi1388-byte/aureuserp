@@ -74,6 +74,8 @@ class BillResource extends BaseBillResource
         return parent::getProductRepeater()
             ->extraItemActions([
                 Action::make('openProduct')
+                    ->label(__('invoices::filament/clusters/vendors/resources/bill.actions.open-product.tooltip'))
+                    ->hiddenLabel()
                     ->tooltip(__('invoices::filament/clusters/vendors/resources/bill.actions.open-product.tooltip'))
                     ->icon('heroicon-m-arrow-top-right-on-square')
                     ->url(

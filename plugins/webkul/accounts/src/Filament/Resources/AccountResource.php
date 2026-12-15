@@ -46,7 +46,7 @@ class AccountResource extends Resource
     {
         return [
             __('accounts::filament/resources/account.global-search.code') => $record->code ?? '—',
-            __('accounts::filament/resources/account.global-search.type') => $record->account_type ?? '—',
+            __('accounts::filament/resources/account.global-search.type') => $record->account_type?->getLabel() ?? '—',
         ];
     }
 

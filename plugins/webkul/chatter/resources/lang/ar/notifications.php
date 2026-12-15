@@ -31,4 +31,6 @@ return [
             'title' => 'نشر :causer على :record',
         ],
     ],
+
+    'someone' => 'شخص ما',
 ];

@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'title' => 'استرداد وجه',
+    'title' => 'برگشت از خرید',
 
     'navigation' => [
-        'title' => 'استرداد وجه‌ها',
+        'title' => 'برگشت از خریدها',
     ],
 
     'global-search' => [

@@ -6,13 +6,21 @@ use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\FormatsExportCells;
 
-class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, WithStyles
+/**
+ * Zero amounts are written as the number 0, so the strict null comparison keeps them in
+ * the sheet instead of leaving the cell empty.
+ */
+class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, WithStrictNullComparison, WithStyles
 {
+    use FormatsExportCells;
+
     protected $accounts;
 
     protected Carbon $dateFrom;
@@ -34,25 +42,29 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
     public function headings(): array
     {
         return [
-            ['Trial Balance - From '.$this->dateFrom->format('M d, Y').' to '.$this->dateTo->format('M d, Y')],
+            [__('accounting::filament/clusters/reporting.common.from-to', [
+                'report' => __('accounting::filament/clusters/reporting.pages.trial-balance.navigation.title'),
+                'from'   => $this->exportDate($this->dateFrom),
+                'to'     => $this->exportDate($this->dateTo),
+            ])],
             [],
             [
                 '',
-                'Initial Balance',
+                __('accounting::filament/clusters/reporting.common.initial-balance'),
                 '',
-                $this->dateFrom->format('d M Y').' - '.$this->dateTo->format('d M Y'),
+                $this->exportDate($this->dateFrom, 'd M Y').' - '.$this->exportDate($this->dateTo, 'd M Y'),
                 '',
-                'End Balance',
+                __('accounting::filament/clusters/reporting.common.end-balance'),
                 '',
             ],
             [
-                'Account',
-                'Debit',
-                'Credit',
-                'Debit',
-                'Credit',
-                'Debit',
-                'Credit',
+                __('accounting::filament/clusters/reporting.common.account'),
+                __('accounting::filament/clusters/reporting.common.debit'),
+                __('accounting::filament/clusters/reporting.common.credit'),
+                __('accounting::filament/clusters/reporting.common.debit'),
+                __('accounting::filament/clusters/reporting.common.credit'),
+                __('accounting::filament/clusters/reporting.common.debit'),
+                __('accounting::filament/clusters/reporting.common.credit'),
             ],
         ];
     }
@@ -65,12 +77,12 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
         collect($this->accounts)->each(function ($account) use (&$rows, &$rowIndex) {
             $rows[] = [
                 '        '.($account['code'] ?? '').' '.($account['name'] ?? ''),
-                $account['initial_debit'] > 0 ? $account['initial_debit'] : '0.00',
-                $account['initial_credit'] > 0 ? $account['initial_credit'] : '0.00',
-                $account['period_debit'] > 0 ? $account['period_debit'] : '0.00',
-                $account['period_credit'] > 0 ? $account['period_credit'] : '0.00',
-                $account['end_debit'] > 0 ? $account['end_debit'] : '0.00',
-                $account['end_credit'] > 0 ? $account['end_credit'] : '0.00',
+                $account['initial_debit'] > 0 ? $account['initial_debit'] : 0,
+                $account['initial_credit'] > 0 ? $account['initial_credit'] : 0,
+                $account['period_debit'] > 0 ? $account['period_debit'] : 0,
+                $account['period_credit'] > 0 ? $account['period_credit'] : 0,
+                $account['end_debit'] > 0 ? $account['end_debit'] : 0,
+                $account['end_credit'] > 0 ? $account['end_credit'] : 0,
             ];
             $this->rowMetadata[$rowIndex++] = 'account_line';
         });
@@ -79,7 +91,7 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
         $rowIndex++;
 
         $rows[] = [
-            'Total',
+            __('accounting::filament/clusters/reporting.common.total'),
             $this->totals['initial_debit'],
             $this->totals['initial_credit'],
             $this->totals['period_debit'],
@@ -182,7 +194,7 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
         }
 
         $lastRow = count($this->rowMetadata) + 5;
-        $sheet->getStyle("B5:G{$lastRow}")->getNumberFormat()->setFormatCode('#,##0.00');
+        $sheet->getStyle("B5:G{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
         $sheet->getStyle("B5:G{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
         return [];

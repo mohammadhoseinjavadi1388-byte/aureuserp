@@ -11,6 +11,8 @@ return [
                 'company'              => 'الشركة',
                 'company-placeholder'  => 'كل الشركات',
                 'early-discount'       => 'خصم السداد المبكر',
+                'discount-percentage'  => 'نسبة الخصم',
+                'discount-days'        => 'أيام الخصم',
                 'discount-days-prefix' => 'إذا تم الدفع خلال',
                 'discount-days-suffix' => 'أيام',
                 'reduced-tax'          => 'ضريبة مخفضة',

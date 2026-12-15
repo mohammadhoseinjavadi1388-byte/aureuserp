@@ -2,6 +2,7 @@
 
 namespace Webkul\Account\Models;
 
+use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,7 @@ use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Field\Traits\HasCustomFields;
 use Webkul\Partner\Models\BankAccount;
+use Webkul\Security\Models\Scopes\OwnershipScope;
 use Webkul\Security\Models\User;
 use Webkul\Security\Support\OwnerSource;
 use Webkul\Security\Traits\HasOwnershipScope;
@@ -874,10 +876,62 @@ class Move extends Model implements Sortable
         return $installments;
     }
 
+    /**
+     * The panel resource that shows this entry, picked by its move type among the resources of the installed modules (customer invoices, credit notes, vendor bills, refunds, otherwise journal entries). A resource of this exact model is preferred, so a chatter mail for an invoice names it «فاکتور» and links to its page instead of reading «Move».
+     *
+     * @param  array<class-string>  $resources
+     * @return array{0: class-string|null, 1: string|null}
+     */
+    protected function findChatterResource(array $resources): array
+    {
+        $panelId = (Filament::getCurrentPanel() ?? Filament::getPanel('admin'))?->getId();
+
+        if (! $panelId) {
+            return [null, null];
+        }
+
+        $resourceName = match ($this->move_type) {
+            MoveType::OUT_INVOICE => 'InvoiceResource',
+            MoveType::OUT_REFUND  => 'CreditNoteResource',
+            MoveType::IN_INVOICE  => 'BillResource',
+            MoveType::IN_REFUND   => 'RefundResource',
+            default               => 'JournalEntryResource',
+        };
+
+        $candidates = collect($resources)
+            ->filter(fn (string $resource): bool => class_basename($resource) === $resourceName && is_a($resource::getModel(), self::class, true))
+            ->sortByDesc(fn (string $resource): bool => $resource::getModel() === static::class);
+
+        foreach ($candidates as $resource) {
+            if ($page = $this->linkableChatterPage($resource, $panelId)) {
+                return [$resource, $page];
+            }
+        }
+
+        return [null, null];
+    }
+
+    /**
+     * The translated move type («فاکتور مشتری», «صورت‌حساب خرید» …) when no installed module has a page for this entry.
+     */
+    protected function chatterFallbackModelLabel(): string
+    {
+        return $this->move_type instanceof MoveType
+            ? (string) $this->move_type->getLabel()
+            : __('chatter::traits/has-chatter.model-label');
+    }
+
+    /**
+     * The outstanding credits or debits of the customer or vendor. Their moves load without
+     * the ownership scope: a user who may open this move also sees what can settle it, even
+     * when someone else recorded the payment.
+     */
     public function getReconcilablePayments()
     {
         $paymentVals = [
-            'title'       => $this->isInbound() ? 'Outstanding credits' : 'Outstanding debits',
+            'title'       => $this->isInbound()
+                ? __('accounts::filament/resources/invoice.summary.outstanding-credits')
+                : __('accounts::filament/resources/invoice.summary.outstanding-debits'),
             'move_id'     => $this->id,
             'outstanding' => false,
             'lines'       => [],
@@ -896,7 +950,8 @@ class Move extends Model implements Sortable
             return in_array($line->account?->account_type, [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE]);
         });
 
-        $outstandingLines = MoveLine::whereIn('account_id', $paymentTermLines->pluck('account_id'))
+        $outstandingLines = MoveLine::with(['move' => fn ($query) => $query->withoutGlobalScope(OwnershipScope::class)])
+            ->whereIn('account_id', $paymentTermLines->pluck('account_id'))
             ->where('parent_state', MoveState::POSTED)
             ->where('partner_id', $this->commercial_partner_id)
             ->where('reconciled', false)
@@ -947,7 +1002,7 @@ class Move extends Model implements Sortable
     public function getReconciledPayments()
     {
         $paymentVals = [
-            'title'       => 'Less Payment',
+            'title'       => __('accounts::filament/resources/invoice.summary.less-payment'),
             'outstanding' => false,
             'lines'       => [],
         ];
@@ -1002,6 +1057,10 @@ class Move extends Model implements Sortable
         return $paymentVals;
     }
 
+    /**
+     * The payments reconciled against this move. Their moves load without the ownership
+     * scope, so a user who may open the invoice also sees how it was paid instead of an error.
+     */
     protected function getAllReconciledInvoicePartials()
     {
         $lineIds = $this->lines
@@ -1035,7 +1094,10 @@ class Move extends Model implements Sortable
             ];
         }
 
-        $counterpartLines = MoveLine::whereIn('id', array_unique($counterpartLineIds))->get()->keyBy('id');
+        $counterpartLines = MoveLine::with(['move' => fn ($query) => $query->withoutGlobalScope(OwnershipScope::class)])
+            ->whereIn('id', array_unique($counterpartLineIds))
+            ->get()
+            ->keyBy('id');
 
         return array_map(function (array $values) use ($counterpartLines, $exchangeMoveIds) {
             $values['line'] = $counterpartLines[$values['line_id']];

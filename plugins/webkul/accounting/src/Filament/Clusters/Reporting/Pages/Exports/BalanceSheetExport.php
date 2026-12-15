@@ -9,9 +9,12 @@ use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\FormatsExportCells;
 
 class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
 {
+    use FormatsExportCells;
+
     protected array $balanceSheetData;
 
     protected Carbon $date;
@@ -27,9 +30,9 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
     public function collection()
     {
         $rows = collect([
-            [null, 'As of '.$this->date->format('M d, Y')],
+            [null, __('accounting::filament/clusters/reporting.common.as-of-date', ['date' => $this->exportDate($this->date)])],
             [null, null],
-            [null, 'Balance'],
+            [null, __('accounting::filament/clusters/reporting.common.balance')],
             [null, null],
         ]);
 
@@ -52,14 +55,14 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
                             $accountName = ($account['code'] ? $account['code'].' - ' : '').$account['name'];
                             $rows->push([
                                 '                        '.$accountName,
-                                number_format($account['balance'], 2),
+                                $this->exportAmount($account['balance']),
                             ]);
                             $this->rowMetadata[$rowIndex++] = 'account_line';
                         });
 
                         $rows->push([
                             '            '.$subsection['total_label'],
-                            number_format($subsection['total'], 2),
+                            $this->exportAmount($subsection['total']),
                         ]);
                         $this->rowMetadata[$rowIndex++] = 'subsection_total';
                     }
@@ -68,7 +71,7 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
 
             $rows->push([
                 $section['total_label'],
-                number_format($section['total'], 2),
+                $this->exportAmount($section['total']),
             ]);
             $this->rowMetadata[$rowIndex++] = 'section_total';
 
@@ -78,7 +81,7 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
 
         $rows->push([
             $this->balanceSheetData['grand_total_label'],
-            number_format($this->balanceSheetData['grand_total'], 2),
+            $this->exportAmount($this->balanceSheetData['grand_total']),
         ]);
         $this->rowMetadata[$rowIndex] = 'grand_total';
 

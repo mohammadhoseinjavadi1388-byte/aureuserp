@@ -93,16 +93,20 @@ class MessageAction extends Action
                 ]),
 
                 TextInput::make('subject')
+                    ->label(__('chatter::filament/resources/actions/chatter/message-action.setup.form.fields.subject'))
+                    ->hiddenLabel()
                     ->placeholder(__('chatter::filament/resources/actions/chatter/message-action.setup.form.fields.subject'))
                     ->live()
                     ->visible(fn ($get) => $get('showSubject')),
                 RichEditor::make('body')
+                    ->label(__('chatter::filament/resources/actions/chatter/message-action.setup.form.fields.body'))
                     ->hiddenLabel()
                     ->mentions([ChatterMentions::provider()])
                     ->placeholder(__('chatter::filament/resources/actions/chatter/message-action.setup.form.fields.write-message-here'))
                     ->fileAttachmentsDirectory('log-attachments')
                     ->required(),
                 FileUpload::make('attachments')
+                    ->label(__('chatter::filament/resources/actions/chatter/message-action.setup.form.fields.attachments'))
                     ->hiddenLabel()
                     ->multiple()
                     ->directory('messages-attachments')

@@ -12,6 +12,8 @@ return [
                 'subject'                 => 'Asunto',
                 'write-message-here'      => 'Escriba su mensaje aquí',
                 'attachments-helper-text' => 'Tamaño máximo de archivo: 10 MB. Tipos permitidos: imágenes, PDF, Word, Excel, texto',
+                'body'                    => 'Nota',
+                'attachments'             => 'Adjuntos',
             ],
         ],
 

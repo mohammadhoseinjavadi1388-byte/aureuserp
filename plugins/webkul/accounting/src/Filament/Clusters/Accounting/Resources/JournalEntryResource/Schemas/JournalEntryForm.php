@@ -52,6 +52,7 @@ class JournalEntryForm
         return $schema
             ->components([
                 FormProgressStepper::make('state')
+                    ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.table.columns.state'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -131,10 +132,10 @@ class JournalEntryForm
                                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.other-information.fields.company'))
                                     ->relationship('company', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                     })
                                     ->disableOptionWhen(function ($label) {
-                                        return str_contains($label, ' (Deleted)');
+                                        return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                     })
                                     ->searchable()
                                     ->preload()
@@ -173,6 +174,7 @@ class JournalEntryForm
                             ->icon('heroicon-o-clipboard-document-list')
                             ->schema([
                                 RichEditor::make('narration')
+                                    ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.term-and-conditions.title'))
                                     ->hiddenLabel(),
                             ]),
                     ]),

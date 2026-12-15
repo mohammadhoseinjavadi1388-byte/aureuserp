@@ -112,11 +112,12 @@ class FiscalPositionForm
                         RichEditor::make('notes')
                             ->label(__('accounts::filament/resources/fiscal-position.form.fields.notes')),
                     ])->columnSpanFull(),
-                Tabs::make('Mappings')
+                Tabs::make()
                     ->tabs([
                         Tab::make(__('accounts::filament/resources/fiscal-position.form.tabs.tax-mapping.title'))
                             ->schema([
                                 Repeater::make('taxes')
+                                    ->label(__('accounts::filament/resources/fiscal-position.form.tabs.tax-mapping.title'))
                                     ->hiddenLabel()
                                     ->relationship('taxes')
                                     ->compact()
@@ -160,6 +161,7 @@ class FiscalPositionForm
                         Tab::make(__('accounts::filament/resources/fiscal-position.form.tabs.account-mapping.title'))
                             ->schema([
                                 Repeater::make('accounts')
+                                    ->label(__('accounts::filament/resources/fiscal-position.form.tabs.account-mapping.title'))
                                     ->hiddenLabel()
                                     ->relationship('accounts')
                                     ->compact()

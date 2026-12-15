@@ -27,7 +27,7 @@ class JournalInfolist
                     ->schema([
                         Group::make()
                             ->schema([
-                                Tabs::make('Journal Information')
+                                Tabs::make()
                                     ->tabs([
                                         Tab::make(__('accounts::filament/resources/journal.infolist.tabs.journal-entries.title'))
                                             ->schema([
@@ -102,6 +102,7 @@ class JournalInfolist
                                             ]))
                                             ->schema([
                                                 RepeatableEntry::make('inboundPaymentMethodLines')
+                                                    ->label(__('accounts::filament/resources/journal.infolist.tabs.incoming-payments.title'))
                                                     ->hiddenLabel()
                                                     ->table([
                                                         InfolistTableColumn::make('paymentMethod.name')
@@ -134,7 +135,8 @@ class JournalInfolist
                                                 JournalType::CREDIT_CARD,
                                             ]))
                                             ->schema([
-                                                RepeatableEntry::make('inboundPaymentMethodLines')
+                                                RepeatableEntry::make('outboundPaymentMethodLines')
+                                                    ->label(__('accounts::filament/resources/journal.infolist.tabs.outgoing-payments.title'))
                                                     ->hiddenLabel()
                                                     ->table([
                                                         InfolistTableColumn::make('paymentMethod.name')

@@ -91,7 +91,7 @@ class ChatterNotificationService
         $causerUserId = $this->resolveCauserUserId($message->causer);
         $recordName = $this->resolveRecordName($record);
         $recordUrl = $this->resolveRecordUrl($record);
-        $causerName = $message->causer?->name ?? 'Someone';
+        $causerName = $message->causer?->name ?? __('chatter::notifications.someone');
 
         $mentionedUserIds = $this->notifyMentions($message, $record, $causerUserId, $causerName, $recordName, $recordUrl);
 
@@ -372,7 +372,7 @@ class ChatterNotificationService
     }
 
     /**
-     * The translated name of the record's kind, for the «View :model_name» button. Records without chatter resource lookup fall back to a readable class name.
+     * The translated name of the record's kind, for the «View :model_name» button. Records without chatter resource lookup fall back to a translated generic name, never the class name.
      */
     protected function resolveModelLabel(Model $record): string
     {
@@ -380,7 +380,7 @@ class ChatterNotificationService
             return $record->getChatterModelLabel();
         }
 
-        return Str::headline(class_basename($record));
+        return __('chatter::traits/has-chatter.model-label');
     }
 
     protected function resolveRecordUrl(mixed $record): string

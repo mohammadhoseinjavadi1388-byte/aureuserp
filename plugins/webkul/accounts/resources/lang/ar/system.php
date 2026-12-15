@@ -15,4 +15,6 @@ return [
         'unknown-variable'     => 'متغير غير معروف ":variable". المتغيرات المتاحة فقط هي: :variables',
         'unknown-function'     => 'دالة غير معروفة ":function". الدوال المتاحة فقط هي: :functions',
     ],
+
+    'deleted' => 'محذوف',
 ];

@@ -112,6 +112,7 @@ class FollowerAction extends Action
                                 'undo',
                             ])
                             ->visible(fn ($get) => $get('notify'))
+                            ->label(__('chatter::filament/resources/actions/chatter/follower-action.setup.form.fields.add-a-note'))
                             ->hiddenLabel()
                             ->placeholder(__('chatter::filament/resources/actions/chatter/follower-action.setup.form.fields.add-a-note')),
                     ])
@@ -185,6 +186,7 @@ class FollowerAction extends Action
                         ->send();
                 }
             })
+            ->label(__('chatter::filament/resources/actions/chatter/follower-action.setup.title'))
             ->hiddenLabel()
             ->modalHeading(__('chatter::filament/resources/actions/chatter/follower-action.setup.title'))
             ->after(function ($livewire) {
@@ -213,19 +215,17 @@ class FollowerAction extends Action
     {
         $resource = $this->getResource();
 
-        if (empty($resource)) {
-            return '';
-        }
-
-        foreach (['view', 'edit'] as $page) {
-            try {
-                return $resource::getUrl($page, ['record' => $record]);
-            } catch (Throwable $e) {
-                continue;
+        if (! empty($resource)) {
+            foreach (['view', 'edit'] as $page) {
+                try {
+                    return $resource::getUrl($page, ['record' => $record]);
+                } catch (Throwable $e) {
+                    continue;
+                }
             }
         }
 
-        return '';
+        return method_exists($record, 'getChatterResourceUrl') ? (string) $record->getChatterResourceUrl() : '';
     }
 
     public function preparePayload(Model $record, Partner $partner, $data): array
@@ -233,7 +233,7 @@ class FollowerAction extends Action
         return [
             'record_url'     => $this->prepareResourceUrl($record) ?? '',
             'record_name'    => $recordName = $record->{$record->recordTitleAttribute} ?? $record->name,
-            'model_name'     => $modelName = method_exists($record, 'getChatterModelLabel') ? $record->getChatterModelLabel() : class_basename($record),
+            'model_name'     => $modelName = method_exists($record, 'getChatterModelLabel') ? $record->getChatterModelLabel() : __('chatter::traits/has-chatter.model-label'),
             'subject'        => __('chatter::filament/resources/actions/chatter/follower-action.setup.actions.mail.subject', [
                 'model'      => $modelName,
                 'department' => $recordName,

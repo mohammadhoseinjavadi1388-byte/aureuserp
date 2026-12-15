@@ -15,4 +15,6 @@ return [
         'unknown-variable'     => 'متغیر «:variable» ناشناخته است. فقط این متغیرها در دسترس هستند: :variables',
         'unknown-function'     => 'تابع «:function» ناشناخته است. فقط این توابع در دسترس هستند: :functions',
     ],
+
+    'deleted' => 'حذف‌شده',
 ];

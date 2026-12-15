@@ -67,6 +67,7 @@ class PaymentTermInfolist
                             ->icon('heroicon-o-list-bullet')
                             ->schema([
                                 RepeatableEntry::make('dueTerms')
+                                    ->label(__('accounts::filament/resources/payment-term.infolist.tabs.due-terms.title'))
                                     ->hiddenLabel()
                                     ->live()
                                     ->table([

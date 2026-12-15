@@ -12,6 +12,8 @@ return [
                 'subject'                 => 'Subject',
                 'write-message-here'      => 'Write your message here',
                 'attachments-helper-text' => 'Max file size: 10MB. Allowed types: Images, PDF, Word, Excel, Text',
+                'body'                    => 'Message',
+                'attachments'             => 'Attachments',
             ],
         ],
 

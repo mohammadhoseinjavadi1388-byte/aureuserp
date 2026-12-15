@@ -34,6 +34,7 @@ use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Facades\Tax as TaxFacade;
 use Webkul\Account\Filament\Resources\BankAccountResource;
 use Webkul\Account\Filament\Resources\JournalResource;
+use Webkul\Account\Livewire\InvoiceSummary;
 use Webkul\Account\Models\Bill;
 use Webkul\Account\Models\CashRounding;
 use Webkul\Account\Models\FiscalPosition;
@@ -60,6 +61,7 @@ class BillForm
             ->components([
                 Hidden::make('move_type'),
                 FormProgressStepper::make('state')
+                    ->label(__('accounts::filament/resources/bill.table.columns.state'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -149,10 +151,10 @@ class BillForm
                                                     )),
                                             )
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->account_number.' - '.$record->bank->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->account_number.' - '.$record->bank->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                             })
                                             ->disableOptionWhen(function ($label) {
-                                                return str_contains($label, ' (Deleted)');
+                                                return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                             })
                                             ->searchable()
                                             ->preload()
@@ -258,13 +260,14 @@ class BillForm
                                     $currency = Currency::find($get('currency_id'));
 
                                     return [
-                                        'record'     => $record,
-                                        'rounding'   => $totals['rounding'],
-                                        'amountTax'  => $totals['totalTax'],
-                                        'subtotal'   => $totals['subtotal'],
-                                        'totalTax'   => $totals['totalTax'],
-                                        'grandTotal' => $totals['grandTotal'] + $totals['rounding'],
-                                        'currency'   => $currency,
+                                        'record'       => $record,
+                                        'rounding'     => $totals['rounding'],
+                                        'amountTax'    => $totals['totalTax'],
+                                        'subtotal'     => $totals['subtotal'],
+                                        'totalTax'     => $totals['totalTax'],
+                                        'grandTotal'   => $totals['grandTotal'] + $totals['rounding'],
+                                        'currency'     => $currency,
+                                        'canReconcile' => InvoiceSummary::canReconcileOn($record, $livewire),
                                     ];
                                 })
                                     ->key('invoiceSummary')
@@ -352,6 +355,7 @@ class BillForm
                             ->icon('heroicon-o-clipboard-document-list')
                             ->schema([
                                 RichEditor::make('narration')
+                                    ->label(__('accounts::filament/resources/bill.form.tabs.term-and-conditions.title'))
                                     ->hiddenLabel(),
                             ]),
                     ]),
@@ -431,10 +435,10 @@ class BillForm
                     ->live()
                     ->wrapOptionLabels(false)
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                     })
                     ->disableOptionWhen(function ($value, $state, $component, $label) {
-                        if (str_contains($label, ' (Deleted)')) {
+                        if (str_contains($label, ' ('.__('accounts::system.deleted').')')) {
                             return true;
                         }
 

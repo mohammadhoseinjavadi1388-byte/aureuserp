@@ -293,8 +293,11 @@ return [
     ],
 
     'summary' => [
-        'paid-on'    => 'دُفع في :date',
-        'amount-due' => 'المبلغ المستحق',
+        'paid-on'             => 'دُفع في :date',
+        'amount-due'          => 'المبلغ المستحق',
+        'outstanding-credits' => 'أرصدة دائنة مستحقة',
+        'outstanding-debits'  => 'أرصدة مدينة مستحقة',
+        'less-payment'        => 'ناقص المدفوعات',
 
         'actions' => [
             'reconcile' => [

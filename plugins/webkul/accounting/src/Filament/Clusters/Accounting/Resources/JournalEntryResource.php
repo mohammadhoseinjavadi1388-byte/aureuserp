@@ -8,6 +8,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Webkul\Account\Traits\FormatsGlobalSearchDates;
 use Webkul\Accounting\Filament\Clusters\Accounting;
 use Webkul\Accounting\Filament\Clusters\Accounting\Resources\JournalEntryResource\Pages\CreateJournalEntry;
 use Webkul\Accounting\Filament\Clusters\Accounting\Resources\JournalEntryResource\Pages\EditJournalEntry;
@@ -23,6 +24,7 @@ use Webkul\Field\Filament\Traits\HasCustomFields;
 
 class JournalEntryResource extends Resource
 {
+    use FormatsGlobalSearchDates;
     use HasCustomFields;
 
     protected static ?string $model = JournalEntry::class;
@@ -56,8 +58,8 @@ class JournalEntryResource extends Resource
     {
         return [
             __('accounting::filament/clusters/accounting/resources/journal-entry.global-search.partner')  => $record?->partner?->name ?? '—',
-            __('accounting::filament/clusters/accounting/resources/journal-entry.global-search.date')     => $record?->invoice_date ?? '—',
-            __('accounting::filament/clusters/accounting/resources/journal-entry.global-search.due-date') => $record?->invoice_date_due ?? '—',
+            __('accounting::filament/clusters/accounting/resources/journal-entry.global-search.date')     => static::formatGlobalSearchDate($record?->invoice_date),
+            __('accounting::filament/clusters/accounting/resources/journal-entry.global-search.due-date') => static::formatGlobalSearchDate($record?->invoice_date_due),
         ];
     }
 

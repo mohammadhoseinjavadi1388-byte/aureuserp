@@ -293,8 +293,11 @@ return [
     ],
 
     'summary' => [
-        'paid-on'    => 'پرداخت‌شده در :date',
-        'amount-due' => 'مبلغ باقی‌مانده',
+        'paid-on'             => 'پرداخت‌شده در :date',
+        'amount-due'          => 'مبلغ باقی‌مانده',
+        'outstanding-credits' => 'بستانکاری‌های تسویه‌نشده',
+        'outstanding-debits'  => 'بدهکاری‌های تسویه‌نشده',
+        'less-payment'        => 'کسر پرداخت‌ها',
 
         'actions' => [
             'reconcile' => [

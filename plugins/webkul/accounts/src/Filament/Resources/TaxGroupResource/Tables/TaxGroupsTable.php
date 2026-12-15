@@ -72,10 +72,12 @@ class TaxGroupsTable
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
-                    ->action(function (TaxGroup $record) {
+                    ->action(function (TaxGroup $record, DeleteAction $action) {
                         try {
                             $record->delete();
                         } catch (QueryException $e) {
+                            $action->failure();
+
                             Notification::make()
                                 ->danger()
                                 ->title(__('accounts::filament/resources/tax-group.table.actions.delete.notification.error.title'))
@@ -94,18 +96,20 @@ class TaxGroupsTable
                     DeleteBulkAction::make()
                         ->authorizeIndividualRecords('delete')
                         ->action(function (Collection $records, DeleteBulkAction $action) {
-                            try {
-                                $records->each(fn (Model $record) => $record->delete());
-                            } catch (QueryException $e) {
-                                $action->failure();
-
-                                Notification::make()
-                                    ->danger()
-                                    ->title(__('accounts::filament/resources/tax-group.table.bulk-actions.delete.notification.error.title'))
-                                    ->body(__('accounts::filament/resources/tax-group.table.bulk-actions.delete.notification.error.body'))
-                                    ->send();
-                            }
+                            $records->each(function (Model $record) use ($action): void {
+                                try {
+                                    $record->delete();
+                                } catch (QueryException $e) {
+                                    $action->reportBulkProcessingFailure(
+                                        'in-use',
+                                        __('accounts::filament/resources/tax-group.table.bulk-actions.delete.notification.error.body'),
+                                    );
+                                }
+                            });
                         })
+                        ->failureNotificationTitle(fn (int $successCount, int $totalCount): string => $successCount
+                            ? trans_choice('filament-actions::delete.multiple.notifications.deleted_partial.title', $successCount, ['count' => $successCount, 'total' => $totalCount])
+                            : __('accounts::filament/resources/tax-group.table.bulk-actions.delete.notification.error.title'))
                         ->successNotification(
                             Notification::make()
                                 ->success()

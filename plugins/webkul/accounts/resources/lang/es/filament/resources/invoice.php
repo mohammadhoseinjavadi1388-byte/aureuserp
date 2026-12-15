@@ -293,8 +293,11 @@ return [
     ],
 
     'summary' => [
-        'paid-on'    => 'Pagado el :date',
-        'amount-due' => 'Importe pendiente',
+        'paid-on'             => 'Pagado el :date',
+        'amount-due'          => 'Importe pendiente',
+        'outstanding-credits' => 'Créditos pendientes',
+        'outstanding-debits'  => 'Débitos pendientes',
+        'less-payment'        => 'Menos pagos',
 
         'actions' => [
             'reconcile' => [

@@ -130,7 +130,9 @@
                 @foreach ($reconciledPayments['lines'] ?? [] as $line)
                     <div class="invoice-item invoice-payment">
                         <div class="invoice-payment-reference">
-                            {{ ($this->unReconcileAction())(['partial_id' => $line['partial_id']]) }}
+                            @if ($canReconcile)
+                                {{ ($this->unReconcileAction())(['partial_id' => $line['partial_id']]) }}
+                            @endif
 
                             <div class="invoice-payment-reference-text">
                                 <x-filament::link :href="$this->getResourceUrl($line)">
@@ -163,7 +165,9 @@
                 @foreach ($reconcilablePayments['lines'] ?? [] as $line)
                     <div class="invoice-item invoice-payment">
                         <div class="invoice-payment-reference">
-                            {{ ($this->reconcileAction())(['lineId' => $line['id']]) }}
+                            @if ($canReconcile)
+                                {{ ($this->reconcileAction())(['lineId' => $line['id']]) }}
+                            @endif
 
                             <div class="invoice-payment-reference-text">
                                 <x-filament::link :href="$this->getResourceUrl($line)">

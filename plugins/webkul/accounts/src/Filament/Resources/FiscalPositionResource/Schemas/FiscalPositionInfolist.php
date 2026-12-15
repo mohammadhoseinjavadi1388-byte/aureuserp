@@ -59,11 +59,12 @@ class FiscalPositionInfolist
                             ->placeholder('-')
                             ->markdown(),
                     ])->columnSpanFull(),
-                Tabs::make('Mappings')
+                Tabs::make()
                     ->tabs([
                         Tab::make(__('accounts::filament/resources/fiscal-position.form.tabs.tax-mapping.title'))
                             ->schema([
                                 RepeatableEntry::make('taxes')
+                                    ->label(__('accounts::filament/resources/fiscal-position.form.tabs.tax-mapping.title'))
                                     ->hiddenLabel()
                                     ->live()
                                     ->table([
@@ -86,6 +87,7 @@ class FiscalPositionInfolist
                         Tab::make(__('accounts::filament/resources/fiscal-position.form.tabs.account-mapping.title'))
                             ->schema([
                                 RepeatableEntry::make('accounts')
+                                    ->label(__('accounts::filament/resources/fiscal-position.form.tabs.account-mapping.title'))
                                     ->hiddenLabel()
                                     ->live()
                                     ->table([

@@ -9,10 +9,13 @@ use Livewire\Component;
 use Throwable;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Facades\Account as AccountFacade;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
 use Webkul\Account\Models\Move;
 
 class ResetToDraftAction extends Action
 {
+    use AuthorizesByUpdatePermission;
+
     protected bool|Closure $hasDatabaseTransactions = true;
 
     public static function getDefaultName(): ?string
@@ -23,6 +26,8 @@ class ResetToDraftAction extends Action
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->authorizeByUpdatePermission();
 
         $this
             ->label(__('accounts::filament/resources/invoice/actions/reset-to-draft-action.title'))

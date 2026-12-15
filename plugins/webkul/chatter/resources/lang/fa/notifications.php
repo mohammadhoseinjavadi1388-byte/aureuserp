@@ -31,4 +31,6 @@ return [
             'title' => ':causer در :record پیام گذاشت',
         ],
     ],
+
+    'someone' => 'یک کاربر',
 ];

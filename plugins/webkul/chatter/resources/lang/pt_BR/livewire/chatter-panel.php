@@ -8,8 +8,20 @@ return [
         'loading'         => 'Carregando conversas...',
     ],
 
+    'chat-infolist' => [
+        'title'   => 'Mensagens',
+        'entries' => [
+            'author'  => 'Autor',
+            'content' => 'Mensagem',
+        ],
+    ],
+
     'activity-infolist' => [
-        'title' => 'Atividades',
+        'title'   => 'Atividades',
+        'entries' => [
+            'author'  => 'Autor',
+            'content' => 'Detalhes da atividade',
+        ],
     ],
 
     'cancel-activity-plan-action' => [
@@ -34,6 +46,7 @@ return [
                 'assigned-to'   => 'Atribuído a',
 
                 'message-placeholder' => 'Digite sua mensagem aqui...',
+                'body'                => 'Nota',
             ],
         ],
 

@@ -25,12 +25,14 @@ class FileAction extends Action
         parent::setUp();
 
         $this
+            ->label(__('chatter::filament/resources/actions/chatter/file-action.setup.title'))
             ->color('gray')
             ->outlined()
             ->tooltip(__('chatter::filament/resources/actions/chatter/file-action.setup.tooltip'))
             ->badge(fn ($record) => $record->attachments()->count())
             ->schema([
                 FileUpload::make('files')
+                    ->label(__('chatter::filament/resources/actions/chatter/file-action.setup.form.fields.files'))
                     ->hiddenLabel()
                     ->multiple()
                     ->directory('chats-attachments')

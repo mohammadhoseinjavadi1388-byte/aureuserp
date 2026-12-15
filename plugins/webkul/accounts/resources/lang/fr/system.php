@@ -15,4 +15,6 @@ return [
         'unknown-variable'     => 'Variable inconnue « :variable ». Seules ces variables sont disponibles : :variables',
         'unknown-function'     => 'Fonction inconnue « :function ». Seules ces fonctions sont disponibles : :functions',
     ],
+
+    'deleted' => 'Supprimé',
 ];

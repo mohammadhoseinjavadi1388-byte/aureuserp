@@ -62,11 +62,14 @@ class LogAction extends Action
                             ->alignRight(),
                     ]),
                     TextInput::make('subject')
+                        ->label(__('chatter::filament/resources/actions/chatter/log-action.setup.form.fields.subject'))
+                        ->hiddenLabel()
                         ->placeholder(__('chatter::filament/resources/actions/chatter/log-action.setup.form.fields.subject'))
                         ->live()
                         ->visible(fn ($get) => $get('showSubject'))
                         ->columnSpanFull(),
                     RichEditor::make('body')
+                        ->label(__('chatter::filament/resources/actions/chatter/log-action.setup.form.fields.body'))
                         ->hiddenLabel()
                         ->mentions([ChatterMentions::provider()])
                         ->placeholder(__('chatter::filament/resources/actions/chatter/log-action.setup.form.fields.write-message-here'))
@@ -74,6 +77,7 @@ class LogAction extends Action
                         ->fileAttachmentsDirectory('log-attachments')
                         ->columnSpanFull(),
                     FileUpload::make('attachments')
+                        ->label(__('chatter::filament/resources/actions/chatter/log-action.setup.form.fields.attachments'))
                         ->hiddenLabel()
                         ->multiple()
                         ->directory('log-attachments')

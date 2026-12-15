@@ -34,6 +34,7 @@ use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Facades\Tax as TaxFacade;
 use Webkul\Account\Filament\Resources\BankAccountResource;
 use Webkul\Account\Filament\Resources\JournalResource;
+use Webkul\Account\Livewire\InvoiceSummary;
 use Webkul\Account\Models\CashRounding;
 use Webkul\Account\Models\FiscalPosition;
 use Webkul\Account\Models\Invoice;
@@ -61,6 +62,7 @@ class InvoiceForm
             ->components([
                 Hidden::make('move_type'),
                 FormProgressStepper::make('state')
+                    ->label(__('accounts::filament/resources/invoice.table.columns.state'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -95,8 +97,8 @@ class InvoiceForm
                                     ->schema([
                                         Select::make('partner_id')
                                             ->label(__('accounts::filament/resources/invoice.form.section.general.fields.customer'))
-                                            ->getOptionLabelFromRecordUsing(fn ($record): string => $record->name.($record->trashed() ? ' (Deleted)' : ''))
-                                            ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)'))
+                                            ->getOptionLabelFromRecordUsing(fn ($record): string => $record->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : ''))
+                                            ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('accounts::system.deleted').')'))
                                             ->relationship(
                                                 'partner',
                                                 'name',
@@ -147,10 +149,10 @@ class InvoiceForm
                                                             ->where(owned_by_company($get('company_id'))),
                                                     )
                                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                                        return $record->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                                     })
                                                     ->disableOptionWhen(function ($label) {
-                                                        return str_contains($label, ' (Deleted)');
+                                                        return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                                     })
                                                     ->required(fn (Get $get) => $get('invoice_date_due') === null)
                                                     ->live()
@@ -231,13 +233,14 @@ class InvoiceForm
                                     $currency = Currency::find($get('currency_id'));
 
                                     return [
-                                        'record'     => $record,
-                                        'rounding'   => $totals['rounding'],
-                                        'amountTax'  => $totals['totalTax'],
-                                        'subtotal'   => $totals['subtotal'],
-                                        'totalTax'   => $totals['totalTax'],
-                                        'grandTotal' => $totals['grandTotal'] + $totals['rounding'],
-                                        'currency'   => $currency,
+                                        'record'       => $record,
+                                        'rounding'     => $totals['rounding'],
+                                        'amountTax'    => $totals['totalTax'],
+                                        'subtotal'     => $totals['subtotal'],
+                                        'totalTax'     => $totals['totalTax'],
+                                        'grandTotal'   => $totals['grandTotal'] + $totals['rounding'],
+                                        'currency'     => $currency,
+                                        'canReconcile' => InvoiceSummary::canReconcileOn($record, $livewire),
                                     ];
                                 })
                                     ->key('invoiceSummary')
@@ -283,10 +286,10 @@ class InvoiceForm
                                                 }
                                             )
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->account_number.' - '.$record->bank?->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->account_number.' - '.$record->bank?->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                             })
                                             ->disableOptionWhen(function ($label) {
-                                                return str_contains($label, ' (Deleted)');
+                                                return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                             })
                                             ->default(fn (Get $get) => static::getDefaultRecipientBankId($get('move_type'), $get('company_id'), $get('partner_id')))
                                             ->searchable()
@@ -310,10 +313,10 @@ class InvoiceForm
                                             ->label(__('accounts::filament/resources/invoice.form.tabs.other-information.fieldset.accounting.fields.company'))
                                             ->relationship('company', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                             })
                                             ->disableOptionWhen(function ($label) {
-                                                return str_contains($label, ' (Deleted)');
+                                                return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                             })
                                             ->searchable()
                                             ->preload()
@@ -390,6 +393,7 @@ class InvoiceForm
                             ->icon('heroicon-o-clipboard-document-list')
                             ->schema([
                                 RichEditor::make('narration')
+                                    ->label(__('accounts::filament/resources/invoice.form.tabs.term-and-conditions.title'))
                                     ->hiddenLabel(),
                             ]),
                     ]),
@@ -486,10 +490,10 @@ class InvoiceForm
                     )
                     ->wrapOptionLabels(false)
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                     })
                     ->disableOptionWhen(function ($value, $state, $component, $label) {
-                        if (str_contains($label, ' (Deleted)')) {
+                        if (str_contains($label, ' ('.__('accounts::system.deleted').')')) {
                             return true;
                         }
 

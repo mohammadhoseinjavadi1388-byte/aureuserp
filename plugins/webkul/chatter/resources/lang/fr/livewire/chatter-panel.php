@@ -8,8 +8,20 @@ return [
         'loading'         => 'Chargement de Chatter...',
     ],
 
+    'chat-infolist' => [
+        'title'   => 'Messages',
+        'entries' => [
+            'author'  => 'Auteur',
+            'content' => 'Message',
+        ],
+    ],
+
     'activity-infolist' => [
-        'title' => 'Activités',
+        'title'   => 'Activités',
+        'entries' => [
+            'author'  => 'Auteur',
+            'content' => 'Détails de l\'activité',
+        ],
     ],
 
     'cancel-activity-plan-action' => [
@@ -34,6 +46,7 @@ return [
                 'assigned-to'   => 'Assigné à',
 
                 'message-placeholder' => 'Tapez votre message ici...',
+                'body'                => 'Note',
             ],
         ],
 

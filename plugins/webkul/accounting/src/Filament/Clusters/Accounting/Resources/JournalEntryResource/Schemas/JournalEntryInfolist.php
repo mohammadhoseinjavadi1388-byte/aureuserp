@@ -26,6 +26,7 @@ class JournalEntryInfolist
             ->columns(1)
             ->components([
                 InfolistProgressStepper::make('state')
+                    ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.table.columns.state'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -42,6 +43,7 @@ class JournalEntryInfolist
                 Section::make()
                     ->schema([
                         TextEntry::make('payment_state')
+                            ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.payment-state'))
                             ->badge(),
                     ])
                     ->compact()
@@ -95,6 +97,7 @@ class JournalEntryInfolist
                             ->icon('heroicon-o-list-bullet')
                             ->schema([
                                 RepeatableEntry::make('lines')
+                                    ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.infolist.tabs.lines.title'))
                                     ->hiddenLabel()
                                     ->columnManager()
                                     ->live()
@@ -184,6 +187,7 @@ class JournalEntryInfolist
                                 TextEntry::make('narration')
                                     ->placeholder('-')
                                     ->html()
+                                    ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.infolist.tabs.term-and-conditions.title'))
                                     ->hiddenLabel(),
                             ]),
                     ]),

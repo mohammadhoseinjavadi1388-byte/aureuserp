@@ -14,10 +14,12 @@ use Webkul\Account\Filament\Resources\PaymentResource\Schemas\PaymentForm;
 use Webkul\Account\Filament\Resources\PaymentResource\Schemas\PaymentInfolist;
 use Webkul\Account\Filament\Resources\PaymentResource\Tables\PaymentsTable;
 use Webkul\Account\Models\Payment;
+use Webkul\Account\Traits\FormatsGlobalSearchDates;
 use Webkul\Field\Filament\Traits\HasCustomFields;
 
 class PaymentResource extends Resource
 {
+    use FormatsGlobalSearchDates;
     use HasCustomFields;
 
     protected static ?string $model = Payment::class;
@@ -50,7 +52,7 @@ class PaymentResource extends Resource
         return [
             __('accounts::filament/resources/payment.global-search.partner') => $record->partner?->name ?? '—',
             __('accounts::filament/resources/payment.global-search.amount')  => $record->amount ? money($record->amount) : '—',
-            __('accounts::filament/resources/payment.global-search.date')    => $record->date ?? '—',
+            __('accounts::filament/resources/payment.global-search.date')    => static::formatGlobalSearchDate($record->date),
         ];
     }
 

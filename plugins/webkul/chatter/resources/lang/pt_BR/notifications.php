@@ -31,4 +31,6 @@ return [
             'title' => ':causer publicou em :record',
         ],
     ],
+
+    'someone' => 'Alguém',
 ];

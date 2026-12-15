@@ -11,6 +11,8 @@ return [
                 'company'              => 'Company',
                 'company-placeholder'  => 'All Companies',
                 'early-discount'       => 'Early Discount',
+                'discount-percentage'  => 'Discount Percentage',
+                'discount-days'        => 'Discount Days',
                 'discount-days-prefix' => 'if paid within',
                 'discount-days-suffix' => 'days',
                 'reduced-tax'          => 'Reduced tax',

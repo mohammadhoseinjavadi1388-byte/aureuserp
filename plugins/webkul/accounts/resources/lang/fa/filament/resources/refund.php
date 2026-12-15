@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'model-label'        => 'استرداد وجه',
-    'plural-model-label' => 'استردادهای وجه',
+    'model-label'        => 'برگشت از خرید',
+    'plural-model-label' => 'برگشت از خریدها',
 
     'title' => 'فاکتور',
 

@@ -16,6 +16,7 @@ use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
+use Webkul\Account\Livewire\InvoiceSummary;
 use Webkul\Field\Filament\Infolists\Components\ProgressStepper as InfolistProgressStepper;
 use Webkul\Product\Settings\ProductSettings;
 use Webkul\Support\Filament\Infolists\Components\RepeatableEntry;
@@ -28,6 +29,7 @@ class BillInfolist
         return $schema
             ->components([
                 InfolistProgressStepper::make('state')
+                    ->label(__('accounts::filament/resources/bill.table.columns.state'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -207,16 +209,17 @@ class BillInfolist
                                             ->money(fn ($record) => $record->currency->name),
                                     ]),
 
-                                Livewire::make($resource::getSummaryComponent(), function ($record) {
+                                Livewire::make($resource::getSummaryComponent(), function ($record, $livewire) {
                                     $rounding = $record->roundingLines->sum('balance');
 
                                     return [
-                                        'currency'   => $record->currency,
-                                        'subtotal'   => $record->amount_untaxed ?? 0,
-                                        'totalTax'   => $record->amount_tax ?? 0,
-                                        'amountTax'  => $record->amount_tax ?? 0,
-                                        'grandTotal' => $record->amount_total ?? 0,
-                                        'rounding'   => $rounding,
+                                        'currency'     => $record->currency,
+                                        'subtotal'     => $record->amount_untaxed ?? 0,
+                                        'totalTax'     => $record->amount_tax ?? 0,
+                                        'amountTax'    => $record->amount_tax ?? 0,
+                                        'grandTotal'   => $record->amount_total ?? 0,
+                                        'rounding'     => $rounding,
+                                        'canReconcile' => InvoiceSummary::canReconcileOn($record, $livewire),
                                     ];
                                 }),
                             ]),
@@ -342,6 +345,7 @@ class BillInfolist
                             ->schema([
                                 TextEntry::make('narration')
                                     ->html()
+                                    ->label(__('accounts::filament/resources/bill.infolist.tabs.term-and-conditions.title'))
                                     ->hiddenLabel(),
                             ]),
                     ]),

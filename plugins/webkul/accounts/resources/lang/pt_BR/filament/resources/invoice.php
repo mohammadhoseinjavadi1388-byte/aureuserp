@@ -293,8 +293,11 @@ return [
     ],
 
     'summary' => [
-        'paid-on'    => 'Pago em :date',
-        'amount-due' => 'Valor devido',
+        'paid-on'             => 'Pago em :date',
+        'amount-due'          => 'Valor devido',
+        'outstanding-credits' => 'Créditos em aberto',
+        'outstanding-debits'  => 'Débitos em aberto',
+        'less-payment'        => 'Menos pagamentos',
 
         'actions' => [
             'reconcile' => [

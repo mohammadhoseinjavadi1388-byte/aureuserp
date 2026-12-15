@@ -67,6 +67,8 @@ class InvoiceResource extends BaseInvoiceResource
         return parent::getProductRepeater()
             ->extraItemActions([
                 Action::make('openProduct')
+                    ->label(__('invoices::filament/clusters/customers/resources/invoice.actions.open-product.tooltip'))
+                    ->hiddenLabel()
                     ->tooltip(__('invoices::filament/clusters/customers/resources/invoice.actions.open-product.tooltip'))
                     ->icon('heroicon-m-arrow-top-right-on-square')
                     ->url(fn (array $arguments, Get $get): ?string => ProductResource::getUrl('edit', [
