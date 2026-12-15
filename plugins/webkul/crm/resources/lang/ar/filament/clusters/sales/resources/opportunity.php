@@ -12,6 +12,7 @@ return [
         'customer'         => 'العميل',
         'stage'            => 'المرحلة',
         'expected-closing' => 'الإغلاق المتوقع',
+        'lost-title'       => ':name (خاسرة)',
     ],
 
     'form' => [

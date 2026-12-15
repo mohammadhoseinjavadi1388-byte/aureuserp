@@ -12,6 +12,7 @@ return [
         'contact'    => 'Contacto',
         'company'    => 'Empresa',
         'created-at' => 'Creado el',
+        'lost-title' => ':name (perdido)',
     ],
 
     'form' => [
@@ -118,9 +119,18 @@ return [
 
                 'customer'                => 'Cliente',
                 'existing-customer'       => 'Cliente existente',
-                'existing-customer-found' => 'Ya existe un cliente con el mismo nombre, correo o teléfono y está seleccionado. Elija «Crear un nuevo cliente» solo si es otro cliente.',
-                'salesperson'             => 'Comercial',
-                'team'                    => 'Equipo de ventas',
+                'existing-customer-found' => [
+                    'name'  => 'Ya existe una empresa con el mismo nombre y está seleccionada. Elija «Crear un nuevo cliente» solo si es otro cliente.',
+                    'email' => 'Ya existe un cliente con el mismo correo y está seleccionado. Elija «Crear un nuevo cliente» solo si es otro cliente.',
+                ],
+
+                'other-customer-found' => [
+                    'email' => 'Se encontró otro cliente con el mismo correo: «:name». Si es el mismo cliente, elija «Vincular a un cliente existente».',
+                    'phone' => 'Se encontró otro cliente con el mismo teléfono: «:name». Si es el mismo cliente, elija «Vincular a un cliente existente».',
+                ],
+
+                'salesperson' => 'Comercial',
+                'team'        => 'Equipo de ventas',
             ],
 
             'notification' => [

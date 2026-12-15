@@ -12,6 +12,7 @@ return [
         'customer'         => 'Cliente',
         'stage'            => 'Etapa',
         'expected-closing' => 'Fechamento previsto',
+        'lost-title'       => ':name (perdida)',
     ],
 
     'form' => [

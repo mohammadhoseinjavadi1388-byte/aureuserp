@@ -46,12 +46,12 @@ return [
 
     'form' => [
         'fields' => [
-            'partner'             => 'Partenaire',
+            'partner'             => 'Destinataires',
             'subject'             => 'Objet',
             'subject-placeholder' => 'Objet',
             'subject-default'     => 'Le devis :name a été annulé pour la commande client #:id',
             'description'         => 'Description',
-            'description-default' => 'Cher/Chère <b>:partner_name</b>, <br/><br/>Nous souhaitons vous informer que votre commande client <b>:name</b> a été annulée. Par conséquent, aucun frais supplémentaire ne sera appliqué à cette commande. Si un remboursement est nécessaire, il sera traité dans les meilleurs délais.<br/><br/>Pour toute question ou assistance supplémentaire, n\'hésitez pas à nous contacter.',
+            'description-default' => 'Bonjour,<br/><br/>Nous souhaitons vous informer que votre commande client <b>:name</b> a été annulée. Par conséquent, aucun frais supplémentaire ne sera appliqué à cette commande. Si un remboursement est nécessaire, il sera traité dans les meilleurs délais.<br/><br/>Pour toute question ou assistance supplémentaire, n\'hésitez pas à nous contacter.',
         ],
     ],
 ];

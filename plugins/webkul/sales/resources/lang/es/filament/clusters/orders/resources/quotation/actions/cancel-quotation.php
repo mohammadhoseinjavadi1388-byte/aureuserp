@@ -46,12 +46,12 @@ return [
 
     'form' => [
         'fields' => [
-            'partner'             => 'Contacto',
+            'partner'             => 'Destinatarios',
             'subject'             => 'Asunto',
             'subject-placeholder' => 'Asunto',
             'subject-default'     => 'El presupuesto :name se ha cancelado para el pedido de venta #:id',
             'description'         => 'Descripción',
-            'description-default' => 'Estimado/a <b>:partner_name</b>, <br/><br/>Le informamos que su pedido de venta <b>:name</b> ha sido cancelado. Como resultado, no se aplicarán más cargos a este pedido. Si se requiere un reembolso, se procesará lo antes posible.<br/><br/>Si tiene alguna pregunta o necesita más ayuda, no dude en ponerse en contacto con nosotros.',
+            'description-default' => 'Hola:<br/><br/>Le informamos que su pedido de venta <b>:name</b> ha sido cancelado. Como resultado, no se aplicarán más cargos a este pedido. Si se requiere un reembolso, se procesará lo antes posible.<br/><br/>Si tiene alguna pregunta o necesita más ayuda, no dude en ponerse en contacto con nosotros.',
         ],
     ],
 ];

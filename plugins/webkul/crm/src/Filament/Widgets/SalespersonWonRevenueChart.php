@@ -32,7 +32,6 @@ class SalespersonWonRevenueChart extends DashboardChartWidget
 
         $names = User::query()->whereIn('id', $revenues->keys())->pluck('name', 'id');
 
-
         return [
             'datasets' => [
                 [

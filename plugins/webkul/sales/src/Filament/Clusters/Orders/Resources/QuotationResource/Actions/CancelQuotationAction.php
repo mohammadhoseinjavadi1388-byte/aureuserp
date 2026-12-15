@@ -106,8 +106,7 @@ class CancelQuotationAction extends Action
                             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.form.fields.description'))
                             ->default(function () use ($record) {
                                 return __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.form.fields.description-default', [
-                                    'partner_name' => $record?->partner?->name,
-                                    'name'         => $record?->name,
+                                    'name' => $record?->name,
                                 ]);
                             })
                             ->hiddenLabel(),

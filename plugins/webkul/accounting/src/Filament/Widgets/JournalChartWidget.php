@@ -18,10 +18,10 @@ use Webkul\Account\Models\Payment;
 use Webkul\Account\Models\PaymentMethodLine;
 use Webkul\Account\Settings\DefaultAccountSettings;
 use Webkul\Accounting\Filament\Clusters\Accounting\Resources\JournalEntryResource;
+use Webkul\Accounting\Filament\Clusters\Accounting\Resources\JournalItemResource;
 use Webkul\Accounting\Filament\Clusters\Customers\Resources\InvoiceResource;
 use Webkul\Accounting\Filament\Clusters\Customers\Resources\PaymentResource;
 use Webkul\Accounting\Filament\Clusters\Vendors\Resources\BillResource;
-use Webkul\Accounting\Filament\Clusters\Vendors\Resources\PaymentResource as VendorPaymentResource;
 use Webkul\Accounting\Support\OpenDocuments;
 use Webkul\Support\Filament\Concerns\HasChartTheme;
 
@@ -126,12 +126,12 @@ class JournalChartWidget extends Component
         return [
             'money_in' => $this->makeStat(
                 label: __('accounting::filament/widgets/journal-chart-widget.stats.money-in'),
-                url: PaymentResource::getUrl('index'),
+                url: $this->getLiquidityItemsUrl('debit'),
                 amount: $moneyIn,
             ),
             'money_out' => $this->makeStat(
                 label: __('accounting::filament/widgets/journal-chart-widget.stats.money-out'),
-                url: VendorPaymentResource::getUrl('index'),
+                url: $this->getLiquidityItemsUrl('credit'),
                 amount: $moneyOut,
             ),
             'balance' => $this->makeStat(
@@ -140,6 +140,31 @@ class JournalChartWidget extends Component
                 alwaysVisible: $movements->isNotEmpty(),
             ),
         ];
+    }
+
+    /**
+     * The posted journal items of this journal on its money accounts, where the bank and cash
+     * figures come from, with only the money received (`debit`) or only the money paid out
+     * (`credit`), so the list total matches the card. No link for a user who cannot open
+     * journal items.
+     */
+    private function getLiquidityItemsUrl(string $side): ?string
+    {
+        $accountIds = $this->getLiquidityAccountIds();
+
+        if ($accountIds === []
+            || ! JournalItemResource::canViewAny()) {
+            return null;
+        }
+
+        return JournalItemResource::getUrl('index', [
+            'activeTableView' => 'posted',
+            'filters'         => ['queryBuilder' => ['rules' => [
+                'journal' => ['type' => 'journal', 'data' => ['operator' => 'isRelatedTo', 'settings' => ['values' => [(string) $this->journal->id]]]],
+                'account' => ['type' => 'account', 'data' => ['operator' => 'isRelatedTo', 'settings' => ['values' => array_map('strval', $accountIds)]]],
+                $side     => ['type' => $side, 'data' => ['operator' => 'equals.inverse', 'settings' => ['number' => 0]]],
+            ]]],
+        ]);
     }
 
     /**

@@ -33,7 +33,6 @@ class PipelineByStageChart extends DashboardChartWidget
 
         $stages = Stage::query()->where('is_won', false)->orderBy('sort')->get(['id', 'name']);
 
-
         return [
             'datasets' => [
                 [

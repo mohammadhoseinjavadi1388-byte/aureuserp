@@ -27,6 +27,28 @@ use Webkul\Security\Models\User;
 
 class ConvertToOpportunityAction extends Action
 {
+    /**
+     * The word «company» that Persian company names often start with.
+     */
+    protected const COMPANY_WORD = 'شرکت';
+
+    /**
+     * What company names are compared without: the Arabic forms of ی and ک, the half-space,
+     * the zero-width joiner, the kashida, the no-break space and the space.
+     *
+     * @var array<string, string>
+     */
+    protected const NAME_REPLACEMENTS = [
+        'ي'        => 'ی',
+        'ى'        => 'ی',
+        'ك'        => 'ک',
+        "\u{200C}" => '',
+        "\u{200D}" => '',
+        "\u{0640}" => '',
+        "\u{00A0}" => '',
+        ' '        => '',
+    ];
+
     public static function getDefaultName(): ?string
     {
         return 'convertToOpportunity';
@@ -45,17 +67,17 @@ class ConvertToOpportunityAction extends Action
             ->modalWidth('lg')
             ->visible(fn (Lead $record): bool => $record->isLead() && ! $record->trashed() && LeadResource::canEdit($record))
             ->fillForm(function (Lead $record): array {
-                $matchingCustomerId = static::matchingCustomer($record)?->getKey();
+                $match = static::customerMatch($record);
 
                 return [
                     'action'        => LeadConversionAction::CONVERT,
                     'duplicate_ids' => static::mergeableDuplicates($record)->map(fn (Lead $duplicate): int|string => $duplicate->getKey())->values()->all(),
                     'customer'      => match (true) {
-                        filled($record->partner_id), filled($matchingCustomerId)         => LeadConversionCustomer::LINK,
-                        filled($record->company_name) || filled($record->contact_name)  => LeadConversionCustomer::CREATE,
-                        default                                                         => LeadConversionCustomer::NONE,
+                        filled($record->partner_id), static::isSameCustomer($record, $match) => LeadConversionCustomer::LINK,
+                        filled($record->company_name) || filled($record->contact_name)      => LeadConversionCustomer::CREATE,
+                        default                                                             => LeadConversionCustomer::NONE,
                     },
-                    'partner_id' => $record->partner_id ?? $matchingCustomerId,
+                    'partner_id' => $record->partner_id ?? ($match['partner'] ?? null)?->getKey(),
                     'user_id'    => $record->user_id,
                     'team_id'    => $record->team_id,
                 ];
@@ -82,6 +104,19 @@ class ConvertToOpportunityAction extends Action
                 Radio::make('customer')
                     ->label(__('crm::filament/clusters/leads/resources/lead.actions.convert.form.customer'))
                     ->options(LeadConversionCustomer::class)
+                    ->helperText(function (Lead $record, Get $get): ?string {
+                        $match = static::customerMatch($record);
+
+                        if ($match === null
+                            || static::isSameCustomer($record, $match)
+                            || $get('customer') === LeadConversionCustomer::LINK) {
+                            return null;
+                        }
+
+                        return __("crm::filament/clusters/leads/resources/lead.actions.convert.form.other-customer-found.{$match['field']}", [
+                            'name' => $match['partner']->name,
+                        ]);
+                    })
                     ->required()
                     ->live(),
                 Select::make('partner_id')
@@ -93,11 +128,16 @@ class ConvertToOpportunityAction extends Action
                         ->pluck('name', 'id')
                         ->all())
                     ->getOptionLabelUsing(fn ($value, Lead $record): ?string => static::customersFor($record)->find($value)?->name)
-                    ->helperText(fn (Lead $record, Get $get): ?string => blank($record->partner_id)
-                        && filled($get('partner_id'))
-                        && (string) $get('partner_id') === (string) static::matchingCustomer($record)?->getKey()
-                            ? __('crm::filament/clusters/leads/resources/lead.actions.convert.form.existing-customer-found')
-                            : null)
+                    ->helperText(function (Lead $record, Get $get): ?string {
+                        $match = static::customerMatch($record);
+
+                        if (! static::isSameCustomer($record, $match)
+                            || (string) $get('partner_id') !== (string) $match['partner']->getKey()) {
+                            return null;
+                        }
+
+                        return __("crm::filament/clusters/leads/resources/lead.actions.convert.form.existing-customer-found.{$match['field']}");
+                    })
                     ->visible(fn (Get $get): bool => $get('customer') === LeadConversionCustomer::LINK)
                     ->required(fn (Get $get): bool => $get('customer') === LeadConversionCustomer::LINK),
                 Select::make('user_id')
@@ -188,12 +228,15 @@ class ConvertToOpportunityAction extends Action
     }
 
     /**
-     * The existing customer a new lead most likely belongs to, as Odoo looks it up before it
-     * creates one: a company with the lead's company name, then a contact with the lead's
-     * e-mail, then one with the lead's phone (compared on digits only). Only customers the
-     * user reaches are considered, so a salesperson is never offered someone else's customer.
+     * The existing customer a new lead may belong to and the lead detail that found it, as Odoo
+     * looks one up before it creates a customer: a company with the lead's company name
+     * («name»), then a contact with the lead's e-mail («email»), then one with the lead's phone
+     * compared on digits only («phone»). Only customers the user reaches are considered, so a
+     * salesperson is never offered someone else's customer.
+     *
+     * @return array{partner: Partner, field: 'name'|'email'|'phone'}|null
      */
-    public static function matchingCustomer(Lead $record): ?Partner
+    public static function customerMatch(Lead $record): ?array
     {
         if (filled($record->partner_id)) {
             return null;
@@ -203,14 +246,16 @@ class ConvertToOpportunityAction extends Action
             ->where('account_type', '!=', AccountType::ADDRESS)
             ->orderBy('id');
 
-        if (filled($companyName = trim((string) $record->company_name))) {
+        if (($companyName = static::comparableName($record->company_name)) !== '') {
+            [$nameSql, $nameBindings] = static::comparableNameSql($customers()->qualifyColumn('name'));
+
             $company = $customers()
                 ->where('account_type', AccountType::COMPANY)
-                ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower($companyName)])
+                ->whereRaw("{$nameSql} IN (?, ?)", [...$nameBindings, $companyName, static::COMPANY_WORD.$companyName])
                 ->first();
 
             if ($company) {
-                return $company;
+                return ['partner' => $company, 'field' => 'name'];
             }
         }
 
@@ -218,7 +263,7 @@ class ConvertToOpportunityAction extends Action
             $partner = $customers()->whereRaw('LOWER(TRIM(email)) = ?', [$email])->first();
 
             if ($partner) {
-                return $partner;
+                return ['partner' => $partner, 'field' => 'email'];
             }
         }
 
@@ -228,11 +273,63 @@ class ConvertToOpportunityAction extends Action
 
         $lastDigits = '%'.substr($phone, -4);
 
-        return $customers()
+        $partner = $customers()
             ->where(fn (Builder $query): Builder => $query->where('phone', 'like', $lastDigits)->orWhere('mobile', 'like', $lastDigits))
             ->limit(200)
             ->get()
             ->first(fn (Partner $partner): bool => in_array($phone, [Lead::sanitizePhone($partner->phone), Lead::sanitizePhone($partner->mobile)], true));
+
+        return $partner ? ['partner' => $partner, 'field' => 'phone'] : null;
+    }
+
+    /**
+     * Whether the match is safe to pre-select: a company with the lead's company name, or a
+     * contact with the lead's e-mail when the lead names no company. A shared e-mail or office
+     * phone of a company with another name is only suggested, since many companies share them.
+     *
+     * @param  array{partner: Partner, field: string}|null  $match
+     */
+    public static function isSameCustomer(Lead $record, ?array $match): bool
+    {
+        return match ($match['field'] ?? null) {
+            'name'  => true,
+            'email' => static::comparableName($record->company_name) === '',
+            default => false,
+        };
+    }
+
+    /**
+     * A company name as it is compared: lower case, without spaces, half-spaces or the
+     * kashida, with the Arabic ي and ك read as the Persian ی and ک, and without a leading
+     * «شرکت», so «شركت پارس كالا» and «پارس‌کالا» are the same company.
+     */
+    public static function comparableName(?string $name): string
+    {
+        $name = strtr(mb_strtolower(trim((string) $name)), static::NAME_REPLACEMENTS);
+
+        $name = (string) preg_replace('/\s+/u', '', $name);
+
+        return str_starts_with($name, static::COMPANY_WORD) ? substr($name, strlen(static::COMPANY_WORD)) : $name;
+    }
+
+    /**
+     * The SQL form of comparableName() for a name column, without the «شرکت» step: callers
+     * compare it with the name both with and without that word in front.
+     *
+     * @return array{0: string, 1: list<string>}
+     */
+    protected static function comparableNameSql(string $column): array
+    {
+        $sql = "LOWER({$column})";
+        $bindings = [];
+
+        foreach (static::NAME_REPLACEMENTS as $search => $replace) {
+            $sql = "REPLACE({$sql}, ?, ?)";
+            $bindings[] = $search;
+            $bindings[] = $replace;
+        }
+
+        return [$sql, $bindings];
     }
 
     public static function teamsFor(Lead $record): Builder

@@ -97,6 +97,22 @@ class LeadResource extends Resource
     }
 
     /**
+     * Lost records stay findable, so a lost deal can be looked up and restored, but they are
+     * listed after the open ones and their title says that they were lost.
+     */
+    public static function modifyGlobalSearchQuery(Builder $query, string $search): void
+    {
+        $query->orderByRaw('CASE WHEN '.$query->getModel()->getQualifiedDeletedAtColumn().' IS NULL THEN 0 ELSE 1 END');
+    }
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return $record->trashed()
+            ? __('crm::filament/clusters/leads/resources/lead.global-search.lost-title', ['name' => $record->name])
+            : (string) $record->name;
+    }
+
+    /**
      * @return array<string, string>
      */
     public static function getGlobalSearchResultDetails(Model $record): array

@@ -183,7 +183,7 @@ class JournalItemsTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
-                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->orderBy('code'))
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => static::selectableAccounts($query)->orderBy('code'))
                                     ->getOptionLabelFromRecordUsing(fn (Account $record): string => trim($record->code.' '.$record->name))
                                     ->getSearchResultsUsing(fn (?string $search): array => static::searchAccounts((string) $search))
                                     ->preload(),
@@ -285,7 +285,7 @@ class JournalItemsTable
      */
     protected static function searchAccounts(string $search): array
     {
-        return Account::query()
+        return static::selectableAccounts(Account::query())
             ->where(fn (Builder $query): Builder => $query
                 ->where('code', 'like', $search.'%')
                 ->orWhere('name', 'like', '%'.$search.'%'))
@@ -294,5 +294,16 @@ class JournalItemsTable
             ->get()
             ->mapWithKeys(fn (Account $account): array => [$account->id => trim($account->code.' '.$account->name)])
             ->all();
+    }
+
+    /**
+     * The accounts the filter offers: those of the current company, as the journal entry lines
+     * offer them, without the deprecated ones.
+     */
+    protected static function selectableAccounts(Builder $query): Builder
+    {
+        return $query
+            ->where(owned_by_company())
+            ->where($query->qualifyColumn('deprecated'), false);
     }
 }

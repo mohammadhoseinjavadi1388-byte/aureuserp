@@ -5,6 +5,7 @@ use Webkul\Accounting\Filament\Clusters\Accounting\Resources\JournalEntryResourc
 use Webkul\Accounting\Filament\Clusters\Accounting\Resources\JournalItemResource;
 use Webkul\Accounting\Filament\Clusters\Configuration;
 use Webkul\Accounting\Filament\Clusters\Configuration\Resources\AccountResource;
+use Webkul\Accounting\Filament\Clusters\Configuration\Resources\BankAccountResource;
 use Webkul\Accounting\Filament\Clusters\Configuration\Resources\CashRoundingResource;
 use Webkul\Accounting\Filament\Clusters\Configuration\Resources\CurrencyResource;
 use Webkul\Accounting\Filament\Clusters\Configuration\Resources\FiscalPositionResource;
@@ -41,6 +42,7 @@ return [
             JournalEntryResource::class     => [...$basic, ...$delete, ...$reorder],
             JournalItemResource::class      => [...$basic, ...$delete, ...$reorder],
             AccountResource::class          => [...$basic, ...$delete],
+            BankAccountResource::class      => [...$basic, ...$delete, ...$restore, ...$forceDelete],
             CashRoundingResource::class     => [...$basic, ...$delete],
             CurrencyResource::class         => [...$basic, ...$delete],
             FiscalPositionResource::class   => [...$basic, ...$delete, ...$reorder],

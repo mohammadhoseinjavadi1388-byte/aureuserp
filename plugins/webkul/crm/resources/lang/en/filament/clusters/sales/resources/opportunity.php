@@ -12,6 +12,7 @@ return [
         'customer'         => 'Customer',
         'stage'            => 'Stage',
         'expected-closing' => 'Expected Closing',
+        'lost-title'       => ':name (lost)',
     ],
 
     'form' => [

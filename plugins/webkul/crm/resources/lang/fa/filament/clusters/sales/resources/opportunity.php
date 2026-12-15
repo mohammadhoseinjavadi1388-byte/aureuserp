@@ -12,6 +12,7 @@ return [
         'customer'         => 'مشتری',
         'stage'            => 'مرحله',
         'expected-closing' => 'تاریخ بسته‌شدن مورد انتظار',
+        'lost-title'       => ':name (ازدست‌رفته)',
     ],
 
     'form' => [
