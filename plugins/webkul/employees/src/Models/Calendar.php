@@ -9,8 +9,9 @@ class Calendar extends BaseCalendar
 {
     /**
      * The working calendar an employee of the company gets when none is chosen: the company's own
-     * calendar (an active one first), otherwise the only calendar that belongs to no company. Null when
-     * neither exists, or when several company-less calendars leave the choice open.
+     * active calendar, otherwise the only active calendar that belongs to no company. Null when
+     * neither exists, or when several active company-less calendars leave the choice open. A calendar
+     * that has been switched off is never picked.
      */
     public static function defaultIdForCompany(?int $companyId): ?int
     {
@@ -18,7 +19,7 @@ class Calendar extends BaseCalendar
             $companyCalendarId = static::query()
                 ->withoutGlobalScope(CompanyScope::class)
                 ->where('company_id', $companyId)
-                ->orderByDesc('is_active')
+                ->where('is_active', true)
                 ->orderBy('id')
                 ->value('id');
 
@@ -30,6 +31,7 @@ class Calendar extends BaseCalendar
         $sharedCalendarIds = static::query()
             ->withoutGlobalScope(CompanyScope::class)
             ->whereNull('company_id')
+            ->where('is_active', true)
             ->limit(2)
             ->pluck('id');
 

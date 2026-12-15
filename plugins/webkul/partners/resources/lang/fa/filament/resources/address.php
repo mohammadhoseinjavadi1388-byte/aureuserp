@@ -5,7 +5,7 @@ return [
     'plural-model-label' => 'نشانی‌ها',
 
     'form' => [
-        'partner' => 'طرف حساب',
+        'partner' => 'مخاطب',
         'name'    => 'نام',
         'email'   => 'ایمیل',
         'phone'   => 'تلفن',

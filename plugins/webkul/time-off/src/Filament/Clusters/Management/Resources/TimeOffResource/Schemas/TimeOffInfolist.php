@@ -7,6 +7,8 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Webkul\TimeOff\Models\Leave;
+use Webkul\TimeOff\Services\LeaveApproval;
 use Webkul\TimeOff\Services\LeaveDuration;
 
 class TimeOffInfolist
@@ -32,15 +34,17 @@ class TimeOffInfolist
                                     ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.status'))
                                     ->badge(),
 
-                                TextEntry::make('firstApprover.name')
+                                TextEntry::make('first_approver')
                                     ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.first-approver'))
                                     ->icon('heroicon-o-check')
-                                    ->visible(fn ($record): bool => filled($record->first_approver_id)),
+                                    ->state(fn (Leave $record): ?string => LeaveApproval::approverName($record, 'first'))
+                                    ->visible(fn (TextEntry $component): bool => filled($component->getState())),
 
-                                TextEntry::make('secondApprover.name')
+                                TextEntry::make('second_approver')
                                     ->label(__('time-off::filament/clusters/management/resources/time-off.infolist.entries.second-approver'))
                                     ->icon('heroicon-o-check-badge')
-                                    ->visible(fn ($record): bool => filled($record->second_approver_id)),
+                                    ->state(fn (Leave $record): ?string => LeaveApproval::approverName($record, 'second'))
+                                    ->visible(fn (TextEntry $component): bool => filled($component->getState())),
 
                                 TextEntry::make('holidayStatus.name')
                                     ->label(__('time-off::filament/clusters/my-time/resources/my-time-off.infolist.entries.time-off-type'))

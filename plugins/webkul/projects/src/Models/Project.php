@@ -197,6 +197,9 @@ class Project extends Model implements Sortable
      * Gives the project the three usual task stages (to do, in progress, done), so tasks can be added
      * to it at once. They are named in the language the installation was set up in, like other shared
      * records. A project that already has stages keeps them.
+     *
+     * Called where a person creates a project (the create page, the project picker on the task form
+     * and the API), not from a model event, so projects made in code or by factories get no extra stages.
      */
     public function createDefaultTaskStages(): void
     {
@@ -220,10 +223,6 @@ class Project extends Model implements Sortable
 
         static::creating(function ($project) {
             $project->creator_id ??= Auth::id();
-        });
-
-        static::created(function (self $project): void {
-            $project->createDefaultTaskStages();
         });
     }
 }

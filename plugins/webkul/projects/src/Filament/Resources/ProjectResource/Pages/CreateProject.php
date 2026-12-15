@@ -10,6 +10,14 @@ class CreateProject extends CreateRecord
 {
     protected static string $resource = ProjectResource::class;
 
+    /**
+     * A project made here starts with the usual task stages, so tasks can be added to it at once.
+     */
+    protected function afterCreate(): void
+    {
+        $this->getRecord()->createDefaultTaskStages();
+    }
+
     protected function getCreatedNotification(): Notification
     {
         return Notification::make()

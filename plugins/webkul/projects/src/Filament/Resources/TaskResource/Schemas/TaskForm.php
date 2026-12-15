@@ -118,6 +118,17 @@ class TaskForm
                                     ->preload()
                                     ->live()
                                     ->createOptionForm(fn (Schema $schema): Schema => ProjectResource::form($schema))
+                                    ->createOptionUsing(function (Select $component, array $data, Schema $schema): int {
+                                        $project = $component->getRelationship()->newModelInstance();
+                                        $project->fill($data);
+                                        $project->save();
+
+                                        $schema->model($project)->saveRelationships();
+
+                                        $project->createDefaultTaskStages();
+
+                                        return $project->getKey();
+                                    })
                                     ->createOptionAction(fn (Action $action): Action => $action->authorize(fn (): bool => ProjectResource::canCreate()))
                                     ->afterStateUpdated(function (Set $set, $state) {
                                         $set('milestone_id', null);

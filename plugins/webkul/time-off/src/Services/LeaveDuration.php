@@ -112,9 +112,10 @@ class LeaveDuration
     }
 
     /**
-     * The working calendar that applies to the employee: the employee's own; otherwise the calendar of the
-     * employee's company (an active one first); otherwise the only calendar that belongs to no company.
-     * Null when none of these exists, or when several company-less calendars leave the choice open.
+     * The working calendar that applies to the employee: the employee's own; otherwise the active calendar
+     * of the employee's company; otherwise the only active calendar that belongs to no company. Null when
+     * none of these exists, or when several company-less calendars leave the choice open. The company
+     * default is looked up once per company in a request, since a list or a migration asks for it per leave.
      */
     public static function workingCalendarId(?Employee $employee): ?int
     {
@@ -122,7 +123,9 @@ class LeaveDuration
             return (int) $employee->calendar_id;
         }
 
-        return Calendar::defaultIdForCompany($employee?->company_id ? (int) $employee->company_id : null);
+        $companyId = $employee?->company_id ? (int) $employee->company_id : null;
+
+        return once(fn (): ?int => Calendar::defaultIdForCompany($companyId));
     }
 
     /**
