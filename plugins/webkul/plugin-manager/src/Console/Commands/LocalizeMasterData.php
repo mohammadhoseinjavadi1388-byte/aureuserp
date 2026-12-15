@@ -58,6 +58,16 @@ class LocalizeMasterData extends Command
 
     protected const WEEK_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
+    /**
+     * The scope a journal's sequences are stored under.
+     */
+    protected const JOURNAL_SCOPE = 'Webkul\\Account\\Models\\Journal';
+
+    /**
+     * The words a journal adds to the name of a variant sequence, as in «Bank Transactions (Payment)».
+     */
+    protected const SEQUENCE_VARIANTS = 'accounts::models/journal.sequence-variants';
+
     protected string $locale = 'en';
 
     protected bool $dryRun = false;
@@ -112,6 +122,8 @@ class LocalizeMasterData extends Command
             foreach ($this->targets() as $target) {
                 $this->planTarget($target);
             }
+
+            $this->planJournalSequenceNames();
 
             $this->planHierarchyNames('products_categories', 'full_name');
 
@@ -274,6 +286,103 @@ class LocalizeMasterData extends Command
                 $this->plan($target['table'], (int) $row->id, $column, $value, $renames[$value]);
             }
         }
+    }
+
+    /**
+     * Rename the sequences a journal named after itself, such as «Bank Transactions (Payment)», while the name
+     * still equals what the journal derived, in English or in this locale. The journal part follows the journal's
+     * name after this run and the variant part is translated, so «Customer Invoices (Refund)» and
+     * «فاکتورهای مشتری (Refund)» both become «فاکتورهای مشتری (برگشت)». A name the user typed is kept.
+     */
+    protected function planJournalSequenceNames(): void
+    {
+        if (
+            ! Schema::hasTable('sequences')
+            || ! Schema::hasTable('accounts_journals')
+            || ! Schema::hasColumn('sequences', 'scope_type')
+        ) {
+            return;
+        }
+
+        $journals = DB::table('accounts_journals')->get(['id', 'name'])->keyBy('id');
+
+        $englishJournalNames = [];
+
+        foreach ($this->originals('journals') as $key => $originals) {
+            $translation = $this->translated('journals')[$key] ?? null;
+
+            if (is_string($translation) && $translation !== '') {
+                $englishJournalNames[$translation] = $originals;
+            }
+        }
+
+        $sequences = DB::table('sequences')
+            ->where('scope_type', self::JOURNAL_SCOPE)
+            ->orderBy('id')
+            ->get(['id', 'scope_id', 'variant', 'name']);
+
+        foreach ($sequences as $sequence) {
+            $journal = $journals->get($sequence->scope_id);
+
+            if (! $journal || ! is_string($sequence->name) || $this->isPlanned('sequences', (int) $sequence->id, 'name')) {
+                continue;
+            }
+
+            $journalName = $this->renamed['accounts_journals'][$journal->id] ?? (string) $journal->name;
+
+            $journalNames = array_values(array_unique([
+                (string) $journal->name,
+                $journalName,
+                ...($englishJournalNames[$journalName] ?? []),
+            ]));
+
+            $variant = (string) $sequence->variant;
+
+            $variantLabels = array_values(array_unique([
+                $this->sequenceVariantLabel($variant, 'en'),
+                $this->sequenceVariantLabel($variant, $this->locale),
+            ]));
+
+            $derivedNames = [];
+
+            foreach ($journalNames as $name) {
+                foreach ($variantLabels as $label) {
+                    $derivedNames[] = $variant === '' ? $name : "{$name} ({$label})";
+                }
+            }
+
+            $target = $variant === ''
+                ? $journalName
+                : $journalName.' ('.$this->sequenceVariantLabel($variant, $this->locale).')';
+
+            if (in_array($sequence->name, $derivedNames, true)) {
+                $this->plan('sequences', (int) $sequence->id, 'name', $sequence->name, $target);
+            }
+        }
+    }
+
+    /**
+     * The words for a sequence variant such as "refund" in one locale, built the way the journal builds them.
+     */
+    protected function sequenceVariantLabel(string $variant, string $locale): string
+    {
+        return implode('-', array_map(
+            fn (string $part): string => Lang::has(self::SEQUENCE_VARIANTS.'.'.$part, $locale, false)
+                ? (string) Lang::get(self::SEQUENCE_VARIANTS.'.'.$part, [], $locale)
+                : ucwords($part),
+            array_filter(explode('-', $variant)),
+        ));
+    }
+
+    protected function isPlanned(string $table, int $id, string $column): bool
+    {
+        foreach ($this->changes as $change) {
+            if ($change['table'] === $table && $change['id'] === $id && $change['column'] === $column) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

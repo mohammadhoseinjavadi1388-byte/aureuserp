@@ -200,6 +200,7 @@ class ActivityTemplateRelationManager extends RelationManager
                     ->collapsible(),
                 Tables\Grouping\Group::make('responsible_type')
                     ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.assignment'))
+                    ->getTitleFromRecordUsing(fn ($record): string => ActivityResponsibleType::options()[$record->responsible_type] ?? (string) $record->responsible_type)
                     ->collapsible(),
                 Tables\Grouping\Group::make('created_at')
                     ->label(__('employees::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.created-at'))

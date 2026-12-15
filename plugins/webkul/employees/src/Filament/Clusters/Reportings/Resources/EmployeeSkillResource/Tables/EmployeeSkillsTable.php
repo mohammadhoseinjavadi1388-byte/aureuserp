@@ -12,6 +12,7 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint\Oper
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
+use Webkul\Employee\Filament\Resources\EmployeeResource\Schemas\EmployeeInfolist;
 use Webkul\Support\Filament\Tables as CustomTables;
 
 class EmployeeSkillsTable
@@ -36,13 +37,7 @@ class EmployeeSkillsTable
                 TextColumn::make('skillLevel.name')
                     ->label(__('employees::filament/clusters/reportings/resources/employee-skill.table.columns.skill-level'))
                     ->badge()
-                    ->color(fn ($record) => match ($record->skillLevel->name) {
-                        'Beginner'     => 'gray',
-                        'Intermediate' => 'warning',
-                        'Advanced'     => 'success',
-                        'Expert'       => 'primary',
-                        default        => 'secondary'
-                    }),
+                    ->color(fn ($record): string => EmployeeInfolist::getSkillLevelColor($record->skillLevel?->level)),
                 CustomTables\Columns\ProgressBarEntry::make('skill_level_percentage')
                     ->label(__('employees::filament/clusters/reportings/resources/employee-skill.table.columns.proficiency'))
                     ->getStateUsing(fn ($record) => $record->skillLevel->level ?? 0),

@@ -32,6 +32,7 @@ return [
             'allocation'          => 'التخصيص',
             'allocation-suffix'   => 'عدد الأيام',
             'reason'              => 'السبب',
+            'state'               => 'الحالة',
         ],
     ],
 

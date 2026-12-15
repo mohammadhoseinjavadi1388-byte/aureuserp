@@ -31,6 +31,7 @@ class AllocationForm
                 Grid::make()
                     ->schema([
                         FormProgressStepper::make('state')
+                            ->label(__('time-off::filament/clusters/management/resources/allocation.form.fields.state'))
                             ->hiddenLabel()
                             ->inline()
                             ->options(function ($record) {

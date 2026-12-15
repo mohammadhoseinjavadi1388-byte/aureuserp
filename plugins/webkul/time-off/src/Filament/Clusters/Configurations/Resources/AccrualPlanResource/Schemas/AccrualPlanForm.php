@@ -52,6 +52,7 @@ class AccrualPlanForm
                                     })
                                     ->schema([
                                         Select::make('carryover_day')
+                                            ->label(__('time-off::filament/clusters/configurations/resources/accrual-plan.form.fields.carry-over-day'))
                                             ->hiddenLabel()
                                             ->options(function (Get $get) {
                                                 $monthValue = $get('carryover_month') ?? CarryoverMonth::JAN->value;
@@ -72,6 +73,7 @@ class AccrualPlanForm
                                             ->default(1)
                                             ->required(),
                                         Select::make('carryover_month')
+                                            ->label(__('time-off::filament/clusters/configurations/resources/accrual-plan.form.fields.carry-over-month'))
                                             ->hiddenLabel()
                                             ->options(CarryoverMonth::class)
                                             ->reactive()

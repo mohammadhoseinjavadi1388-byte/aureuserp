@@ -142,6 +142,7 @@ class CalendarWidget extends FullCalendarWidget
     {
         return [
             EditAction::make()
+                ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
                 ->label(__('time-off::filament/widgets/calendar-widget.modal-actions.edit.title'))
                 ->icon('heroicon-o-pencil-square')
                 ->action(function (array $data, $record, EditAction $action) {
@@ -198,6 +199,7 @@ class CalendarWidget extends FullCalendarWidget
                 ),
 
             DeleteAction::make()
+                ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
                 ->label(__('time-off::filament/widgets/calendar-widget.modal-actions.delete.title'))
                 ->modalIcon('heroicon-o-trash')
                 ->icon('heroicon-o-trash')
@@ -214,6 +216,7 @@ class CalendarWidget extends FullCalendarWidget
     protected function viewAction(): Action
     {
         return ViewAction::make()
+            ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
             ->modalIcon('heroicon-o-eye')
             ->icon('heroicon-o-eye')
             ->color('info')
@@ -227,6 +230,7 @@ class CalendarWidget extends FullCalendarWidget
         return [
             HolidayAction::make(),
             CreateAction::make()
+                ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
                 ->icon('heroicon-o-plus-circle')
                 ->modalIcon('heroicon-o-calendar-days')
                 ->label(__('time-off::filament/widgets/calendar-widget.header-actions.create.title'))

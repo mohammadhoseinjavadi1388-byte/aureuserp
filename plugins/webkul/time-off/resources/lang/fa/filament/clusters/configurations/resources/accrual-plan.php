@@ -15,6 +15,8 @@ return [
             'accrued-gain-time'       => 'زمان تعلق مرخصی',
             'carry-over-time'         => 'زمان انتقال به دوره بعد',
             'carry-over-date'         => 'تاریخ انتقال به دوره بعد',
+            'carry-over-day'          => 'روز انتقال به دوره بعد',
+            'carry-over-month'        => 'ماه انتقال به دوره بعد',
             'status'                  => 'وضعیت',
         ],
     ],

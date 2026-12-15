@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 use Webkul\Employee\Models\Employee;
 use Webkul\Support\Models\CalendarAttendance;
 use Webkul\Support\Models\CalendarLeave;
+use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Scopes\CompanyScope;
 use Webkul\TimeOff\Models\Leave;
 
@@ -15,9 +16,11 @@ use Webkul\TimeOff\Models\Leave;
  * Counts and describes the length of a time-off request.
  *
  * A day is a working day when the employee's working calendar has attendances on that weekday
- * and no public holiday covers it. When no calendar applies, the weekend of the interface
- * language is used instead: Friday in Persian, Saturday and Sunday elsewhere. Every text this
- * class returns is translated; the digits stay Latin and the Persian font draws them.
+ * and no public holiday covers it. When no calendar applies, the weekend of the country of the
+ * employee's company is used instead (Friday in Iran), and the application language decides only
+ * when no company has a country. The viewer's interface language never changes the count, so a stored
+ * request has the same length whoever filed it. Every text this class returns is translated; the
+ * digits stay Latin and the Persian font draws them.
  */
 class LeaveDuration
 {
@@ -35,6 +38,45 @@ class LeaveDuration
         'friday'    => CarbonInterface::FRIDAY,
         'saturday'  => CarbonInterface::SATURDAY,
     ];
+
+    /**
+     * The usual weekend of the countries where it is not Saturday and Sunday, keyed by ISO country code.
+     * A working calendar on the employee always wins over this list.
+     *
+     * @var array<string, list<int>>
+     */
+    protected const COUNTRY_WEEKENDS = [
+        'IR' => [CarbonInterface::FRIDAY],
+        'AF' => [CarbonInterface::THURSDAY, CarbonInterface::FRIDAY],
+        'BD' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'BH' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'DZ' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'EG' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'IL' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'IQ' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'JO' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'KW' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'LY' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'MV' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'OM' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'QA' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'SA' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'SD' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'SY' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+        'YE' => [CarbonInterface::FRIDAY, CarbonInterface::SATURDAY],
+    ];
+
+    /**
+     * The weekend of the locales whose own countries do not rest on Saturday and Sunday,
+     * used when the employee's company has no country.
+     *
+     * @var array<string, list<int>>
+     */
+    protected const LOCALE_WEEKENDS = [
+        'fa' => [CarbonInterface::FRIDAY],
+    ];
+
+    protected const DEFAULT_WEEKEND = [CarbonInterface::SATURDAY, CarbonInterface::SUNDAY];
 
     /**
      * The weekdays, as Carbon's dayOfWeek, on which the employee works.
@@ -62,21 +104,32 @@ class LeaveDuration
             }
         }
 
-        return array_values(array_diff(array_values(static::WEEKDAYS), static::localeWeekend()));
+        return array_values(array_diff(array_values(static::WEEKDAYS), static::defaultWeekend($employee)));
     }
 
     /**
-     * The weekend, as Carbon's dayOfWeek, used when no working calendar applies.
+     * The weekend, as Carbon's dayOfWeek, used when no working calendar applies: the one of the country
+     * of the employee's company, or of the first company that has a country when the employee has none,
+     * and only when no company has a country, the one of the application language.
      *
      * @return list<int>
      */
-    public static function localeWeekend(): array
+    public static function defaultWeekend(?Employee $employee = null): array
     {
-        if (app()->getLocale() === 'fa') {
-            return [CarbonInterface::FRIDAY];
+        $countryCode = $employee?->company?->country?->code
+            ?? Company::query()
+                ->withoutGlobalScopes()
+                ->whereNotNull('country_id')
+                ->orderBy('id')
+                ->first()
+                ?->country
+                ?->code;
+
+        if (filled($countryCode)) {
+            return self::COUNTRY_WEEKENDS[strtoupper($countryCode)] ?? self::DEFAULT_WEEKEND;
         }
 
-        return [CarbonInterface::SATURDAY, CarbonInterface::SUNDAY];
+        return self::LOCALE_WEEKENDS[(string) config('app.locale')] ?? self::DEFAULT_WEEKEND;
     }
 
     /**

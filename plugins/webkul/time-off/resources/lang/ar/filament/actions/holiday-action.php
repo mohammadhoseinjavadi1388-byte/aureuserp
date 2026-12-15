@@ -12,5 +12,10 @@ return [
             'public-holiday'    => 'لا توجد عطلات رسمية.',
             'mandatory-holiday' => 'لا توجد عطلات إلزامية.',
         ],
+
+        'entries' => [
+            'name'       => 'الاسم',
+            'date-range' => 'التواريخ',
+        ],
     ],
 ];

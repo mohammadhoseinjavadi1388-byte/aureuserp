@@ -163,6 +163,10 @@ return [
                 ],
             ],
 
+            'summary-and-note' => [
+                'title' => 'خلاصه و یادداشت',
+            ],
+
             'delay-information' => [
                 'title' => 'اطلاعات تأخیر',
 

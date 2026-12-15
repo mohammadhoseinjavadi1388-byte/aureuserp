@@ -4,7 +4,7 @@ return [
     'monday'    => 'دوشنبه',
     'tuesday'   => 'سه‌شنبه',
     'wednesday' => 'چهارشنبه',
-    'thursday'  => 'پنجشنبه',
+    'thursday'  => 'پنج‌شنبه',
     'friday'    => 'جمعه',
     'saturday'  => 'شنبه',
     'sunday'    => 'یکشنبه',

@@ -24,6 +24,7 @@ return [
             'allocation'          => 'تخصیص مرخصی',
             'allocation-suffix'   => 'تعداد روز',
             'reason'              => 'دلیل',
+            'state'               => 'وضعیت',
         ],
     ],
 

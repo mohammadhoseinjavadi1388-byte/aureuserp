@@ -163,6 +163,10 @@ return [
                 ],
             ],
 
+            'summary-and-note' => [
+                'title' => 'Summary & Note',
+            ],
+
             'delay-information' => [
                 'title' => 'Delay Information',
 

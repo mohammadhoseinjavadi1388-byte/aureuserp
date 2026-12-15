@@ -28,6 +28,7 @@ class ProjectInfolist
                 Group::make()
                     ->schema([
                         InfolistProgressStepper::make('stage_id')
+                            ->label(__('projects::filament/resources/project.table.groups.stage'))
                             ->hiddenLabel()
                             ->inline()
                             ->visible(ProjectResource::getTaskSettings()->enable_project_stages)

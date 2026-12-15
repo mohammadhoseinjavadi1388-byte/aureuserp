@@ -27,6 +27,7 @@ class TaskInfolist
                 Group::make()
                     ->schema([
                         InfolistProgressStepper::make('stage_id')
+                            ->label(__('projects::filament/resources/task.infolist.sections.project-information.entries.stage'))
                             ->hiddenLabel()
                             ->inline()
                             ->options(fn ($record) => TaskStage::where('project_id', $record?->project_id)->orderBy('sort')->get()->mapWithKeys(fn ($stage) => [$stage->id => $stage->name])->toArray())

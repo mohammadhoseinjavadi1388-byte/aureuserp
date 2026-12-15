@@ -31,6 +31,7 @@ class ProjectForm
                 Group::make()
                     ->schema([
                         FormProgressStepper::make('stage_id')
+                            ->label(__('projects::filament/resources/project.table.groups.stage'))
                             ->hiddenLabel()
                             ->inline()
                             ->required()

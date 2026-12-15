@@ -32,6 +32,7 @@ return [
             'allocation'          => 'Allocation',
             'allocation-suffix'   => 'Nombre de jours',
             'reason'              => 'Motif',
+            'state'               => 'État',
         ],
     ],
 

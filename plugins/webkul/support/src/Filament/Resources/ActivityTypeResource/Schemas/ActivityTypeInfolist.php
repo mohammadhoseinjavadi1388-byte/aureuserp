@@ -15,6 +15,7 @@ use Webkul\Support\Enums\ActivityDecorationType;
 use Webkul\Support\Enums\ActivityDelayFrom;
 use Webkul\Support\Enums\ActivityDelayUnit;
 use Webkul\Support\Enums\ActivityTypeAction;
+use Webkul\Support\Models\ActivityType;
 
 class ActivityTypeInfolist
 {
@@ -47,7 +48,7 @@ class ActivityTypeInfolist
                                             ->formatStateUsing(fn (?string $state): ?string => static::pluginLabel($state))
                                             ->label(__('support::filament/resources/activity-type.infolist.sections.activity-type-details.entries.plugin')),
                                     ])->columns(2),
-                                Section::make(__('support::filament/resources/activity-type.infolist.sections.delay-information.title'))
+                                Section::make(__('support::filament/resources/activity-type.infolist.sections.summary-and-note.title'))
                                     ->schema([
                                         TextEntry::make('summary')
                                             ->label(__('support::filament/resources/activity-type.infolist.sections.activity-type-details.entries.summary'))
@@ -84,6 +85,7 @@ class ActivityTypeInfolist
                                     ->schema([
                                         IconEntry::make('icon')
                                             ->icon(fn (?string $state): ?string => $state)
+                                            ->tooltip(fn (ActivityType $record): ?string => $record->name)
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/activity-type.infolist.sections.advanced-information.entries.icon')),
                                         TextEntry::make('decoration_type')

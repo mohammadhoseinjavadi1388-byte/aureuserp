@@ -48,6 +48,7 @@ class EmployeeInfolist
                                 ])->columnSpan(1),
                                 Group::make([
                                     ImageEntry::make('partner.avatar')
+                                        ->label(__('employees::filament/resources/employee.infolist.sections.entries.avatar'))
                                         ->hiddenLabel()
                                         ->imageHeight(140)
                                         ->circular(),
@@ -450,33 +451,38 @@ class EmployeeInfolist
         return [
             Section::make($heading)
                 ->schema($groups->map(fn (SupportCollection $lines, int|string $typeId): Fieldset => Fieldset::make(
-                    $lines->first()->resumeType?->name
+                    $typeLabel = $lines->first()->resumeType?->name
                         ?? __('employees::filament/resources/employee.infolist.tabs.resume.entries.resume.untyped'),
                 )
                     ->columns(1)
                     ->schema([
                         RepeatableEntry::make('resume_lines_'.$typeId)
+                            ->label($typeLabel)
                             ->hiddenLabel()
                             ->gap(false)
                             ->contained(false)
                             ->state($lines->values()->all())
                             ->schema([
                                 TextEntry::make('duration')
+                                    ->label(__('employees::filament/resources/employee.infolist.tabs.resume.entries.resume.duration'))
                                     ->hiddenLabel()
                                     ->color('gray')
                                     ->size(TextSize::Small)
                                     ->state(fn (EmployeeResume $record): ?string => static::formatResumeDuration($record))
                                     ->hidden(fn (EmployeeResume $record): bool => blank(static::formatResumeDuration($record))),
                                 TextEntry::make('name')
+                                    ->label(__('employees::filament/resources/employee.infolist.tabs.resume.entries.resume.name'))
                                     ->hiddenLabel()
                                     ->placeholder('—')
                                     ->weight(FontWeight::Bold),
                                 TextEntry::make('description')
+                                    ->label(__('employees::filament/resources/employee.infolist.tabs.resume.entries.resume.description'))
                                     ->hiddenLabel()
                                     ->color('gray')
                                     ->size(TextSize::Small)
                                     ->hidden(fn (EmployeeResume $record): bool => blank($record->description)),
                                 TextEntry::make('attachments')
+                                    ->label(__('employees::filament/resources/employee.infolist.tabs.resume.entries.resume.attachments'))
                                     ->hiddenLabel()
                                     ->badge()
                                     ->color('info')
@@ -525,28 +531,32 @@ class EmployeeInfolist
         return [
             Section::make($heading)
                 ->schema($groups->map(fn (SupportCollection $skills, int|string $typeId): Fieldset => Fieldset::make(
-                    $skills->first()->skillType?->name
+                    $typeLabel = $skills->first()->skillType?->name
                         ?? __('employees::filament/resources/employee.infolist.tabs.resume.entries.skills.untyped'),
                 )
                     ->columns(1)
                     ->schema([
                         RepeatableEntry::make('employee_skills_'.$typeId)
+                            ->label($typeLabel)
                             ->hiddenLabel()
                             ->state($skills->values()->all())
                             ->schema([
                                 Grid::make(['default' => 12])
                                     ->schema([
                                         TextEntry::make('skill.name')
+                                            ->label(__('employees::filament/resources/employee.infolist.tabs.resume.entries.skills.skill'))
                                             ->hiddenLabel()
                                             ->placeholder('—')
                                             ->columnSpan(5),
                                         TextEntry::make('skillLevel.name')
+                                            ->label(__('employees::filament/resources/employee.infolist.tabs.resume.entries.skills.level'))
                                             ->hiddenLabel()
                                             ->placeholder('—')
                                             ->badge()
                                             ->color(fn (EmployeeSkill $record): string => static::getSkillLevelColor($record->skillLevel?->level))
                                             ->columnSpan(3),
                                         ProgressBarEntry::make('skill_level')
+                                            ->label(__('employees::filament/resources/employee.infolist.tabs.resume.entries.skills.progress'))
                                             ->hiddenLabel()
                                             ->state(fn (EmployeeSkill $record): int => $record->skillLevel?->level ?? 0)
                                             ->color(fn (EmployeeSkill $record): string => static::getSkillLevelColor($record->skillLevel?->level))
@@ -563,6 +573,7 @@ class EmployeeInfolist
             ->compact()
             ->schema([
                 TextEntry::make($key.'_empty')
+                    ->label($heading)
                     ->hiddenLabel()
                     ->color('gray')
                     ->size(TextSize::Small)
@@ -587,7 +598,10 @@ class EmployeeInfolist
         return Carbon::parse($record->start_date)->format('m/Y').' — '.$end;
     }
 
-    protected static function getSkillLevelColor(?int $level): string
+    /**
+     * The badge colour of a skill level, from its percentage, so a level looks the same on the employee page and in the skills report.
+     */
+    public static function getSkillLevelColor(?int $level): string
     {
         return match (true) {
             $level === 100                 => 'success',

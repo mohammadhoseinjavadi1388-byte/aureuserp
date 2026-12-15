@@ -54,6 +54,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
     {
         return [
             EditAction::make()
+                ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.modal-actions.edit.title'))
                 ->action(function ($data, $record, EditAction $action) {
                     $data = $this->mutateTimeOffData($data, $this->record?->id, $action);
@@ -81,6 +82,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
                     }
                 ),
             DeleteAction::make()
+                ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.modal-actions.delete.title'))
                 ->successNotification(
                     Notification::make()
@@ -94,6 +96,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
     protected function viewAction(): Action
     {
         return ViewAction::make()
+            ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
             ->modalIcon('heroicon-o-lifebuoy')
             ->label(__('time-off::filament/widgets/overview-calendar-widget.view-action.title'))
             ->modalDescription(__('time-off::filament/widgets/overview-calendar-widget.view-action.description'))
@@ -104,6 +107,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
     {
         return [
             CreateAction::make()
+                ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
                 ->icon('heroicon-o-plus-circle')
                 ->modalIcon('heroicon-o-lifebuoy')
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.header-actions.create.title'))

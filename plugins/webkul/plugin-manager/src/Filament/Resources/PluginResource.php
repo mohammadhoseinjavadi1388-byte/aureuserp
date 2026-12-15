@@ -48,6 +48,14 @@ class PluginResource extends Resource
         return Lang::has($key) ? __($key) : ($fallback ?? $name);
     }
 
+    /**
+     * The translated name of a plugin, for headings and messages that would otherwise show its package slug.
+     */
+    public static function displayName(string $name): string
+    {
+        return static::localize('names', $name, ucfirst($name));
+    }
+
     public static function getPages(): array
     {
         return [

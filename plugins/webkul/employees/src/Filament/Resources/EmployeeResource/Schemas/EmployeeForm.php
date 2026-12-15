@@ -65,6 +65,7 @@ class EmployeeForm
                                     ->relationship('partner', 'avatar')
                                     ->schema([
                                         FileUpload::make('avatar')
+                                            ->label(__('employees::filament/resources/employee.form.sections.fields.avatar'))
                                             ->image()
                                             ->hiddenLabel()
                                             ->automaticallyResizeImagesMode('cover')
@@ -642,15 +643,15 @@ class EmployeeForm
                                                         Select::make('user_id')
                                                             ->relationship(name: 'user', titleAttribute: 'name', modifyQueryUsing: fn ($query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                                                             ->getOptionLabelFromRecordUsing(function ($record, $livewire) {
-                                                                $label = $record->name;
-
                                                                 if ($record->trashed()) {
-                                                                    $label .= ' (Deleted)';
-                                                                } elseif ($record->employee && $record->id !== $livewire->record?->user_id) {
-                                                                    $label .= ' (Assigned)';
+                                                                    return __('employees::filament/resources/employee.form.tabs.settings.fields.related-user-deleted', ['name' => $record->name]);
                                                                 }
 
-                                                                return $label;
+                                                                if ($record->employee && $record->id !== $livewire->record?->user_id) {
+                                                                    return __('employees::filament/resources/employee.form.tabs.settings.fields.related-user-assigned', ['name' => $record->name]);
+                                                                }
+
+                                                                return $record->name;
                                                             })
                                                             ->disableOptionWhen(function ($value, $livewire) {
                                                                 $user = User::withTrashed()->find($value);

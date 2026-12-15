@@ -2,6 +2,7 @@
 
 namespace Webkul\TimeOff\Filament\Actions;
 
+use App\Support\JalaliDate;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
@@ -31,6 +32,7 @@ class HolidayAction extends Action
             ->slideOver()
             ->schema([
                 TextEntry::make('public_holidays_empty')
+                    ->label(__('time-off::filament/actions/holiday-action.form.placeholders.public-holiday'))
                     ->hiddenLabel()
                     ->state(__('time-off::filament/actions/holiday-action.form.empty.public-holiday'))
                     ->color('gray')
@@ -46,10 +48,12 @@ class HolidayAction extends Action
                             ->extraAttributes(['class' => 'items-center rounded-lg bg-gray-100 p-4 dark:bg-gray-800'])
                             ->schema([
                                 TextEntry::make('name')
+                                    ->label(__('time-off::filament/actions/holiday-action.form.entries.name'))
                                     ->hiddenLabel()
                                     ->weight(FontWeight::Medium),
 
                                 TextEntry::make('date_range')
+                                    ->label(__('time-off::filament/actions/holiday-action.form.entries.date-range'))
                                     ->hiddenLabel()
                                     ->alignEnd()
                                     ->state(fn (CalendarLeave $record): string => $this->formatDateRange($record->date_from, $record->date_to)),
@@ -57,6 +61,7 @@ class HolidayAction extends Action
                     ]),
 
                 TextEntry::make('mandatory_holidays_empty')
+                    ->label(__('time-off::filament/actions/holiday-action.form.placeholders.mandatory-holiday'))
                     ->hiddenLabel()
                     ->state(__('time-off::filament/actions/holiday-action.form.empty.mandatory-holiday'))
                     ->color('gray')
@@ -72,10 +77,12 @@ class HolidayAction extends Action
                             ->extraAttributes(['class' => 'items-center rounded-lg bg-gray-100 p-4 dark:bg-gray-800'])
                             ->schema([
                                 TextEntry::make('name')
+                                    ->label(__('time-off::filament/actions/holiday-action.form.entries.name'))
                                     ->hiddenLabel()
                                     ->weight(FontWeight::Medium),
 
                                 TextEntry::make('date_range')
+                                    ->label(__('time-off::filament/actions/holiday-action.form.entries.date-range'))
                                     ->hiddenLabel()
                                     ->alignEnd()
                                     ->state(fn (LeaveMandatoryDay $record): string => $this->formatDateRange($record->start_date, $record->end_date)),
@@ -90,10 +97,20 @@ class HolidayAction extends Action
 
     protected function formatDateRange(mixed $from, mixed $to): string
     {
-        $fromLabel = filled($from) ? Carbon::parse($from)->isoFormat('D MMM YYYY') : '—';
+        $fromLabel = filled($from) ? $this->formatDate(Carbon::parse($from)) : '—';
 
-        $toLabel = filled($to) ? Carbon::parse($to)->isoFormat('D MMM YYYY') : $fromLabel;
+        $toLabel = filled($to) ? $this->formatDate(Carbon::parse($to)) : $fromLabel;
 
         return $fromLabel === $toLabel ? $fromLabel : "{$fromLabel} - {$toLabel}";
+    }
+
+    /**
+     * Show the day in the Jalali calendar when it is active, otherwise in the locale's Gregorian format.
+     */
+    protected function formatDate(Carbon $date): string
+    {
+        return JalaliDate::isActive()
+            ? JalaliDate::format($date, 'j F Y')
+            : $date->isoFormat('D MMM YYYY');
     }
 }

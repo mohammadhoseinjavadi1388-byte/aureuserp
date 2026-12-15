@@ -32,6 +32,7 @@ return [
             'allocation'          => 'Asignación',
             'allocation-suffix'   => 'Número de días',
             'reason'              => 'Motivo',
+            'state'               => 'Estado',
         ],
     ],
 

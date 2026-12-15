@@ -24,6 +24,7 @@ return [
             'allocation'          => 'Alocação',
             'allocation-suffix'   => 'Número de dias',
             'reason'              => 'Motivo',
+            'state'               => 'Estado',
         ],
     ],
 
