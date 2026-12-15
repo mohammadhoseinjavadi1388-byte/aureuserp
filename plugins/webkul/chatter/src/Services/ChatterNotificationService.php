@@ -172,32 +172,45 @@ class ChatterNotificationService
      */
     protected function summarizeChanges(Message $message): ?string
     {
-        $lines = $this->changeLines($message);
+        $lines = $this->changeLines($message, 60);
 
         if ($lines === []) {
             return null;
         }
 
-        return e(Str::limit(implode(' · ', $lines), 160));
+        $summary = array_shift($lines);
+
+        foreach ($lines as $line) {
+            if (mb_strlen($summary.' · '.$line) > 160) {
+                $summary .= ' · …';
+
+                break;
+            }
+
+            $summary .= ' · '.$line;
+        }
+
+        return e($summary);
     }
 
     /**
      * The logged changes of a message as plain text lines, «label: old → new», in the current
      * language, calendar and number format (see Message::changeRows()). The arrow points from
      * the old value to the new one in right-to-left languages too, and each value is isolated
-     * so a Latin value or a number cannot turn the line around.
+     * so a Latin value or a number cannot turn the line around. A value limit shortens each value
+     * before it is isolated, so a shortened line never ends inside an isolate.
      *
      * @return array<int, string>
      */
-    protected function changeLines(Message $message): array
+    protected function changeLines(Message $message, ?int $valueLimit = null): array
     {
         $arrow = SupportServiceProvider::isRtl() ? '←' : '→';
 
         $lines = [];
 
         foreach ($message->changeRows() as $label => $change) {
-            $oldValue = $this->changeText($change['old_value'] ?? null);
-            $newValue = $this->changeText($change['new_value'] ?? null);
+            $oldValue = $this->changeText($change['old_value'] ?? null, $valueLimit);
+            $newValue = $this->changeText($change['new_value'] ?? null, $valueLimit);
 
             if ($oldValue !== null && $newValue !== null) {
                 $lines[] = $label.': '.$oldValue.' '.$arrow.' '.$newValue;
@@ -212,9 +225,10 @@ class ChatterNotificationService
     }
 
     /**
-     * A formatted change value as isolated text, or null when it is empty.
+     * A formatted change value as isolated text, shortened to the limit when one is given, or null
+     * when it is empty.
      */
-    protected function changeText(mixed $value): ?string
+    protected function changeText(mixed $value, ?int $limit = null): ?string
     {
         if (is_bool($value)) {
             $value = __('chatter::traits/has-log-activity.values.'.($value ? 'yes' : 'no'));
@@ -228,7 +242,9 @@ class ChatterNotificationService
             return null;
         }
 
-        return "\u{2068}".$value."\u{2069}";
+        $text = $limit === null ? (string) $value : Str::limit((string) $value, $limit);
+
+        return "\u{2068}".$text."\u{2069}";
     }
 
     /**

@@ -155,7 +155,7 @@
 
                                         <!-- Field and Value -->
                                         <div class="flex-1 text-sm">
-                                            <span class="">{{ ucwords(str_replace('_', ' ', $field)) }} :: </span>
+                                            <span>{{ ucwords(str_replace('_', ' ', $field)) }}:</span>
 
                                             @isset($change['old_value'])
                                                 <span class="font-semibold text-[rgb(var(--danger-500))]">
