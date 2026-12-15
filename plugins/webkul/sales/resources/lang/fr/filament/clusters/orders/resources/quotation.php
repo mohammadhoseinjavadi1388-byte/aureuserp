@@ -11,6 +11,7 @@ return [
         'customer'  => 'Client',
         'reference' => 'Référence',
         'amount'    => 'Montant',
+        'date'      => 'Date du devis',
     ],
 
     'form' => [

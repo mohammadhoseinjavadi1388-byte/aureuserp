@@ -2,7 +2,6 @@
 
 namespace Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -10,13 +9,13 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\AuthorizesOrderUpdate;
 use Webkul\Sale\Models\Order;
+use Webkul\Sale\Services\QuotationDocument;
 
 class SendByEmailAction extends Action
 {
@@ -34,17 +33,8 @@ class SendByEmailAction extends Action
         $this
             ->color(fn (): string => $this->getRecord()->state === OrderState::DRAFT ? 'primary' : 'gray')
             ->beforeFormFilled(function (Order $record, Action $action) {
-                $pdf = Pdf::loadView('sales::sales.quotation', ['record' => $record, 'isPdf' => true])
-                    ->setPaper('A4', 'portrait')
-                    ->setOption('defaultFont', 'Arial');
-
-                $fileName = "$record->name-".time().'.pdf';
-                $filePath = 'sales-orders/'.$fileName;
-
-                Storage::disk('public')->put($filePath, $pdf->output());
-
                 $action->fillForm([
-                    'file'        => $filePath,
+                    'file'        => app(QuotationDocument::class)->store($record),
                     'partners'    => [$record->partner_id],
                     'subject'     => __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.defaults.subject', [
                         'partner' => $record->partner->name,
@@ -85,7 +75,8 @@ class SendByEmailAction extends Action
                             ])
                             ->downloadable()
                             ->openable()
-                            ->disk('public')
+                            ->disk(QuotationDocument::DISK)
+                            ->visibility('private')
                             ->hiddenLabel(),
                     ]);
                 }

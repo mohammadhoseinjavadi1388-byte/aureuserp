@@ -2,6 +2,7 @@
 
 namespace Webkul\Sale\Filament\Clusters\Orders\Resources;
 
+use App\Support\PeriodLabel;
 use BackedEnum;
 use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
@@ -9,6 +10,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Field\Filament\Traits\HasCustomFields;
+use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Filament\Clusters\Orders;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\CreateQuotation;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\EditQuotation;
@@ -55,12 +57,23 @@ class QuotationResource extends Resource
         return ['name', 'partner.name', 'client_order_ref'];
     }
 
+    /**
+     * The date reads «تاریخ سفارش» for a confirmed order and «تاریخ پیش‌فاکتور» otherwise,
+     * in the Jalali calendar in Persian («22 آذر 1405»).
+     *
+     * @return array<string, string>
+     */
     public static function getGlobalSearchResultDetails(Model $record): array
     {
+        $dateLabel = $record->state === OrderState::SALE
+            ? __('sales::filament/clusters/orders/resources/order.global-search.date')
+            : __('sales::filament/clusters/orders/resources/quotation.global-search.date');
+
         return [
             __('sales::filament/clusters/orders/resources/quotation.global-search.customer')  => $record->partner?->name ?? '—',
             __('sales::filament/clusters/orders/resources/quotation.global-search.reference') => $record->client_order_ref ?? '—',
             __('sales::filament/clusters/orders/resources/quotation.global-search.amount')    => $record->amount_total ? money($record->amount_total) : '—',
+            $dateLabel                                                                        => $record->date_order ? PeriodLabel::day($record->date_order, 'j F Y', translated: true) : '—',
         ];
     }
 

@@ -46,7 +46,7 @@ class ActivityTemplateInfolist
                                         TextEntry::make('delay_from')
                                             ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.infolist.sections.delay-information.entries.delay-from'))
                                             ->placeholder('—')
-                                            ->formatStateUsing(fn ($state) => ActivityDelayInterval::options()[$state])
+                                            ->formatStateUsing(fn (?string $state): ?string => ActivityDelayInterval::options()[$state] ?? $state)
                                             ->helperText(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.infolist.sections.delay-information.entries.delay-from-helper-text'))
                                             ->icon('heroicon-o-ellipsis-horizontal-circle'),
                                     ])->columns(2),

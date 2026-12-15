@@ -11,6 +11,7 @@ return [
         'customer'  => 'Cliente',
         'reference' => 'Referência',
         'amount'    => 'Valor',
+        'date'      => 'Data da cotação',
     ],
 
     'form' => [

@@ -9,8 +9,9 @@ return [
     ],
 
     'global-search' => [
-        'customer' => 'Customer',
-        'stage'    => 'Stage',
+        'customer'         => 'Customer',
+        'stage'            => 'Stage',
+        'expected-closing' => 'Expected Closing',
     ],
 
     'form' => [

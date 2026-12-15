@@ -2,16 +2,15 @@
 
 namespace Webkul\Crm\Filament\Clusters\Sales\Resources\QuotationResource\Actions;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\BulkAction;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 use Webkul\Crm\Filament\Clusters\Sales\Resources\QuotationResource;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
 use Webkul\Sale\Models\Order;
+use Webkul\Sale\Services\QuotationDocument;
 
 class SendQuotationsEmailBulkAction extends BulkAction
 {
@@ -56,15 +55,8 @@ class SendQuotationsEmailBulkAction extends BulkAction
     public static function send(Order $order): bool
     {
         try {
-            $filePath = 'sales-orders/'.$order->name.'-'.time().'.pdf';
-
-            Storage::disk('public')->put($filePath, Pdf::loadView('sales::sales.quotation', ['record' => $order, 'isPdf' => true])
-                ->setPaper('A4', 'portrait')
-                ->setOption('defaultFont', 'Arial')
-                ->output());
-
             $result = SaleOrder::sendQuotationOrOrderByEmail($order, [
-                'file'        => $filePath,
+                'file'        => app(QuotationDocument::class)->store($order),
                 'partners'    => [$order->partner_id],
                 'subject'     => __('crm::filament/clusters/sales/resources/quotation.actions.send-email.subject', ['customer' => $order->partner->name, 'name' => $order->name]),
                 'description' => __('crm::filament/clusters/sales/resources/quotation.actions.send-email.body', [

@@ -11,6 +11,7 @@ return [
         'customer'  => 'مشتری',
         'reference' => 'مرجع',
         'amount'    => 'مبلغ',
+        'date'      => 'تاریخ پیش‌فاکتور',
     ],
 
     'form' => [

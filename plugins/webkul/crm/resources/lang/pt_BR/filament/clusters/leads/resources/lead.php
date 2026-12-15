@@ -9,8 +9,9 @@ return [
     ],
 
     'global-search' => [
-        'contact' => 'Contato',
-        'company' => 'Empresa',
+        'contact'    => 'Contato',
+        'company'    => 'Empresa',
+        'created-at' => 'Criado em',
     ],
 
     'form' => [

@@ -11,6 +11,7 @@ return [
         'customer'  => 'العميل',
         'reference' => 'المرجع',
         'amount'    => 'المبلغ',
+        'date'      => 'تاريخ عرض السعر',
     ],
 
     'form' => [

@@ -11,6 +11,7 @@ return [
         'customer'  => 'Customer',
         'reference' => 'Reference',
         'amount'    => 'Amount',
+        'date'      => 'Quotation date',
     ],
 
     'form' => [

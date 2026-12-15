@@ -9,8 +9,9 @@ return [
     ],
 
     'global-search' => [
-        'contact' => 'جهة اتصال',
-        'company' => 'الشركة',
+        'contact'    => 'جهة اتصال',
+        'company'    => 'الشركة',
+        'created-at' => 'تاريخ الإنشاء',
     ],
 
     'form' => [

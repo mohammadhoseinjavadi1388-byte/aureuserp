@@ -8,6 +8,7 @@ use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Webkul\Purchase\Services\DocumentGenerator;
 
 class VendorPurchaseOrderMail extends Mailable
 {
@@ -49,14 +50,14 @@ class VendorPurchaseOrderMail extends Mailable
     }
 
     /**
-     * Get the attachments for the message.
+     * Get the attachments for the message. The PDF is read from the private disk.
      *
      * @return array<int, Attachment>
      */
     public function attachments(): array
     {
         return [
-            Attachment::fromStorageDisk('public', $this->pdfPath),
+            Attachment::fromStorageDisk(DocumentGenerator::DISK, $this->pdfPath),
         ];
     }
 }

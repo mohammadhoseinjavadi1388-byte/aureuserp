@@ -3,6 +3,7 @@
 namespace Webkul\Sale\Services;
 
 use Exception;
+use Webkul\Chatter\Models\Message;
 use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Mail\SaleOrderCancelQuotation;
@@ -12,11 +13,15 @@ use Webkul\Support\Services\EmailService;
 
 class OrderMailer
 {
+    public function __construct(protected QuotationDocument $documents) {}
+
     public function sendQuotation(Order $record, array $data): array
     {
         $sent = [];
 
         $failed = [];
+
+        $chatterCopy = null;
 
         foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
             if (empty($partner->email)) {
@@ -26,7 +31,13 @@ class OrderMailer
             }
 
             try {
-                $this->deliverQuotation($record, $partner, $data);
+                $message = $this->deliverQuotation($record, $partner, $data);
+
+                $chatterCopy ??= $this->documents->keepForChatter($data['file'] ?? null);
+
+                if ($chatterCopy) {
+                    $this->documents->attachToMessage($record, $message, $chatterCopy);
+                }
 
                 $sent[] = $partner->name;
             } catch (Exception $exception) {
@@ -45,7 +56,11 @@ class OrderMailer
         return ['sent' => $sent, 'failed' => $failed];
     }
 
-    protected function deliverQuotation(Order $record, Partner $partner, array $data): void
+    /**
+     * Mail the quotation to one partner and log the mail in the order's chatter. The file
+     * comes from the private disk (see QuotationDocument).
+     */
+    protected function deliverQuotation(Order $record, Partner $partner, array $data): Message
     {
         $view = 'sales::mails.sale-order-quotation';
 
@@ -55,19 +70,18 @@ class OrderMailer
             mailClass: SaleOrderQuotation::class,
             view: $view,
             payload: $payload,
-            attachments: [[
+            attachments: filled($data['file'] ?? null) ? [[
+                'disk' => QuotationDocument::DISK,
                 'path' => $data['file'],
                 'name' => basename($data['file']),
-            ]]
+            ]] : []
         );
 
-        $message = $record->addMessage([
+        return $record->addMessage([
             'from' => ['company' => current_company()->toArray()],
             'body' => view($view, compact('payload'))->render(),
             'type' => 'comment',
         ]);
-
-        $record->addAttachments([$data['file']], ['message_id' => $message->id]);
     }
 
     public function sendCancellation(Order $record, array $data): void

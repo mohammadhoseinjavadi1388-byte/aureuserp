@@ -74,6 +74,10 @@ class OrderWorkflow
         return $vendors->count();
     }
 
+    /**
+     * Log the sent message in the order's chatter with a private copy of the PDF (see
+     * DocumentGenerator).
+     */
     protected function attachToChatter(Order $record, array $data, string $pdfPath): void
     {
         $message = $record->addMessage([
@@ -81,7 +85,11 @@ class OrderWorkflow
             'type' => 'comment',
         ]);
 
-        $record->addAttachments([$pdfPath], ['message_id' => $message->id]);
+        $copy = $this->documents->keepForChatter($pdfPath);
+
+        if ($copy) {
+            $this->documents->attachToMessage($record, $message, $copy);
+        }
     }
 
     public function confirm(Order $record): Order

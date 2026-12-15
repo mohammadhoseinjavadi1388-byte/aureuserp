@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Clusters\Leads\Resources;
 
+use App\Support\PeriodLabel;
 use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -95,11 +96,15 @@ class LeadResource extends Resource
         return ['name', 'contact_name', 'company_name', 'email'];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public static function getGlobalSearchResultDetails(Model $record): array
     {
         return [
-            __('crm::filament/clusters/leads/resources/lead.global-search.contact') => $record->contact_name ?? '—',
-            __('crm::filament/clusters/leads/resources/lead.global-search.company') => $record->company_name ?? '—',
+            __('crm::filament/clusters/leads/resources/lead.global-search.contact')    => $record->contact_name ?? '—',
+            __('crm::filament/clusters/leads/resources/lead.global-search.company')    => $record->company_name ?? '—',
+            __('crm::filament/clusters/leads/resources/lead.global-search.created-at') => $record->created_at ? PeriodLabel::day($record->created_at, 'j F Y', translated: true) : '—',
         ];
     }
 

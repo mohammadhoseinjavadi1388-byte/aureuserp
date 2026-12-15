@@ -15,6 +15,7 @@ use Webkul\Account\Models\Partner;
 use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Facades\PurchaseOrder;
 use Webkul\Purchase\Models\Order;
+use Webkul\Purchase\Services\DocumentGenerator;
 
 class SendPOEmailAction extends Action
 {
@@ -71,7 +72,8 @@ MD;
 
                 FileUpload::make('attachment')
                     ->hiddenLabel()
-                    ->disk('public')
+                    ->disk(DocumentGenerator::DISK)
+                    ->visibility('private')
                     ->default(fn () => PurchaseOrder::generatePurchaseOrderPdf($record))
                     ->acceptedFileTypes([
                         'image/jpeg',

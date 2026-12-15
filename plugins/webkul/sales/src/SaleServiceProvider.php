@@ -47,7 +47,7 @@ class SaleServiceProvider extends PackageServiceProvider
         $package->name(static::$name)
             ->hasViews()
             ->hasTranslations()
-            ->hasRoutes(['api'])
+            ->hasRoutes(['api', 'web'])
             ->hasMigrations([
                 '2025_01_28_061110_create_sales_teams_table',
                 '2025_01_28_074033_create_sales_team_members_table',
@@ -75,6 +75,8 @@ class SaleServiceProvider extends PackageServiceProvider
                 '2026_04_08_043511_add_sale_order_id_column_in_inventories_procurement_groups_table_from_sales',
                 '2026_08_03_130000_seed_sales_sequences',
                 '2026_09_15_000200_add_price_list_id_to_sales_orders_table',
+                '2026_12_14_200001_fill_invoice_user_from_sales_orders',
+                '2026_12_14_200002_move_sales_order_documents_to_private_disk',
             ])
             ->runsMigrations()
             ->hasSettings([

@@ -11,6 +11,7 @@ return [
         'customer'  => 'Cliente',
         'reference' => 'Referencia',
         'amount'    => 'Importe',
+        'date'      => 'Fecha del presupuesto',
     ],
 
     'form' => [

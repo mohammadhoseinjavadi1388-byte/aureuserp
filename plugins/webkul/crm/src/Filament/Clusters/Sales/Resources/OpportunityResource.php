@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Clusters\Sales\Resources;
 
+use App\Support\PeriodLabel;
 use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -66,11 +67,15 @@ class OpportunityResource extends Resource
         return ['name', 'email', 'partner.name'];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public static function getGlobalSearchResultDetails(Model $record): array
     {
         return [
-            __('crm::filament/clusters/sales/resources/opportunity.global-search.customer') => $record->partner?->name ?? '—',
-            __('crm::filament/clusters/sales/resources/opportunity.global-search.stage')    => $record->stage?->name ?? '—',
+            __('crm::filament/clusters/sales/resources/opportunity.global-search.customer')         => $record->partner?->name ?? '—',
+            __('crm::filament/clusters/sales/resources/opportunity.global-search.stage')            => $record->stage?->name ?? '—',
+            __('crm::filament/clusters/sales/resources/opportunity.global-search.expected-closing') => $record->expected_closing_date ? PeriodLabel::day($record->expected_closing_date, 'j F Y', translated: true) : '—',
         ];
     }
 

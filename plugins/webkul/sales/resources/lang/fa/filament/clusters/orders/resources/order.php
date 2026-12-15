@@ -6,4 +6,8 @@ return [
     'navigation' => [
         'title' => 'سفارش‌ها',
     ],
+
+    'global-search' => [
+        'date' => 'تاریخ سفارش',
+    ],
 ];

@@ -9,8 +9,9 @@ return [
     ],
 
     'global-search' => [
-        'customer' => 'مشتری',
-        'stage'    => 'مرحله',
+        'customer'         => 'مشتری',
+        'stage'            => 'مرحله',
+        'expected-closing' => 'تاریخ بسته‌شدن مورد انتظار',
     ],
 
     'form' => [

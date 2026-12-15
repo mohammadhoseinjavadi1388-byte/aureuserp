@@ -19,6 +19,7 @@ use Filament\Tables\Table;
 use Webkul\Support\Enums\ActivityDelayInterval;
 use Webkul\Support\Enums\ActivityDelayUnit;
 use Webkul\Support\Enums\ActivityResponsibleType;
+use Webkul\Support\Models\ActivityPlanTemplate;
 use Webkul\Support\Models\ActivityType;
 
 class ActivityTemplatesTable
@@ -89,9 +90,11 @@ class ActivityTemplatesTable
                     ->collapsible(),
                 Tables\Grouping\Group::make('responsible_type')
                     ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.assignment'))
+                    ->getTitleFromRecordUsing(fn (ActivityPlanTemplate $record): ?string => ActivityResponsibleType::options()[$record->responsible_type] ?? $record->responsible_type)
                     ->collapsible(),
                 Tables\Grouping\Group::make('created_at')
                     ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.created-at'))
+                    ->date()
                     ->collapsible(),
                 Tables\Grouping\Group::make('updated_at')
                     ->label(__('sales::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.updated-at'))
