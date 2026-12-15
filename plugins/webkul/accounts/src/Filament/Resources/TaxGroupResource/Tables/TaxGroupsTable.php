@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Webkul\Account\Models\TaxGroup;
+use Webkul\Support\Filament\Tables\TranslatedName;
 
 class TaxGroupsTable
 {
@@ -27,7 +28,7 @@ class TaxGroupsTable
                     ->sortable(),
                 TextColumn::make('country.name')
                     ->label(__('accounts::filament/resources/tax-group.table.columns.country'))
-                    ->sortable(),
+                    ->sortable(query: TranslatedName::sort('country')),
                 TextColumn::make('creator.name')
                     ->label(__('accounts::filament/resources/tax-group.table.columns.created-by'))
                     ->sortable(),
@@ -55,7 +56,7 @@ class TaxGroupsTable
                 Group::make('company.name')
                     ->label(__('accounts::filament/resources/tax-group.table.groups.company'))
                     ->collapsible(),
-                Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('accounts::filament/resources/tax-group.table.groups.country'))
                     ->collapsible(),
                 Group::make('creator.name')

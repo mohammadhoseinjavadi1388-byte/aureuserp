@@ -92,7 +92,9 @@ class QuickNavigator
     }
 
     /**
-     * "Create" nodes for every resource the user can create.
+     * "Create" nodes for every resource the user can open and create records in. A create page's own
+     * canAccess() allows everyone by default, so the resource's policy is asked as well, the same check
+     * the create page makes before it opens. Two resources that share a create page give one node.
      *
      * @return array<int, array>
      */
@@ -106,6 +108,8 @@ class QuickNavigator
 
         $nodes = [];
 
+        $seenUrls = [];
+
         foreach ($panel->getResources() as $resource) {
             $pages = $resource::getPages();
 
@@ -114,7 +118,7 @@ class QuickNavigator
             }
 
             try {
-                if (! $pages['create']->getPage()::canAccess()) {
+                if (! $this->canCreateIn($resource, $pages['create']->getPage())) {
                     continue;
                 }
 
@@ -122,6 +126,12 @@ class QuickNavigator
             } catch (Throwable) {
                 continue;
             }
+
+            if (isset($seenUrls[$url])) {
+                continue;
+            }
+
+            $seenUrls[$url] = true;
 
             $label = Str::ucfirst($resource::getModelLabel());
 
@@ -192,11 +202,26 @@ class QuickNavigator
         return $flat;
     }
 
+    /**
+     * @param  class-string<Resource>  $resource
+     * @param  class-string  $createPage
+     */
+    protected function canCreateIn(string $resource, string $createPage): bool
+    {
+        return $resource::canAccess()
+            && $resource::canCreate()
+            && $createPage::canAccess();
+    }
+
+    /**
+     * A cluster's sub-menu entry, under the same two checks the sidebar makes: the component is
+     * registered in the navigation and the user can open it.
+     */
     protected function componentNode(string $component): ?array
     {
         try {
             if (is_subclass_of($component, Resource::class)) {
-                if (! $component::canAccess()) {
+                if (! $component::shouldRegisterNavigation() || ! $component::canAccess()) {
                     return null;
                 }
 
@@ -211,7 +236,7 @@ class QuickNavigator
             }
 
             if (is_subclass_of($component, Page::class)) {
-                if (! $component::canAccess()) {
+                if (! $component::shouldRegisterNavigation() || ! $component::canAccess()) {
                     return null;
                 }
 

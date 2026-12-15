@@ -10,6 +10,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Webkul\Partner\Enums\AccountType;
+use Webkul\Support\Filament\Tables\TranslatedName;
 
 class AddressesTable
 {
@@ -25,7 +26,7 @@ class AddressesTable
                     ->searchable(),
                 TextColumn::make('country.name')
                     ->label(__('partners::filament/resources/address.table.columns.country'))
-                    ->searchable(),
+                    ->searchable(query: TranslatedName::search('country')),
                 TextColumn::make('state.name')
                     ->label(__('partners::filament/resources/address.table.columns.state'))
                     ->searchable(),

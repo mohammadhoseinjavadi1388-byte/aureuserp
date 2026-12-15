@@ -22,6 +22,7 @@ use Webkul\Crm\Filament\Clusters\Sales\Resources\OpportunityResource\Schemas\Opp
 use Webkul\Crm\Models\RevealRule;
 use Webkul\Crm\Settings\CRMSettings;
 use Webkul\Security\Models\User;
+use Webkul\Support\Models\Country;
 use Webkul\Support\Models\State;
 use Webkul\Support\Services\CompanyContext;
 
@@ -49,6 +50,8 @@ class RevealRuleForm
                                 ->label(__('crm::filament/clusters/configurations/resources/reveal-rule.form.countries'))
                                 ->helperText(__('crm::filament/clusters/configurations/resources/reveal-rule.form.countries-helper'))
                                 ->relationship('countries', 'name')
+                                ->options(fn (): array => Country::selectOptions())
+                                ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                 ->multiple()
                                 ->searchable()
                                 ->preload()

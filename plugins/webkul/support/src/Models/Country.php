@@ -2,7 +2,6 @@
 
 namespace Webkul\Support\Models;
 
-use Collator;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,8 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Locale;
-use Normalizer;
+use ResourceBundle;
 use Webkul\Support\Database\Factories\CountryFactory;
+use Webkul\Support\Models\Concerns\HasTranslatedNames;
 
 /**
  * The countries table keeps one English name per country. For display, the name is given in the
@@ -19,7 +19,7 @@ use Webkul\Support\Database\Factories\CountryFactory;
  */
 class Country extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTranslatedNames;
 
     /**
      * The attributes that are mass assignable.
@@ -70,6 +70,14 @@ class Country extends Model
     }
 
     /**
+     * The name in the viewer's language, as the name attribute gives it.
+     */
+    public function translatedName(): ?string
+    {
+        return $this->name;
+    }
+
+    /**
      * The name of the country with this two-letter code in the given language, by default the viewer's,
      * or the stored name when it cannot be translated. Without a code the code is looked up by the stored name.
      */
@@ -99,14 +107,17 @@ class Country extends Model
     /**
      * Countries for a select field, keyed by id and labelled in the viewer's language, in that language's
      * alphabetical order. With a search, only the countries whose translated name, stored English name or
-     * two-letter code contains it, those that start with it first. Arabic ي and ك, the half-space and
-     * diacritics are ignored, so «امارات متحده» finds «امارات متحدهٔ عربی».
+     * everyday name in a supported language («آمریکا», «انگلیس», "UK") contains it, or whose two- or
+     * three-letter code starts with it: an exact name or code first, then those that start with it. Arabic
+     * ي and ك, the half-space and diacritics are ignored, so «امارات متحده» finds «امارات متحدهٔ عربی».
      *
      * @return array<int, string>
      */
     public static function selectOptions(?string $search = null): array
     {
         $needle = static::searchKey($search);
+
+        $exact = [];
 
         $startsWith = [];
 
@@ -121,21 +132,32 @@ class Country extends Model
                 continue;
             }
 
-            $haystacks = [
+            $names = [
                 static::searchKey($label),
                 static::searchKey($country->storedName()),
-                static::searchKey($country->code),
+                ...static::aliasKeys($country->code),
             ];
 
-            foreach ($haystacks as $haystack) {
-                if (str_starts_with($haystack, $needle)) {
+            $codes = [
+                static::searchKey($country->code),
+                static::searchKey(static::alpha3Code($country->code)),
+            ];
+
+            if (in_array($needle, [...$names, ...$codes], true)) {
+                $exact[$country->getKey()] = $label;
+
+                continue;
+            }
+
+            foreach ([...$names, ...$codes] as $haystack) {
+                if ($haystack !== '' && str_starts_with($haystack, $needle)) {
                     $startsWith[$country->getKey()] = $label;
 
                     continue 2;
                 }
             }
 
-            foreach ($haystacks as $haystack) {
+            foreach ($names as $haystack) {
                 if (str_contains($haystack, $needle)) {
                     $contains[$country->getKey()] = $label;
 
@@ -144,12 +166,12 @@ class Country extends Model
             }
         }
 
-        return static::sortedByLabel($startsWith) + static::sortedByLabel($contains);
+        return static::sortedByLabel($exact) + static::sortedByLabel($startsWith) + static::sortedByLabel($contains);
     }
 
     /**
-     * The country a person typed or an import file holds: its two-letter code, its stored English name,
-     * or its name in any supported language.
+     * The country a person typed or an import file holds: its two- or three-letter code, its stored
+     * English name, its name in any supported language, or an everyday name such as «آمریکا» or "UK".
      */
     public static function findByNameOrCode(?string $value): ?self
     {
@@ -164,13 +186,23 @@ class Country extends Model
 
             $locales = array_keys(config('app.supported_locales', []));
 
-            foreach (static::query()->get(['id', 'code', 'name']) as $country) {
+            $countries = static::query()->get(['id', 'code', 'name']);
+
+            foreach ($countries as $country) {
                 $ids[static::searchKey($country->code)] ??= $country->getKey();
+
+                $ids[static::searchKey(static::alpha3Code($country->code))] ??= $country->getKey();
 
                 $ids[static::searchKey($country->storedName())] ??= $country->getKey();
 
                 foreach ($locales as $locale) {
                     $ids[static::searchKey(static::displayName($country->code, $country->storedName(), $locale))] ??= $country->getKey();
+                }
+            }
+
+            foreach ($countries as $country) {
+                foreach (static::aliasKeys($country->code) as $alias) {
+                    $ids[$alias] ??= $country->getKey();
                 }
             }
 
@@ -180,6 +212,84 @@ class Country extends Model
         })[$key] ?? null;
 
         return $id === null ? null : static::query()->find($id);
+    }
+
+    /**
+     * The everyday names of the country with this two-letter code in every supported language, as search
+     * keys. They come from the support::models/country.aliases translations and are never stored.
+     *
+     * @return array<int, string>
+     */
+    protected static function aliasKeys(?string $code): array
+    {
+        if (blank($code)) {
+            return [];
+        }
+
+        $aliases = once(function (): array {
+            $keys = [];
+
+            foreach (array_keys(config('app.supported_locales', [])) as $locale) {
+                $translated = trans('support::models/country.aliases', [], $locale);
+
+                if (! is_array($translated)) {
+                    continue;
+                }
+
+                foreach ($translated as $countryCode => $names) {
+                    foreach (preg_split('/[,،]/u', (string) $names) ?: [] as $name) {
+                        $keys[strtoupper((string) $countryCode)][] = static::searchKey($name);
+                    }
+                }
+            }
+
+            return array_map(fn (array $names): array => array_values(array_unique(array_filter($names))), $keys);
+        });
+
+        return $aliases[strtoupper($code)] ?? [];
+    }
+
+    /**
+     * The ISO three-letter code of the country with this two-letter code ("IRN" for "IR"), read from the
+     * intl extension's ICU data, or null without it.
+     */
+    protected static function alpha3Code(?string $code): ?string
+    {
+        if (blank($code)) {
+            return null;
+        }
+
+        $codes = once(function (): array {
+            if (! class_exists(ResourceBundle::class)) {
+                return [];
+            }
+
+            $mappings = ResourceBundle::create('supplementalData', 'ICUDATA', false)?->get('codeMappings');
+
+            if (! $mappings instanceof ResourceBundle) {
+                return [];
+            }
+
+            $codes = [];
+
+            foreach ($mappings as $mapping) {
+                if (! $mapping instanceof ResourceBundle || count($mapping) < 3) {
+                    continue;
+                }
+
+                $alpha2 = (string) $mapping->get(0);
+
+                $alpha3 = (string) $mapping->get(2);
+
+                if (strlen($alpha2) === 2 && strlen($alpha3) === 3) {
+                    $codes[$alpha2] = $alpha3;
+                }
+            }
+
+            return $codes;
+        });
+
+        return $codes[strtoupper($code)] ?? null;
     }
 
     protected static function translatesNamesInto(string $locale): bool
@@ -202,48 +312,6 @@ class Country extends Model
         $codes = once(fn (): array => static::query()->toBase()->pluck('code', 'name')->all());
 
         return $codes[$storedName] ?? null;
-    }
-
-    /**
-     * A form of the text to compare searches on: lower case, without diacritics, the half-space or the
-     * kashida, and with the Arabic forms of ی and ک replaced by the Persian ones.
-     */
-    protected static function searchKey(?string $value): string
-    {
-        $value = (string) $value;
-
-        if ($value === '') {
-            return '';
-        }
-
-        if (class_exists(Normalizer::class)) {
-            $value = (string) Normalizer::normalize($value, Normalizer::FORM_D);
-        }
-
-        $value = (string) preg_replace('/[\p{Mn}\x{200C}\x{200D}\x{0640}]/u', '', $value);
-
-        $value = strtr($value, ['ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک', 'ة' => 'ه']);
-
-        return Str::squish(Str::lower($value));
-    }
-
-    /**
-     * @param  array<int, string>  $labels
-     * @return array<int, string>
-     */
-    protected static function sortedByLabel(array $labels): array
-    {
-        $collator = class_exists(Collator::class) ? Collator::create(app()->getLocale()) : null;
-
-        if ($collator instanceof Collator) {
-            $collator->asort($labels);
-
-            return $labels;
-        }
-
-        asort($labels, SORT_NATURAL | SORT_FLAG_CASE);
-
-        return $labels;
     }
 
     protected static function newFactory()

@@ -68,7 +68,8 @@ class SalesDashboard extends BaseDashboard
                             ->multiple()
                             ->searchable()
                             ->preload()
-                            ->options(fn () => Country::pluck('name', 'id')),
+                            ->options(fn (): array => Country::selectOptions())
+                            ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
                         Select::make('products')
                             ->label(__('sales::filament/pages/sales-dashboard.filters.products'))
                             ->multiple()

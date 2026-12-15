@@ -76,7 +76,7 @@ class CompanyInfolist
 
                                 Section::make(__('support::filament/resources/company.infolist.sections.additional-information.title'))
                                     ->schema([
-                                        TextEntry::make('currency.full_name')
+                                        TextEntry::make('currency.display_name')
                                             ->icon('heroicon-o-currency-dollar')
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company.infolist.sections.additional-information.entries.default-currency')),

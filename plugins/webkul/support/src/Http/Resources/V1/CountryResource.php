@@ -8,7 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class CountryResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
+     * Transform the resource into an array. The name is the stored English name, a stable value for
+     * machines to filter, sort and match on; display_name is the name in the request's language.
      *
      * @return array<string, mixed>
      */
@@ -16,7 +17,8 @@ class CountryResource extends JsonResource
     {
         return [
             'id'             => $this->id,
-            'name'           => $this->name,
+            'name'           => $this->storedName(),
+            'display_name'   => $this->name,
             'code'           => $this->code,
             'phone_code'     => $this->phone_code,
             'state_required' => $this->state_required,

@@ -285,6 +285,10 @@ abstract class LeadRecordImporter extends Importer
             ]));
     }
 
+    /**
+     * The country in the file, as exported in any supported language («ایران»), by its stored English
+     * name, its two- or three-letter code, or an everyday name.
+     */
     protected static function resolveCountry(?string $state): ?Country
     {
         if (blank($state)) {
@@ -293,7 +297,7 @@ abstract class LeadRecordImporter extends Importer
 
         $state = trim($state);
 
-        return Country::query()->where('name', $state)->orWhere('code', Str::upper($state))->first()
+        return Country::findByNameOrCode($state)
             ?? throw new RowImportFailedException(__('crm::filament/transfers.errors.not-found', [
                 'field' => __('crm::filament/transfers.columns.country'),
                 'value' => $state,

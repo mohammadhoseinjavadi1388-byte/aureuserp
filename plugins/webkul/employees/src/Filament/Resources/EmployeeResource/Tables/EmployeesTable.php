@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\Employee\Models\Employee;
+use Webkul\Support\Filament\Tables\TranslatedName;
 use Webkul\Support\Models\Country;
 
 class EmployeesTable
@@ -524,10 +525,10 @@ class EmployeesTable
                 Tables\Grouping\Group::make('privateState.name')
                     ->label(__('employees::filament/resources/employee.table.groups.private-state'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('privateCountry.name')
+                TranslatedName::group('privateCountry')
                     ->label(__('employees::filament/resources/employee.table.groups.private-country'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('employees::filament/resources/employee.table.groups.country'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('state.name')

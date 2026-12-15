@@ -3,16 +3,33 @@
 namespace Webkul\Support\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
+use ResourceBundle;
+use Throwable;
 use Webkul\Field\Traits\HasCustomFields;
 use Webkul\Support\Database\Factories\CurrencyFactory;
+use Webkul\Support\Models\Concerns\HasTranslatedNames;
 
+/**
+ * The currencies table keeps an English full name per currency. For display only, display_name gives
+ * the name in the viewer's language («ریال ایران» for IRR in Persian) from the intl extension; the
+ * stored code and full name stay what money formatting, exports and the API use.
+ */
 class Currency extends Model
 {
-    use HasCustomFields, HasFactory;
+    use HasCustomFields, HasFactory, HasTranslatedNames;
+
+    /**
+     * Names already looked up, by locale and code.
+     *
+     * @var array<string, array<string, ?string>>
+     */
+    protected static array $translatedNames = [];
 
     protected $fillable = [
         'name',
@@ -31,6 +48,106 @@ class Currency extends Model
     public function getCodeAttribute(): ?string
     {
         return $this->name;
+    }
+
+    /**
+     * The full name in the viewer's language, or the stored full name when it cannot be translated.
+     */
+    protected function displayName(): Attribute
+    {
+        return Attribute::get(
+            fn (): ?string => static::displayNameFor($this->attributes['name'] ?? null, $this->attributes['full_name'] ?? null),
+        );
+    }
+
+    public function translatedName(): ?string
+    {
+        return $this->display_name;
+    }
+
+    /**
+     * The name of the currency with this ISO code in the given language, by default the viewer's. The
+     * stored full name is kept for English, without the intl extension, and for a code intl does not know.
+     */
+    public static function displayNameFor(?string $code, ?string $storedName, ?string $locale = null): ?string
+    {
+        $locale ??= app()->getLocale();
+
+        if (
+            blank($code)
+            || $locale === ''
+            || Str::startsWith(Str::lower($locale), 'en')
+            || ! class_exists(ResourceBundle::class)
+        ) {
+            return $storedName;
+        }
+
+        $code = strtoupper($code);
+
+        if (! array_key_exists($code, static::$translatedNames[$locale] ?? [])) {
+            static::$translatedNames[$locale][$code] = static::lookUpTranslatedName($code, $locale);
+        }
+
+        return static::$translatedNames[$locale][$code] ?? $storedName;
+    }
+
+    /**
+     * Currencies for a select field, keyed by id and labelled with the name in the viewer's language
+     * («ریال ایران»), in that language's alphabetical order. With a search, only those whose code,
+     * translated name or stored English name contains it: an exact code or name first, then those that
+     * start with it.
+     *
+     * @return array<int, string>
+     */
+    public static function selectOptions(?string $search = null): array
+    {
+        $needle = static::searchKey($search);
+
+        $exact = [];
+
+        $startsWith = [];
+
+        $contains = [];
+
+        foreach (static::query()->get(['id', 'name', 'full_name']) as $currency) {
+            $label = (string) $currency->display_name;
+
+            if ($needle === '') {
+                $startsWith[$currency->getKey()] = $label;
+
+                continue;
+            }
+
+            $haystacks = [
+                static::searchKey($currency->getAttribute('name')),
+                static::searchKey($label),
+                static::searchKey($currency->getAttribute('full_name')),
+            ];
+
+            if (in_array($needle, $haystacks, true)) {
+                $exact[$currency->getKey()] = $label;
+
+                continue;
+            }
+
+            foreach ($haystacks as $haystack) {
+                if (str_starts_with($haystack, $needle)) {
+                    $startsWith[$currency->getKey()] = $label;
+
+                    continue 2;
+                }
+            }
+
+            foreach ($haystacks as $haystack) {
+                if (str_contains($haystack, $needle)) {
+                    $contains[$currency->getKey()] = $label;
+
+                    continue 2;
+                }
+            }
+        }
+
+        return static::sortedByLabel($exact) + static::sortedByLabel($startsWith) + static::sortedByLabel($contains);
     }
 
     public function scopeActive(Builder $query): Builder
@@ -177,6 +294,17 @@ class Currency extends Model
     protected function isInteger($value)
     {
         return is_numeric($value) && floatval($value) == intval($value);
+    }
+
+    protected static function lookUpTranslatedName(string $code, string $locale): ?string
+    {
+        try {
+            $name = ResourceBundle::create($locale, 'ICUDATA-curr')?->get('Currencies')?->get($code)?->get(1);
+        } catch (Throwable) {
+            return null;
+        }
+
+        return is_string($name) && $name !== '' && strcasecmp($name, $code) !== 0 ? $name : null;
     }
 
     protected static function newFactory()

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'model-label' => 'اینکوترمز',
+    'model-label' => 'اینکوترم',
 
     'navigation' => [
         'title' => 'اینکوترمز',

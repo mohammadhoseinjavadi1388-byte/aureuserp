@@ -41,6 +41,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Webkul\Support\Filament\Tables\TranslatedName;
 use Webkul\Support\Models\Country;
 use Webkul\Support\Models\Currency;
 
@@ -277,13 +278,14 @@ class BranchesRelationManager extends RelationManager
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('country.name')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.columns.country'))
-                    ->sortable()
-                    ->searchable()
+                    ->sortable(query: TranslatedName::sort('country'))
+                    ->searchable(query: TranslatedName::search('country'))
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('currency.full_name')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.columns.currency'))
-                    ->sortable()
-                    ->searchable(),
+                    ->formatStateUsing(fn (Model $record, ?string $state): ?string => $record->currency?->display_name ?? $state)
+                    ->sortable(query: TranslatedName::sort('currency'))
+                    ->searchable(query: TranslatedName::search('currency')),
                 IconColumn::make('is_active')
                     ->sortable()
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.columns.status'))
@@ -307,7 +309,7 @@ class BranchesRelationManager extends RelationManager
                 Tables\Grouping\Group::make('city')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.groups.city'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.groups.country'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('state.name')
@@ -319,7 +321,7 @@ class BranchesRelationManager extends RelationManager
                 Tables\Grouping\Group::make('phone')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.groups.phone'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('currency_id')
+                TranslatedName::group('currency', 'currency_id')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.groups.currency'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('created_at')
@@ -480,7 +482,7 @@ class BranchesRelationManager extends RelationManager
 
                                 Section::make(__('support::filament/resources/company/relation-managers/manage-branch.infolist.tabs.address-information.sections.additional-information.title'))
                                     ->schema([
-                                        TextEntry::make('currency.full_name')
+                                        TextEntry::make('currency.display_name')
                                             ->icon('heroicon-o-currency-dollar')
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.infolist.tabs.address-information.sections.additional-information.entries.default-currency')),

@@ -17,6 +17,7 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint\Oper
 use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
+use Webkul\Support\Filament\Tables\TranslatedName;
 use Webkul\Support\Models\Country;
 
 class EmploymentTypesTable
@@ -39,8 +40,8 @@ class EmploymentTypesTable
                     ->searchable()
                     ->label(__('employees::filament/clusters/configurations/resources/employment-type.table.columns.code')),
                 TextColumn::make('country.name')
-                    ->sortable()
-                    ->searchable()
+                    ->sortable(query: TranslatedName::sort('country'))
+                    ->searchable(query: TranslatedName::search('country'))
                     ->label(__('employees::filament/clusters/configurations/resources/employment-type.table.columns.country')),
                 TextColumn::make('creator.name')
                     ->label(__('employees::filament/clusters/configurations/resources/employment-type.table.columns.created-by'))
@@ -99,7 +100,7 @@ class EmploymentTypesTable
                 Group::make('code')
                     ->label(__('employees::filament/clusters/configurations/resources/employment-type.table.groups.code'))
                     ->collapsible(),
-                Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('employees::filament/clusters/configurations/resources/employment-type.table.groups.country'))
                     ->collapsible(),
                 Group::make('creator.name')

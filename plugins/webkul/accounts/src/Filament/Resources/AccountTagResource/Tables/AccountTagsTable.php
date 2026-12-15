@@ -15,6 +15,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Webkul\Account\Enums\Applicability;
 use Webkul\Account\Models\Tag;
+use Webkul\Support\Filament\Tables\TranslatedName;
 
 class AccountTagsTable
 {
@@ -27,7 +28,7 @@ class AccountTagsTable
                     ->searchable(),
                 TextColumn::make('country.name')
                     ->label(__('accounts::filament/resources/account-tag.table.columns.country'))
-                    ->sortable(),
+                    ->sortable(query: TranslatedName::sort('country')),
                 TextColumn::make('creator.name')
                     ->label(__('accounts::filament/resources/account-tag.table.columns.created-by'))
                     ->sortable(),
@@ -53,7 +54,7 @@ class AccountTagsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->groups([
-                Tables\Grouping\Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('accounts::filament/resources/account-tag.table.groups.country'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('creator.name')

@@ -24,6 +24,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Webkul\Security\Settings\UserSettings;
 use Webkul\Support\Enums\CompanyStatus;
+use Webkul\Support\Filament\Tables\TranslatedName;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Country;
 
@@ -59,13 +60,14 @@ class CompaniesTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('country.name')
                     ->label(__('support::filament/resources/company.table.columns.country'))
-                    ->sortable()
-                    ->searchable()
+                    ->sortable(query: TranslatedName::sort('country'))
+                    ->searchable(query: TranslatedName::search('country'))
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('currency.full_name')
                     ->label(__('support::filament/resources/company.table.columns.currency'))
-                    ->sortable()
-                    ->searchable(),
+                    ->formatStateUsing(fn (Model $record, ?string $state): ?string => $record->currency?->display_name ?? $state)
+                    ->sortable(query: TranslatedName::sort('currency'))
+                    ->searchable(query: TranslatedName::search('currency')),
                 IconColumn::make('is_active')
                     ->sortable()
                     ->label(__('support::filament/resources/company.table.columns.status'))
@@ -93,7 +95,7 @@ class CompaniesTable
                 Tables\Grouping\Group::make('city')
                     ->label(__('support::filament/resources/company.table.groups.city'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('support::filament/resources/company.table.groups.country'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('state.name')
@@ -105,7 +107,7 @@ class CompaniesTable
                 Tables\Grouping\Group::make('phone')
                     ->label(__('support::filament/resources/company.table.groups.phone'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('currency_id')
+                TranslatedName::group('currency', 'currency_id')
                     ->label(__('support::filament/resources/company.table.groups.currency'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('creator.name')

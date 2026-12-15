@@ -18,6 +18,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
+use Webkul\Support\Filament\Tables\TranslatedName;
 use Webkul\Support\Models\Currency;
 
 class CurrenciesTable
@@ -37,8 +38,9 @@ class CurrenciesTable
                     ->sortable(),
                 TextColumn::make('full_name')
                     ->label(__('support::filament/resources/currency.table.columns.full-name'))
-                    ->searchable()
-                    ->sortable(),
+                    ->formatStateUsing(fn (Currency $record, ?string $state): ?string => $record->display_name ?? $state)
+                    ->searchable(query: TranslatedName::search())
+                    ->sortable(query: TranslatedName::sort()),
                 TextColumn::make('iso_numeric')
                     ->label(__('support::filament/resources/currency.table.columns.iso-numeric'))
                     ->sortable(),

@@ -98,7 +98,8 @@ class ManageTaxes extends SettingsPage
 
                 Select::make('account_fiscal_country_id')
                     ->label(__('accounting::filament/clusters/settings/pages/manage-taxes.form.fiscal-country.label'))
-                    ->options(Country::all()->pluck('name', 'id'))
+                    ->options(fn (): array => Country::selectOptions())
+                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                     ->searchable(),
             ]);
     }

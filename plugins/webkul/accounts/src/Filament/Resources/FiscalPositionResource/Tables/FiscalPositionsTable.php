@@ -11,6 +11,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Webkul\Support\Filament\Tables\TranslatedName;
 
 class FiscalPositionsTable
 {
@@ -27,9 +28,9 @@ class FiscalPositionsTable
                     ->sortable()
                     ->label(__('accounts::filament/resources/fiscal-position.table.columns.company')),
                 TextColumn::make('country.name')
-                    ->searchable()
+                    ->searchable(query: TranslatedName::search('country'))
                     ->placeholder('-')
-                    ->sortable()
+                    ->sortable(query: TranslatedName::sort('country'))
                     ->label(__('accounts::filament/resources/fiscal-position.table.columns.country')),
                 TextColumn::make('countryGroup.name')
                     ->searchable()
