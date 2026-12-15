@@ -12,6 +12,12 @@ return [
                 'files'                  => 'Fichiers',
                 'attachment-helper-text' => 'Taille de fichier max : 10 Mo. Types autorisés : Images, PDF, Word, Excel, Texte',
 
+                'documents' => [
+                    'label'       => 'Documents envoyés',
+                    'helper-text' => 'Conservés avec le message avec lequel ils ont été envoyés. Seules les personnes autorisées à voir cet enregistrement peuvent les ouvrir, et ils ne peuvent pas être supprimés ici.',
+                    'missing'     => ':name (fichier introuvable)',
+                ],
+
                 'actions' => [
                     'delete' => [
                         'title' => 'Fichier supprimé',

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use League\Flysystem\PathTraversalDetected;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Webkul\Chatter\Models\Attachment;
+use Webkul\Chatter\Support\DocumentAccess;
 use Webkul\Purchase\Models\Order;
 use Webkul\Purchase\Models\PurchaseOrder;
 use Webkul\Purchase\Models\Quotation;
@@ -18,10 +18,11 @@ use Webkul\Security\Models\User;
  * Answers /storage/purchase-orders/{path}, the chatter link of a PDF sent to a vendor.
  *
  * The file is on the private disk, so the public /storage folder does not have it and the
- * request reaches the application. It is served to a signed-in person who may view the
- * order as a request for quotation or as a purchase order (the ownership scope hides other
- * people's orders from a person with individual access), or to a request with a valid
- * signature, as Laravel serves the private disk.
+ * request reaches the application. Only purchase orders keep documents in this folder, so it
+ * is served to a signed-in person who may view a purchase order that has the file in its
+ * chatter, as a request for quotation or as a purchase order (the ownership scope hides other
+ * people's orders from a person with individual access, see DocumentAccess), or to a request
+ * with a valid signature, as Laravel serves the private disk.
  */
 class PurchaseDocumentController
 {
@@ -29,7 +30,14 @@ class PurchaseDocumentController
     {
         $filePath = DocumentGenerator::CHATTER_FOLDER.'/'.$path;
 
-        if (! $request->hasValidRelativeSignature() && ! $this->canOpen($request->user(), $filePath)) {
+        $mayOpen = $request->hasValidRelativeSignature() || DocumentAccess::allows(
+            $request->user(),
+            $filePath,
+            [Order::class],
+            fn (Order $order, User $user): bool => $this->mayView($order, $user),
+        );
+
+        if (! $mayOpen) {
             abort($request->user() ? 404 : 403);
         }
 
@@ -48,30 +56,15 @@ class PurchaseDocumentController
     }
 
     /**
-     * Whether the person may view a purchase order whose chatter holds this file.
+     * Whether the person may view the order as a request for quotation or as a purchase order,
+     * the two screens that show it.
      */
-    protected function canOpen(mixed $user, string $filePath): bool
+    protected function mayView(Order $order, User $user): bool
     {
-        if (! $user instanceof User) {
-            return false;
-        }
-
-        $orderIds = Attachment::query()
-            ->where('file_path', $filePath)
-            ->where('messageable_type', (new Order)->getMorphClass())
-            ->pluck('messageable_id');
-
-        if ($orderIds->isEmpty()) {
-            return false;
-        }
-
         foreach ([Quotation::class, PurchaseOrder::class] as $model) {
-            $visible = $model::query()
-                ->whereKey($orderIds)
-                ->get()
-                ->contains(fn (Order $order): bool => Gate::forUser($user)->allows('view', $order));
+            $shownOrder = $model::query()->whereKey($order->getKey())->first();
 
-            if ($visible) {
+            if ($shownOrder && Gate::forUser($user)->allows('view', $shownOrder)) {
                 return true;
             }
         }

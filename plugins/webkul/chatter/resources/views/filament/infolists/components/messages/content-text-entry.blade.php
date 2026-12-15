@@ -1,6 +1,7 @@
 @php
     $record = $getRecord();
-    $changes = is_array($record->properties) ? $record->properties : [];
+    $changes = $record->changeRows();
+    $changeArrowIcon = \Webkul\Support\SupportServiceProvider::isRtl() ? 'heroicon-o-arrow-long-left' : 'heroicon-o-arrow-long-right';
 @endphp
 
 <div {{ $attributes->merge($getExtraAttributes())->class(['ml-8']) }}>
@@ -158,28 +159,20 @@
 
                                             @isset($change['old_value'])
                                                 <span class="font-semibold text-[rgb(var(--danger-500))]">
-                                                    @if($field === 'due_date')
-                                                        {{ \Carbon\Carbon::parse($change['old_value'])->format('F j, Y') }}
-                                                    @else
-                                                        {{ is_array($change['old_value']) ? implode(', ', $change['old_value']) : $change['old_value'] }}
-                                                    @endif
+                                                    {{ $change['old_value'] }}
                                                 </span>
                                             @endisset
 
                                             @if(isset($change['old_value']) && isset($change['new_value']))
                                                  <x-filament::icon
-                                                    icon="heroicon-o-arrow-long-right"
+                                                    :icon="$changeArrowIcon"
                                                     class="inline mx-1 text-gray-400 dark:text-gray-500"
                                                 />
                                             @endif
 
                                             @isset($change['new_value'])
                                                 <span class="font-semibold text-[rgb(var(--success-500))]">
-                                                    @if($field === 'due_date')
-                                                        {{ \Carbon\Carbon::parse($change['new_value'])->format('F j, Y') }}
-                                                    @else
-                                                        {{ is_array($change['new_value']) ? implode(', ', $change['new_value']) : $change['new_value'] }}
-                                                    @endif
+                                                    {{ $change['new_value'] }}
                                                 </span>
                                             @endisset
                                         </div>

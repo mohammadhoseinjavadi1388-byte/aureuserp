@@ -12,6 +12,12 @@ return [
                 'files'                  => 'Files',
                 'attachment-helper-text' => 'Max file size: 10MB. Allowed types: Images, PDF, Word, Excel, Text',
 
+                'documents' => [
+                    'label'       => 'Sent documents',
+                    'helper-text' => 'Kept with the message they were sent with. They open only for people who may view this record and cannot be removed here.',
+                    'missing'     => ':name (file not found)',
+                ],
+
                 'actions' => [
                     'delete' => [
                         'title' => 'File deleted',

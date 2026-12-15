@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use League\Flysystem\PathTraversalDetected;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Webkul\Chatter\Models\Attachment;
+use Webkul\Chatter\Support\DocumentAccess;
 use Webkul\Sale\Models\Order;
 use Webkul\Sale\Services\QuotationDocument;
 use Webkul\Security\Models\User;
@@ -16,9 +16,10 @@ use Webkul\Security\Models\User;
  * Answers /storage/sales-orders/{path}, the chatter link of a file sent with a quotation.
  *
  * The file is on the private disk, so the public /storage folder does not have it and the
- * request reaches the application. It is served to a signed-in person who may view an order
- * that has the file in its chatter (the ownership scope hides other people's orders from a
- * salesperson), or to a request with a valid signature, as Laravel serves the private disk.
+ * request reaches the application. Only sales orders keep documents in this folder, so it is
+ * served to a signed-in person who may view a sales order that has the file in its chatter
+ * (the ownership scope hides other people's orders from a salesperson, see DocumentAccess), or
+ * to a request with a valid signature, as Laravel serves the private disk.
  */
 class OrderDocumentController
 {
@@ -26,7 +27,14 @@ class OrderDocumentController
     {
         $filePath = QuotationDocument::CHATTER_FOLDER.'/'.$path;
 
-        if (! $request->hasValidRelativeSignature() && ! $this->canOpen($request->user(), $filePath)) {
+        $mayOpen = $request->hasValidRelativeSignature() || DocumentAccess::allows(
+            $request->user(),
+            $filePath,
+            [Order::class],
+            fn (Order $order, User $user): bool => Gate::forUser($user)->allows('view', $order),
+        );
+
+        if (! $mayOpen) {
             abort($request->user() ? 404 : 403);
         }
 
@@ -42,25 +50,5 @@ class OrderDocumentController
         } catch (PathTraversalDetected) {
             abort(404);
         }
-    }
-
-    /**
-     * Whether the person may view a sales order whose chatter holds this file.
-     */
-    protected function canOpen(mixed $user, string $filePath): bool
-    {
-        if (! $user instanceof User) {
-            return false;
-        }
-
-        $orderIds = Attachment::query()
-            ->where('file_path', $filePath)
-            ->where('messageable_type', (new Order)->getMorphClass())
-            ->pluck('messageable_id');
-
-        return Order::query()
-            ->whereKey($orderIds)
-            ->get()
-            ->contains(fn (Order $order): bool => Gate::forUser($user)->allows('view', $order));
     }
 }

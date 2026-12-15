@@ -2,10 +2,13 @@
 
 namespace Webkul\Chatter\Traits;
 
+use App\Support\JalaliDate;
 use BackedEnum;
+use Carbon\CarbonInterface;
 use Exception;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -250,45 +253,36 @@ trait HasLogActivity
     }
 
     /**
-     * Format attribute value
+     * The value of an attribute as the chatter shows it, written the same way whether it comes
+     * from the original attributes (cast) or from the changed ones (raw), so an unchanged value
+     * is not logged as a change and the two sides of a change read alike: a yes/no attribute
+     * reads «Yes → No» in the user's language, an enum its label, a date the user's calendar,
+     * and a decimal amount a grouped number without trailing zeros.
      */
     protected function formatAttributeValue(string $key, $value): mixed
     {
-        if (is_bool($value)) {
-            return $value ? 'Yes' : 'No';
+        if ($value === null) {
+            return null;
+        }
+
+        if (is_bool($value) || $this->hasCast($key, ['bool', 'boolean'])) {
+            return static::formatLogBoolean($value);
+        }
+
+        if ($enum = $this->logAttributeEnum($key)) {
+            return static::formatLogEnum($enum, $value);
+        }
+
+        if ($value instanceof CarbonInterface || $this->isDateAttribute($key) || $this->isDateCastableWithCustomFormat($key)) {
+            return $this->formatLogDate($key, $value);
+        }
+
+        if (is_numeric($value) && $this->hasCast($key, ['decimal', 'float', 'double', 'real'])) {
+            return static::formatLogNumber($value);
         }
 
         if (
-            $value !== null
-            && isset($this->casts[$key])
-        ) {
-            $castType = $this->casts[$key];
-
-            if (class_exists($castType) && is_subclass_of($castType, BackedEnum::class)) {
-                try {
-                    if ($value instanceof BackedEnum) {
-                        if (method_exists($value, 'getLabel')) {
-                            return $value->getLabel();
-                        }
-
-                        return $value->value;
-                    }
-
-                    $enumInstance = $castType::from($value);
-
-                    if (method_exists($enumInstance, 'getLabel')) {
-                        return $enumInstance->getLabel();
-                    }
-
-                    return $enumInstance->value;
-                } catch (Exception $e) {
-                    return $value;
-                }
-            }
-        }
-
-        if (
-            ! is_array($value)
+            is_string($value)
             && json_decode($value, true)
         ) {
             $value = json_decode($value, true);
@@ -299,6 +293,101 @@ trait HasLogActivity
         }
 
         return $value;
+    }
+
+    /**
+     * The enum of a logged attribute: its cast, or, for a column that is stored without an enum
+     * cast, the enum the model names in getLogAttributeEnums().
+     *
+     * @return class-string<BackedEnum>|null
+     */
+    protected function logAttributeEnum(string $key): ?string
+    {
+        $enums = method_exists($this, 'getLogAttributeEnums') ? $this->getLogAttributeEnums() : [];
+
+        $enum = $enums[$key] ?? $this->getCasts()[$key] ?? null;
+
+        if (! is_string($enum) || ! enum_exists($enum) || ! is_subclass_of($enum, BackedEnum::class)) {
+            return null;
+        }
+
+        return $enum;
+    }
+
+    /**
+     * Yes or no in the user's language. The raw value of a boolean column may be 1, "0" or a
+     * real boolean.
+     */
+    protected static function formatLogBoolean(mixed $value): string
+    {
+        $isTrue = is_bool($value) ? $value : filter_var($value, FILTER_VALIDATE_BOOLEAN);
+
+        return $isTrue
+            ? __('chatter::traits/has-log-activity.values.yes')
+            : __('chatter::traits/has-log-activity.values.no');
+    }
+
+    /**
+     * The label of an enum case, or the stored value when no case matches it.
+     *
+     * @param  class-string<BackedEnum>  $enum
+     */
+    protected static function formatLogEnum(string $enum, mixed $value): mixed
+    {
+        try {
+            $case = $value instanceof BackedEnum ? $value : $enum::tryFrom($value);
+        } catch (Throwable) {
+            return $value;
+        }
+
+        if (! $case instanceof BackedEnum) {
+            return $value;
+        }
+
+        return method_exists($case, 'getLabel') ? $case->getLabel() : $case->value;
+    }
+
+    /**
+     * A date in the user's calendar: «1405/09/24» in Persian, 2026-12-15 otherwise, with the
+     * time for a date-time attribute. The original value is a Carbon instance and the changed
+     * one a raw string, so both are read as dates first.
+     */
+    protected function formatLogDate(string $key, mixed $value): mixed
+    {
+        try {
+            $date = $value instanceof CarbonInterface ? $value : Carbon::parse($value);
+        } catch (Throwable) {
+            return $value;
+        }
+
+        $cast = (string) ($this->getCasts()[$key] ?? '');
+
+        $isDateOnly = $this->hasCast($key, ['date', 'immutable_date'])
+            || str_starts_with($cast, 'date:')
+            || str_starts_with($cast, 'immutable_date:');
+
+        $format = $isDateOnly ? 'Y/m/d' : 'Y/m/d H:i';
+
+        if (JalaliDate::isActive()) {
+            return JalaliDate::format($date, $format);
+        }
+
+        return $date->format($isDateOnly ? 'Y-m-d' : 'Y-m-d H:i');
+    }
+
+    /**
+     * A decimal amount with grouped digits and no trailing zeros, so the stored «0.0000» and the
+     * typed «980000000» read «0» and «980,000,000». Digits stay Latin; the font draws them.
+     */
+    protected static function formatLogNumber(int|float|string $value): string
+    {
+        $number = (string) $value;
+
+        $decimals = str_contains($number, '.')
+            ? strlen(rtrim(substr($number, strpos($number, '.') + 1), '0'))
+            : 0;
+
+        return number_format((float) $value, $decimals, '.', ',');
     }
 
     /**

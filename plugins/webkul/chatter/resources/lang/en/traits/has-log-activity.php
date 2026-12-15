@@ -11,4 +11,9 @@ return [
             'restored'     => 'The :model was restored',
         ],
     ],
+
+    'values' => [
+        'yes' => 'Yes',
+        'no'  => 'No',
+    ],
 ];

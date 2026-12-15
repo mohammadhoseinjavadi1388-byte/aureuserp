@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use League\Flysystem\PathTraversalDetected;
 use Webkul\Security\Models\User;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Traits\BelongsToCompany;
@@ -78,7 +79,8 @@ class Attachment extends Model
     /**
      * The disks that hold the file. A file uploaded in the chatter is on the public disk; the
      * documents the modules keep for a record (sent quotations and purchase orders, invoice
-     * PDFs) are on the private `local` disk under the same kind of relative path.
+     * PDFs) are on the private `local` disk under the same kind of relative path. A path that
+     * leaves the disk's folder is on no disk.
      *
      * @return array<int, string>
      */
@@ -90,12 +92,21 @@ class Attachment extends Model
 
         return array_values(array_filter(
             self::FILE_DISKS,
-            fn (string $disk): bool => Storage::disk($disk)->exists($this->file_path),
+            function (string $disk): bool {
+                try {
+                    return Storage::disk($disk)->exists($this->file_path);
+                } catch (PathTraversalDetected) {
+                    return false;
+                }
+            },
         ));
     }
 
     /**
      * Delete the file from every disk it is on, unless another attachment still points at it.
+     * A module document sits alone in a folder named by a random UUID (pdfs/{uuid}/invoice.pdf),
+     * so that folder is deleted too once it is empty; a top-level folder such as pdfs or
+     * chats-attachments is kept.
      */
     public function deleteStoredFile(): void
     {
@@ -117,6 +128,27 @@ class Attachment extends Model
 
         foreach ($disks as $disk) {
             Storage::disk($disk)->delete($this->file_path);
+
+            $this->deleteEmptyFolder($disk);
+        }
+    }
+
+    /**
+     * Delete the folder that held the file when it is a folder of its own, below a top-level
+     * folder, and nothing is left in it.
+     */
+    protected function deleteEmptyFolder(string $disk): void
+    {
+        $folder = dirname($this->file_path);
+
+        if ($folder === '.' || ! str_contains($folder, '/')) {
+            return;
+        }
+
+        $storage = Storage::disk($disk);
+
+        if ($storage->files($folder) === [] && $storage->directories($folder) === []) {
+            $storage->deleteDirectory($folder);
         }
     }
 }
