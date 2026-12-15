@@ -15,5 +15,7 @@
     "Unauthenticated.": "Non authentifié.",
     "Resource not found.": "Ressource introuvable.",
     "The requested resource was not found.": "La ressource demandée est introuvable.",
-    "Server error occurred.": "Une erreur serveur s'est produite."
+    "Server error occurred.": "Une erreur serveur s'est produite.",
+    "Login successful": "Connexion réussie.",
+    "Logout successful": "Déconnexion réussie."
 }

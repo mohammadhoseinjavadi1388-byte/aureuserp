@@ -93,8 +93,8 @@ class TaxPartition extends Model implements Sortable
             $refunds->where('repartition_type', RepartitionType::BASE)->count() !== 1
         ) {
             throw ValidationException::withMessages([
-                'invoice_repartition_lines' => 'Invoice must contain exactly one BASE repartition line.',
-                'refund_repartition_lines'  => 'Refund must contain exactly one BASE repartition line.',
+                'invoice_repartition_lines' => __('accounts::validation.repartition-invoice-base-line'),
+                'refund_repartition_lines'  => __('accounts::validation.repartition-refund-base-line'),
             ]);
         }
 
@@ -103,8 +103,8 @@ class TaxPartition extends Model implements Sortable
             $refunds->where('repartition_type', RepartitionType::TAX)->isEmpty()
         ) {
             throw ValidationException::withMessages([
-                'invoice_repartition_lines' => 'Invoice must contain at least one TAX repartition line.',
-                'refund_repartition_lines'  => 'Refund must contain at least one TAX repartition line.',
+                'invoice_repartition_lines' => __('accounts::validation.repartition-invoice-tax-line'),
+                'refund_repartition_lines'  => __('accounts::validation.repartition-refund-tax-line'),
             ]);
         }
 
@@ -117,7 +117,7 @@ class TaxPartition extends Model implements Sortable
                 (float) $invoiceLine->factor_percent !== (float) $refundLine->factor_percent
             ) {
                 throw ValidationException::withMessages([
-                    'invoice_repartition_lines' => 'Invoice and refund repartition lines must match in type and percentage order.',
+                    'invoice_repartition_lines' => __('accounts::validation.repartition-order-mismatch'),
                 ]);
             }
         }
@@ -125,15 +125,15 @@ class TaxPartition extends Model implements Sortable
         $positive = $invoices->where('factor_percent', '>', 0)->sum('factor_percent');
         $negative = $invoices->where('factor_percent', '<', 0)->sum('factor_percent');
 
-        if (bccomp((string) $positive, '100', 2) !== 0) {
+        if (round((float) $positive, 2) !== 100.0) {
             throw ValidationException::withMessages([
-                'invoice_repartition_lines' => 'Total positive factors must equal 100%.',
+                'invoice_repartition_lines' => __('accounts::validation.repartition-positive-total', ['total' => round((float) $positive, 2)]),
             ]);
         }
 
-        if ($negative && bccomp((string) $negative, '-100', 2) !== 0) {
+        if ($negative && round((float) $negative, 2) !== -100.0) {
             throw ValidationException::withMessages([
-                'invoice_repartition_lines' => 'Total negative factors must equal -100%.',
+                'invoice_repartition_lines' => __('accounts::validation.repartition-negative-total', ['total' => round((float) $negative, 2)]),
             ]);
         }
     }

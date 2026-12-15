@@ -4,6 +4,7 @@ namespace Webkul\Account\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\Product;
 use Webkul\Partner\Models\Partner;
@@ -34,8 +35,8 @@ class InvoiceRequest extends FormRequest
             'currency_id'                      => [...$requiredRule, 'integer', 'exists:currencies,id'],
             'journal_id'                       => [...$requiredRule, 'integer', 'exists:accounts_journals,id'],
             'invoice_date'                     => [...$requiredRule, 'date'],
-            'invoice_date_due'                 => ['nullable', 'date', 'prohibited_if:invoice_payment_term_id,*'],
-            'invoice_payment_term_id'          => ['nullable', 'integer', 'exists:accounts_payment_terms,id', 'prohibited_if:invoice_date_due,*'],
+            'invoice_date_due'                 => ['nullable', 'date', Rule::prohibitedIf(fn (): bool => $this->filled('invoice_payment_term_id'))],
+            'invoice_payment_term_id'          => ['nullable', 'integer', 'exists:accounts_payment_terms,id', Rule::prohibitedIf(fn (): bool => $this->filled('invoice_date_due'))],
             'fiscal_position_id'               => ['nullable', 'integer', 'exists:accounts_fiscal_positions,id'],
             'invoice_user_id'                  => ['nullable', 'integer', 'exists:users,id'],
             'partner_bank_id'                  => ['nullable', 'integer', 'exists:partners_bank_accounts,id'],
@@ -128,8 +129,8 @@ class InvoiceRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'invoice_date_due.prohibited_if'        => __('accounts::validation.due-date-prohibited'),
-            'invoice_payment_term_id.prohibited_if' => __('accounts::validation.payment-term-prohibited'),
+            'invoice_date_due.prohibited'        => __('accounts::validation.due-date-prohibited'),
+            'invoice_payment_term_id.prohibited' => __('accounts::validation.payment-term-prohibited'),
         ];
     }
 

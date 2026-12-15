@@ -15,5 +15,7 @@
     "Unauthenticated.": "لم تقم بتسجيل الدخول.",
     "Resource not found.": "لم يتم العثور على المورد.",
     "The requested resource was not found.": "لم يتم العثور على المورد المطلوب.",
-    "Server error occurred.": "حدث خطأ في الخادم."
+    "Server error occurred.": "حدث خطأ في الخادم.",
+    "Login successful": "تم تسجيل الدخول بنجاح.",
+    "Logout successful": "تم تسجيل الخروج بنجاح."
 }

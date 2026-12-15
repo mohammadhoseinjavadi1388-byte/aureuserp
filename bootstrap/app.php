@@ -110,6 +110,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 $statusCode = method_exists($e, 'getStatusCode') ? $e->getStatusCode() : 500;
 
                 if ($statusCode === 500) {
+                    SetLocaleFromAcceptLanguage::applyTo($request);
+
                     return response()->json([
                         'message' => app()->environment('production')
                             ? __('Server error occurred.')

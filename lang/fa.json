@@ -110,5 +110,7 @@
     "Unauthenticated.": "وارد نشده‌اید.",
     "Resource not found.": "مورد درخواستی پیدا نشد.",
     "The requested resource was not found.": "مورد درخواستی پیدا نشد.",
-    "Server error occurred.": "خطایی در سرور رخ داد."
+    "Server error occurred.": "خطایی در سرور رخ داد.",
+    "Login successful": "ورود انجام شد.",
+    "Logout successful": "خروج انجام شد."
 }

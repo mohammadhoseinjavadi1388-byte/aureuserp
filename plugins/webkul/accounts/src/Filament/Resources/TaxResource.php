@@ -128,18 +128,18 @@ class TaxResource extends Resource
             $invoice->where('repartition_type', 'base')->count() !== 1 ||
             $refund->where('repartition_type', 'base')->count() !== 1
         ) {
-            throw new Exception('Each must contain exactly one BASE repartition line.');
+            throw new Exception(__('accounts::validation.repartition-base-line'));
         }
 
         if (
             $invoice->where('repartition_type', 'tax')->isEmpty() ||
             $refund->where('repartition_type', 'tax')->isEmpty()
         ) {
-            throw new Exception('Each must contain at least one TAX repartition line.');
+            throw new Exception(__('accounts::validation.repartition-tax-line'));
         }
 
         if ($invoice->count() !== $refund->count()) {
-            throw new Exception('Invoice and refund must have the same number of repartition lines.');
+            throw new Exception(__('accounts::validation.repartition-line-count'));
         }
 
         foreach ($invoice as $index => $invLine) {
@@ -155,7 +155,7 @@ class TaxResource extends Resource
                 $invPercent !== $refPercent
 
             ) {
-                throw new Exception('Line #'.($index + 1).' does not match between Invoice and Refund.');
+                throw new Exception(__('accounts::validation.repartition-line-mismatch', ['line' => $index + 1]));
             }
         }
 
@@ -167,12 +167,12 @@ class TaxResource extends Resource
             ->filter(fn ($l) => $l['repartition_type'] === 'tax' && is_numeric($l['factor_percent'] ?? null) && $l['factor_percent'] < 0)
             ->sum(fn ($l) => (float) $l['factor_percent']);
 
-        if (bccomp(number_format($positive, 2, '.', ''), '100', 2) !== 0) {
-            throw new Exception("Invoice total positive TAX percentages must equal 100% (got {$positive}%).");
+        if (round($positive, 2) !== 100.0) {
+            throw new Exception(__('accounts::validation.repartition-positive-total', ['total' => round($positive, 2)]));
         }
 
-        if ($negative && bccomp(number_format($negative, 2, '.', ''), '-100', 2) !== 0) {
-            throw new Exception("Invoice total negative TAX percentages must equal -100% (got {$negative}%).");
+        if ($negative && round($negative, 2) !== -100.0) {
+            throw new Exception(__('accounts::validation.repartition-negative-total', ['total' => round($negative, 2)]));
         }
     }
 }

@@ -158,7 +158,7 @@
                                             <span>{{ ucwords(str_replace('_', ' ', $field)) }}:</span>
 
                                             @isset($change['old_value'])
-                                                <span class="font-semibold text-[rgb(var(--danger-500))]">
+                                                <span class="font-semibold text-danger-600 dark:text-danger-400">
                                                     {{ $change['old_value'] }}
                                                 </span>
                                             @endisset
@@ -171,7 +171,7 @@
                                             @endif
 
                                             @isset($change['new_value'])
-                                                <span class="font-semibold text-[rgb(var(--success-500))]">
+                                                <span class="font-semibold text-success-600 dark:text-success-400">
                                                     {{ $change['new_value'] }}
                                                 </span>
                                             @endisset

@@ -242,7 +242,11 @@ class ChatterNotificationService
             return null;
         }
 
-        $text = $limit === null ? (string) $value : Str::limit((string) $value, $limit);
+        $text = preg_replace('/[\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', (string) $value) ?? (string) $value;
+
+        if ($limit !== null) {
+            $text = Str::limit($text, $limit, '…');
+        }
 
         return "\u{2068}".$text."\u{2069}";
     }
