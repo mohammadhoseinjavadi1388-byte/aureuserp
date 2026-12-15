@@ -7,7 +7,6 @@ use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\FormatsExportCells;
@@ -150,15 +149,17 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
 
     public function styles(Worksheet $sheet)
     {
+        $this->applyExportDirection($sheet);
+
         $sheet->getStyle('A1:H1')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 14],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
         ]);
         $sheet->mergeCells('A1:H1');
 
         $sheet->getStyle('A3:H3')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
             'borders'   => [
                 'bottom' => [
                     'borderStyle' => Border::BORDER_THICK,
@@ -170,7 +171,7 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         $styleMap = [
             'partner_header' => [
                 'font'      => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
                 'borders'   => [
                     'bottom' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -180,11 +181,11 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
             ],
             'opening_balance' => [
                 'font'      => ['italic' => true, 'size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'move_line' => [
                 'font'      => ['size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'grand_total' => [
                 'font'    => ['bold' => true, 'size' => 11],
@@ -205,7 +206,7 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
 
         $lastRow = count($this->rowMetadata) + 4;
         $sheet->getStyle("F4:H{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
-        $sheet->getStyle("F4:H{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->getStyle("F4:H{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
 
         return [];
     }

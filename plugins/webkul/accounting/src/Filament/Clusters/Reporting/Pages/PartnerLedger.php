@@ -91,7 +91,7 @@ class PartnerLedger extends Page implements HasForms
 
                     return Excel::download(
                         new PartnerLedgerExport($partners, $dateFrom, $dateTo, fn ($id) => $this->getPartnerMoves($id), $this->expandedPartners),
-                        'partner-ledger-'.$this->exportFileDate($dateFrom).'-to-'.$this->exportFileDate($dateTo).'.xlsx'
+                        $this->exportFileName('partner-ledger', $dateFrom, $dateTo)
                     );
                 }),
 
@@ -112,7 +112,7 @@ class PartnerLedger extends Page implements HasForms
 
                     return response()->streamDownload(function () use ($pdf) {
                         echo $pdf->output();
-                    }, 'partner-ledger-'.$this->exportFileDate($data['date_from']).'-to-'.$this->exportFileDate($data['date_to']).'.pdf');
+                    }, $this->exportFileName('partner-ledger', $data['date_from'], $data['date_to'], 'pdf'));
                 }),
         ];
     }

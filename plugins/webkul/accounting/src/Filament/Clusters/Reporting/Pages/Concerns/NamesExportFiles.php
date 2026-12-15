@@ -22,4 +22,20 @@ trait NamesExportFiles
 
         return sprintf('%04d-%02d-%02d', $year, $month, $day);
     }
+
+    /**
+     * The name of an exported file, the same shape for every report and for both the Excel
+     * and the PDF file: the report, its date or its period, and the extension, such as
+     * balance-sheet-1405-09-30.xlsx or general-ledger-1405-09-01-to-1405-09-30.pdf.
+     */
+    protected function exportFileName(string $report, CarbonInterface $date, ?CarbonInterface $until = null, string $extension = 'xlsx'): string
+    {
+        $period = $this->exportFileDate($date);
+
+        if ($until) {
+            $period .= '-to-'.$this->exportFileDate($until);
+        }
+
+        return $report.'-'.$period.'.'.$extension;
+    }
 }

@@ -81,7 +81,7 @@ class TrialBalance extends Page implements HasForms
                             $data['date_to'],
                             $data['totals']
                         ),
-                        'trial-balance-'.$this->exportFileDate($data['date_from']).'-'.$this->exportFileDate($data['date_to']).'.xlsx'
+                        $this->exportFileName('trial-balance', $data['date_from'], $data['date_to'])
                     );
                 }),
             Action::make('pdf')
@@ -97,8 +97,8 @@ class TrialBalance extends Page implements HasForms
                     ])->setPaper('a4', 'landscape');
 
                     return response()->streamDownload(function () use ($pdf) {
-                        echo $pdf->stream();
-                    }, 'trial-balance-'.$this->exportFileDate($data['date_from']).'-'.$this->exportFileDate($data['date_to']).'.pdf');
+                        echo $pdf->output();
+                    }, $this->exportFileName('trial-balance', $data['date_from'], $data['date_to'], 'pdf'));
                 }),
         ];
     }

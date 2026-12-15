@@ -5,13 +5,18 @@ namespace Webkul\Accounting\Filament\Clusters\Reporting\Pages\Exports;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
+use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\FormatsExportCells;
 
-class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
+/**
+ * Amounts are written as numbers with the number format of the report currency, so Excel
+ * can add them up. The strict null comparison keeps a zero balance as the number 0 instead
+ * of an empty cell.
+ */
+class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStrictNullComparison, WithStyles
 {
     use FormatsExportCells;
 
@@ -98,16 +103,18 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
 
     public function styles(Worksheet $sheet)
     {
-        $lastRow = count($this->rowMetadata) + 5;
+        $this->applyExportDirection($sheet);
+
+        $lastRow = $sheet->getHighestRow();
 
         $sheet->getStyle('B1')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
         ]);
 
         $sheet->getStyle('B3')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
             'borders'   => [
                 'bottom' => [
                     'borderStyle' => Border::BORDER_THICK,
@@ -119,7 +126,7 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
         $styleMap = [
             'section_header' => [
                 'font'      => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
                 'borders'   => [
                     'bottom' => [
                         'borderStyle' => Border::BORDER_DOUBLE,
@@ -129,19 +136,19 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
             ],
             'subsection_header' => [
                 'font'      => ['size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'account_line' => [
                 'font'      => ['size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'subsection_total' => [
                 'font'      => ['size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'section_total' => [
                 'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
                 'borders'   => [
                     'bottom' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -155,11 +162,11 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
             if ($type === 'grand_total') {
                 $sheet->getStyle("A{$rowNum}")->applyFromArray([
                     'font'      => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '666666']],
-                    'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                    'alignment' => ['horizontal' => $this->exportStartAlignment()],
                 ]);
                 $sheet->getStyle("B{$rowNum}")->applyFromArray([
                     'font'      => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '666666']],
-                    'alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT],
+                    'alignment' => ['horizontal' => $this->exportEndAlignment()],
                 ]);
                 $sheet->getStyle("A{$rowNum}:B{$rowNum}")->applyFromArray([
                     'borders' => [
@@ -174,7 +181,8 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
             }
         }
 
-        $sheet->getStyle("B5:B{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->getStyle("B5:B{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
+        $sheet->getStyle("B5:B{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
 
         return [];
     }

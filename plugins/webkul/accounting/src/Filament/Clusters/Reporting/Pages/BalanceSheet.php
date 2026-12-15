@@ -79,7 +79,7 @@ class BalanceSheet extends Page implements HasForms
 
                     return Excel::download(
                         new BalanceSheetExport($data, $date),
-                        'balance-sheet-'.$this->exportFileDate($date).'.xlsx'
+                        $this->exportFileName('balance-sheet', $date)
                     );
                 }),
             Action::make('pdf')
@@ -95,7 +95,7 @@ class BalanceSheet extends Page implements HasForms
 
                     return response()->streamDownload(function () use ($pdf) {
                         echo $pdf->output();
-                    }, 'balance-sheet-'.$this->exportFileDate($data['date']).'.pdf');
+                    }, $this->exportFileName('balance-sheet', $data['date'], extension: 'pdf'));
                 }),
         ];
     }

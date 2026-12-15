@@ -12,10 +12,11 @@ return [
     ],
 
     'global-search' => [
-        'number'   => 'Number',
-        'partner'  => 'Partner',
-        'date'     => 'Invoice Date',
-        'due-date' => 'Invoice Due Date',
+        'number'     => 'Number',
+        'partner'    => 'Partner',
+        'date'       => 'Invoice Date',
+        'due-date'   => 'Invoice Due Date',
+        'entry-date' => 'Date',
     ],
 
     'form' => [

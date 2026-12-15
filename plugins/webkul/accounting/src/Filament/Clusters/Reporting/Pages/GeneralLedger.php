@@ -90,7 +90,7 @@ class GeneralLedger extends Page implements HasForms
                             fn ($accountId) => $this->getAccountMoves($accountId),
                             $this->expandedAccounts
                         ),
-                        'general-ledger-'.$this->exportFileDate($data['date_from']).'-'.$this->exportFileDate($data['date_to']).'.xlsx'
+                        $this->exportFileName('general-ledger', $data['date_from'], $data['date_to'])
                     );
                 }),
             Action::make('pdf')
@@ -110,7 +110,7 @@ class GeneralLedger extends Page implements HasForms
 
                     return response()->streamDownload(function () use ($pdf) {
                         echo $pdf->output();
-                    }, 'general-ledger-'.$this->exportFileDate($data['date_from']).'-'.$this->exportFileDate($data['date_to']).'.pdf');
+                    }, $this->exportFileName('general-ledger', $data['date_from'], $data['date_to'], 'pdf'));
                 }),
         ];
     }

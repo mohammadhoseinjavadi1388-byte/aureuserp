@@ -4,7 +4,7 @@ return [
     'title' => 'برگشت از فروش',
 
     'navigation' => [
-        'title' => 'برگشت از فروش‌ها',
+        'title' => 'برگشت از فروش',
     ],
 
     'actions' => [

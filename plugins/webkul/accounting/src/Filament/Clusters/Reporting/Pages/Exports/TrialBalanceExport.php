@@ -52,7 +52,7 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
                 '',
                 __('accounting::filament/clusters/reporting.common.initial-balance'),
                 '',
-                $this->exportDate($this->dateFrom, 'd M Y').' - '.$this->exportDate($this->dateTo, 'd M Y'),
+                $this->exportDate($this->dateFrom).' - '.$this->exportDate($this->dateTo),
                 '',
                 __('accounting::filament/clusters/reporting.common.end-balance'),
                 '',
@@ -118,9 +118,11 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
 
     public function styles(Worksheet $sheet)
     {
+        $this->applyExportDirection($sheet);
+
         $sheet->getStyle('A1:G1')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 14],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
         ]);
         $sheet->mergeCells('A1:G1');
 
@@ -162,7 +164,7 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
 
         $sheet->getStyle('A4:G4')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
             'borders'   => [
                 'bottom' => [
                     'borderStyle' => Border::BORDER_THICK,
@@ -174,7 +176,7 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
         $styleMap = [
             'account_line' => [
                 'font'      => ['size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'grand_total' => [
                 'font'    => ['bold' => true, 'size' => 11],
@@ -195,7 +197,7 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
 
         $lastRow = count($this->rowMetadata) + 5;
         $sheet->getStyle("B5:G{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
-        $sheet->getStyle("B5:G{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->getStyle("B5:G{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
 
         return [];
     }

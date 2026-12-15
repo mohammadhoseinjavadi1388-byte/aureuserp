@@ -14,6 +14,13 @@ class Attachment extends Model
 {
     use BelongsToCompany;
 
+    /**
+     * The disks an attachment file can be on: the public disk, and the private `local` disk.
+     *
+     * @var array<int, string>
+     */
+    public const FILE_DISKS = ['public', 'local'];
+
     protected $table = 'chatter_attachments';
 
     protected $fillable = [
@@ -63,15 +70,53 @@ class Attachment extends Model
             $attachment->creator_id ??= Auth::id();
         });
 
-        static::deleted(function ($attachment) {
-            $filePath = $attachment->file_path;
-
-            if (
-                $filePath
-                && Storage::disk('public')->exists($filePath)
-            ) {
-                Storage::disk('public')->delete($filePath);
-            }
+        static::deleted(function (Attachment $attachment): void {
+            $attachment->deleteStoredFile();
         });
+    }
+
+    /**
+     * The disks that hold the file. A file uploaded in the chatter is on the public disk; the
+     * documents the modules keep for a record (sent quotations and purchase orders, invoice
+     * PDFs) are on the private `local` disk under the same kind of relative path.
+     *
+     * @return array<int, string>
+     */
+    public function storageDisks(): array
+    {
+        if (blank($this->file_path)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            self::FILE_DISKS,
+            fn (string $disk): bool => Storage::disk($disk)->exists($this->file_path),
+        ));
+    }
+
+    /**
+     * Delete the file from every disk it is on, unless another attachment still points at it.
+     */
+    public function deleteStoredFile(): void
+    {
+        $disks = $this->storageDisks();
+
+        if ($disks === []) {
+            return;
+        }
+
+        $isShared = static::query()
+            ->withoutGlobalScopes()
+            ->where('file_path', $this->file_path)
+            ->whereKeyNot($this->getKey())
+            ->exists();
+
+        if ($isShared) {
+            return;
+        }
+
+        foreach ($disks as $disk) {
+            Storage::disk($disk)->delete($this->file_path);
+        }
     }
 }

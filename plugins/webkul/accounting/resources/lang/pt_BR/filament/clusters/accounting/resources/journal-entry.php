@@ -12,10 +12,11 @@ return [
     ],
 
     'global-search' => [
-        'number'   => 'Número',
-        'partner'  => 'Parceiro',
-        'date'     => 'Data da fatura',
-        'due-date' => 'Data de vencimento da fatura',
+        'number'     => 'Número',
+        'partner'    => 'Parceiro',
+        'date'       => 'Data da fatura',
+        'due-date'   => 'Data de vencimento da fatura',
+        'entry-date' => 'Data',
     ],
 
     'form' => [

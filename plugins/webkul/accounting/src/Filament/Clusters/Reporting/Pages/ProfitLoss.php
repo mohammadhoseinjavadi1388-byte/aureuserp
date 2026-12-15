@@ -76,7 +76,7 @@ class ProfitLoss extends Page implements HasForms
                     $data = $this->profitLossData;
                     $dateFrom = Carbon::parse($data['date_from']);
                     $dateTo = Carbon::parse($data['date_to']);
-                    $filename = 'profit-loss-'.$this->exportFileDate($dateFrom).'-to-'.$this->exportFileDate($dateTo).'.xlsx';
+                    $filename = $this->exportFileName('profit-loss', $dateFrom, $dateTo);
 
                     return Excel::download(new ProfitAndLossExport($data, $dateFrom, $dateTo), $filename);
                 }),
@@ -88,7 +88,7 @@ class ProfitLoss extends Page implements HasForms
                     $data = $this->profitLossData;
                     $dateFrom = Carbon::parse($data['date_from']);
                     $dateTo = Carbon::parse($data['date_to']);
-                    $filename = 'profit-loss-'.$this->exportFileDate($dateFrom).'-to-'.$this->exportFileDate($dateTo).'.pdf';
+                    $filename = $this->exportFileName('profit-loss', $dateFrom, $dateTo, 'pdf');
 
                     $pdf = Pdf::loadView('accounting::filament.clusters.reporting.pages.pdfs.profit-loss', [
                         'data'     => $data,

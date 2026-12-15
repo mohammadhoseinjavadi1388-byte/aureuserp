@@ -14,7 +14,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 use Webkul\Chatter\Models\Attachment;
 use Webkul\Chatter\Models\Follower;
@@ -745,16 +744,16 @@ trait HasChatter
             );
     }
 
+    /**
+     * Delete an attachment of this record. Deleting the row also deletes its file from the disk
+     * the file is on (see Attachment::deleteStoredFile()).
+     */
     public function removeAttachment($attachmentId): bool
     {
         $attachment = $this->attachments()->find($attachmentId);
 
         if (! $attachment || ! $this->ownsChatterRecord($attachment)) {
             return false;
-        }
-
-        if (Storage::exists('public/'.$attachment->file_path)) {
-            Storage::delete('public/'.$attachment->file_path);
         }
 
         return $attachment->delete();
@@ -790,7 +789,7 @@ trait HasChatter
     {
         $attachment = $this->attachments()->find($attachmentId);
 
-        return $attachment && Storage::exists('public/'.$attachment->file_path);
+        return $attachment && $attachment->storageDisks() !== [];
     }
 
     public function followers(): MorphMany

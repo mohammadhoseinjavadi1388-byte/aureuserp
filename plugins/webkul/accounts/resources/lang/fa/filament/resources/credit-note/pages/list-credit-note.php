@@ -2,6 +2,6 @@
 
 return [
     'tabs' => [
-        'credit-notes' => 'برگشت از فروش‌ها',
+        'credit-notes' => 'برگشت از فروش',
     ],
 ];

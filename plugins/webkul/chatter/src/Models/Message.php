@@ -102,6 +102,14 @@ class Message extends Model
                 app(ChatterNotificationService::class)->notifyFollowers($message);
             });
         });
+
+        static::deleting(function (Message $message): void {
+            $message->attachments()
+                ->withoutGlobalScopes()
+                ->get()
+                ->each
+                ->delete();
+        });
     }
 
     public function attachments()

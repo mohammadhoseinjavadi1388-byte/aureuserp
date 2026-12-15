@@ -55,7 +55,7 @@ class AccountServiceProvider extends PackageServiceProvider
         $package->name(static::$name)
             ->hasViews()
             ->hasTranslations()
-            ->hasRoutes(['api'])
+            ->hasRoutes(['api', 'web'])
             ->hasMigrations([
                 '2025_01_29_044430_create_accounts_payment_terms_table',
                 '2025_01_29_064646_create_accounts_payment_due_terms_table',
@@ -128,6 +128,7 @@ class AccountServiceProvider extends PackageServiceProvider
                 '2026_07_30_120001_create_partners_partner_company_properties_table',
                 '2026_08_03_130000_seed_accounts_sequences',
                 '2026_12_14_000001_normalize_account_tag_applicability',
+                '2026_12_15_000001_move_invoice_documents_to_private_disk',
             ])
             ->runsMigrations()
             ->hasSettings([

@@ -98,7 +98,7 @@ class AgedReceivable extends Page implements HasForms
 
                     return Excel::download(
                         new AgedReceivableExport($partners, $asOfDate, $period, $basis, $this->expandedPartners),
-                        'aged-receivable-'.$this->exportFileDate($data['as_of_date']).'.xlsx'
+                        $this->exportFileName('aged-receivable', $data['as_of_date'])
                     );
                 }),
 
@@ -131,7 +131,7 @@ class AgedReceivable extends Page implements HasForms
 
                     return response()->streamDownload(function () use ($pdf) {
                         echo $pdf->output();
-                    }, 'aged-receivable-'.$this->exportFileDate($data['as_of_date']).'.pdf');
+                    }, $this->exportFileName('aged-receivable', $data['as_of_date'], extension: 'pdf'));
                 }),
         ];
     }

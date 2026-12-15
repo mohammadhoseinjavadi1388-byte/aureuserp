@@ -2,7 +2,7 @@
 
 return [
     'model-label'        => 'برگشت از خرید',
-    'plural-model-label' => 'برگشت از خریدها',
+    'plural-model-label' => 'برگشت از خرید',
 
     'title' => 'فاکتور',
 

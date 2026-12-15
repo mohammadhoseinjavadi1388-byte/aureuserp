@@ -98,7 +98,7 @@ class AgedPayable extends Page implements HasForms
 
                     return Excel::download(
                         new AgedPayableExport($partners, $asOfDate, $period, $basis, $this->expandedPartners),
-                        'aged-payable-'.$this->exportFileDate($data['as_of_date']).'.xlsx'
+                        $this->exportFileName('aged-payable', $data['as_of_date'])
                     );
                 }),
 
@@ -131,7 +131,7 @@ class AgedPayable extends Page implements HasForms
 
                     return response()->streamDownload(function () use ($pdf) {
                         echo $pdf->output();
-                    }, 'aged-payable-'.$this->exportFileDate($data['as_of_date']).'.pdf');
+                    }, $this->exportFileName('aged-payable', $data['as_of_date'], extension: 'pdf'));
                 }),
         ];
     }
