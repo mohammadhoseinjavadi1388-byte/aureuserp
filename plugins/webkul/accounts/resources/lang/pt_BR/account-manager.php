@@ -2,17 +2,19 @@
 
 return [
     'post-action-validate' => [
-        'customer-required'    => 'Informe um Cliente válido para prosseguir com a validação da Fatura de cliente.',
-        'vendor-required'      => 'Informe um Fornecedor válido para prosseguir com a validação da Fatura de fornecedor.',
-        'bank-archived'        => 'A Conta bancária do parceiro selecionada vinculada a esta fatura está arquivada.',
-        'negative-amount'      => 'A fatura não pode ser confirmada com valor total negativo.',
-        'date-required'        => 'Informe uma Data da fatura/reembolso válida para prosseguir com a validação da fatura/reembolso.',
-        'currency-archived'    => 'Você não pode confirmar uma fatura com uma moeda arquivada.',
-        'account-deprecated'   => 'Uma ou mais linhas desta fatura usam contas obsoletas.',
-        'lines-required'       => 'Adicione pelo menos uma linha à fatura.',
-        'draft-state-required' => 'Somente faturas em rascunho podem ser confirmadas.',
-        'journal-archived'     => 'Você não pode confirmar uma fatura com um diário arquivado.',
-        'unbalanced'           => 'Este lançamento contábil está desbalanceado e não pode ser lançado. O total de débito deve ser igual ao total de crédito.',
+        'customer-required'     => 'Informe um Cliente válido para prosseguir com a validação da Fatura de cliente.',
+        'vendor-required'       => 'Informe um Fornecedor válido para prosseguir com a validação da Fatura de fornecedor.',
+        'bank-archived'         => 'A Conta bancária do parceiro selecionada vinculada a esta fatura está arquivada.',
+        'negative-amount'       => 'A fatura não pode ser confirmada com valor total negativo.',
+        'date-required'         => 'Informe uma Data da fatura/reembolso válida para prosseguir com a validação da fatura/reembolso.',
+        'currency-archived'     => 'Você não pode confirmar uma fatura com uma moeda arquivada.',
+        'account-deprecated'    => 'Uma ou mais linhas desta fatura usam contas obsoletas.',
+        'lines-required'        => 'Adicione pelo menos uma linha à fatura.',
+        'draft-state-required'  => 'Somente faturas em rascunho podem ser confirmadas.',
+        'journal-archived'      => 'Você não pode confirmar uma fatura com um diário arquivado.',
+        'unbalanced'            => 'Este lançamento contábil está desbalanceado e não pode ser lançado. O total de débito deve ser igual ao total de crédito.',
+        'locked-period'         => 'Os lançamentos com data até :lock_date estão bloqueados. Este lançamento tem data :date, portanto não pode ser lançado, voltar a rascunho nem ser cancelado.',
+        'currency-rate-missing' => 'Não há taxa de câmbio para :currency na data da fatura. Adicione a taxa em Moedas antes de confirmar.',
     ],
 
     'documents' => [
@@ -44,6 +46,8 @@ return [
             'payment-information'   => 'Informações de pagamento',
             'payment-communication' => 'Comunicação de pagamento',
             'account-details'       => 'nestes dados bancários:',
+            'tax-id'                => 'CNPJ/CPF',
+            'installments'          => 'Parcelas',
         ],
     ],
 ];

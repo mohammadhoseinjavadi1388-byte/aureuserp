@@ -2,6 +2,8 @@
 
 namespace Webkul\Account\Models;
 
+use App\Support\JalaliDate;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +19,7 @@ use Webkul\Partner\Models\Partner;
 use Webkul\Security\Models\User;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Currency;
+use Webkul\Support\Models\Sequence;
 use Webkul\Support\Traits\BelongsToCompany;
 
 class PaymentRegister extends Model
@@ -248,7 +251,7 @@ class PaymentRegister extends Model
         } elseif ($this->installments_mode === 'before_date') {
             $switchAmount = $totalAmountValues['full_amount'];
             $nextPaymentDate = $this->getNextPaymentDateInContext();
-            $htmlLines[] = __('Total for the installments before :date.', ['date' => $nextPaymentDate ?? now()->format('Y-m-d')]);
+            $htmlLines[] = __('Total for the installments before :date.', ['date' => $this->formatInstallmentDate($nextPaymentDate ?: now())]);
             $htmlLines[] = __('Consider paying the full amount.');
         } elseif ($this->installments_mode === 'next') {
             $switchAmount = $totalAmountValues['full_amount'];
@@ -598,6 +601,18 @@ class PaymentRegister extends Model
         ];
     }
 
+    /**
+     * The instalment date in the payment hint, in the reader's calendar.
+     */
+    protected function formatInstallmentDate(mixed $date): string
+    {
+        $date = Carbon::parse($date);
+
+        return JalaliDate::isActive()
+            ? JalaliDate::format($date, 'Y/m/d')
+            : $date->format('Y-m-d');
+    }
+
     public function getNextPaymentDateInContext()
     {
         return $this->lines
@@ -650,8 +665,8 @@ class PaymentRegister extends Model
             $label = $move->payment_reference ?: ($move->ref ?: $move->name);
         } else {
             $label = sprintf(
-                'BATCH/%s/%s',
-                now()->format('Y'),
+                'BATCH/%04d/%s',
+                Sequence::calendarPartsFor(now(), $this->company_id)[0],
                 $this->id
             );
         }

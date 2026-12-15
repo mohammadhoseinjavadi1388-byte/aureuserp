@@ -44,7 +44,7 @@ return [
 
             'rates' => [
                 'title'       => 'Currency Rates',
-                'description' => 'Manage historic exchange rates for this currency relative to your company currency.',
+                'description' => 'Manage historic exchange rates for this currency relative to your company currency. Enter each rate the way it is quoted: how much of the company currency one unit of this currency costs. The inverse rate is worked out for you.',
 
                 'fields' => [
                     'name'              => 'Date',

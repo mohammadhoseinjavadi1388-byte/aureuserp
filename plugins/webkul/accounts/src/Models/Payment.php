@@ -26,6 +26,7 @@ use Webkul\Payment\Models\PaymentTransaction;
 use Webkul\Security\Models\User;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Currency;
+use Webkul\Support\Models\Sequence;
 use Webkul\Support\Traits\BelongsToCompany;
 
 class Payment extends Model
@@ -298,10 +299,10 @@ class Payment extends Model
             }
 
             $this->name = sprintf(
-                '%s%s/%s',
+                '%s%s/%04d',
                 $prefix,
                 $this->journal->code,
-                $this->date->format('Y'),
+                Sequence::calendarPartsFor($this->date, $this->company_id)[0],
             ).'/'.$this->id;
         }
     }

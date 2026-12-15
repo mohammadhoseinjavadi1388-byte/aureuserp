@@ -63,7 +63,9 @@ class CreateBill extends CreateRecord
     {
         $data['move_type'] ??= $this->getMoveType();
 
-        $data['date'] = now();
+        if (blank($data['date'] ?? null)) {
+            $data['date'] = filled($data['invoice_date'] ?? null) ? $data['invoice_date'] : now();
+        }
 
         return $data;
     }

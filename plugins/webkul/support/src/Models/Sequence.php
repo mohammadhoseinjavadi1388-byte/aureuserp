@@ -2,6 +2,7 @@
 
 namespace Webkul\Support\Models;
 
+use App\Support\JalaliDate;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -95,13 +96,49 @@ class Sequence extends Model
             .$this->interpolate($this->suffix, $date);
     }
 
+    /**
+     * Whether numbers of this company follow the Solar Hijri (Jalali) calendar, so they read
+     * INV/1405/00001 and a yearly sequence restarts on 1 Farvardin. They do for a company in Iran.
+     * This is decided by the company, never by the viewer's language, so a document's number does
+     * not depend on who creates it. Without a company the main company decides.
+     */
+    public static function usesJalaliCalendarFor(?int $companyId): bool
+    {
+        $query = Company::withoutGlobalScopes()->with('country');
+
+        $company = $companyId
+            ? $query->find($companyId)
+            : $query->whereNull('parent_id')->orderBy('id')->first();
+
+        return strtoupper((string) $company?->country?->code) === 'IR';
+    }
+
+    /**
+     * The year, month and day a document dated $date is numbered under: Jalali for a company in
+     * Iran, Gregorian elsewhere. Every place that writes a year into a document number uses this.
+     *
+     * @return array{0: int, 1: int, 2: int}
+     */
+    public static function calendarPartsFor(CarbonInterface $date, ?int $companyId): array
+    {
+        if (static::usesJalaliCalendarFor($companyId)) {
+            return JalaliDate::fromGregorian($date->year, $date->month, $date->day);
+        }
+
+        return [$date->year, $date->month, $date->day];
+    }
+
     protected function periodKeyFor(CarbonInterface $date): ?string
     {
-        return match ($this->reset_frequency) {
-            SequenceResetFrequency::YEARLY  => $date->format('Y'),
-            SequenceResetFrequency::MONTHLY => $date->format('Y-m'),
-            default                         => null,
-        };
+        if (! in_array($this->reset_frequency, [SequenceResetFrequency::YEARLY, SequenceResetFrequency::MONTHLY], true)) {
+            return null;
+        }
+
+        [$year, $month] = static::calendarPartsFor($date, $this->company_id);
+
+        return $this->reset_frequency === SequenceResetFrequency::YEARLY
+            ? sprintf('%04d', $year)
+            : sprintf('%04d-%02d', $year, $month);
     }
 
     protected function interpolate(?string $template, CarbonInterface $date): string
@@ -110,11 +147,17 @@ class Sequence extends Model
             return '';
         }
 
+        if (! str_contains($template, '%(')) {
+            return $template;
+        }
+
+        [$year, $month, $day] = static::calendarPartsFor($date, $this->company_id);
+
         return strtr($template, [
-            '%(year)'  => $date->format('Y'),
-            '%(y)'     => $date->format('y'),
-            '%(month)' => $date->format('m'),
-            '%(day)'   => $date->format('d'),
+            '%(year)'  => sprintf('%04d', $year),
+            '%(y)'     => sprintf('%02d', $year % 100),
+            '%(month)' => sprintf('%02d', $month),
+            '%(day)'   => sprintf('%02d', $day),
         ]);
     }
 }

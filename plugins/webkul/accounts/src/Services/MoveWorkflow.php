@@ -2,12 +2,16 @@
 
 namespace Webkul\Account\Services;
 
+use App\Support\JalaliDate;
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Exception;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Spatie\LaravelSettings\Exceptions\MissingSettings;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\DisplayType;
 use Webkul\Account\Enums\MoveState;
@@ -23,12 +27,17 @@ use Webkul\Account\Models\Move as AccountMove;
 use Webkul\Account\Models\MoveLine;
 use Webkul\Account\Models\PartialReconcile;
 use Webkul\Account\Models\Partner;
+use Webkul\Account\Settings\CustomerInvoiceSettings;
 use Webkul\Support\Services\EmailService;
 
 class MoveWorkflow
 {
     public function cancel(AccountMove $move): AccountMove
     {
+        if ($move->state === MoveState::POSTED) {
+            $this->assertNotInLockedPeriod($move);
+        }
+
         $move->state = MoveState::CANCEL;
 
         $move->save();
@@ -89,6 +98,8 @@ class MoveWorkflow
         }
 
         $this->assertNotExchangeDifference($move);
+
+        $this->assertNotInLockedPeriod($move);
 
         $reconciler = app(Reconciler::class);
 
@@ -318,6 +329,12 @@ class MoveWorkflow
             throw new Exception(__('accounts::account-manager.post-action-validate.currency-archived'));
         }
 
+        $this->assertCurrencyRateResolves($move);
+
+        $move->computeDate();
+
+        $this->assertNotInLockedPeriod($move);
+
         if ($move->move_type === MoveType::ENTRY) {
             $balance = $move->lines->sum(fn (MoveLine $line) => (float) $line->debit - (float) $line->credit);
 
@@ -325,6 +342,66 @@ class MoveWorkflow
                 throw new Exception(__('accounts::account-manager.post-action-validate.unbalanced'));
             }
         }
+    }
+
+    /**
+     * A document in a foreign currency is booked in the company currency through its rate. A
+     * rate that resolves to 0, or no rate at all (which converts 1:1), would book it at face
+     * value, so posting is refused instead.
+     */
+    protected function assertCurrencyRateResolves(AccountMove $move): void
+    {
+        if (! $move->isInvoice(true) || ! $move->company || $move->currency_id === $move->company->currency_id) {
+            return;
+        }
+
+        $move->computeInvoiceCurrencyRate();
+
+        $rateDate = ($move->invoice_date ?? now())->toDateString();
+
+        if ((float) $move->invoice_currency_rate > 0 && $move->currency->hasRateOn($move->company, $rateDate)) {
+            return;
+        }
+
+        throw new Exception(__('accounts::account-manager.post-action-validate.currency-rate-missing', [
+            'currency' => $move->currency->name,
+        ]));
+    }
+
+    /**
+     * Entries dated on or before the lock date in the accounting settings are closed: they
+     * cannot be posted, reset to draft or (once posted) cancelled. Drafts can still be edited.
+     */
+    public function assertNotInLockedPeriod(AccountMove $move): void
+    {
+        $lockDate = $this->lockDate();
+
+        if (! $lockDate || ! $move->date || $move->date->toDateString() > $lockDate->toDateString()) {
+            return;
+        }
+
+        throw new Exception(__('accounts::account-manager.post-action-validate.locked-period', [
+            'date'      => $this->formatDate($move->date),
+            'lock_date' => $this->formatDate($lockDate),
+        ]));
+    }
+
+    protected function lockDate(): ?Carbon
+    {
+        try {
+            $lockDate = app(CustomerInvoiceSettings::class)->lock_date;
+        } catch (MissingSettings) {
+            return null;
+        }
+
+        return filled($lockDate) ? Carbon::parse($lockDate)->startOfDay() : null;
+    }
+
+    protected function formatDate(CarbonInterface $date): string
+    {
+        return JalaliDate::isActive()
+            ? JalaliDate::format($date, 'Y/m/d')
+            : $date->format('Y-m-d');
     }
 
     protected function assertNotExchangeDifference(AccountMove $move): void

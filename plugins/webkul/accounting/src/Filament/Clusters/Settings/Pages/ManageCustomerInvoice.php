@@ -3,6 +3,7 @@
 namespace Webkul\Accounting\Filament\Clusters\Settings\Pages;
 
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Pages\SettingsPage;
@@ -63,6 +64,12 @@ class ManageCustomerInvoice extends SettingsPage
                     ->options(Incoterm::all()->pluck('name', 'id'))
                     ->inlineLabel()
                     ->searchable(),
+                DatePicker::make('lock_date')
+                    ->label(__('accounting::filament/clusters/settings/pages/manage-customer-invoice.form.lock-date.label'))
+                    ->helperText(__('accounting::filament/clusters/settings/pages/manage-customer-invoice.form.lock-date.helper-text'))
+                    ->native(false)
+                    ->format('Y-m-d')
+                    ->inlineLabel(),
             ]);
     }
 }

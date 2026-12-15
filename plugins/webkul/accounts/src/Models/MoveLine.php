@@ -331,7 +331,7 @@ class MoveLine extends Model implements Sortable
     {
         $move = $this->move()->with('invoicePaymentTerm.dueTerms')->first();
 
-        $baseName = $move->payment_reference ?? $move->ref ?? $move->name ?? 'Payment Term';
+        $baseName = $move->payment_reference ?? $move->ref ?? $move->name ?? __('accounts::models/move-line.payment-term');
 
         if (($move?->invoicePaymentTerm?->dueTerms?->count() ?? 0) <= 1) {
             return $baseName;
@@ -346,7 +346,10 @@ class MoveLine extends Model implements Sortable
 
         $position = $instalments->search(fn (MoveLine $line) => $line->id === $this->id) ?: 0;
 
-        return "{$baseName} - Installment #".($position + 1);
+        return __('accounts::models/move-line.installment', [
+            'name'   => $baseName,
+            'number' => $position + 1,
+        ]);
     }
 
     protected function nameStillMatchesProduct(): bool

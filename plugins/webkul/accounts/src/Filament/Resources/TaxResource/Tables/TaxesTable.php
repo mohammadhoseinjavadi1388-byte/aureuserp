@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Webkul\Account\Enums\TaxScope;
+use Webkul\Account\Filament\Resources\TaxResource\Schemas\TaxInfolist;
 use Webkul\Account\Models\Tax;
 use Webkul\Support\Filament\Tables\TranslatedName;
 
@@ -68,6 +69,7 @@ class TaxesTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('amount')
                     ->label(__('accounts::filament/resources/tax.table.columns.amount'))
+                    ->formatStateUsing(fn (mixed $state): string => TaxInfolist::formatTrimmedNumber($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('is_active')

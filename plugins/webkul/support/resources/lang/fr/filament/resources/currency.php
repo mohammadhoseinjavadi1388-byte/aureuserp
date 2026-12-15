@@ -44,7 +44,7 @@ return [
 
             'rates' => [
                 'title'       => 'Taux de change',
-                'description' => 'Gérez les taux de change historiques de cette devise par rapport à la devise de votre société.',
+                'description' => 'Gérez les taux de change historiques de cette devise par rapport à la devise de votre société. Saisissez chaque taux tel qu\'il est coté : combien de devise de la société coûte une unité de cette devise. Le taux inverse est calculé pour vous.',
 
                 'fields' => [
                     'name'              => 'Date',

@@ -44,7 +44,7 @@ return [
 
             'rates' => [
                 'title'       => 'Taxas de câmbio',
-                'description' => 'Gerencie taxas de câmbio históricas desta moeda em relação à moeda da sua empresa.',
+                'description' => 'Gerencie taxas de câmbio históricas desta moeda em relação à moeda da sua empresa. Informe cada taxa como ela é cotada: quanto da moeda da empresa custa uma unidade desta moeda. A taxa inversa é calculada automaticamente.',
 
                 'fields' => [
                     'name'              => 'Data',

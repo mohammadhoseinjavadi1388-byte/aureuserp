@@ -28,20 +28,21 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'fields' => [
-                            'value'                  => 'مقدار',
-                            'due'                    => 'سررسید',
+                            'value'                  => 'نوع',
+                            'due'                    => 'درصد یا مبلغ',
                             'delay-type'             => 'نوع مهلت',
                             'days-on-the-next-month' => 'روز از ماه بعد',
-                            'days'                   => 'روز',
+                            'days'                   => 'تعداد روز',
                         ],
                     ],
                 ],
 
                 'preview' => [
-                    'label'       => 'پیش‌نمایش شرایط پرداخت',
-                    'example'     => 'نمونه: :amount در تاریخ :date',
-                    'title'       => 'پیش‌نمایش شرایط پرداخت',
-                    'installment' => 'قسط به مبلغ :amount با سررسید :date',
+                    'label'                 => 'پیش‌نمایش شرایط پرداخت',
+                    'example'               => 'نمونه: :amount در تاریخ :date',
+                    'title'                 => 'پیش‌نمایش شرایط پرداخت',
+                    'installment'           => 'قسط به مبلغ :amount با سررسید :date',
+                    'percent-total-warning' => 'جمع سطرهای درصدی :total% است. این جمع باید 100% باشد.',
                 ],
             ],
         ],
@@ -147,11 +148,11 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'entries' => [
-                            'value'                  => 'مقدار',
-                            'due'                    => 'سررسید',
+                            'value'                  => 'نوع',
+                            'due'                    => 'درصد یا مبلغ',
                             'delay-type'             => 'نوع مهلت',
                             'days-on-the-next-month' => 'روز از ماه بعد',
-                            'days'                   => 'روز',
+                            'days'                   => 'تعداد روز',
                         ],
                     ],
                 ],

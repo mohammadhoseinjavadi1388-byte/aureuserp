@@ -28,20 +28,21 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'fields' => [
-                            'value'                  => 'القيمة',
-                            'due'                    => 'المستحق',
+                            'value'                  => 'النوع',
+                            'due'                    => 'النسبة أو المبلغ',
                             'delay-type'             => 'نوع التأخير',
                             'days-on-the-next-month' => 'أيام في الشهر التالي',
-                            'days'                   => 'أيام',
+                            'days'                   => 'عدد الأيام',
                         ],
                     ],
                 ],
 
                 'preview' => [
-                    'label'       => 'معاينة شرط الدفع',
-                    'example'     => 'مثال: :amount بتاريخ :date',
-                    'title'       => 'معاينة شروط الدفع',
-                    'installment' => 'قسط بقيمة :amount يستحق في :date',
+                    'label'                 => 'معاينة شرط الدفع',
+                    'example'               => 'مثال: :amount بتاريخ :date',
+                    'title'                 => 'معاينة شروط الدفع',
+                    'installment'           => 'قسط بقيمة :amount يستحق في :date',
+                    'percent-total-warning' => 'مجموع سطور النسبة المئوية :total%. يجب أن يكون المجموع 100%.',
                 ],
             ],
         ],
@@ -147,11 +148,11 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'entries' => [
-                            'value'                  => 'القيمة',
-                            'due'                    => 'المستحق',
+                            'value'                  => 'النوع',
+                            'due'                    => 'النسبة أو المبلغ',
                             'delay-type'             => 'نوع التأخير',
                             'days-on-the-next-month' => 'أيام في الشهر التالي',
-                            'days'                   => 'أيام',
+                            'days'                   => 'عدد الأيام',
                         ],
                     ],
                 ],

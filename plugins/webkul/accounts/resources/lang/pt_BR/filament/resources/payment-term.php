@@ -28,8 +28,8 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'fields' => [
-                            'value'                  => 'Valor',
-                            'due'                    => 'Vencimento',
+                            'value'                  => 'Tipo',
+                            'due'                    => 'Percentual ou valor',
                             'delay-type'             => 'Tipo de prazo',
                             'days-on-the-next-month' => 'Dias no próximo mês',
                             'days'                   => 'Dias',
@@ -38,10 +38,11 @@ return [
                 ],
 
                 'preview' => [
-                    'label'       => 'Pré-visualização da condição de pagamento',
-                    'example'     => 'Exemplo: :amount em :date',
-                    'title'       => 'Pré-visualização das condições de pagamento',
-                    'installment' => 'Parcela de :amount com vencimento em :date',
+                    'label'                 => 'Pré-visualização da condição de pagamento',
+                    'example'               => 'Exemplo: :amount em :date',
+                    'title'                 => 'Pré-visualização das condições de pagamento',
+                    'installment'           => 'Parcela de :amount com vencimento em :date',
+                    'percent-total-warning' => 'As linhas percentuais somam :total%. Elas devem somar 100%.',
                 ],
             ],
         ],
@@ -147,8 +148,8 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'entries' => [
-                            'value'                  => 'Valor',
-                            'due'                    => 'Vencimento',
+                            'value'                  => 'Tipo',
+                            'due'                    => 'Percentual ou valor',
                             'delay-type'             => 'Tipo de prazo',
                             'days-on-the-next-month' => 'Dias no próximo mês',
                             'days'                   => 'Dias',

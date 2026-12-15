@@ -20,6 +20,7 @@ use Illuminate\Support\HtmlString;
 use Webkul\Account\Enums\DelayType;
 use Webkul\Account\Enums\DueTermValue;
 use Webkul\Account\Enums\EarlyPayDiscount;
+use Webkul\Account\Models\PaymentTerm;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
 
@@ -101,6 +102,7 @@ class PaymentTermForm
                                             ->relationship('dueTerms')
                                             ->compact()
                                             ->reactive()
+                                            ->default([PaymentTerm::defaultDueTermAttributes()])
                                             ->addActionLabel(__('Add Due Term'))
                                             ->table([
                                                 TableColumn::make('value')
@@ -124,8 +126,11 @@ class PaymentTermForm
                                                 Select::make('value')
                                                     ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.repeater.due-terms.fields.value'))
                                                     ->options(DueTermValue::class)
+                                                    ->default(DueTermValue::PERCENT->value)
+                                                    ->selectablePlaceholder(false)
                                                     ->wrapOptionLabels(false)
                                                     ->native(false)
+                                                    ->live()
                                                     ->required(),
 
                                                 TextInput::make('value_amount')
@@ -134,11 +139,14 @@ class PaymentTermForm
                                                     ->required()
                                                     ->default(0)
                                                     ->minValue(0)
-                                                    ->maxValue(100),
+                                                    ->maxValue(fn (Get $get): ?int => static::isFixedAmountLine($get('value')) ? null : 100)
+                                                    ->suffix(fn (Get $get): ?string => static::isFixedAmountLine($get('value')) ? null : '%'),
 
                                                 Select::make('delay_type')
                                                     ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.repeater.due-terms.fields.delay-type'))
                                                     ->options(DelayType::class)
+                                                    ->default(DelayType::DAYS_AFTER->value)
+                                                    ->selectablePlaceholder(false)
                                                     ->wrapOptionLabels(false)
                                                     ->native(false)
                                                     ->required(),
@@ -159,66 +167,73 @@ class PaymentTermForm
                                             ->schema([
                                                 TextEntry::make('payment_term_preview')
                                                     ->label(__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.label'))
-                                                    ->state(function (Get $get) {
-                                                        $dueTerms = $get('dueTerms') ?? [];
-                                                        $total = 1000;
-                                                        $start = Carbon::now();
-                                                        $formatDate = fn (Carbon $date): string => JalaliDate::isActive()
-                                                            ? JalaliDate::format($date, 'm/d/Y')
-                                                            : $date->format('m/d/Y');
-
-                                                        $html = '';
-                                                        $html .= '<div style="margin-bottom:0.75rem;font-size:0.9rem;color:#6b7280;">'.__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.example', ['amount' => e(money($total, current_company()?->currency?->name)), 'date' => $formatDate($start)]).'</div>';
-
-                                                        if (empty($dueTerms)) {
-                                                            $html .= '<div style="padding:1rem;background:#f3f4f6;border-radius:4px;color:#374151;">'.__('No due terms defined to preview').'</div>';
-
-                                                            return new HtmlString($html);
-                                                        }
-
-                                                        // compute whether values are percentages (sum <= 100) or absolute
-                                                        $sum = 0;
-                                                        foreach ($dueTerms as $dt) {
-                                                            $sum += isset($dt['value_amount']) ? floatval($dt['value_amount']) : 0;
-                                                        }
-
-                                                        $isPercent = $sum <= 100 && $sum > 0;
-
-                                                        $html .= '<div class="rounded-md bg-gray-100 p-4 text-gray-800 dark:bg-gray-800 dark:text-white">';
-
-                                                        $html .= '<div style="margin-bottom:0.5rem;font-weight:600;">'.__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.title').'</div>';
-
-                                                        $i = 1;
-                                                        foreach ($dueTerms as $term) {
-                                                            $valueAmount = isset($term['value_amount']) ? floatval($term['value_amount']) : 0;
-                                                            if ($isPercent) {
-                                                                $amt = round($total * ($valueAmount / 100), 2);
-                                                            } else {
-                                                                $amt = round($valueAmount, 2);
-                                                            }
-
-                                                            $days = 0;
-                                                            if (isset($term['nb_days']) && intval($term['nb_days']) >= 0) {
-                                                                $days = intval($term['nb_days']);
-                                                            } elseif (isset($term['days_next_month']) && intval($term['days_next_month']) > 0) {
-                                                                $days = intval($term['days_next_month']);
-                                                            }
-
-                                                            $dueDate = $formatDate($start->copy()->addDays($days));
-
-                                                            $html .= '<div style="margin-bottom:0.5rem;"><strong>'.$i.'#</strong> '.__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.installment', ['amount' => '<strong>'.e(money($amt, current_company()?->currency?->name)).'</strong>', 'date' => $dueDate]).'</div>';
-                                                            $i++;
-                                                        }
-
-                                                        $html .= '</div>';
-
-                                                        return new HtmlString($html);
-                                                    }),
+                                                    ->state(fn (Get $get): HtmlString => static::renderPreview($get('dueTerms') ?? [])),
                                             ])->columnSpan(1), // RIGHT COLUMN
                                     ])
                                     ->columns(2),
                             ]),
                     ]),
             ])->columns(1);
+    }
+
+    public static function isFixedAmountLine(mixed $value): bool
+    {
+        $value = $value instanceof DueTermValue ? $value->value : $value;
+
+        return $value === DueTermValue::FIXED->value;
+    }
+
+    /**
+     * Show what the due-term rows do to a sample amount, using the schedule an
+     * invoice uses, and warn when the percentage lines do not total 100%.
+     *
+     * @param  array<int|string, array<string, mixed>>  $dueTerms
+     */
+    public static function renderPreview(array $dueTerms): HtmlString
+    {
+        $total = 1000;
+
+        $start = Carbon::now();
+
+        $company = current_company();
+
+        $currencyName = $company?->currency?->name;
+
+        $formatDate = fn (Carbon $date): string => JalaliDate::isActive()
+            ? JalaliDate::format($date, 'Y/m/d')
+            : $date->format('Y/m/d');
+
+        $html = '<div style="margin-block-end:0.75rem;font-size:0.875rem;color:var(--bridge-tx-low);">'
+            .__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.example', ['amount' => e(money($total, $currencyName)), 'date' => e($formatDate($start))])
+            .'</div>';
+
+        if (empty($dueTerms) || ! $company?->currency) {
+            return new HtmlString($html.'<div class="rounded-md bg-gray-100 p-4 text-gray-800 dark:bg-gray-800 dark:text-white">'.e(__('No due terms defined to preview')).'</div>');
+        }
+
+        $percentTotal = collect($dueTerms)
+            ->reject(fn (array $row): bool => static::isFixedAmountLine($row['value'] ?? null))
+            ->sum(fn (array $row): float => (float) ($row['value_amount'] ?? 0));
+
+        $html .= '<div class="rounded-md bg-gray-100 p-4 text-gray-800 dark:bg-gray-800 dark:text-white">';
+
+        $html .= '<div style="margin-block-end:0.5rem;font-weight:600;">'.e(__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.title')).'</div>';
+
+        foreach (PaymentTerm::previewInstallments($dueTerms, $total, $start, $company) as $index => $installment) {
+            $html .= '<div style="margin-block-end:0.5rem;"><strong>'.($index + 1).'#</strong> '
+                .__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.installment', [
+                    'amount' => '<strong>'.e(money($installment['company_amount'], $currencyName)).'</strong>',
+                    'date'   => e($formatDate($installment['date'])),
+                ])
+                .'</div>';
+        }
+
+        if (abs($percentTotal - 100) > 0.0001) {
+            $html .= '<div role="alert" class="text-warning-700 dark:text-warning-400" style="margin-block-start:0.5rem;font-weight:600;">'
+                .e(__('accounts::filament/resources/payment-term.form.tabs.due-terms.preview.percent-total-warning', ['total' => rtrim(rtrim(number_format($percentTotal, 4, '.', ''), '0'), '.')]))
+                .'</div>';
+        }
+
+        return new HtmlString($html.'</div>');
     }
 }

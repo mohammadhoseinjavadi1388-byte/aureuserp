@@ -2,17 +2,19 @@
 
 return [
     'post-action-validate' => [
-        'customer-required'    => 'Veuillez fournir un client valide pour procéder à la validation de la facture client.',
-        'vendor-required'      => 'Veuillez fournir un fournisseur valide pour procéder à la validation de la facture fournisseur.',
-        'bank-archived'        => 'La banque du partenaire associée à cette facture est archivée.',
-        'negative-amount'      => 'La facture ne peut pas être confirmée avec un montant total négatif.',
-        'date-required'        => 'Veuillez fournir une date de facture/avoir valide pour procéder à la validation de la facture/de l\'avoir.',
-        'currency-archived'    => 'Vous ne pouvez pas confirmer une facture avec une devise archivée.',
-        'account-deprecated'   => 'Une ou plusieurs lignes de cette facture utilisent des comptes obsolètes.',
-        'lines-required'       => 'Veuillez ajouter au moins une ligne à la facture.',
-        'draft-state-required' => 'Seules les factures à l\'état brouillon peuvent être confirmées.',
-        'journal-archived'     => 'Vous ne pouvez pas confirmer une facture avec un journal archivé.',
-        'unbalanced'           => 'Cette écriture comptable n\'est pas équilibrée et ne peut pas être comptabilisée. Le total des débits doit être égal au total des crédits.',
+        'customer-required'     => 'Veuillez fournir un client valide pour procéder à la validation de la facture client.',
+        'vendor-required'       => 'Veuillez fournir un fournisseur valide pour procéder à la validation de la facture fournisseur.',
+        'bank-archived'         => 'La banque du partenaire associée à cette facture est archivée.',
+        'negative-amount'       => 'La facture ne peut pas être confirmée avec un montant total négatif.',
+        'date-required'         => 'Veuillez fournir une date de facture/avoir valide pour procéder à la validation de la facture/de l\'avoir.',
+        'currency-archived'     => 'Vous ne pouvez pas confirmer une facture avec une devise archivée.',
+        'account-deprecated'    => 'Une ou plusieurs lignes de cette facture utilisent des comptes obsolètes.',
+        'lines-required'        => 'Veuillez ajouter au moins une ligne à la facture.',
+        'draft-state-required'  => 'Seules les factures à l\'état brouillon peuvent être confirmées.',
+        'journal-archived'      => 'Vous ne pouvez pas confirmer une facture avec un journal archivé.',
+        'unbalanced'            => 'Cette écriture comptable n\'est pas équilibrée et ne peut pas être comptabilisée. Le total des débits doit être égal au total des crédits.',
+        'locked-period'         => 'Les écritures datées jusqu\'au :lock_date sont verrouillées. Cette écriture est datée du :date, elle ne peut donc pas être comptabilisée, remise en brouillon ni annulée.',
+        'currency-rate-missing' => 'Aucun taux de change pour :currency à la date de la facture. Ajoutez le taux dans Devises avant de confirmer.',
     ],
 
     'documents' => [
@@ -44,6 +46,8 @@ return [
             'payment-information'   => 'Informations de paiement',
             'payment-communication' => 'Communication de paiement',
             'account-details'       => 'sur les coordonnées de ce compte :',
+            'tax-id'                => 'Numéro fiscal',
+            'installments'          => 'Échéances',
         ],
     ],
 ];

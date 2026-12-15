@@ -2,6 +2,7 @@
 
 namespace Webkul\Account\Http\Controllers\API\V1;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Knuckles\Scribe\Attributes\Authenticated;
 use Knuckles\Scribe\Attributes\Endpoint;
@@ -64,7 +65,15 @@ class PaymentTermController extends Controller
 
         $data = $request->validated();
 
-        $paymentTerm = PaymentTerm::create($data);
+        $paymentTerm = DB::transaction(function () use ($data): PaymentTerm {
+            $paymentTerm = PaymentTerm::create($data);
+
+            if (! $paymentTerm->dueTerms()->exists()) {
+                $paymentTerm->dueTerms()->create(PaymentTerm::defaultDueTermAttributes());
+            }
+
+            return $paymentTerm;
+        });
 
         return (new PaymentTermResource($paymentTerm))
             ->additional(['message' => 'Payment term created successfully.'])

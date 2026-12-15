@@ -28,8 +28,8 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'fields' => [
-                            'value'                  => 'Value',
-                            'due'                    => 'Due',
+                            'value'                  => 'Type',
+                            'due'                    => 'Percent or amount',
                             'delay-type'             => 'Delay Type',
                             'days-on-the-next-month' => 'Days on the next month',
                             'days'                   => 'Days',
@@ -38,10 +38,11 @@ return [
                 ],
 
                 'preview' => [
-                    'label'       => 'Payment term preview',
-                    'example'     => 'Example: :amount on :date',
-                    'title'       => 'Payment terms preview',
-                    'installment' => 'Installment of :amount due on :date',
+                    'label'                 => 'Payment term preview',
+                    'example'               => 'Example: :amount on :date',
+                    'title'                 => 'Payment terms preview',
+                    'installment'           => 'Installment of :amount due on :date',
+                    'percent-total-warning' => 'The percentage lines add up to :total%. They must add up to 100%.',
                 ],
             ],
         ],
@@ -147,8 +148,8 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'entries' => [
-                            'value'                  => 'Value',
-                            'due'                    => 'Due',
+                            'value'                  => 'Type',
+                            'due'                    => 'Percent or amount',
                             'delay-type'             => 'Delay Type',
                             'days-on-the-next-month' => 'Days on the next month',
                             'days'                   => 'Days',

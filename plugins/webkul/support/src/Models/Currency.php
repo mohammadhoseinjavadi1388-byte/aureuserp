@@ -221,6 +221,25 @@ class Currency extends Model
         return $toRate / $fromRate;
     }
 
+    /**
+     * Whether a rate for this currency is recorded on or before the date, globally or for the
+     * company. Without one a conversion falls back to 1:1.
+     */
+    public function hasRateOn(?Company $company, string $date): bool
+    {
+        return $this->rates()
+            ->where(function ($query) use ($company) {
+                $query->whereNull('company_id');
+
+                if ($company) {
+                    $query->orWhere('company_id', $company->id);
+                }
+            })
+            ->whereDate('name', '<=', $date)
+            ->where('rate', '>', 0)
+            ->exists();
+    }
+
     protected function resolveRate(self $currency, ?Company $company, string $date): float
     {
         $rate = $currency->rates()

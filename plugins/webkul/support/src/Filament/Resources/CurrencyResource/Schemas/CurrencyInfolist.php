@@ -11,6 +11,7 @@ use Filament\Schemas\Schema;
 use Webkul\Support\Filament\Infolists\Components\RepeatableEntry;
 use Webkul\Support\Filament\Infolists\Components\Repeater\TableColumn as InfolistTableColumn;
 use Webkul\Support\Models\Currency;
+use Webkul\Support\Models\CurrencyRate;
 
 class CurrencyInfolist
 {
@@ -73,30 +74,38 @@ class CurrencyInfolist
                             ->table([
                                 InfolistTableColumn::make('name')
                                     ->label(__('support::filament/resources/currency.infolist.sections.rates.entries.name')),
-                                InfolistTableColumn::make('rate')
-                                    ->label(__('support::filament/resources/currency.infolist.sections.rates.entries.unit-per-currency', [
-                                        'currency' => default_currency_code(),
-                                    ])),
                                 InfolistTableColumn::make('rate_temp')
                                     ->label(__('support::filament/resources/currency.infolist.sections.rates.entries.currency-per-unit', [
+                                        'currency' => default_currency_code(),
+                                    ])),
+                                InfolistTableColumn::make('rate')
+                                    ->label(__('support::filament/resources/currency.infolist.sections.rates.entries.unit-per-currency', [
                                         'currency' => default_currency_code(),
                                     ])),
                             ])
                             ->schema([
                                 TextEntry::make('name')
+                                    ->label(__('support::filament/resources/currency.infolist.sections.rates.entries.name'))
                                     ->placeholder('-')
                                     ->date('Y-m-d'),
-                                TextEntry::make('rate')
-                                    ->placeholder('-'),
                                 TextEntry::make('rate_temp')
+                                    ->label(__('support::filament/resources/currency.infolist.sections.rates.entries.currency-per-unit', [
+                                        'currency' => default_currency_code(),
+                                    ]))
                                     ->placeholder('-')
                                     ->getStateUsing(function ($record) {
                                         if ($record && $record->rate && $record->rate > 0) {
-                                            return round(1 / $record->rate, 6);
+                                            return CurrencyRate::formatQuotedRate(1 / (float) $record->rate);
                                         }
 
                                         return null;
                                     }),
+                                TextEntry::make('rate')
+                                    ->label(__('support::filament/resources/currency.infolist.sections.rates.entries.unit-per-currency', [
+                                        'currency' => default_currency_code(),
+                                    ]))
+                                    ->placeholder('-')
+                                    ->formatStateUsing(fn ($state): string => CurrencyRate::formatRate((float) $state)),
                             ]),
                     ]),
             ])

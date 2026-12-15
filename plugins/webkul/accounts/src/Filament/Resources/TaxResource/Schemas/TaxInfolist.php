@@ -9,8 +9,12 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Webkul\Account\Enums\AmountType;
+use Webkul\Account\Enums\RepartitionType;
 use Webkul\Account\Filament\Resources\TaxResource;
 use Webkul\Account\Models\Tax;
+use Webkul\Account\Models\TaxPartition;
+use Webkul\Support\Filament\Infolists\Components\RepeatableEntry;
+use Webkul\Support\Filament\Infolists\Components\Repeater\TableColumn as InfolistTableColumn;
 
 class TaxInfolist
 {
@@ -41,8 +45,11 @@ class TaxInfolist
                                             ->label(__('accounts::filament/resources/tax.infolist.sections.entries.tax-scope'))
                                             ->placeholder('—'),
                                         TextEntry::make('amount')
-                                            ->icon('heroicon-o-currency-dollar')
+                                            ->icon(fn (Tax $record): string => $record->amount_type === AmountType::FIXED
+                                                ? 'heroicon-o-banknotes'
+                                                : 'heroicon-o-receipt-percent')
                                             ->label(__('accounts::filament/resources/tax.infolist.sections.entries.amount'))
+                                            ->formatStateUsing(fn (mixed $state): string => static::formatTrimmedNumber($state))
                                             ->suffix(fn (Tax $record): ?string => $record->amount_type === AmountType::FIXED
                                                 ? current_company()?->currency?->symbol
                                                 : '%')
@@ -63,6 +70,18 @@ class TaxInfolist
                                             ->boolean()
                                             ->label(__('accounts::filament/resources/tax.infolist.sections.entries.status')),
                                     ])->columns(2),
+                                Section::make(__('accounts::filament/resources/tax.form.tabs.repartition-lines.sections.distribution.title'))
+                                    ->description(__('accounts::filament/resources/tax.form.tabs.repartition-lines.sections.distribution.description'))
+                                    ->schema([
+                                        static::repartitionLinesEntry(
+                                            'invoiceRepartitionLines',
+                                            __('accounts::filament/resources/tax.form.sections.repeater.invoice-repartition-lines.label'),
+                                        ),
+                                        static::repartitionLinesEntry(
+                                            'refundRepartitionLines',
+                                            __('accounts::filament/resources/tax.form.sections.repeater.refund-repartition-lines.label'),
+                                        ),
+                                    ]),
                                 Section::make()
                                     ->schema([
                                         TextEntry::make('description')
@@ -101,5 +120,57 @@ class TaxInfolist
                         ])->columnSpan(1),
                     ]),
             ])->columns(1);
+    }
+
+    /**
+     * One table of distribution lines (base and tax rows) for invoices or refunds.
+     */
+    protected static function repartitionLinesEntry(string $relationship, string $label): RepeatableEntry
+    {
+        return RepeatableEntry::make($relationship)
+            ->label($label)
+            ->table([
+                InfolistTableColumn::make('repartition_type')
+                    ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.type')),
+                InfolistTableColumn::make('factor_percent')
+                    ->alignCenter()
+                    ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.factor-percent')),
+                InfolistTableColumn::make('account')
+                    ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.account')),
+            ])
+            ->schema([
+                TextEntry::make('repartition_type')
+                    ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.type'))
+                    ->placeholder('—'),
+                TextEntry::make('factor_percent')
+                    ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.factor-percent'))
+                    ->state(fn (TaxPartition $record): mixed => $record->repartition_type === RepartitionType::BASE
+                        ? null
+                        : $record->factor_percent)
+                    ->formatStateUsing(fn (mixed $state): string => static::formatTrimmedNumber($state).'%')
+                    ->placeholder('—'),
+                TextEntry::make('account')
+                    ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.account'))
+                    ->state(fn (TaxPartition $record): ?string => $record->account
+                        ? trim($record->account->code.' '.$record->account->name)
+                        : null)
+                    ->placeholder('—'),
+            ])
+            ->placeholder('—')
+            ->columnSpanFull();
+    }
+
+    /**
+     * A stored decimal such as 10.0000 shown as 10, and 9.5000 as 9.5.
+     */
+    public static function formatTrimmedNumber(mixed $state): string
+    {
+        if ($state === null || $state === '') {
+            return '';
+        }
+
+        $formatted = rtrim(rtrim(number_format((float) $state, 4, '.', ''), '0'), '.');
+
+        return $formatted === '-0' ? '0' : $formatted;
     }
 }

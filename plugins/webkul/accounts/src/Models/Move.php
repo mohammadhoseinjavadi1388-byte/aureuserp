@@ -30,6 +30,7 @@ use Webkul\Security\Support\OwnerSource;
 use Webkul\Security\Traits\HasOwnershipScope;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Currency;
+use Webkul\Support\Models\Sequence;
 use Webkul\Support\Models\UtmCampaign;
 use Webkul\Support\Models\UTMMedium;
 use Webkul\Support\Models\UTMSource;
@@ -458,6 +459,8 @@ class Move extends Model implements Sortable
 
             $move->computeCurrencyId();
 
+            $move->computeDate();
+
             $move->date ??= now();
         });
 
@@ -482,12 +485,39 @@ class Move extends Model implements Sortable
 
             $move->computeJournalId();
 
+            $move->computeDate();
+
             $move->computeInvoiceCurrencyRate();
 
             $move->computeInvoiceDateDue();
 
             $move->computePaymentState();
         });
+    }
+
+    /**
+     * The accounting date. A customer invoice, credit note or receipt follows its invoice date
+     * while it is a draft (the save that posts it included), so a backdated invoice is booked in
+     * its own period. A vendor bill keeps the accounting date the user chose and takes its bill
+     * date when none was chosen. A posted entry keeps its date.
+     */
+    public function computeDate(): void
+    {
+        if (! $this->invoice_date || ! $this->isInvoice(true)) {
+            return;
+        }
+
+        if ($this->isPurchaseDocument(true)) {
+            $this->date ??= $this->invoice_date;
+
+            return;
+        }
+
+        $storedState = $this->exists ? $this->getRawOriginal('state') : null;
+
+        if ($storedState === null || $storedState === MoveState::DRAFT->value) {
+            $this->date = $this->invoice_date;
+        }
     }
 
     public function computeCreatorId()
@@ -534,10 +564,10 @@ class Move extends Model implements Sortable
         $prefix = implode('', array_map(fn (string $variant): string => strtoupper($variant[0]), $variants));
 
         $this->sequence_prefix = sprintf(
-            '%s%s/%s',
+            '%s%s/%04d',
             $prefix,
             $this->journal->code,
-            $this->date?->format('Y') ?? now()->format('Y'),
+            Sequence::calendarPartsFor($this->date ?? now(), $this->company_id)[0],
         );
 
         $variant = implode('-', $variants);
