@@ -40,10 +40,10 @@ class RouteForm
                                     ->where(hide_deleted_unless_selected($state)),
                             )
                             ->getOptionLabelFromRecordUsing(
-                                fn (Model $record): string => $record->name.($record->trashed() ? ' (Deleted)' : ''),
+                                fn (Model $record): string => $record->name.($record->trashed() ? ' ('.__('Deleted').')' : ''),
                             )
                             ->disableOptionWhen(
-                                fn (string $label): bool => str_contains($label, ' (Deleted)'),
+                                fn (string $label): bool => str_contains($label, ' ('.__('Deleted').')'),
                             )
                             ->live()
                             ->afterStateUpdated(fn (Set $set, Get $get, $state) => clear_foreign_company_values($set, $get, [

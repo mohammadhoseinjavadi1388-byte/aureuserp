@@ -197,10 +197,10 @@ class RuleForm
                                                     ->where(owned_by_company($get('company_id'))),
                                             )
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                             })
                                             ->disableOptionWhen(function ($label) {
-                                                return str_contains($label, ' (Deleted)');
+                                                return str_contains($label, ' ('.__('Deleted').')');
                                             })
                                             ->searchable()
                                             ->preload()

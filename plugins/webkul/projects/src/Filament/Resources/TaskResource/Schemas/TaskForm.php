@@ -103,10 +103,10 @@ class TaskForm
                                     ->label(__('projects::filament/resources/task.form.sections.settings.fields.project'))
                                     ->relationship('project', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                                     ->getOptionLabelFromRecordUsing(function (Model $record): string {
-                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                     })
                                     ->disableOptionWhen(function ($label) {
-                                        return str_contains($label, ' (Deleted)');
+                                        return str_contains($label, ' ('.__('Deleted').')');
                                     })
                                     ->preload()
                                     ->searchable()

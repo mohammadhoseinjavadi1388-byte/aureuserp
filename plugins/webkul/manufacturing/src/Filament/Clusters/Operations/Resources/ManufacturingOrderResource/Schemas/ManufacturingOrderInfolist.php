@@ -113,7 +113,7 @@ class ManufacturingOrderInfolist
                                     ->schema([
                                         TextEntry::make('product.name')
                                             ->hiddenLabel()
-                                            ->formatStateUsing(fn (mixed $state, Move $record): string => $record->product?->trashed() ? $state.' (Deleted)' : $state)
+                                            ->formatStateUsing(fn (mixed $state, Move $record): string => $record->product?->trashed() ? $state.' ('.__('Deleted').')' : $state)
                                             ->placeholder('—'),
                                         TextEntry::make('sourceLocation.full_name')
                                             ->hiddenLabel()

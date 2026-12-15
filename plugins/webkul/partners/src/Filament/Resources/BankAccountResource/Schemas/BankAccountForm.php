@@ -35,10 +35,10 @@ class BankAccountForm
                             ->where(hide_deleted_unless_selected($state)),
                     )
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
                     ->disableOptionWhen(function ($label) {
-                        return str_contains($label, ' (Deleted)');
+                        return str_contains($label, ' ('.__('Deleted').')');
                     })
                     ->required()
                     ->searchable()

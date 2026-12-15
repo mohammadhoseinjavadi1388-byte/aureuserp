@@ -62,7 +62,7 @@ class ManageAttributes extends ManageRelatedRecords
                             ->where(hide_deleted_unless_selected($state)),
                     )
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
                     ->disableOptionWhen(function ($value, $state) {
                         return $this->getOwnerRecord()->attributes->contains('attribute_id', $value)

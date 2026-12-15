@@ -171,9 +171,9 @@ class ProductForm
                             ->where(hide_deleted_unless_selected($state)),
                     )
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
-                    ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)'))
+                    ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('Deleted').')'))
                     ->placeholder(__('products::filament/resources/product.form.sections.settings.fields.company-placeholder'))
                     ->searchable()
                     ->preload()

@@ -40,19 +40,19 @@ class BankAccountResource extends Resource
     }
 
     /**
-     * Only accounts whose holder the current user reaches through the partner ownership scope, the
-     * same one the contacts list applies: a user with individual or team record access sees, opens
-     * and edits only the bank accounts of their own contacts. Global users see every account.
+     * Only accounts whose holder is an active contact the current user reaches through the partner
+     * ownership scope, the same one the contacts list applies. Accounts of archived contacts stay
+     * hidden for everyone, as upstream did, because their holder cannot be picked when editing.
      */
     public static function getEloquentQuery(): Builder
     {
-        return static::scopeToReachableHolders(parent::getEloquentQuery());
+        return static::scopeToReachableHolders(parent::getEloquentQuery()->whereHas('partner'));
     }
 
     /**
-     * Limits a bank account query to the accounts whose holder the current user reaches through the
-     * partner ownership scope, archived holders included. A user whose partner scope is global gets
-     * the query back unchanged, so filters and lists built on it keep every account for them.
+     * Limits a bank account query to the accounts whose active holder the current user reaches
+     * through the partner ownership scope. A user whose partner scope is global gets the query back
+     * unchanged, so filters and lists built on it keep every account for them.
      */
     public static function scopeToReachableHolders(Builder $query): Builder
     {
@@ -60,7 +60,7 @@ class BankAccountResource extends Resource
             return $query;
         }
 
-        return $query->whereHas('partner', fn (Builder $holder): Builder => $holder->withTrashed()->ownership());
+        return $query->whereHas('partner', fn (Builder $holder): Builder => $holder->ownership());
     }
 
     public static function form(Schema $schema): Schema

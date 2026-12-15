@@ -100,9 +100,9 @@ class OperationForm
                             ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
                             ->validationMessages(ReachableRecord::selectMessages())
                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                             })
-                            ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)'))
+                            ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('Deleted').')'))
                             ->searchable()
                             ->preload()
                             ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
@@ -149,10 +149,10 @@ class OperationForm
                                     return $record->name;
                                 }
 
-                                return $record->warehouse->name.': '.$record->name.($record->trashed() ? ' (Deleted)' : '');
+                                return $record->warehouse->name.': '.$record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                             })
                             ->disableOptionWhen(function ($label) {
-                                return str_contains($label, ' (Deleted)');
+                                return str_contains($label, ' ('.__('Deleted').')');
                             })
                             ->afterStateUpdated(function (Set $set, Get $get) {
                                 $operationType = OperationType::withTrashed()->find($get('operation_type_id'));
@@ -172,10 +172,10 @@ class OperationForm
                                     ->where(owned_by_company(static::companyIdFor($get))),
                             )
                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                return $record->full_name.($record->trashed() ? ' (Deleted)' : '');
+                                return $record->full_name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                             })
                             ->disableOptionWhen(function ($label) {
-                                return str_contains($label, ' (Deleted)');
+                                return str_contains($label, ' ('.__('Deleted').')');
                             })
                             ->searchable()
                             ->preload()
@@ -193,10 +193,10 @@ class OperationForm
                                     ->where(owned_by_company(static::companyIdFor($get))),
                             )
                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                return $record->full_name.($record->trashed() ? ' (Deleted)' : '');
+                                return $record->full_name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                             })
                             ->disableOptionWhen(function ($label) {
-                                return str_contains($label, ' (Deleted)');
+                                return str_contains($label, ' ('.__('Deleted').')');
                             })
                             ->searchable()
                             ->preload()
@@ -367,10 +367,10 @@ class OperationForm
                     ->preload()
                     ->wrapOptionLabels(false)
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
                     ->disableOptionWhen(function ($value, $state, $component, $label) {
-                        if (str_contains($label, ' (Deleted)')) {
+                        if (str_contains($label, ' ('.__('Deleted').')')) {
                             return true;
                         }
 
@@ -404,10 +404,10 @@ class OperationForm
                             ->where(hide_deleted_unless_selected($state)),
                     )
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->full_name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->full_name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
                     ->disableOptionWhen(function ($label) {
-                        return str_contains($label, ' (Deleted)');
+                        return str_contains($label, ' ('.__('Deleted').')');
                     })
                     ->searchable()
                     ->preload()
@@ -810,10 +810,10 @@ class OperationForm
                                     })
                             )
                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                return $record->full_name.($record->trashed() ? ' (Deleted)' : '');
+                                return $record->full_name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                             })
                             ->disableOptionWhen(function ($label) {
-                                return str_contains($label, ' (Deleted)');
+                                return str_contains($label, ' ('.__('Deleted').')');
                             })
                             ->searchable()
                             ->preload()

@@ -43,10 +43,10 @@ class DepartmentForm
                                                     ->where(owned_by_company($get('company_id'))),
                                             )
                                             ->getOptionLabelFromRecordUsing(
-                                                fn (Model $record): string => $record->complete_name.($record->trashed() ? ' (Deleted)' : ''),
+                                                fn (Model $record): string => $record->complete_name.($record->trashed() ? ' ('.__('Deleted').')' : ''),
                                             )
                                             ->disableOptionWhen(
-                                                fn (string $label): bool => str_contains($label, ' (Deleted)'),
+                                                fn (string $label): bool => str_contains($label, ' ('.__('Deleted').')'),
                                             )
                                             ->searchable()
                                             ->preload()
@@ -66,10 +66,10 @@ class DepartmentForm
                                             ->label(__('employees::filament/resources/department.form.sections.general.fields.company'))
                                             ->relationship('company', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                                             ->getOptionLabelFromRecordUsing(function (Model $record): string {
-                                                return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                             })
                                             ->disableOptionWhen(function ($label) {
-                                                return str_contains($label, ' (Deleted)');
+                                                return str_contains($label, ' ('.__('Deleted').')');
                                             })
                                             ->preload()
                                             ->searchable()
