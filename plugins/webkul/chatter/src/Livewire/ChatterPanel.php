@@ -235,6 +235,12 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
             || $this->pinnedOnly;
     }
 
+    /**
+     * The filters the person applied, as chips in their language: each names the field and the
+     * chosen value, the way the filters dialog labels them.
+     *
+     * @return array<int, array{key: string, label: string}>
+     */
     public function getActiveFilters(): array
     {
         $filters = [];
@@ -242,28 +248,28 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
         if (filled($this->search)) {
             $filters[] = [
                 'key'   => 'search',
-                'label' => "Search: \"{$this->search}\"",
+                'label' => $this->filterChipLabel('fields.search', $this->search),
             ];
         }
 
         if ($this->filterType !== 'all') {
             $filters[] = [
                 'key'   => 'filterType',
-                'label' => 'Type: '.ucfirst($this->filterType),
+                'label' => $this->filterChipLabel('fields.type', $this->filterOptionLabel('type-options', $this->filterType)),
             ];
         }
 
         if (filled($this->dateRange)) {
             $filters[] = [
                 'key'   => 'dateRange',
-                'label' => 'Date: '.$this->getDateRangeLabel(),
+                'label' => $this->filterChipLabel('fields.date', $this->getDateRangeLabel()),
             ];
         }
 
         if ($this->pinnedOnly) {
             $filters[] = [
                 'key'   => 'pinnedOnly',
-                'label' => 'Pinned only',
+                'label' => __('chatter::filament/resources/actions/chatter/filters-action.fields.pinned-only'),
             ];
         }
 
@@ -322,15 +328,29 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
 
     private function getDateRangeLabel(): string
     {
-        return match ($this->dateRange) {
-            'today'     => 'Today',
-            'yesterday' => 'Yesterday',
-            'week'      => 'Last 7 days',
-            'month'     => 'Last 30 days',
-            'quarter'   => 'Last 3 months',
-            'year'      => 'Last year',
-            default     => 'Unknown range',
-        };
+        return $this->filterOptionLabel('date-options', (string) $this->dateRange);
+    }
+
+    /**
+     * A filter chip: the field's label and the chosen value.
+     */
+    private function filterChipLabel(string $fieldKey, string $value): string
+    {
+        return __('chatter::filament/resources/actions/chatter/filters-action.chips.filter', [
+            'field' => __('chatter::filament/resources/actions/chatter/filters-action.'.$fieldKey),
+            'value' => $value,
+        ]);
+    }
+
+    /**
+     * The label of a filter option as the filters dialog shows it, or the raw value when the
+     * dialog has no such option.
+     */
+    private function filterOptionLabel(string $group, string $value): string
+    {
+        $key = 'chatter::filament/resources/actions/chatter/filters-action.'.$group.'.'.$value;
+
+        return trans()->has($key) ? __($key) : $value;
     }
 
     private function getBaseQuery()

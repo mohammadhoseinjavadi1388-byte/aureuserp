@@ -29,14 +29,6 @@ class QuotationDocument
     public const CHATTER_FOLDER = 'sales-orders';
 
     /**
-     * Render the quotation PDF to the private disk and return its path on that disk.
-     */
-    public function store(Order $record): string
-    {
-        return $this->render($record, 'pdfs');
-    }
-
-    /**
      * Render the quotation PDF straight into the chatter folder of the private disk and
      * return its path. Used when a quotation is sent, so the PDF is made only then and the
      * file that is mailed is the one the chatter message links, with no second copy.

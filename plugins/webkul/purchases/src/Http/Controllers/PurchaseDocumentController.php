@@ -46,7 +46,7 @@ class PurchaseDocumentController
         try {
             abort_unless($disk->exists($filePath), 404);
 
-            return $disk->response($filePath, basename($filePath), [
+            return $disk->response($filePath, DocumentAccess::downloadName($filePath, [Order::class]), [
                 'Cache-Control'          => 'private, no-store, max-age=0',
                 'X-Content-Type-Options' => 'nosniff',
             ]);

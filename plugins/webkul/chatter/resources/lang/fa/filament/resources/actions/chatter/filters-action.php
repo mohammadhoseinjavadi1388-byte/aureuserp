@@ -36,4 +36,10 @@ return [
     'actions' => [
         'apply' => 'اعمال فیلترها',
     ],
+    'chips' => [
+        'filter'    => ':field: :value',
+        'active'    => ':count فیلتر فعال',
+        'clear-all' => 'پاک‌کردن همه',
+        'count'     => ':filtered از :total',
+    ],
 ];

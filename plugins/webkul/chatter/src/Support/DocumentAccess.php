@@ -59,6 +59,34 @@ class DocumentAccess
     }
 
     /**
+     * The name a document is served under: the file name the chatter shows for it (the
+     * original_file_name of an attachment of these record types that links the file), else the
+     * stored file's own name. The stored name has lost what a file system path cannot carry,
+     * such as the half-space and «#»; the shown name keeps it. A slash or a control character
+     * cannot be part of it.
+     *
+     * @param  array<int, class-string<Model>>  $recordTypes  the chatter record classes that keep documents in the folder of the file
+     */
+    public static function downloadName(string $filePath, array $recordTypes): string
+    {
+        $morphTypes = collect($recordTypes)
+            ->map(fn (string $model): string => (new $model)->getMorphClass())
+            ->all();
+
+        $name = $morphTypes === [] ? null : Attachment::query()
+            ->where('file_path', $filePath)
+            ->whereIn('messageable_type', $morphTypes)
+            ->whereNotNull('original_file_name')
+            ->where('original_file_name', '!=', '')
+            ->orderBy('id')
+            ->value('original_file_name');
+
+        $name = is_string($name) ? trim((string) preg_replace('/[\x00-\x1F\x7F]/u', '', str_replace(['/', '\\'], '-', $name))) : '';
+
+        return $name !== '' ? $name : basename($filePath);
+    }
+
+    /**
      * The records of the model with these keys that the person reaches through the model's own
      * query: its global scopes apply (the ownership scope of moves and orders among them), and an
      * ownership scope that is not global, such as the contacts' scope, is added.
