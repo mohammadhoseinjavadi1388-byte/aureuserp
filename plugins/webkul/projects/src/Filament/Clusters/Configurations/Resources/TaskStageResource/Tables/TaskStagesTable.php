@@ -18,6 +18,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
+use Webkul\Project\Filament\Resources\ProjectResource\Pages\ManageTaskStages;
 use Webkul\Project\Filament\Resources\ProjectResource\RelationManagers\TaskStagesRelationManager;
 use Webkul\Project\Models\TaskStage;
 
@@ -33,14 +34,20 @@ class TaskStagesTable
                     ->sortable(),
                 TextColumn::make('project.name')
                     ->label(__('projects::filament/clusters/configurations/resources/task-stage.table.columns.project'))
-                    ->hiddenOn(TaskStagesRelationManager::class)
+                    ->hiddenOn([
+                        TaskStagesRelationManager::class,
+                        ManageTaskStages::class,
+                    ])
                     ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('project_id')
                     ->label(__('projects::filament/clusters/configurations/resources/task-stage.table.filters.project'))
                     ->relationship('project', 'name')
-                    ->hiddenOn(TaskStagesRelationManager::class)
+                    ->hiddenOn([
+                        TaskStagesRelationManager::class,
+                        ManageTaskStages::class,
+                    ])
                     ->searchable()
                     ->preload(),
             ])

@@ -2,6 +2,8 @@
 
 namespace Webkul\Account\Models;
 
+use BackedEnum;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -242,17 +244,56 @@ class PaymentTerm extends Model implements Sortable
         static::deleting(function (self $paymentTerm) {
             $paymentTerm->guardAgainstDeletionWhileInUse();
         });
+    }
 
-        static::created(function ($paymentTerm) {
-            $paymentTerm->dueTerms()->create([
-                'value'           => DueTermValue::PERCENT->value,
-                'value_amount'    => 100,
-                'delay_type'      => DelayType::DAYS_AFTER->value,
-                'days_next_month' => 10,
-                'nb_days'         => 0,
-                'payment_id'      => $paymentTerm->id,
-            ]);
-        });
+    /**
+     * The single line a payment term gets when it is created without lines:
+     * the whole amount, due on the invoice date.
+     *
+     * @return array{value: string, value_amount: int, delay_type: string, days_next_month: int, nb_days: int}
+     */
+    public static function defaultDueTermAttributes(): array
+    {
+        return [
+            'value'           => DueTermValue::PERCENT->value,
+            'value_amount'    => 100,
+            'delay_type'      => DelayType::DAYS_AFTER->value,
+            'days_next_month' => 10,
+            'nb_days'         => 0,
+        ];
+    }
+
+    /**
+     * Run unsaved due-term rows (as a form holds them) through the same schedule
+     * an invoice uses, so a preview shows exactly what will be booked.
+     *
+     * @param  array<int|string, array<string, mixed>>  $dueTerms
+     * @return array<int, array{date: Carbon, company_amount: float, foreign_amount: float}>
+     */
+    public static function previewInstallments(array $dueTerms, float $totalAmount, Carbon $dateRef, Company $company): array
+    {
+        $paymentTerm = new static;
+
+        $paymentTerm->setRelation('dueTerms', collect(array_values($dueTerms))->map(
+            fn (array $row): PaymentDueTerm => (new PaymentDueTerm)->forceFill([
+                'value'           => static::normalizeEnumState($row['value'] ?? null) ?? DueTermValue::PERCENT->value,
+                'value_amount'    => (float) ($row['value_amount'] ?? 0),
+                'delay_type'      => static::normalizeEnumState($row['delay_type'] ?? null) ?? DelayType::DAYS_AFTER->value,
+                'days_next_month' => (int) ($row['days_next_month'] ?? 0),
+                'nb_days'         => (int) ($row['nb_days'] ?? 0),
+            ])
+        ));
+
+        return $paymentTerm->dueLines($dateRef, $company->currency, $company, 1, $totalAmount, $totalAmount, 1.0, null);
+    }
+
+    protected static function normalizeEnumState(mixed $state): ?string
+    {
+        if ($state instanceof BackedEnum) {
+            return (string) $state->value;
+        }
+
+        return filled($state) ? (string) $state : null;
     }
 
     protected function guardAgainstDeletionWhileInUse(): void

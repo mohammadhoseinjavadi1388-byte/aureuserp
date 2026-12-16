@@ -42,6 +42,14 @@ class ManageSkillLevels extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('employees::filament/clusters/configurations/resources/skill-type/relation-managers/levels.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('Levels');
@@ -72,6 +80,8 @@ class ManageSkillLevels extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('employees::filament/clusters/configurations/resources/skill-type/relation-managers/levels.model-label'))
+            ->pluralModelLabel(__('employees::filament/clusters/configurations/resources/skill-type/relation-managers/levels.plural-model-label'))
             ->columns([
                 TextColumn::make('name')
                     ->label(__('employees::filament/clusters/configurations/resources/skill-type/relation-managers/levels.table.columns.name'))

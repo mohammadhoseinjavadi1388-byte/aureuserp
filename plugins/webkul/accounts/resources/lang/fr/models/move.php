@@ -31,4 +31,8 @@ return [
         'invoice-payment-term'  => 'Condition de paiement de la facture',
         'invoice-cash-rounding' => 'Arrondi de caisse de la facture',
     ],
+
+    'partner-display-name' => [
+        'created-by' => 'Créé par :name',
+    ],
 ];

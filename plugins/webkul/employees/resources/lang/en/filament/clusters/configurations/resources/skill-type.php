@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Skill Types',
+    'title'       => 'Skill Types',
+    'model-label' => 'Skill Type',
 
     'navigation' => [
         'title' => 'Skill Types',

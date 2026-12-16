@@ -25,6 +25,7 @@ class TopInvoicesWidget extends BaseWidget
     {
         return $table
             ->defaultKeySort(false)
+            ->stackedOnMobile()
             ->recordClasses('dashboard-table-row')
             ->recordUrl(fn ($record): ?string => $record && InvoiceResource::canAccess()
                 ? InvoiceResource::getUrl('view', ['record' => $record])
@@ -62,7 +63,13 @@ class TopInvoicesWidget extends BaseWidget
             TextColumn::make('invoice_date')
                 ->label(__('invoices::filament/widgets/invoice-dashboard.top-invoices.columns.date'))
                 ->date()
-                ->color('gray'),
+                ->color('gray')
+                ->visibleFrom('md'),
+
+            TextColumn::make('amount_total')
+                ->label(__('invoices::filament/widgets/invoice-dashboard.top-invoices.columns.amount'))
+                ->money(fn ($record) => $record->currency?->name ?? $this->dashboardCurrency())
+                ->weight(FontWeight::Bold),
 
             TextColumn::make('payment_state')
                 ->label(__('invoices::filament/widgets/invoice-dashboard.payment-state'))
@@ -75,12 +82,6 @@ class TopInvoicesWidget extends BaseWidget
                     'reversed'       => 'info',
                     default          => 'gray',
                 }),
-
-            TextColumn::make('amount_total')
-                ->label(__('invoices::filament/widgets/invoice-dashboard.top-invoices.columns.amount'))
-                ->money(fn ($record) => $record->currency?->name ?? $this->dashboardCurrency())
-                ->weight(FontWeight::Bold)
-                ->alignEnd(),
         ];
     }
 }

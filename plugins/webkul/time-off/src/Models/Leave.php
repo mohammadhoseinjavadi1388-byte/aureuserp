@@ -2,10 +2,15 @@
 
 namespace Webkul\TimeOff\Models;
 
+use App\Support\JalaliDate;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Throwable;
+use Webkul\Chatter\Models\Message;
 use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Employee\Models\Department;
@@ -14,9 +19,12 @@ use Webkul\Field\Traits\HasCustomFields;
 use Webkul\Security\Models\User;
 use Webkul\Support\Models\Calendar;
 use Webkul\Support\Models\Company;
+use Webkul\Support\Models\Scopes\CompanyScope;
 use Webkul\Support\Traits\BelongsToCompany;
 use Webkul\TimeOff\Enums\RequestDateFromPeriod;
 use Webkul\TimeOff\Enums\State;
+use Webkul\TimeOff\Filament\Clusters\MyTime\Resources\MyTimeOffResource;
+use Webkul\TimeOff\Services\LeaveNotifier;
 
 class Leave extends Model
 {
@@ -157,6 +165,107 @@ class Leave extends Model
         return $this->belongsTo(User::class, 'creator_id');
     }
 
+    /**
+     * How a notice names the request, in the reader's language and calendar: whose it is, its
+     * type and its days («فروشنده نمونه، مرخصی استحقاقی، 9 دی 1405 تا 12 دی 1405»).
+     */
+    public function getChatterRecordName(): string
+    {
+        $from = $this->chatterDay($this->request_date_from ?? $this->date_from);
+        $to = $this->chatterDay($this->request_date_to ?? $this->date_to);
+
+        $replace = [
+            'employee' => $this->chatterEmployee()?->name ?? '—',
+            'type'     => $this->holidayStatus?->name ?? '—',
+        ];
+
+        if ($to === null || $to === $from) {
+            return __('time-off::models/leave.chatter-record-name.day', [...$replace, 'date' => $from ?? '—']);
+        }
+
+        return __('time-off::models/leave.chatter-record-name.range', [...$replace, 'from' => $from ?? '—', 'to' => $to]);
+    }
+
+    /**
+     * The page a notice about the request opens for a user. The request's own employee reads it
+     * in My Time Off, which they may always open; anyone else gets the usual page (null).
+     */
+    public function getChatterRecordUrlFor(User $user): ?string
+    {
+        $employeeUserId = $this->chatterEmployee()?->user_id;
+
+        if (! $employeeUserId || (int) $employeeUserId !== (int) $user->getKey()) {
+            return null;
+        }
+
+        try {
+            return MyTimeOffResource::getUrl('view', ['record' => $this]);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
+    }
+
+    /**
+     * The users a follower notice of a change leaves out because they already hear of it. An
+     * approved or refused request is announced to its employee in the bell by LeaveNotifier, so
+     * the change log of that save is not put in their bell a second time; its mail still goes,
+     * as LeaveNotifier sends none. The note that names an approver without an employee record
+     * (LeaveApproval, a change notice with no logged change) repeats the change it goes with,
+     * so the employee gets it neither in the bell nor by mail.
+     *
+     * @param  'database'|'mail'  $channel
+     * @return array<int, int>
+     */
+    public function getChatterNoticeSkippedUserIds(Message $message, string $channel = 'database'): array
+    {
+        if ($message->type !== 'notification' || $message->event !== 'updated') {
+            return [];
+        }
+
+        $changes = is_array($message->properties) ? $message->properties : [];
+
+        $announcedStates = [State::VALIDATE_TWO->value, State::REFUSE->value];
+
+        $reachesAnnouncedState = $channel === 'database'
+            && collect($changes)->contains(fn (mixed $change): bool => is_array($change)
+                && ($change['attribute'] ?? null) === 'state'
+                && in_array($change['new_value'] ?? null, $announcedStates, true));
+
+        $employeeUserId = ($changes === [] || $reachesAnnouncedState) ? $this->chatterEmployee()?->user_id : null;
+
+        return $employeeUserId ? [(int) $employeeUserId] : [];
+    }
+
+    /**
+     * The request's employee, whichever company the reader works in.
+     */
+    protected function chatterEmployee(): ?Employee
+    {
+        return $this->employee_id
+            ? Employee::query()->withoutGlobalScope(CompanyScope::class)->find($this->employee_id)
+            : null;
+    }
+
+    /**
+     * A day of the request as the reader writes it: Jalali in Persian, else the reader's own.
+     */
+    protected function chatterDay(mixed $date): ?string
+    {
+        if (blank($date)) {
+            return null;
+        }
+
+        try {
+            $date = $date instanceof CarbonInterface ? $date : Carbon::parse($date);
+        } catch (Throwable) {
+            return (string) $date;
+        }
+
+        return JalaliDate::isActive() ? JalaliDate::format($date, 'j F Y') : $date->translatedFormat('j F Y');
+    }
+
     protected static function boot()
     {
         parent::boot();
@@ -167,6 +276,16 @@ class Leave extends Model
             $leave->creator_id = $authUser->id;
 
             $leave->company_id ??= current_company_id();
+        });
+
+        static::created(function (self $leave): void {
+            LeaveNotifier::stateReached($leave);
+        });
+
+        static::updated(function (self $leave): void {
+            if ($leave->wasChanged('state')) {
+                LeaveNotifier::stateReached($leave);
+            }
         });
     }
 }

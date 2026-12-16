@@ -38,6 +38,11 @@ class CreditNoteResource extends BaseCreditNoteResource
         return __('invoices::filament/clusters/customers/resources/credit-note.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('invoices::filament/clusters/customers/resources/credit-note.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('invoices::filament/clusters/customers/resources/credit-note.navigation.title');
@@ -62,6 +67,8 @@ class CreditNoteResource extends BaseCreditNoteResource
         return parent::getProductRepeater()
             ->extraItemActions([
                 Action::make('openProduct')
+                    ->label(__('invoices::filament/clusters/customers/resources/credit-note.actions.open-product.tooltip'))
+                    ->hiddenLabel()
                     ->tooltip(__('invoices::filament/clusters/customers/resources/credit-note.actions.open-product.tooltip'))
                     ->icon('heroicon-m-arrow-top-right-on-square')
                     ->url(fn (array $arguments, Get $get): ?string => ProductResource::getUrl('edit', [

@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'model-label'        => 'company',
+    'plural-model-label' => 'companies',
+    'unique-name'        => 'Company name already exists. Please use a unique name.',
+
     'title' => 'Companies',
 
     'navigation' => [
@@ -19,6 +23,7 @@ return [
                     'name'                  => 'Company Name',
                     'registration-number'   => 'Registration Number',
                     'company-id'            => 'Company ID',
+                    'company-id-tooltip'    => 'The Company ID is a unique identifier for your company.',
                     'tax-id'                => 'Tax ID',
                     'tax-id-tooltip'        => 'The Tax ID is a unique identifier for your company.',
                     'website'               => 'Website',

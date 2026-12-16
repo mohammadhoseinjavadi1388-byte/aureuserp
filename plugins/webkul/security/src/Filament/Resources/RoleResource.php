@@ -26,6 +26,7 @@ use Webkul\Security\Filament\Resources\RoleResource\Pages\ViewRole;
 use Webkul\Security\Filament\Resources\RoleResource\Schemas\RoleForm;
 use Webkul\Security\Filament\Resources\RoleResource\Tables\RolesTable;
 use Webkul\Security\Models\Role;
+use Webkul\Security\Support\GrantableAccess;
 use Webkul\Support\Enums\NavigationGroup;
 
 class RoleResource extends RolesRoleResource
@@ -101,7 +102,10 @@ class RoleResource extends RolesRoleResource
             : Tab::make('resources')
                 ->label(__('filament-shield::filament-shield.resources'))
                 ->visible(fn (): bool => Utils::isResourceTabEnabled())
-                ->badge(static::getResourceTabBadgeCount())
+                ->badge(fn (?Model $record): ?int => static::countGrantedPermissions(
+                    $record,
+                    collect(static::getResources())->flatMap(fn (array $entity): array => array_keys(static::getResourcePermissionOptions($entity)))->all(),
+                ))
                 ->schema(static::getPluginResourceEntitiesSchema());
     }
 
@@ -113,7 +117,7 @@ class RoleResource extends RolesRoleResource
         return Tab::make('pages')
             ->label(__('filament-shield::filament-shield.pages'))
             ->visible(fn (): bool => Utils::isPageTabEnabled() && $count > 0)
-            ->badge($count)
+            ->badge(fn (?Model $record): ?int => static::countGrantedPermissions($record, array_keys($options)))
             ->schema(static::getPluginPageEntitiesSchema());
     }
 
@@ -125,7 +129,7 @@ class RoleResource extends RolesRoleResource
         return Tab::make('widgets')
             ->label(__('filament-shield::filament-shield.widgets'))
             ->visible(fn (): bool => Utils::isWidgetTabEnabled() && $count > 0)
-            ->badge($count)
+            ->badge(fn (?Model $record): ?int => static::countGrantedPermissions($record, array_keys($options)))
             ->schema(static::getPluginWidgetEntitiesSchema());
     }
 
@@ -142,9 +146,14 @@ class RoleResource extends RolesRoleResource
         $resourcePermissions = collect(static::getResources())
             ->flatMap(fn (array $entity): array => array_keys(static::getResourcePermissionOptions($entity)));
 
+        $customPermissions = Utils::isCustomPermissionTabEnabled()
+            ? array_keys(FilamentShield::getCustomPermissions() ?? [])
+            : [];
+
         return static::$allFormPermissions = $resourcePermissions
             ->merge(array_keys(static::getPageOptions()))
             ->merge(array_keys(static::getWidgetOptions()))
+            ->merge($customPermissions)
             ->unique()
             ->values();
     }
@@ -204,6 +213,31 @@ class RoleResource extends RolesRoleResource
             ->toArray();
     }
 
+    public static function getPluginLabel(string $plugin): string
+    {
+        $translationKey = 'security::filament/resources/role.form.plugins.'.Str::kebab($plugin);
+        $label = __($translationKey);
+
+        return $label === $translationKey ? $plugin : $label;
+    }
+
+    /**
+     * Builds the collapsible section of one plugin. Its key is pinned to the plugin's
+     * namespace so the element id and the persisted collapsed state do not depend on
+     * the translated heading.
+     */
+    public static function getPluginSection(string $plugin): Section
+    {
+        return Section::make(static::getPluginLabel($plugin))
+            ->key(
+                fn (Section $component): string => Str::slug($plugin).'::'.$component->getStatePath().'::section',
+                isInheritable: false,
+            )
+            ->collapsible()
+            ->collapsed()
+            ->persistCollapsed();
+    }
+
     public static function getPluginResourceEntitiesSchema(): ?array
     {
         return collect(static::getPluginResources())
@@ -217,16 +251,15 @@ class RoleResource extends RolesRoleResource
                     return;
                 }
 
-                return Section::make($key)
-                    ->collapsible()
-                    ->collapsed()
-                    ->persistCollapsed()
+                return static::getPluginSection($key)
                     ->schema([
                         Grid::make(1)
                             ->extraAttributes(['class' => 'fi-masonry'])
                             ->schema(function () use ($plugin) {
+                                $fieldsetLabels = static::getResourceFieldsetLabels($plugin);
+
                                 return collect($plugin)
-                                    ->flatMap(function ($entity) {
+                                    ->flatMap(function ($entity) use ($fieldsetLabels) {
                                         $options = static::getResourcePermissionOptions($entity);
 
                                         if (empty($options)) {
@@ -235,7 +268,7 @@ class RoleResource extends RolesRoleResource
 
                                         $fieldsetLabel = strval(
                                             static::shield()->hasLocalizedPermissionLabels()
-                                                ? FilamentShield::getLocalizedResourceLabel($entity['resourceFqcn'])
+                                                ? $fieldsetLabels[$entity['resourceFqcn']]
                                                 : $entity['model']
                                         );
 
@@ -253,15 +286,77 @@ class RoleResource extends RolesRoleResource
             ->toArray();
     }
 
+    /**
+     * How many of the given permissions the role holds, for the tab badges. A new role shows no badge.
+     *
+     * @param  array<int, string>  $permissionNames
+     */
+    public static function countGrantedPermissions(?Model $record, array $permissionNames): ?int
+    {
+        if (! $record instanceof Role) {
+            return null;
+        }
+
+        return static::getPermissions($record)->intersect($permissionNames)->count();
+    }
+
+    /**
+     * The heading of each resource card in one plugin: the screen's plural name, followed by the screen it
+     * opens from for a nested resource («فاکتورها (سفارش‌ها)»), and by the cluster when two cards would
+     * still read the same.
+     *
+     * @param  array<int, array{model: string, modelFqcn: string, resourceFqcn: class-string}>  $pluginEntities
+     * @return array<class-string, string>
+     */
+    public static function getResourceFieldsetLabels(array $pluginEntities): array
+    {
+        $labels = collect($pluginEntities)
+            ->mapWithKeys(function (array $entity): array {
+                $resource = $entity['resourceFqcn'];
+
+                $parentResource = $resource::getParentResourceRegistration()?->getParentResource();
+
+                return [$resource => [
+                    'label'      => (string) $resource::getTitleCasePluralModelLabel(),
+                    'qualifiers' => $parentResource ? [(string) $parentResource::getTitleCasePluralModelLabel()] : [],
+                ]];
+            });
+
+        $repeatedLabels = $labels
+            ->map(fn (array $parts): string => static::joinFieldsetLabel($parts))
+            ->duplicates()
+            ->values()
+            ->all();
+
+        return $labels
+            ->map(function (array $parts, string $resource) use ($repeatedLabels): string {
+                $cluster = $resource::getCluster();
+
+                if ($cluster && in_array(static::joinFieldsetLabel($parts), $repeatedLabels, true)) {
+                    $parts['qualifiers'][] = (string) $cluster::getNavigationLabel();
+                }
+
+                return static::joinFieldsetLabel($parts);
+            })
+            ->all();
+    }
+
+    /**
+     * @param  array{label: string, qualifiers: array<int, string>}  $parts
+     */
+    protected static function joinFieldsetLabel(array $parts): string
+    {
+        return blank($parts['qualifiers'])
+            ? $parts['label']
+            : $parts['label'].' ('.implode(' · ', $parts['qualifiers']).')';
+    }
+
     public static function getPluginPageEntitiesSchema(): ?array
     {
         return collect(static::getPluginPages())
             ->sortKeys()
             ->map(function ($plugin, $key) {
-                return Section::make($key)
-                    ->collapsible()
-                    ->collapsed()
-                    ->persistCollapsed()
+                return static::getPluginSection($key)
                     ->schema([
                         Grid::make()
                             ->schema(function () use ($plugin, $key) {
@@ -287,10 +382,7 @@ class RoleResource extends RolesRoleResource
         return collect(static::getPluginWidgets())
             ->sortKeys()
             ->map(function ($plugin, $key) {
-                return Section::make($key)
-                    ->collapsible()
-                    ->collapsed()
-                    ->persistCollapsed()
+                return static::getPluginSection($key)
                     ->schema([
                         Grid::make()
                             ->schema(function () use ($plugin, $key) {
@@ -340,6 +432,8 @@ class RoleResource extends RolesRoleResource
         return CheckboxList::make($name)
             ->hiddenLabel()
             ->options(fn (): array => $options)
+            ->disableOptionWhen(fn (string $value): bool => ! GrantableAccess::canGrantPermission($value))
+            ->in(array_keys($options))
             ->descriptions($descriptions)
             ->searchable($searchable)
             ->bulkToggleable()

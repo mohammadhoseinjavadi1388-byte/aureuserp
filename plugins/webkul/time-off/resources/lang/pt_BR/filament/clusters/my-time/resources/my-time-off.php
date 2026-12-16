@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'Minhas ausências',
 
+    'plural-model-label' => 'Minhas ausências',
+
     'navigation' => [
         'title' => 'Minhas ausências',
     ],
@@ -96,6 +98,8 @@ return [
             'description'       => 'Descrição',
             'period'            => 'Período',
             'half-day'          => 'Meio dia',
+            'yes'               => 'Sim',
+            'no'                => 'Não',
             'requested-days'    => 'Solicitado (dias/horas)',
             'description'       => 'Descrição',
             'attachment'        => 'Anexo',

@@ -10,6 +10,16 @@ return [
             'subject' => 'Asunto',
             'message' => 'Mensaje',
         ],
+
+        'defaults' => [
+            'subject'   => 'Solicitud de presupuesto n.º :name',
+            'greeting'  => 'Estimado/a :vendor:',
+            'body'      => 'Le adjuntamos la solicitud de presupuesto **:name**.',
+            'questions' => 'Si tiene alguna pregunta, no dude en ponerse en contacto con nosotros.',
+            'accept'    => 'Aceptar',
+            'decline'   => 'Rechazar',
+            'regards'   => 'Saludos cordiales,',
+        ],
     ],
 
     'action' => [

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'fiscal position',
+    'plural-model-label' => 'fiscal positions',
+
     'global-search' => [
         'zip-from' => 'Zip From',
         'zip-to'   => 'Zip To',
@@ -21,6 +24,8 @@ return [
         ],
         'tabs' => [
             'account-mapping' => [
+                'title' => 'Account Mapping',
+
                 'table' => [
                     'columns' => [
                         'source-account'      => 'Source Account',
@@ -30,6 +35,8 @@ return [
 
             ],
             'tax-mapping' => [
+                'title' => 'Tax Mapping',
+
                 'table' => [
                     'columns' => [
                         'tax-source'      => 'Tax Source',

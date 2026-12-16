@@ -28,6 +28,11 @@ class OrderResource extends QuotationResource
         return __('sales::filament/clusters/orders/resources/order.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('sales::filament/clusters/orders/resources/order.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('sales::filament/clusters/orders/resources/order.navigation.title');

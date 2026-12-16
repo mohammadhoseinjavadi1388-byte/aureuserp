@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'usuário',
+    'plural-model-label' => 'usuários',
+
     'title' => 'Usuários',
 
     'navigation' => [
@@ -15,6 +18,7 @@ return [
         'validation' => [
             'cannot-remove-last-admin' => 'Não é possível remover a função de administrador do último usuário administrador.',
             'first-user-must-be-admin' => 'O primeiro usuário do sistema deve receber uma função de administrador.',
+            'role-not-assignable'      => 'Você só pode atribuir funções cujas permissões você mesmo possui.',
         ],
 
         'sections' => [

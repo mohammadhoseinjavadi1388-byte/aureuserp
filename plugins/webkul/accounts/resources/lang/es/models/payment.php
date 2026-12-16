@@ -15,4 +15,8 @@ return [
         'payment-method'    => 'Método de pago',
         'currency'          => 'Moneda',
     ],
+
+    'errors' => [
+        'delete-not-allowed' => 'No se puede eliminar el pago :name porque ya está contabilizado. Primero restablézcalo a borrador.',
+    ],
 ];

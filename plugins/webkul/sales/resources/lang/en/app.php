@@ -12,6 +12,7 @@ return [
         'title'                 => ':document ID #:name',
         'date'                  => ':document Date',
         'expiration-date'       => 'Expiration Date',
+        'payment-terms'         => 'Payment Terms',
         'product'               => 'Product',
         'quantity'              => 'Quantity',
         'unit'                  => 'Unit',
@@ -26,5 +27,7 @@ return [
         'payment-communication' => 'Payment Communication',
         'account-details'       => 'on this account details:',
         'terms-and-conditions'  => 'Terms & Conditions',
+        'quotation'             => 'Quotation',
+        'order'                 => 'Order',
     ],
 ];

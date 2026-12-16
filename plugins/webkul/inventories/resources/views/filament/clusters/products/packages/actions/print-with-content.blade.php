@@ -82,7 +82,7 @@
             background: #1a4587;
             color: white;
             padding: 8px 10px;
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
             font-weight: {{ $isRtl ? 'bold' : '600' }};
         }
 
@@ -98,7 +98,7 @@
         .lot-info {
             background: #fff;
             padding: 10px;
-            border-left: 3px solid #1a4587;
+            border-{{ $isRtl ? 'right' : 'left' }}: 3px solid #1a4587;
             margin: 5px 0;
         }
 
@@ -193,7 +193,7 @@
             @endif
 
             <div class="note">
-                Verify contents against packing list before accepting delivery.
+                {{ __('inventories::app.documents.package-note') }}
             </div>
         </div>
     @endforeach

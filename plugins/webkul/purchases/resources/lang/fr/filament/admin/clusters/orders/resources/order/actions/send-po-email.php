@@ -9,6 +9,15 @@ return [
             'subject' => 'Objet',
             'message' => 'Message',
         ],
+
+        'defaults' => [
+            'subject'     => 'Bon de commande n° :name',
+            'greeting'    => 'Bonjour **:vendor**,',
+            'body'        => 'Veuillez trouver ci-joint le bon de commande **:name** d’un montant de **:amount**.',
+            'receipt'     => 'La réception est prévue le **:date**.',
+            'acknowledge' => 'Pourriez-vous accuser réception de cette commande ?',
+            'regards'     => 'Cordialement,',
+        ],
     ],
 
     'action' => [

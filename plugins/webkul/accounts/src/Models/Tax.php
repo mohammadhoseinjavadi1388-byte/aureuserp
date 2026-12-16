@@ -56,6 +56,15 @@ class Tax extends Model implements Sortable
         'analytic',
     ];
 
+    /**
+     * A new tax is active unless the user switches it off.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'amount_type'            => AmountType::class,
         'type_tax_use'           => TypeTaxUse::class,

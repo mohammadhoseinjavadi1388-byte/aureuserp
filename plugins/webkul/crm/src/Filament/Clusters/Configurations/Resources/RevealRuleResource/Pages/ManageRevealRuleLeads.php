@@ -11,6 +11,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Webkul\Crm\Enums\LeadType;
 use Webkul\Crm\Filament\Clusters\Configurations\Resources\RevealRuleResource;
+use Webkul\Crm\Filament\Clusters\Leads\Resources\LeadResource;
 use Webkul\Crm\Filament\Concerns\HasCRMClusterNavigation;
 use Webkul\Crm\Filament\Support\LeadResourceResolver;
 use Webkul\Crm\Models\Lead;
@@ -47,6 +48,8 @@ class ManageRevealRuleLeads extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(LeadResource::getModelLabel())
+            ->pluralModelLabel(LeadResource::getPluralModelLabel())
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withTrashed()->with(['stage', 'user', 'country']))
             ->recordTitleAttribute('name')
             ->columns([

@@ -1,6 +1,8 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 @import '../shared/theme.css';
 @import '../shared/compact.css';
+@import '../shared/bridge.css';
+@import '../shared/bridge-today.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';

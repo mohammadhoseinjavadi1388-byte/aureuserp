@@ -4,7 +4,11 @@ namespace Webkul\Account\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Webkul\Account\Models\Move;
 use Webkul\Account\Models\Product;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class InvoiceRequest extends FormRequest
 {
@@ -27,12 +31,12 @@ class InvoiceRequest extends FormRequest
         $requiredRule = $isUpdate ? ['sometimes', 'required'] : ['required'];
 
         $rules = [
-            'partner_id'                       => [...$requiredRule, 'integer', 'exists:partners_partners,id'],
+            'partner_id'                       => [...$requiredRule, 'integer', new ReachableRecord(Partner::class, [$this->storedMove()?->partner_id])],
             'currency_id'                      => [...$requiredRule, 'integer', 'exists:currencies,id'],
             'journal_id'                       => [...$requiredRule, 'integer', 'exists:accounts_journals,id'],
             'invoice_date'                     => [...$requiredRule, 'date'],
-            'invoice_date_due'                 => ['nullable', 'date', 'prohibited_if:invoice_payment_term_id,*'],
-            'invoice_payment_term_id'          => ['nullable', 'integer', 'exists:accounts_payment_terms,id', 'prohibited_if:invoice_date_due,*'],
+            'invoice_date_due'                 => ['nullable', 'date', Rule::prohibitedIf(fn (): bool => $this->filled('invoice_payment_term_id'))],
+            'invoice_payment_term_id'          => ['nullable', 'integer', 'exists:accounts_payment_terms,id', Rule::prohibitedIf(fn (): bool => $this->filled('invoice_date_due'))],
             'fiscal_position_id'               => ['nullable', 'integer', 'exists:accounts_fiscal_positions,id'],
             'invoice_user_id'                  => ['nullable', 'integer', 'exists:users,id'],
             'partner_bank_id'                  => ['nullable', 'integer', 'exists:partners_bank_accounts,id'],
@@ -59,6 +63,17 @@ class InvoiceRequest extends FormRequest
     }
 
     /**
+     * The invoice, bill, credit note or refund being updated, read through its ownership scope,
+     * or null when one is created. Its partner stays valid on an update.
+     */
+    protected function storedMove(): ?Move
+    {
+        $moveId = $this->route('invoice') ?? $this->route('bill') ?? $this->route('credit_note') ?? $this->route('refund');
+
+        return filled($moveId) && is_scalar($moveId) ? Move::query()->find($moveId) : null;
+    }
+
+    /**
      * Configure the validator instance.
      */
     public function withValidator($validator): void
@@ -73,11 +88,11 @@ class InvoiceRequest extends FormRequest
             if ($shouldCheck && ! $this->input('invoice_date_due') && ! $this->input('invoice_payment_term_id')) {
                 $validator->errors()->add(
                     'invoice_date_due',
-                    'Either invoice due date or payment term must be provided.'
+                    __('accounts::validation.due-date-or-payment-term')
                 );
                 $validator->errors()->add(
                     'invoice_payment_term_id',
-                    'Either invoice due date or payment term must be provided.'
+                    __('accounts::validation.due-date-or-payment-term')
                 );
             }
 
@@ -97,7 +112,7 @@ class InvoiceRequest extends FormRequest
 
                             $validator->errors()->add(
                                 "invoice_lines.{$index}.product_id",
-                                "The product '{$product->name}' is configurable and cannot be used in invoices. Please select a product variant instead."
+                                __('accounts::validation.configurable-product', ['product' => $product->name])
                             );
                         }
                     }
@@ -114,8 +129,8 @@ class InvoiceRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'invoice_date_due.prohibited_if'        => 'The invoice due date cannot be provided when payment term is specified.',
-            'invoice_payment_term_id.prohibited_if' => 'The payment term cannot be provided when invoice due date is specified.',
+            'invoice_date_due.prohibited'        => __('accounts::validation.due-date-prohibited'),
+            'invoice_payment_term_id.prohibited' => __('accounts::validation.payment-term-prohibited'),
         ];
     }
 

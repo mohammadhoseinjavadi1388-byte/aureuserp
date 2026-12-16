@@ -4,7 +4,10 @@ namespace Webkul\Project\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Project\Enums\ProjectVisibility;
+use Webkul\Project\Models\Project;
 use Webkul\Support\Rules\WithinAllowedCompanies;
 
 class ProjectRequest extends FormRequest
@@ -25,7 +28,7 @@ class ProjectRequest extends FormRequest
             'visibility'       => [...$requiredRule, 'string', Rule::enum(ProjectVisibility::class)],
             'stage_id'         => [...$requiredRule, 'integer', 'exists:projects_project_stages,id'],
             'user_id'          => ['nullable', 'integer', 'exists:users,id'],
-            'partner_id'       => ['nullable', 'integer', 'exists:partners_partners,id'],
+            'partner_id'       => ['nullable', 'integer', new ReachableRecord(Partner::class, [$this->storedProject()?->partner_id])],
             'company_id'       => ['nullable', 'integer', 'exists:companies,id', new WithinAllowedCompanies],
             'start_date'       => ['nullable', 'date', 'required_with:end_date', 'before_or_equal:end_date'],
             'end_date'         => ['nullable', 'date', 'required_with:start_date', 'after_or_equal:start_date'],
@@ -35,6 +38,17 @@ class ProjectRequest extends FormRequest
             'tags'             => ['nullable', 'array'],
             'tags.*'           => ['integer', 'exists:projects_tags,id'],
         ];
+    }
+
+    /**
+     * The project being updated, read through its ownership scope, or null when one is created.
+     * Its customer stays valid on an update.
+     */
+    protected function storedProject(): ?Project
+    {
+        $projectId = $this->route('project');
+
+        return filled($projectId) ? Project::query()->withTrashed()->find($projectId) : null;
     }
 
     public function bodyParameters(): array

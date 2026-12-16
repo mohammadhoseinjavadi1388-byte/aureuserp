@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'moeda',
+    'plural-model-label' => 'moedas',
+
     'title' => 'Moedas',
 
     'navigation' => [
@@ -41,7 +44,7 @@ return [
 
             'rates' => [
                 'title'       => 'Taxas de câmbio',
-                'description' => 'Gerencie taxas de câmbio históricas desta moeda em relação à moeda base.',
+                'description' => 'Gerencie taxas de câmbio históricas desta moeda em relação à moeda da sua empresa. Informe cada taxa como ela é cotada: quanto da moeda da empresa custa uma unidade desta moeda. A taxa inversa é calculada automaticamente.',
 
                 'fields' => [
                     'name'              => 'Data',
@@ -155,6 +158,7 @@ return [
                 'title' => 'Taxas de câmbio',
 
                 'entries' => [
+                    'rates'             => 'Taxas',
                     'name'              => 'Data',
                     'unit-per-currency' => 'Unidade por :currency',
                     'currency-per-unit' => ':currency por unidade',

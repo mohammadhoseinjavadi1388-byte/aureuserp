@@ -3,6 +3,8 @@
 return [
     'title' => 'عكس',
 
+    'reference' => 'عكس :name، :reason',
+
     'modal' => [
         'heading' => 'إنشاء عكس',
 

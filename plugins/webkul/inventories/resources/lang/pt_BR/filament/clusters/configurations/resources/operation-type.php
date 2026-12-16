@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'tipo de operação',
+    'plural-model-label' => 'tipos de operação',
+
     'navigation' => [
         'title' => 'Tipos de operação',
         'group' => 'Gestão de armazéns',
@@ -33,6 +36,7 @@ return [
                     'sequence-prefix'                    => 'Prefixo da sequência',
                     'generate-shipping-labels'           => 'Gerar etiquetas de envio',
                     'warehouse'                          => 'Armazém',
+                    'reservation-method'                 => 'Método de reserva',
                     'show-reception-report'              => 'Mostrar relatório de recebimento na validação',
                     'show-reception-report-hint-tooltip' => 'Se selecionado, o sistema exibirá automaticamente o relatório de recebimento na validação, desde que haja movimentações para alocar.',
                     'company'                            => 'Empresa',

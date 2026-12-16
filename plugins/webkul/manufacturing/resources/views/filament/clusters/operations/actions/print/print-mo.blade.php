@@ -120,7 +120,7 @@
             background: #ffffff;
             border: 1px solid #cccccc;
             padding: 7px 10px;
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
             font-weight: bold;
             font-size: 13px;
         }
@@ -136,7 +136,7 @@
         }
 
         .text-right {
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
         }
 
         .footer-bar {
@@ -173,7 +173,7 @@
                 <tr>
                     <td>{{ now()->format('Y-m-d H:i') }}</td>
                     <td style="text-align: center;">{{ $record->company?->name ?? '' }}</td>
-                    <td style="text-align: right;">1 / 1</td>
+                    <td style="text-align: {{ $isRtl ? 'left' : 'right' }};">1 / 1</td>
                 </tr>
             </table>
         </div>
@@ -184,7 +184,7 @@
                 <td style="vertical-align: bottom; padding: 0;">
                     <div class="slip-title">{{ $record->name }}</div>
                 </td>
-                <td style="text-align: right; vertical-align: bottom; padding: 0; width: 200px;">
+                <td style="text-align: {{ $isRtl ? 'left' : 'right' }}; vertical-align: bottom; padding: 0; width: 200px;">
                     @if ($record->name)
                         <div class="barcode-container">
                             {!! DNS1D::getBarcodeHTML($record->name, 'C128', 1.5, 40) !!}
@@ -289,7 +289,7 @@
                 <tr>
                     <td>{{ now()->format('Y-m-d H:i') }}</td>
                     <td style="text-align: center;">{{ $record->company?->name ?? '' }}</td>
-                    <td style="text-align: right;">1 / 1</td>
+                    <td style="text-align: {{ $isRtl ? 'left' : 'right' }};">1 / 1</td>
                 </tr>
             </table>
         </div>

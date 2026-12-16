@@ -49,7 +49,12 @@ class Invoices extends BaseDashboard
     public function filtersForm(Schema $form): Schema
     {
         return $form->schema([
-            Section::make()
+            Section::make(__('invoices::filament/pages/dashboard.filters.heading'))
+                ->id('invoice-dashboard-filters')
+                ->collapsible()
+                ->extraAlpineAttributes([
+                    'x-init' => static::collapseOnPhoneScript('invoice-dashboard-filters'),
+                ])
                 ->schema([
                     ...DashboardDateRange::make(
                         __('invoices::filament/pages/dashboard.filters.date-range'),
@@ -114,6 +119,15 @@ class Invoices extends BaseDashboard
                     'xl'      => 7,
                 ]),
         ]);
+    }
+
+    /**
+     * On a phone the seven filter fields would push the first figures below the fold, so the
+     * filter section starts collapsed there. Wider screens keep it open.
+     */
+    protected static function collapseOnPhoneScript(string $sectionId): string
+    {
+        return "window.matchMedia('(max-width: 47.99rem)').matches && \$nextTick(() => \$dispatch('collapse-section', { id: '{$sectionId}' }))";
     }
 
     public function getWidgetsContentComponent(): Component

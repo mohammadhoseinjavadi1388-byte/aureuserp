@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'تقريب النقد',
+    'plural-model-label' => 'تقريبات النقد',
+
     'form' => [
         'fields' => [
             'name'               => 'الاسم',

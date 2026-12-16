@@ -119,6 +119,7 @@ class LeadsTable
                 ->placeholder('—')
                 ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('email')
+                ->extraAttributes(['class' => 'bridge-latin'])
                 ->label(__('crm::filament/clusters/leads/resources/lead.table.columns.email'))
                 ->searchable()
                 ->placeholder('—')

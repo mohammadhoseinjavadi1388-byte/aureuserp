@@ -121,6 +121,8 @@ trait EmployeeResumeRelation
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('employees::filament/resources/employee/relation-manager/resume.model-label'))
+            ->pluralModelLabel(__('employees::filament/resources/employee/relation-manager/resume.plural-model-label'))
             ->columns([
                 TextColumn::make('name')
                     ->label(__('employees::filament/resources/employee/relation-manager/resume.table.columns.title'))

@@ -4,14 +4,22 @@ namespace Webkul\Inventory\Filament\Clusters;
 
 use Filament\Clusters\Cluster;
 use Webkul\Support\Enums\NavigationGroup;
+use Webkul\Support\Filament\Concerns\GuardsClusterAccess;
 
 class Operations extends Cluster
 {
+    use GuardsClusterAccess;
+
     protected static ?string $slug = 'inventory/operations';
 
     protected static ?int $navigationSort = 1;
 
     public static function getNavigationLabel(): string
+    {
+        return __('inventories::filament/clusters/operations.navigation.title');
+    }
+
+    public static function getClusterBreadcrumb(): ?string
     {
         return __('inventories::filament/clusters/operations.navigation.title');
     }

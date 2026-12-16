@@ -64,6 +64,7 @@ class LeadInfolist
                                                     ->html()
                                                     ->placeholder('—'),
                                                 TextEntry::make('website')
+                                                    ->extraAttributes(['class' => 'bridge-latin'])
                                                     ->label(__('crm::filament/clusters/leads/resources/lead.form.fields.website'))
                                                     ->url(fn (Lead $record): ?string => $record->website, shouldOpenInNewTab: true)
                                                     ->placeholder('—'),
@@ -74,6 +75,7 @@ class LeadInfolist
                                                     ->label(__('crm::filament/clusters/leads/resources/lead.form.fields.contact-name'))
                                                     ->placeholder('—'),
                                                 TextEntry::make('email')
+                                                    ->extraAttributes(['class' => 'bridge-latin'])
                                                     ->label(__('crm::filament/clusters/leads/resources/lead.form.fields.email'))
                                                     ->placeholder('—'),
                                                 TextEntry::make('job_title')

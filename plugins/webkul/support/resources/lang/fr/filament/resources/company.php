@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'model-label'        => 'société',
+    'plural-model-label' => 'sociétés',
+    'unique-name'        => 'Ce nom de société existe déjà. Veuillez utiliser un nom unique.',
+
     'title' => 'Sociétés',
 
     'navigation' => [
@@ -19,6 +23,7 @@ return [
                     'name'                  => 'Nom de la société',
                     'registration-number'   => "Numéro d'immatriculation",
                     'company-id'            => 'ID de la société',
+                    'company-id-tooltip'    => 'L\'identifiant de la société est un identifiant unique pour votre société.',
                     'tax-id'                => 'Numéro fiscal',
                     'tax-id-tooltip'        => 'Le numéro fiscal est un identifiant unique pour votre société.',
                     'website'               => 'Site web',

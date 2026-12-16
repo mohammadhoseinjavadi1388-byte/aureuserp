@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'regra de armazenamento',
+    'plural-model-label' => 'regras de armazenamento',
+
     'navigation' => [
         'title' => 'Regras de armazenamento',
         'group' => 'Gestão de armazéns',

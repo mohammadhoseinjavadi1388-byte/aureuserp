@@ -9,6 +9,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
+use Webkul\PluginManager\Package;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Filament\Resources\ProductResource\Support\ProductSchemaRegistry as Registry;
 
@@ -20,9 +21,7 @@ class ProductInfolist
             [static::generalSection()],
             Registry::renderInfolist('left.general.after'),
             [static::mediaSection()],
-            Registry::hasInfolistSlot('left.inventory')
-                ? Registry::renderInfolist('left.inventory')
-                : [static::inventorySection()],
+            static::inventorySections(),
             Registry::renderInfolist('left.append'),
         );
 
@@ -72,6 +71,21 @@ class ProductInfolist
                     ->hiddenLabel(),
             ])
             ->visible(fn ($record): bool => ! empty($record->images));
+    }
+
+    /**
+     * Weight and volume are only read by the inventories plugin, which brings its own section through the
+     * left.inventory slot. Without it the logistics section is left out, so a form only asks what is used.
+     *
+     * @return array<int, Section>
+     */
+    public static function inventorySections(): array
+    {
+        if (Registry::hasInfolistSlot('left.inventory')) {
+            return Registry::renderInfolist('left.inventory');
+        }
+
+        return Package::isPluginInstalled('inventories') ? [static::inventorySection()] : [];
     }
 
     public static function inventorySection(): Section

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'nota de crédito',
+    'plural-model-label' => 'notas de crédito',
+
     'title' => 'Factura',
 
     'navigation' => [

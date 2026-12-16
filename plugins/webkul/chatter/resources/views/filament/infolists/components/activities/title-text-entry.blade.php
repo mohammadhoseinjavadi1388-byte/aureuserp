@@ -16,12 +16,23 @@
                         {{ $getRecord()->causer?->name }}
                     </span>
 
-                    <span class="text-xs text-gray-500 dark:text-gray-400 font-inter">
-                        {{ $getRecord()->created_at->diffForHumans() }}
-                    </span>
+                    @php
+                        $createdAt = $getRecord()->created_at;
+                        $shownAt = $createdAt ? \App\Support\JalaliDate::inDisplayTimezone($createdAt) : null;
+                    @endphp
+
+                    <time
+                        class="text-xs text-gray-500 dark:text-gray-400 font-inter"
+                        datetime="{{ $createdAt?->toIso8601String() }}"
+                        title="{{ $shownAt ? (\App\Support\JalaliDate::isActive() ? \App\Support\JalaliDate::format($shownAt, 'j F Y H:i') : $shownAt->translatedFormat('M j, Y H:i')) : '' }}"
+                    >
+                        {{ $createdAt && $createdAt->diffInSeconds(now(), true) < 60
+                            ? __('chatter::views/filament/infolists/components/activities/title-text-entry.just-now')
+                            : $createdAt?->diffForHumans() }}
+                    </time>
                 </div>
 
-                <div class="ml-auto shrink-0">
+                <div class="ms-auto shrink-0">
                     <x-filament-actions::group
                         size="md"
                         :tooltip="__('chatter::views/filament/infolists/components/activities/title-text-entry.more-action-tooltip')"

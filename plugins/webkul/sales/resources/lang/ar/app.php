@@ -12,6 +12,7 @@ return [
         'title'                 => ':document رقم :name',
         'date'                  => 'تاريخ :document',
         'expiration-date'       => 'تاريخ الانتهاء',
+        'payment-terms'         => 'شروط الدفع',
         'product'               => 'المنتج',
         'quantity'              => 'الكمية',
         'unit'                  => 'الوحدة',
@@ -26,5 +27,7 @@ return [
         'payment-communication' => 'بيان الدفع',
         'account-details'       => 'على تفاصيل هذا الحساب:',
         'terms-and-conditions'  => 'الشروط والأحكام',
+        'quotation'             => 'عرض سعر',
+        'order'                 => 'أمر بيع',
     ],
 ];

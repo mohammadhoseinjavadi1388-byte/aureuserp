@@ -85,6 +85,8 @@ class ProjectController extends Controller
 
             $project = Project::create($data);
 
+            $project->createDefaultTaskStages();
+
             if ($request->has('tags')) {
                 $project->tags()->sync($tags);
             }

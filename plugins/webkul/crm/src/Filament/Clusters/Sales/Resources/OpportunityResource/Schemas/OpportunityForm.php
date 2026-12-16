@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Clusters\Sales\Resources\OpportunityResource\Schemas;
 
+use App\Support\PersianMoney;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -12,7 +13,9 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\RawJs;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Crm\Filament\Clusters\Configurations\Resources\RecurringPlanResource;
 use Webkul\Crm\Filament\Clusters\Configurations\Resources\TagResource\Schemas\TagForm;
 use Webkul\Crm\Filament\Forms\Components\PriorityStars;
@@ -20,7 +23,10 @@ use Webkul\Crm\Filament\Support\ProbabilityHint;
 use Webkul\Crm\Models\Stage;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Sale\Models\Team;
+use Webkul\Support\Models\Company;
+use Webkul\Support\Models\Currency;
 
 class OpportunityForm
 {
@@ -53,9 +59,8 @@ class OpportunityForm
 
                                 Grid::make(2)
                                     ->schema([
-                                        TextInput::make('expected_revenue')
+                                        static::moneyInput(TextInput::make('expected_revenue'))
                                             ->label(__('crm::filament/clusters/sales/resources/opportunity.form.sections.general.fields.expected-revenue'))
-                                            ->numeric()
                                             ->minValue(0)
                                             ->default(0),
                                         TextInput::make('probability')
@@ -66,9 +71,8 @@ class OpportunityForm
                                             ->suffix('%')
                                             ->placeholder(__('crm::filament/lead-scoring.automatic'))
                                             ->afterLabel([ProbabilityHint::formResetAction(), ProbabilityHint::detailsAction()]),
-                                        TextInput::make('recurring_revenue')
+                                        static::moneyInput(TextInput::make('recurring_revenue'))
                                             ->label(__('crm::filament/clusters/configurations/resources/recurring-plan.opportunity.recurring-revenue'))
-                                            ->numeric()
                                             ->minValue(0)
                                             ->default(0)
                                             ->live(onBlur: true)
@@ -83,12 +87,17 @@ class OpportunityForm
 
                                 Select::make('partner_id')
                                     ->label(__('crm::filament/clusters/sales/resources/opportunity.form.sections.general.fields.customer'))
-                                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, Get $get): Builder => $query->where(owned_by_company($get('company_id'))))
+                                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, Get $get, ?Model $record): Builder => $query
+                                        ->where(owned_by_company($get('company_id')))
+                                        ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                        ->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id'))))
+                                    ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                    ->validationMessages(ReachableRecord::selectMessages())
                                     ->searchable()
                                     ->preload()
                                     ->live()
-                                    ->afterStateUpdated(function (Set $set, mixed $state): void {
-                                        $partner = $state ? Partner::query()->find($state) : null;
+                                    ->afterStateUpdated(function (Set $set, mixed $state, ?Model $record): void {
+                                        $partner = ReachableRecord::findSelectable(Partner::class, $state, $record?->getAttribute('partner_id'));
 
                                         $set('email', $partner?->email);
 
@@ -157,6 +166,46 @@ class OpportunityForm
                     ->columnSpan(['lg' => 1]),
             ])
             ->columns(3);
+    }
+
+    /**
+     * An amount groups its thousands while it is typed (450,000,000) and names the company's
+     * currency, so a missing or extra zero is easy to see. The commas are removed before the
+     * value is validated and saved, so the stored amount stays a plain number.
+     */
+    public static function moneyInput(TextInput $input): TextInput
+    {
+        return $input
+            ->mask(fn (Get $get): RawJs => RawJs::make('$money($input, \'.\', \',\', '.static::currencyDecimals($get('company_id')).')'))
+            ->stripCharacters(',')
+            ->numeric()
+            ->suffix(fn (Get $get): ?string => static::currencyLabel($get('company_id')))
+            ->extraInputAttributes(['dir' => 'ltr']);
+    }
+
+    protected static function companyCurrency(mixed $companyId): ?Currency
+    {
+        $company = filled($companyId) ? Company::query()->find($companyId) : null;
+
+        return ($company ?? current_company())?->currency;
+    }
+
+    protected static function currencyDecimals(mixed $companyId): int
+    {
+        $decimals = static::companyCurrency($companyId)?->decimal_places;
+
+        return $decimals === null ? 2 : max(0, (int) $decimals);
+    }
+
+    protected static function currencyLabel(mixed $companyId): ?string
+    {
+        $currency = static::companyCurrency($companyId);
+
+        if (! $currency) {
+            return null;
+        }
+
+        return PersianMoney::isActive() && filled($currency->symbol) ? $currency->symbol : $currency->name;
     }
 
     public static function scopeSalespeople(Builder $query, mixed $companyId): Builder

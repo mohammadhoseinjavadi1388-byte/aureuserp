@@ -98,7 +98,7 @@ class LeaveTypeSeeder extends Seeder
                 'allocation_validation_type'          => 'hr',
                 'time_type'                           => 'leave',
                 'request_unit'                        => 'day',
-                'name'                                => 'Compensatory Days test',
+                'name'                                => 'Compensatory Days',
                 'create_calendar_meeting'             => true,
                 'is_active'                           => true,
                 'show_on_dashboard'                   => true,

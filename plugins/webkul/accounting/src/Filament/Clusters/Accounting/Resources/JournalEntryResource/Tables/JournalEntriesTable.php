@@ -17,9 +17,13 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\QueryBuilder;
 use Filament\Tables\Filters\QueryBuilder\Constraints\DateConstraint;
 use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
+use Filament\Support\Authorization\DenyResponse;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
+use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Accounting\Filament\Clusters\Customers\Resources\InvoiceResource;
 use Webkul\Accounting\Filament\Clusters\Vendors\Resources\BillResource;
@@ -51,8 +55,13 @@ class JournalEntriesTable
                     ->sortable(),
                 TextColumn::make('invoice_partner_display_name')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.table.columns.partner'))
+                    ->state(fn (Model $record): ?string => static::partnerDisplayName($record))
                     ->placeholder('-')
-                    ->searchable()
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $query): Builder => $query
+                        ->where('invoice_partner_display_name', 'like', "%{$search}%")
+                        ->orWhere(fn (Builder $query): Builder => $query
+                            ->whereNull('partner_id')
+                            ->whereHas('creator', fn (Builder $query): Builder => $query->where('name', 'like', "%{$search}%")))))
                     ->sortable()
                     ->toggleable(),
                 TextColumn::make('reference')
@@ -163,6 +172,7 @@ class JournalEntriesTable
                             return $resource::getUrl('edit', ['record' => $record]);
                         }),
                     DeleteAction::make()
+                        ->hidden(fn (Model $record): bool => $record->state === MoveState::POSTED)
                         ->successNotification(
                             Notification::make()
                                 ->success()
@@ -174,6 +184,7 @@ class JournalEntriesTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(fn (Model $record): Response => static::getDeleteAuthorizationResponse($record))
                         ->successNotification(
                             Notification::make()
                                 ->success()
@@ -187,7 +198,43 @@ class JournalEntriesTable
                     ->exporter(JournalEntryExporter::class),
             ])
             ->modifyQueryUsing(function (Builder $query) {
-                $query->with('currency');
+                $query->with(['currency', 'creator']);
             });
+    }
+
+    /**
+     * The partner of an entry, or who created it when it has none. Older entries stored that
+     * as English text («#Created by: …»); both cases are shown in the reader's language.
+     */
+    protected static function partnerDisplayName(Model $record): ?string
+    {
+        $displayName = $record->invoice_partner_display_name;
+
+        if (filled($displayName) && ($record->partner_id || ! str_starts_with($displayName, '#Created by: '))) {
+            return $displayName;
+        }
+
+        $creatorName = $record->creator?->name;
+
+        return filled($creatorName)
+            ? __('accounts::models/move.partner-display-name.created-by', ['name' => $creatorName])
+            : null;
+    }
+
+    /**
+     * Whether a selected entry may be deleted by the bulk action. A posted entry is skipped
+     * with a message that says why and what to do instead; every other entry follows the
+     * delete policy.
+     */
+    protected static function getDeleteAuthorizationResponse(Model $record): Response
+    {
+        if ($record->state === MoveState::POSTED) {
+            return DenyResponse::make(
+                'posted',
+                fn (int $count): string => trans_choice('accounting::filament/clusters/accounting/resources/journal-entry.table.bulk-actions.delete.posted-kept', $count, ['count' => $count]),
+            );
+        }
+
+        return Gate::inspect('delete', $record);
     }
 }

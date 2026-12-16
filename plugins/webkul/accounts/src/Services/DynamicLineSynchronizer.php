@@ -151,7 +151,7 @@ class DynamicLineSynchronizer
                 return null;
             }
 
-            $attributes['name'] = "Tax Rounding ({$biggest->name})";
+            $attributes['name'] = __('accounts::models/move-line.tax-rounding', ['tax' => $biggest->name]);
             $attributes['account_id'] = $biggest->account_id;
             $attributes['tax_repartition_line_id'] = $biggest->tax_repartition_line_id;
             $attributes['tax_ids'] = $biggest->taxes->pluck('id')->toArray();

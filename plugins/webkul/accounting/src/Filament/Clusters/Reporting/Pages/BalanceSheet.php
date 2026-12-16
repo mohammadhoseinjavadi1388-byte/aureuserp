@@ -13,22 +13,23 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Livewire\Attributes\Computed;
 use Maatwebsite\Excel\Facades\Excel;
-use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Journal;
 use Webkul\Account\Models\MoveLine;
 use Webkul\Accounting\Filament\Clusters\Reporting;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NamesExportFiles;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NormalizeDateFilter;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\ShowsCurrencyNotice;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Exports\BalanceSheetExport;
 use Webkul\Accounting\Support\CompanyRateMap;
+use Webkul\Support\Filament\Forms\Components\DashboardDateRange;
 
 class BalanceSheet extends Page implements HasForms
 {
     use HasPageShield, InteractsWithForms, NormalizeDateFilter;
-    use ShowsCurrencyNotice;
+    use NamesExportFiles, ShowsCurrencyNotice;
 
     protected string $view = 'accounting::filament.clusters.reporting.pages.balance-sheet';
 
@@ -71,29 +72,30 @@ class BalanceSheet extends Page implements HasForms
             Action::make('excel')
                 ->label(__('accounting::filament/clusters/reporting.pages.balance-sheet.actions.export-excel'))
                 ->icon('heroicon-o-document-arrow-down')
-                ->color('success')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->balanceSheetData;
                     $date = $this->parseDateRange() ? Carbon::parse($this->parseDateRange()[1]) : now();
 
                     return Excel::download(
                         new BalanceSheetExport($data, $date),
-                        'balance-sheet-'.$date->format('Y-m-d').'.xlsx'
+                        $this->exportFileName('balance-sheet', $date)
                     );
                 }),
             Action::make('pdf')
                 ->label(__('accounting::filament/clusters/reporting.pages.balance-sheet.actions.export-pdf'))
                 ->icon('heroicon-o-document-text')
-                ->color('danger')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->balanceSheetData;
                     $pdf = Pdf::loadView('accounting::filament.clusters.reporting.pages.pdfs.balance-sheet', [
-                        'data' => $data,
+                        'data'     => $data,
+                        'currency' => $this->reportCurrencyCode(),
                     ]);
 
                     return response()->streamDownload(function () use ($pdf) {
                         echo $pdf->output();
-                    }, 'balance-sheet-'.now()->format('Y-m-d').'.pdf');
+                    }, $this->exportFileName('balance-sheet', $data['date'], extension: 'pdf'));
                 }),
         ];
     }
@@ -107,22 +109,7 @@ class BalanceSheet extends Page implements HasForms
                     'sm'      => 2,
                 ])
                 ->schema([
-                    DateRangePicker::make('date_range')
-                        ->label(__('accounting::filament/clusters/reporting.pages.balance-sheet.filters.date-range'))
-                        ->suffixIcon('heroicon-o-calendar')
-                        ->defaultThisMonth()
-                        ->ranges([
-                            'Today'        => [now()->startOfDay(), now()->endOfDay()],
-                            'Yesterday'    => [now()->subDay()->startOfDay(), now()->subDay()->endOfDay()],
-                            'This Month'   => [now()->startOfMonth(), now()->endOfMonth()],
-                            'Last Month'   => [now()->subMonth()->startOfMonth(), now()->subMonth()->endOfMonth()],
-                            'This Quarter' => [now()->startOfQuarter(), now()->endOfQuarter()],
-                            'Last Quarter' => [now()->subQuarter()->startOfQuarter(), now()->subQuarter()->endOfQuarter()],
-                            'This Year'    => [now()->startOfYear(), now()->endOfYear()],
-                            'Last Year'    => [now()->subYear()->startOfYear(), now()->subYear()->endOfYear()],
-                        ])
-                        ->alwaysShowCalendar()
-                        ->live()
+                    $this->reportDateRangePicker(__('accounting::filament/clusters/reporting.pages.balance-sheet.filters.date-range'))
                         ->afterStateUpdated(fn () => null),
                     Select::make('journals')
                         ->label(__('accounting::filament/clusters/reporting.pages.balance-sheet.filters.journals'))
@@ -322,7 +309,7 @@ class BalanceSheet extends Page implements HasForms
 
     protected function buildEquitySection($accounts, $balances, $date, CompanyRateMap $rateMap, $journalIds): array
     {
-        $currentYearStart = now()->startOfYear();
+        $currentYearStart = DashboardDateRange::yearStart($date);
 
         $currentYearEarnings = $this->calculateEarnings($rateMap, $currentYearStart, $date, $journalIds);
 

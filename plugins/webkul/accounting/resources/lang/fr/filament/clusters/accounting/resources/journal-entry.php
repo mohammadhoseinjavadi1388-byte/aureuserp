@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'Écritures comptables',
+    'title' => 'Écriture comptable',
 
     'navigation' => [
         'title' => 'Écritures comptables',
@@ -12,10 +12,11 @@ return [
     ],
 
     'global-search' => [
-        'number'   => 'Numéro',
-        'partner'  => 'Partenaire',
-        'date'     => 'Date de facture',
-        'due-date' => 'Date d\'échéance de la facture',
+        'number'     => 'Numéro',
+        'partner'    => 'Partenaire',
+        'date'       => 'Date de facture',
+        'due-date'   => 'Date d\'échéance de la facture',
+        'entry-date' => 'Date',
     ],
 
     'form' => [
@@ -62,6 +63,11 @@ return [
                         'credit'                   => 'Crédit',
                         'discount-amount-currency' => 'Montant de la remise (devise)',
                     ],
+                ],
+
+                'balance' => [
+                    'balanced'   => 'Le débit et le crédit sont égaux.',
+                    'unbalanced' => 'L\'écriture n\'est pas équilibrée : débit :debit, crédit :credit, écart :difference. Vous pouvez l\'enregistrer en brouillon, mais elle ne pourra être comptabilisée qu\'une fois équilibrée.',
                 ],
             ],
 
@@ -125,8 +131,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Paiement supprimé',
-                    'body'  => 'Le paiement a été supprimé avec succès.',
+                    'title' => 'Écriture comptable supprimée',
+                    'body'  => 'L\'écriture comptable a été supprimée avec succès.',
                 ],
             ],
         ],
@@ -134,9 +140,11 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Paiements supprimés',
-                    'body'  => 'Les paiements ont été supprimés avec succès.',
+                    'title' => 'Écritures comptables supprimées',
+                    'body'  => 'Les écritures comptables ont été supprimées avec succès.',
                 ],
+
+                'posted-kept' => '{1} :count écriture comptabilisée a été conservée : une écriture comptabilisée n\'est jamais supprimée. Extournez-la ou remettez-la en brouillon.|[2,*] :count écritures comptabilisées ont été conservées : une écriture comptabilisée n\'est jamais supprimée. Extournez-les ou remettez-les en brouillon.',
             ],
         ],
 

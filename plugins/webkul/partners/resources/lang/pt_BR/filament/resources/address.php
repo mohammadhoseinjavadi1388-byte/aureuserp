@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'endereço',
+    'plural-model-label' => 'endereços',
+
     'form' => [
         'partner' => 'Parceiro',
         'name'    => 'Nome',

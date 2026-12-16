@@ -173,18 +173,48 @@ class Project extends Model implements Sortable
         return $this->belongsToMany(Tag::class, 'projects_project_tag', 'project_id', 'tag_id');
     }
 
+    /**
+     * A project is in scope for its creator, its manager, its followers and everyone
+     * assigned to one of its tasks, so assignees can open the project of their own tasks
+     * and pick it on the task form. What they may change is still decided by the policy.
+     */
     public function ownershipSources(): array
     {
         return [
             OwnerSource::column('creator_id'),
             OwnerSource::column('user_id'),
             OwnerSource::followers(),
+            OwnerSource::relation('tasks.users'),
         ];
     }
 
     protected static function newFactory(): ProjectFactory
     {
         return ProjectFactory::new();
+    }
+
+    /**
+     * Gives the project the three usual task stages (to do, in progress, done), so tasks can be added
+     * to it at once. They are named in the language the installation was set up in, like other shared
+     * records. A project that already has stages keeps them.
+     *
+     * Called where a person creates a project (the create page, the project picker on the task form
+     * and the API), not from a model event, so projects made in code or by factories get no extra stages.
+     */
+    public function createDefaultTaskStages(): void
+    {
+        if ($this->taskStages()->withoutGlobalScopes()->exists()) {
+            return;
+        }
+
+        $locale = (string) (config('app.default_locale') ?: app()->getLocale());
+
+        foreach (['to-do', 'in-progress', 'done'] as $stage) {
+            $this->taskStages()->create([
+                'name'       => __('projects::models/project.default-task-stages.'.$stage, [], $locale),
+                'company_id' => $this->company_id,
+            ]);
+        }
     }
 
     protected static function boot()

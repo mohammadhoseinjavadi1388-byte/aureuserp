@@ -3,7 +3,10 @@
 namespace Webkul\Inventory\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Webkul\Inventory\Models\Scrap;
 use Webkul\Inventory\Support\CrossCompanyTransferGuard;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Support\Rules\WithinAllowedCompanies;
 
 class ScrapRequest extends FormRequest
@@ -40,13 +43,23 @@ class ScrapRequest extends FormRequest
             'uom_id'                  => ['nullable', 'integer', 'exists:unit_of_measures,id'],
             'lot_id'                  => ['nullable', 'integer', 'exists:inventories_lots,id'],
             'package_id'              => ['nullable', 'integer', 'exists:inventories_packages,id'],
-            'partner_id'              => ['nullable', 'integer', 'exists:partners_partners,id'],
+            'partner_id'              => ['nullable', 'integer', new ReachableRecord(Partner::class, [$this->storedScrap()?->partner_id])],
             'source_location_id'      => ['nullable', 'integer', 'exists:inventories_locations,id'],
             'destination_location_id' => ['nullable', 'integer', 'exists:inventories_locations,id'],
             'company_id'              => ['nullable', 'integer', 'exists:companies,id', new WithinAllowedCompanies],
             'tags'                    => ['nullable', 'array'],
             'tags.*'                  => ['integer', 'exists:inventories_tags,id'],
         ];
+    }
+
+    /**
+     * The scrap being updated, or null when one is created. Its partner stays valid on an update.
+     */
+    protected function storedScrap(): ?Scrap
+    {
+        $scrapId = $this->route('scrap');
+
+        return filled($scrapId) ? Scrap::query()->find($scrapId) : null;
     }
 
     public function bodyParameters(): array

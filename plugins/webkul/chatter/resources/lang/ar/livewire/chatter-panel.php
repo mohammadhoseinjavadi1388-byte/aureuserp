@@ -8,8 +8,20 @@ return [
         'loading'         => 'جاري تحميل المحادثات...',
     ],
 
+    'chat-infolist' => [
+        'title'   => 'الرسائل',
+        'entries' => [
+            'author'  => 'الكاتب',
+            'content' => 'الرسالة',
+        ],
+    ],
+
     'activity-infolist' => [
-        'title' => 'الأنشطة',
+        'title'   => 'الأنشطة',
+        'entries' => [
+            'author'  => 'الكاتب',
+            'content' => 'تفاصيل النشاط',
+        ],
     ],
 
     'cancel-activity-plan-action' => [
@@ -34,6 +46,7 @@ return [
                 'assigned-to'   => 'مُعيَّن إلى',
 
                 'message-placeholder' => 'اكتب رسالتك هنا...',
+                'body'                => 'ملاحظة',
             ],
         ],
 

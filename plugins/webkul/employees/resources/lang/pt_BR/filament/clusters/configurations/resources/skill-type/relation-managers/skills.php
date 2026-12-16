@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'title'              => 'Habilidades',
+    'model-label'        => 'habilidade',
+    'plural-model-label' => 'habilidades',
+
     'form' => [
         'name' => 'Nome',
     ],

@@ -9,6 +9,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Webkul\Support\Models\Country;
 
 class BankForm
 {
@@ -40,6 +41,8 @@ class BankForm
                         Select::make('country_id')
                             ->label(__('support::filament/resources/bank.form.sections.address.fields.country'))
                             ->relationship(name: 'country', titleAttribute: 'name')
+                            ->options(fn (): array => Country::selectOptions())
+                            ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                             ->afterStateUpdated(fn (Set $set) => $set('state_id', null))
                             ->searchable()
                             ->preload()

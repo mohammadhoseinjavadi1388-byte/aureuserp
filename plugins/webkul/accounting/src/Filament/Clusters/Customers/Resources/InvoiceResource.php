@@ -33,6 +33,11 @@ class InvoiceResource extends BaseInvoiceResource
         return __('accounting::filament/clusters/customers/resources/invoice.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounting::filament/clusters/customers/resources/invoice.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/customers/resources/invoice.navigation.title');
@@ -48,6 +53,8 @@ class InvoiceResource extends BaseInvoiceResource
         return parent::getProductRepeater()
             ->extraItemActions([
                 Action::make('openProduct')
+                    ->label(__('accounting::filament/clusters/customers/resources/invoice.form.tabs.invoice-lines.repeater.products.actions.open-product.tooltip'))
+                    ->hiddenLabel()
                     ->tooltip(__('accounting::filament/clusters/customers/resources/invoice.form.tabs.invoice-lines.repeater.products.actions.open-product.tooltip'))
                     ->icon('heroicon-m-arrow-top-right-on-square')
                     ->url(fn (array $arguments, Get $get): ?string => ProductResource::getUrl('edit', [

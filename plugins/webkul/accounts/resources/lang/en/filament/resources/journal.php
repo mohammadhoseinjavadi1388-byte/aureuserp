@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'journal',
+    'plural-model-label' => 'journals',
+
     'form' => [
         'tabs' => [
             'journal-entries' => [

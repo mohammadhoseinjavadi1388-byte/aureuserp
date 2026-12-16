@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'refund',
+    'plural-model-label' => 'refunds',
+
     'title' => 'Invoice',
 
     'navigation' => [
@@ -90,7 +93,7 @@ return [
             'general' => [
                 'title'   => 'General',
                 'entries' => [
-                    'vendor-invoice'    => 'Vendor Invoice',
+                    'vendor-invoice'    => 'Vendor Refund',
                     'vendor'            => 'Vendor',
                     'bill-date'         => 'Bill Date',
                     'bill-reference'    => 'Bill Reference',

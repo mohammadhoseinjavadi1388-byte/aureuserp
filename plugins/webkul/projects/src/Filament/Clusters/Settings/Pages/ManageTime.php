@@ -7,15 +7,17 @@ use Filament\Forms\Components\Toggle;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Schema;
 use Webkul\Project\Settings\TimeSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageTime extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clock';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Project';
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Project;
 
     protected static string $settings = TimeSettings::class;
 

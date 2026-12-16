@@ -36,4 +36,10 @@ return [
     'actions' => [
         'apply' => 'تطبيق التصفيات',
     ],
+    'chips' => [
+        'filter'    => ':field: :value',
+        'active'    => 'التصفيات النشطة: :count',
+        'clear-all' => 'مسح الكل',
+        'count'     => ':filtered من :total',
+    ],
 ];

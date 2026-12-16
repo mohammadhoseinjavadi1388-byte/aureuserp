@@ -42,6 +42,11 @@ class PurchaseOrderResource extends OrderResource
         return __('purchases::filament/admin/clusters/orders/resources/purchase-order.navigation.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('purchases::filament/admin/clusters/orders/resources/purchase-order.navigation.title');
+    }
+
     public static function getRecordSubNavigation(Page $page): array
     {
         return $page->generateNavigationItems([

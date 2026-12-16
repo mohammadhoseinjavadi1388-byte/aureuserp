@@ -8,6 +8,194 @@ const themeColor = (name, fallback) => {
     return value || fallback
 }
 
+const PERSIAN_NUMBER_LOCALE = 'fa-u-nu-latn'
+
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
+
+const isPersianPage = () => document.documentElement.lang === 'fa'
+
+const isRightToLeftPage = () => document.documentElement.dir === 'rtl'
+
+const CARTESIAN_CHART_TYPES = ['bar', 'line', 'scatter', 'bubble']
+
+const LATIN_LETTER = /[A-Za-z]/
+
+const formatPercentage = (chart, percentage) => {
+    if (! isPersianPage()) {
+        return `${percentage.toFixed(2)}%`
+    }
+
+    const formatter = new Intl.NumberFormat(chart.options.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+    return `${formatter.format(percentage)}%`
+}
+
+/**
+ * A canvas cannot count on the font to turn Latin digits into Persian ones the way the page does: IRANYekanX does it
+ * by itself, but Vazirmatn needs a font feature that browsers do not all apply to canvas text. So the digits are
+ * swapped at the moment a text is measured or painted. The strings Chart.js holds, and the page's data, stay Latin.
+ * A text with a Latin letter in it (a product code «A-1001», «iPhone 15», a year after an English word) keeps its
+ * Latin digits, as codes do everywhere else on the page.
+ */
+const paintPersianDigits = (ctx) => {
+    if (ctx.$paintsPersianDigits) {
+        return
+    }
+
+    ctx.$paintsPersianDigits = true
+
+    const toPersianDigits = (text) => {
+        const string = String(text)
+
+        return LATIN_LETTER.test(string) ? string : string.replace(/\d/g, (digit) => PERSIAN_DIGITS[digit])
+    }
+
+    for (const method of ['fillText', 'strokeText', 'measureText']) {
+        const paint = ctx[method]
+
+        ctx[method] = (text, ...rest) => paint.call(ctx, toPersianDigits(text), ...rest)
+    }
+}
+
+/**
+ * Chart.js writes on a canvas, out of reach of the page's stylesheet: left alone it formats numbers with the
+ * browser's locale and draws every tick, legend and tooltip in its own Helvetica stack. In Persian the charts follow
+ * the panel instead: grouped Latin digits like every other number (see AppServiceProvider::numberLocale()), the
+ * page's typeface, and Persian digit glyphs. Other languages are left exactly as Chart.js draws them.
+ */
+const dashboardChartPersianLocale = {
+    id: 'dashboardChartPersianLocale',
+    beforeInit(chart) {
+        if (! isPersianPage()) {
+            return
+        }
+
+        chart.options.locale = PERSIAN_NUMBER_LOCALE
+
+        chart.constructor.defaults.font.family = getComputedStyle(chart.canvas).fontFamily
+
+        paintPersianDigits(chart.ctx)
+    },
+}
+
+/**
+ * Chart.js routes the colour of axis ticks to its global default (#666), not to the chart's own text colour, so a
+ * chart that names no tick colour draws its ticks in the same grey on a light and on a dark card. Such ticks take
+ * the chart's text colour instead, which Filament refreshes from the theme whenever the theme changes. By the time
+ * a plugin runs, Chart.js has already copied its defaults into each scale, so a tick colour equal to the global
+ * default counts as not chosen.
+ */
+const dashboardChartTickColor = {
+    id: 'dashboardChartTickColor',
+    beforeInit(chart) {
+        const scales = chart.config?.options?.scales
+
+        if (! scales) {
+            return
+        }
+
+        const defaultColor = chart.constructor.defaults?.color
+
+        for (const axis of Object.values(scales)) {
+            if (! axis || typeof axis !== 'object') {
+                continue
+            }
+
+            axis.ticks ??= {}
+
+            if (axis.ticks.color === undefined || axis.ticks.color === defaultColor) {
+                axis.ticks.color = (context) => context.chart.options.color
+            }
+        }
+    },
+}
+
+/**
+ * Chart.js makes room for slanted axis labels by measuring the label of the first tick on the left and the last
+ * one on the right. On a reversed axis those two sit on the opposite sides, so the long label at the left end runs
+ * off the card. After the axis has measured itself, the left side is widened to fit the label that really stands
+ * there, with the same sum Chart.js uses for an axis that is not reversed.
+ */
+const fitReversedAxisLabels = (scale) => {
+    if (! scale.isHorizontal() || ! scale.options.reverse || scale.options.position === 'top') {
+        return
+    }
+
+    if (! scale.labelRotation || ! scale.ticks?.length || ! scale.width) {
+        return
+    }
+
+    const lastIndex = scale.ticks.length - 1
+    const label = scale.ticks[lastIndex].label
+    const lines = Array.isArray(label) ? label : [label]
+    const font = scale.options.ticks.font ?? {}
+
+    scale.ctx.save()
+    scale.ctx.font = `${font.style ?? 'normal'} ${font.weight ?? 'normal'} ${font.size ?? 12}px ${font.family ?? 'sans-serif'}`
+
+    const labelWidth = Math.max(...lines.map((line) => scale.ctx.measureText(String(line ?? '')).width))
+
+    scale.ctx.restore()
+
+    const offset = scale.getPixelForTick(lastIndex) - scale.left
+
+    if (offset >= scale.width) {
+        return
+    }
+
+    const needed = Math.cos((scale.labelRotation * Math.PI) / 180) * labelWidth
+    const padding = scale.options.ticks.padding ?? 0
+
+    scale.paddingLeft = Math.max(scale.paddingLeft ?? 0, ((needed - offset + padding) * scale.width) / (scale.width - offset), 0)
+}
+
+/**
+ * In a right-to-left language a chart reads from the right like the page around it: the horizontal axis runs from
+ * the right (the earliest or first item on the right), the vertical axis stands on the right, and legends and
+ * tooltips put their colour box on the right of the text. Chart.js has already filled every scale with its
+ * defaults when a plugin runs, so the horizontal axis is always reversed; no chart in the panel reverses it itself.
+ */
+const dashboardChartRightToLeft = {
+    id: 'dashboardChartRightToLeft',
+    beforeInit(chart) {
+        if (! isRightToLeftPage()) {
+            return
+        }
+
+        const options = chart.config?.options
+
+        if (! options) {
+            return
+        }
+
+        if (CARTESIAN_CHART_TYPES.includes(chart.config.type)) {
+            options.scales ??= {}
+            options.scales.x ??= {}
+            options.scales.y ??= {}
+            options.scales.x.reverse = true
+
+            const ownAfterFit = options.scales.x.afterFit
+
+            options.scales.x.afterFit = (scale) => {
+                ownAfterFit?.(scale)
+                fitReversedAxisLabels(scale)
+            }
+
+            if (options.scales.y.position === undefined || options.scales.y.position === 'left') {
+                options.scales.y.position = 'right'
+            }
+        }
+
+        options.plugins ??= {}
+
+        for (const plugin of ['legend', 'tooltip']) {
+            options.plugins[plugin] ??= {}
+            options.plugins[plugin].rtl ??= true
+            options.plugins[plugin].textDirection ??= 'rtl'
+        }
+    },
+}
+
 const dashboardChartCenterText = {
     id: 'dashboardChartCenterText',
     afterDraw(chart) {
@@ -62,7 +250,7 @@ const dashboardChartTooltipPercentage = {
             const current = Number(context.parsed) || 0
             const percentage = total > 0 ? (current / total) * 100 : 0
 
-            return `${percentage.toFixed(2)}%`
+            return formatPercentage(context.chart, percentage)
         }
     },
 }
@@ -154,10 +342,29 @@ const dashboardChartEntrance = {
             return
         }
 
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            chart.options.animation = false
+
+            return
+        }
+
         const type = typeof config === 'string' ? config : config.type
         const easing = (typeof config === 'object' && config.easing) ? config.easing : 'easeOutQuart'
         const duration = (typeof config === 'object' && config.duration) ? config.duration : 800
-        const stagger = (typeof config === 'object' && config.stagger) ? config.stagger : 60
+        const pointCount = Math.max(
+            1,
+            chart.data?.labels?.length ?? 0,
+            ...(chart.data?.datasets ?? []).map((dataset) => dataset.data?.length ?? 0),
+        )
+
+        /**
+         * The points start one after another, but the whole entrance never takes more than
+         * twice the duration: a year of daily points would otherwise take eight seconds.
+         */
+        const stagger = Math.min(
+            (typeof config === 'object' && config.stagger) ? config.stagger : 60,
+            duration / pointCount,
+        )
 
         if (type === 'progressive-line') {
             chart.options.animation = { duration, easing }
@@ -295,6 +502,9 @@ const dashboardChartLineGradient = {
 }
 
 window.filamentChartJsGlobalPlugins.push(
+    dashboardChartPersianLocale,
+    dashboardChartTickColor,
+    dashboardChartRightToLeft,
     dashboardChartCenterText,
     dashboardChartTooltipPercentage,
     dashboardChartHoverGrow,

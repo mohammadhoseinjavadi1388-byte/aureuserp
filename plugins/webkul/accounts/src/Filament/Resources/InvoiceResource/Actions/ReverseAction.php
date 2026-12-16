@@ -16,13 +16,14 @@ use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Filament\Resources\CreditNoteResource;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\MoveReversal;
 use Webkul\Support\Traits\PDFHandler;
 
 class ReverseAction extends Action
 {
-    use PDFHandler;
+    use AuthorizesByUpdatePermission, PDFHandler;
 
     protected bool|Closure $hasDatabaseTransactions = true;
 
@@ -51,6 +52,8 @@ class ReverseAction extends Action
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->authorizeByUpdatePermission();
 
         $this
             ->label(__('accounts::filament/resources/invoice/actions/reverse.title'))
@@ -100,7 +103,7 @@ class ReverseAction extends Action
 
                 $reversedMoves = AccountFacade::reverseMoves(
                     collect([$record]),
-                    $defaultValues,
+                    [$defaultValues],
                     $isCancelNeeded
                 )->each(function (Move $move) use ($moveReversal) {
                     $moveReversal->newMoves()->attach($move->id);
@@ -122,11 +125,19 @@ class ReverseAction extends Action
         });
     }
 
+    /**
+     * The values the reversal entry takes over from the reverse dialog.
+     *
+     * @return array<string, mixed>
+     */
     private function prepareMoveValues(Move $move, MoveReversal $moveReversal): array
     {
         return [
             'reference'         => Str::limit(
-                "Reversal of: {$move->name}, {$moveReversal->reason}",
+                __('accounts::filament/resources/invoice/actions/reverse.reference', [
+                    'name'   => $move->name,
+                    'reason' => $moveReversal->reason,
+                ]),
                 250
             ),
             'date'              => $moveReversal->date,

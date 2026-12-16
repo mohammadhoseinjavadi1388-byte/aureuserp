@@ -8,6 +8,9 @@ use Filament\Facades\Filament;
 use Filament\Support\Colors\Color;
 use Filament\Support\Colors\ColorManager;
 use Filament\Support\Facades\FilamentColor;
+use Filament\Support\Facades\FilamentView;
+use Filament\Support\View\Components\ButtonComponent;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -72,6 +75,10 @@ class ApplyBrandSettings
                 FilamentColor::register($brandColors);
             }
 
+            if (isset($brandColors['primary'])) {
+                $this->restoreDarkPrimaryButton($brandColors['primary']);
+            }
+
             if (! empty($brand->light_logo)) {
                 $panel->brandLogo($this->assetUrl($brand->light_logo));
             }
@@ -91,6 +98,35 @@ class ApplyBrandSettings
         }
 
         return $next($request);
+    }
+
+    /**
+     * The Bridge theme fills the dark-mode primary button with shade 100, which only suits ink.
+     * A brand colour gets the shades Filament computes for it, the same ones the branding page previews.
+     * The hook goes on the view manager because the panel has already booted its own hooks by now,
+     * and the shades are worked out while rendering so the colour manager is not resolved early.
+     *
+     * @param  array<int, string>  $palette
+     */
+    protected function restoreDarkPrimaryButton(array $palette): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($palette): string {
+                $map = app(ButtonComponent::class)->getColorMap($palette);
+
+                $shade = fn (int $shade): string => $shade === 0 ? 'oklch(1 0 0)' : "var(--primary-{$shade})";
+
+                $declarations = implode(';', [
+                    '--dark-bg:'.$shade($map['dark:bg']),
+                    '--dark-text:'.$shade($map['dark:text']),
+                    '--dark-hover-bg:'.$shade($map['dark:hover:bg']),
+                    '--dark-hover-text:'.$shade($map['dark:hover:text']),
+                ]);
+
+                return '<style>.dark .fi-btn.fi-color-primary:not(.fi-outlined){'.$declarations.'}</style>';
+            },
+        );
     }
 
     protected function assetUrl(string $path): string

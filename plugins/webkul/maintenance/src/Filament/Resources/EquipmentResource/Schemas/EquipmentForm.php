@@ -108,9 +108,9 @@ class EquipmentForm
                                             ->where(owned_by_company($get('company_id'))),
                                     )
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                     })
-                                    ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)'))
+                                    ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('Deleted').')'))
                                     ->native(false)
                                     ->searchable()
                                     ->preload(),

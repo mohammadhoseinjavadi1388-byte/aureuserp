@@ -2,6 +2,7 @@
 
 namespace Webkul\Employee\Filament\Resources\EmployeeResource\Schemas;
 
+use DateTimeZone;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DatePicker;
@@ -20,6 +21,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use IntlTimeZone;
 use Webkul\Employee\Enums\DistanceUnit;
 use Webkul\Employee\Enums\Gender;
 use Webkul\Employee\Enums\MaritalStatus;
@@ -28,13 +30,14 @@ use Webkul\Employee\Filament\Clusters\Configurations\Resources\EmployeeCategoryR
 use Webkul\Employee\Filament\Clusters\Configurations\Resources\JobPositionResource;
 use Webkul\Employee\Filament\Clusters\Configurations\Resources\WorkLocationResource;
 use Webkul\Employee\Filament\Resources\DepartmentResource;
+use Webkul\Employee\Models\Calendar;
 use Webkul\Employee\Models\Department;
 use Webkul\Employee\Models\EmployeeJobPosition;
 use Webkul\Employee\Models\WorkLocation;
 use Webkul\Security\Filament\Resources\CompanyResource;
 use Webkul\Security\Filament\Resources\UserResource;
 use Webkul\Security\Models\User;
-use Webkul\Support\Models\Calendar;
+use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Country;
 
 class EmployeeForm
@@ -65,6 +68,7 @@ class EmployeeForm
                                     ->relationship('partner', 'avatar')
                                     ->schema([
                                         FileUpload::make('avatar')
+                                            ->label(__('employees::filament/resources/employee.form.sections.fields.avatar'))
                                             ->image()
                                             ->hiddenLabel()
                                             ->automaticallyResizeImagesMode('cover')
@@ -80,6 +84,7 @@ class EmployeeForm
                                     ->label(__('employees::filament/resources/employee.form.sections.fields.work-email'))
                                     ->suffixAction(
                                         Action::make('open_mailbox')
+                                            ->label(__('employees::filament/resources/employee.form.suffix-actions.send-email'))
                                             ->icon('heroicon-o-envelope')
                                             ->color('gray')
                                             ->action(function (Set $set, ?string $state) {
@@ -98,9 +103,9 @@ class EmployeeForm
                                         modifyQueryUsing: fn (Builder $query, Get $get, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state))->where(fn ($query) => $query->whereNull('company_id')->orWhere('company_id', $get('company_id') ?? current_company_id())),
                                     )
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                     })
-                                    ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)'))
+                                    ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('Deleted').')'))
                                     ->searchable()
                                     ->preload()
                                     ->createOptionForm(fn (Schema $schema) => DepartmentResource::form($schema)),
@@ -108,6 +113,7 @@ class EmployeeForm
                                     ->label(__('employees::filament/resources/employee.form.sections.fields.work-mobile'))
                                     ->suffixAction(
                                         Action::make('open_mobile_phone')
+                                            ->label(__('employees::filament/resources/employee.form.suffix-actions.call'))
                                             ->icon('heroicon-o-phone')
                                             ->color('blue')
                                             ->action(function (Set $set, ?string $state) {
@@ -130,6 +136,7 @@ class EmployeeForm
                                     ->label(__('employees::filament/resources/employee.form.sections.fields.work-phone'))
                                     ->suffixAction(
                                         Action::make('open_work_phone')
+                                            ->label(__('employees::filament/resources/employee.form.suffix-actions.call'))
                                             ->icon('heroicon-o-phone')
                                             ->color('blue')
                                             ->action(function (Set $set, ?string $state) {
@@ -221,6 +228,7 @@ class EmployeeForm
                                                     ->schema([
                                                         Select::make('calendar_id')
                                                             ->options(fn () => Calendar::pluck('name', 'id'))
+                                                            ->default(fn (): ?int => Calendar::defaultIdForCompany(current_company_id()))
                                                             ->searchable()
                                                             ->preload()
                                                             ->live()
@@ -228,12 +236,8 @@ class EmployeeForm
                                                             ->label(__('employees::filament/resources/employee.form.tabs.work-information.fields.working-hours')),
                                                         Select::make('time_zone')
                                                             ->label(__('employees::filament/resources/employee.form.tabs.work-information.fields.time-zone'))
-                                                            ->options(function () {
-                                                                return collect(timezone_identifiers_list())->mapWithKeys(function ($timezone) {
-                                                                    return [$timezone => $timezone];
-                                                                });
-                                                            })
-                                                            ->default(date_default_timezone_get())
+                                                            ->options(fn (): array => static::timeZoneOptions())
+                                                            ->default(fn (): string => static::defaultTimeZone(current_company_id()))
                                                             ->preload()
                                                             ->suffixIcon('heroicon-o-clock')
                                                             ->searchable()
@@ -294,6 +298,8 @@ class EmployeeForm
                                                                 Select::make('private_country_id')
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.country'))
                                                                     ->relationship(name: 'country', titleAttribute: 'name')
+                                                                    ->options(fn (): array => Country::selectOptions())
+                                                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                                     ->afterStateUpdated(fn (Set $set) => $set('private_state_id', null))
                                                                     ->searchable()
                                                                     ->preload()
@@ -318,6 +324,8 @@ class EmployeeForm
                                                                                 Select::make('country_id')
                                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.state-country'))
                                                                                     ->relationship('country', 'name')
+                                                                                    ->options(fn (): array => Country::selectOptions())
+                                                                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                                                     ->searchable()
                                                                                     ->preload()
                                                                                     ->live()
@@ -333,6 +341,7 @@ class EmployeeForm
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.private-phone'))
                                                                     ->suffixAction(
                                                                         Action::make('open_private_phone')
+                                                                            ->label(__('employees::filament/resources/employee.form.suffix-actions.call'))
                                                                             ->icon('heroicon-o-phone')
                                                                             ->color('blue')
                                                                             ->action(function (Set $set, $state) {
@@ -394,6 +403,7 @@ class EmployeeForm
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.private-email'))
                                                                     ->suffixAction(
                                                                         Action::make('open_private_email')
+                                                                            ->label(__('employees::filament/resources/employee.form.suffix-actions.send-email'))
                                                                             ->icon('heroicon-o-envelope')
                                                                             ->color('blue')
                                                                             ->action(function (Set $set, $state) {
@@ -434,6 +444,7 @@ class EmployeeForm
                                                                             ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.contact-phone'))
                                                                             ->suffixAction(
                                                                                 Action::make('open_emergency_phone')
+                                                                                    ->label(__('employees::filament/resources/employee.form.suffix-actions.call'))
                                                                                     ->icon('heroicon-o-phone')
                                                                                     ->color('blue')
                                                                                     ->action(function (Set $set, $state) {
@@ -502,6 +513,8 @@ class EmployeeForm
                                                         Select::make('country_id')
                                                             ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.country'))
                                                             ->relationship(name: 'country', titleAttribute: 'name')
+                                                            ->options(fn (): array => Country::selectOptions())
+                                                            ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                             ->createOptionForm([
                                                                 TextInput::make('name')
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.country-name'))
@@ -556,9 +569,11 @@ class EmployeeForm
                                                         TextInput::make('identification_id')
                                                             ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.identification-id')),
                                                         TextInput::make('ssnid')
-                                                            ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.ssnid')),
+                                                            ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.ssnid'))
+                                                            ->visible(fn (Get $get, ?string $state): bool => filled($state) || static::companyIsInCountry($get('company_id'), ['US'])),
                                                         TextInput::make('sinid')
-                                                            ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.sinid')),
+                                                            ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.sinid'))
+                                                            ->visible(fn (Get $get, ?string $state): bool => filled($state) || static::companyIsInCountry($get('company_id'), ['CA'])),
                                                         TextInput::make('passport_id')
                                                             ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.passport-id')),
                                                         Select::make('gender')
@@ -573,6 +588,8 @@ class EmployeeForm
                                                             ->maxDate(now()),
                                                         Select::make('country_of_birth')
                                                             ->relationship('countryOfBirth', 'name')
+                                                            ->options(fn (): array => Country::selectOptions())
+                                                            ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                             ->searchable()
                                                             ->preload()
                                                             ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.country-of-birth')),
@@ -636,15 +653,15 @@ class EmployeeForm
                                                         Select::make('user_id')
                                                             ->relationship(name: 'user', titleAttribute: 'name', modifyQueryUsing: fn ($query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                                                             ->getOptionLabelFromRecordUsing(function ($record, $livewire) {
-                                                                $label = $record->name;
-
                                                                 if ($record->trashed()) {
-                                                                    $label .= ' (Deleted)';
-                                                                } elseif ($record->employee && $record->id !== $livewire->record?->user_id) {
-                                                                    $label .= ' (Assigned)';
+                                                                    return __('employees::filament/resources/employee.form.tabs.settings.fields.related-user-deleted', ['name' => $record->name]);
                                                                 }
 
-                                                                return $label;
+                                                                if ($record->employee && $record->id !== $livewire->record?->user_id) {
+                                                                    return __('employees::filament/resources/employee.form.tabs.settings.fields.related-user-assigned', ['name' => $record->name]);
+                                                                }
+
+                                                                return $record->name;
                                                             })
                                                             ->disableOptionWhen(function ($value, $livewire) {
                                                                 $user = User::withTrashed()->find($value);
@@ -713,6 +730,7 @@ class EmployeeForm
                                                             ->prefixIcon('heroicon-o-qr-code')
                                                             ->suffixAction(
                                                                 Action::make('generate_bar_code')
+                                                                    ->label(__('employees::filament/resources/employee.form.suffix-actions.generate-barcode'))
                                                                     ->icon('heroicon-o-plus-circle')
                                                                     ->color('gray')
                                                                     ->action(function (Set $set) {
@@ -763,6 +781,8 @@ class EmployeeForm
                     Select::make('country_id')
                         ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.bank-country'))
                         ->relationship(name: 'country', titleAttribute: 'name')
+                        ->options(fn (): array => Country::selectOptions())
+                        ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                         ->afterStateUpdated(fn (Set $set) => $set('state_id', null))
                         ->searchable()
                         ->preload()
@@ -779,5 +799,68 @@ class EmployeeForm
                         ->required(fn (Get $get) => Country::find($get('country_id'))?->state_required),
                 ])->columns(2),
         ];
+    }
+
+    /**
+     * Every time zone, labelled with its name in the viewer's language and its identifier, for example
+     * «وقت ایران (Asia/Tehran)», so it can be found by either.
+     *
+     * @return array<string, string>
+     */
+    public static function timeZoneOptions(): array
+    {
+        static $options = [];
+
+        $locale = app()->getLocale();
+
+        return $options[$locale] ??= collect(timezone_identifiers_list())
+            ->mapWithKeys(function (string $timeZone) use ($locale): array {
+                $name = class_exists(IntlTimeZone::class)
+                    ? IntlTimeZone::createTimeZone($timeZone)->getDisplayName(false, IntlTimeZone::DISPLAY_GENERIC_LOCATION, $locale)
+                    : false;
+
+                return [$timeZone => filled($name) ? $name.' ('.$timeZone.')' : $timeZone];
+            })
+            ->all();
+    }
+
+    /**
+     * The time zone of the company's country when that country has only one (Asia/Tehran for Iran),
+     * otherwise the application's.
+     */
+    public static function defaultTimeZone(?int $companyId): string
+    {
+        $countryCode = static::companyCountryCode($companyId);
+
+        $countryTimeZones = filled($countryCode)
+            ? DateTimeZone::listIdentifiers(DateTimeZone::PER_COUNTRY, strtoupper($countryCode))
+            : [];
+
+        return count($countryTimeZones) === 1 ? $countryTimeZones[0] : (string) config('app.timezone', 'UTC');
+    }
+
+    /**
+     * Whether the company is registered in one of the given countries (ISO codes). SSN is asked only for
+     * United States companies and SIN only for Canadian ones.
+     *
+     * @param  array<int, string>  $countryCodes
+     */
+    public static function companyIsInCountry(int|string|null $companyId, array $countryCodes): bool
+    {
+        return in_array(static::companyCountryCode($companyId), $countryCodes, true);
+    }
+
+    /**
+     * The upper-case ISO code of the company's country, read once per request.
+     */
+    public static function companyCountryCode(int|string|null $companyId): ?string
+    {
+        static $codes = [];
+
+        if (blank($companyId)) {
+            return null;
+        }
+
+        return $codes[(int) $companyId] ??= strtoupper((string) Company::query()->find((int) $companyId)?->country?->code) ?: null;
     }
 }

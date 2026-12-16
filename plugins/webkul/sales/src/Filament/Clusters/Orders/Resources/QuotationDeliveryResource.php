@@ -2,11 +2,14 @@
 
 namespace Webkul\Sale\Filament\Clusters\Orders\Resources;
 
+use Closure;
 use Filament\Resources\Pages\Page;
 use Filament\Resources\ParentResourceRegistration;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Inventory\Filament\Clusters\Operations\Resources\DeliveryResource as BaseDeliveryResource;
 use Webkul\Inventory\Models\Delivery;
+use Webkul\PluginManager\Package;
 use Webkul\Sale\Filament\Clusters\Orders;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationDeliveryResource\Pages\EditDelivery;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationDeliveryResource\Pages\ManageMoves;
@@ -27,11 +30,36 @@ class QuotationDeliveryResource extends BaseDeliveryResource
 
     protected static ?string $cluster = Orders::class;
 
+    /**
+     * Deliveries are searched in the Inventory module itself. Searching them here as well
+     * would list every delivery twice, and would query missing tables when Inventory is
+     * not installed.
+     */
+    protected static bool $isGloballySearchable = false;
+
     public static function canAccess(): bool
     {
         $parentResource = static::$parentResource;
 
-        return $parentResource::canAccess();
+        return static::isInventoryInstalled() && $parentResource::canAccess();
+    }
+
+    /**
+     * The delivery pages stay registered when Inventory is not installed, so a typed URL
+     * must end in "not found" before any query touches the missing inventory tables.
+     */
+    public static function resolveRecordRouteBinding(int|string $key, ?Closure $modifyQuery = null): ?Model
+    {
+        if (! static::isInventoryInstalled()) {
+            return null;
+        }
+
+        return parent::resolveRecordRouteBinding($key, $modifyQuery);
+    }
+
+    public static function isInventoryInstalled(): bool
+    {
+        return Package::isPluginInstalled('inventories');
     }
 
     public static function getParentResourceRegistration(): ?ParentResourceRegistration

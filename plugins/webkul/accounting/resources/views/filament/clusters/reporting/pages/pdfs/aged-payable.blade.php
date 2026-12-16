@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
+    @php
+        $currency ??= null;
+        $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+            ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+            : \Carbon\Carbon::parse($date)->format($format);
+    @endphp
     <meta charset="utf-8">
     <title>{{ __('accounting::filament/clusters/reporting.pages.aged-payable.navigation.title') }} - {{ $asOfDate }}</title>
     <style>
@@ -58,7 +64,7 @@
         table th {
             background-color: #f3f4f6;
             padding: 6px 4px;
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
             font-weight: bold;
             font-size: 10pt;
             text-transform: uppercase;
@@ -67,18 +73,18 @@
         }
         
         table th:first-child {
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
         }
         
         table td {
             padding: 4px;
             border-bottom: 1px solid #e5e7eb;
             font-size: 9pt;
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
         }
         
         table td:first-child {
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
             font-weight: {{ $isRtl ? 'normal' : '500' }};
             color: #111827;
         }
@@ -101,15 +107,15 @@
             padding-top: 5px;
         }
         
-        .page-number:after {
-            content: "Page " counter(page);
+        .page-counter:after {
+            content: counter(page);
         }
     </style>
 </head>
 <body>
     <div class="header">
         <h1>{{ __('accounting::filament/clusters/reporting.pages.aged-payable.navigation.title') }}</h1>
-        <p>As of {{ \Carbon\Carbon::parse($asOfDate)->format('F j, Y') }}</p>
+        <p>{{ __('accounting::filament/clusters/reporting.common.as-of-date', ['date' => $reportDate($asOfDate, 'F j, Y')]) }}</p>
     </div>
 
     @if(empty($partners))
@@ -129,12 +135,12 @@
             <thead>
                 <tr>
                     <th>{{ __('accounting::filament/clusters/reporting.common.partner') }}</th>
-                    <th>{{ __('accounting::filament/clusters/reporting.common.not-due') }}</th>
+                    <th>{{ __('accounting::filament/clusters/reporting.common.at-date') }}</th>
                     <th>1-{{ $period }}</th>
                     <th>{{ $period + 1 }}-{{ $period * 2 }}</th>
                     <th>{{ ($period * 2) + 1 }}-{{ $period * 3 }}</th>
                     <th>{{ ($period * 3) + 1 }}-{{ $period * 4 }}</th>
-                    <th>{{ $period * 4 }}+</th>
+                    <th>{{ __('accounting::filament/clusters/reporting.common.older') }}</th>
                     <th>{{ __('accounting::filament/clusters/reporting.common.total') }}</th>
                 </tr>
             </thead>
@@ -151,25 +157,25 @@
                     @endphp
                     <tr>
                         <td>{{ $partner['partner_name'] }}</td>
-                        <td>{{ number_format($partner['at_date'], 2) }}</td>
-                        <td>{{ number_format($partner['period_1'], 2) }}</td>
-                        <td>{{ number_format($partner['period_2'], 2) }}</td>
-                        <td>{{ number_format($partner['period_3'], 2) }}</td>
-                        <td>{{ number_format($partner['period_4'], 2) }}</td>
-                        <td>{{ number_format($partner['older'], 2) }}</td>
-                        <td>{{ number_format($partner['total'], 2) }}</td>
+                        <td>{{ money((float) $partner['at_date'], $currency) }}</td>
+                        <td>{{ money((float) $partner['period_1'], $currency) }}</td>
+                        <td>{{ money((float) $partner['period_2'], $currency) }}</td>
+                        <td>{{ money((float) $partner['period_3'], $currency) }}</td>
+                        <td>{{ money((float) $partner['period_4'], $currency) }}</td>
+                        <td>{{ money((float) $partner['older'], $currency) }}</td>
+                        <td>{{ money((float) $partner['total'], $currency) }}</td>
                     </tr>
                     
                     @if(in_array($partner['id'], $expandedPartners ?? []) && isset($partnerLines[$partner['id']]))
                         @foreach($partnerLines[$partner['id']] as $line)
                             <tr class="line-row">
-                                <td style="padding-left: 20px; font-weight: 400;">{{ $line['move_name'] }}</td>
-                                <td>{{ $line['at_date'] != 0 ? number_format($line['at_date'], 2) : '' }}</td>
-                                <td>{{ $line['period_1'] != 0 ? number_format($line['period_1'], 2) : '' }}</td>
-                                <td>{{ $line['period_2'] != 0 ? number_format($line['period_2'], 2) : '' }}</td>
-                                <td>{{ $line['period_3'] != 0 ? number_format($line['period_3'], 2) : '' }}</td>
-                                <td>{{ $line['period_4'] != 0 ? number_format($line['period_4'], 2) : '' }}</td>
-                                <td>{{ $line['older'] != 0 ? number_format($line['older'], 2) : '' }}</td>
+                                <td style="padding-{{ $isRtl ? 'right' : 'left' }}: 20px; font-weight: 400;">{{ $line['move_name'] }}</td>
+                                <td>{{ $line['at_date'] != 0 ? money((float) $line['at_date'], $currency) : '' }}</td>
+                                <td>{{ $line['period_1'] != 0 ? money((float) $line['period_1'], $currency) : '' }}</td>
+                                <td>{{ $line['period_2'] != 0 ? money((float) $line['period_2'], $currency) : '' }}</td>
+                                <td>{{ $line['period_3'] != 0 ? money((float) $line['period_3'], $currency) : '' }}</td>
+                                <td>{{ $line['period_4'] != 0 ? money((float) $line['period_4'], $currency) : '' }}</td>
+                                <td>{{ $line['older'] != 0 ? money((float) $line['older'], $currency) : '' }}</td>
                                 <td></td>
                             </tr>
                         @endforeach
@@ -178,21 +184,21 @@
 
                 <tr class="total-row">
                     <td>{{ __('accounting::filament/clusters/reporting.common.total') }}</td>
-                    <td>{{ number_format($totalAtDate, 2) }}</td>
-                    <td>{{ number_format($totalPeriod1, 2) }}</td>
-                    <td>{{ number_format($totalPeriod2, 2) }}</td>
-                    <td>{{ number_format($totalPeriod3, 2) }}</td>
-                    <td>{{ number_format($totalPeriod4, 2) }}</td>
-                    <td>{{ number_format($totalOlder, 2) }}</td>
-                    <td>{{ number_format($grandTotal, 2) }}</td>
+                    <td>{{ money((float) $totalAtDate, $currency) }}</td>
+                    <td>{{ money((float) $totalPeriod1, $currency) }}</td>
+                    <td>{{ money((float) $totalPeriod2, $currency) }}</td>
+                    <td>{{ money((float) $totalPeriod3, $currency) }}</td>
+                    <td>{{ money((float) $totalPeriod4, $currency) }}</td>
+                    <td>{{ money((float) $totalOlder, $currency) }}</td>
+                    <td>{{ money((float) $grandTotal, $currency) }}</td>
                 </tr>
             </tbody>
         </table>
     @endif
 
     <div class="footer">
-        <div class="page-number"></div>
-        <div>Generated on {{ now()->format('F j, Y \\a\\t g:i A') }}</div>
+        <div class="page-number">{{ __('accounting::filament/clusters/reporting.common.page') }} <span class="page-counter"></span></div>
+        <div>{{ __('accounting::filament/clusters/reporting.common.generated-on', ['date' => $reportDate(now(), 'F j, Y'), 'time' => $reportDate(now(), 'g:i A')]) }}</div>
     </div>
 </body>
 </html>

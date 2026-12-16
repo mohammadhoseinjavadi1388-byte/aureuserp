@@ -21,9 +21,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
-use Spatie\Permission\Models\Role;
 use Webkul\Security\Enums\PermissionType;
 use Webkul\Security\Filament\Resources\UserResource;
+use Webkul\Security\Models\Role;
 use Webkul\Security\Models\User;
 use Webkul\Support\Models\Scopes\AllowedCompanyScope;
 
@@ -44,6 +44,7 @@ class UsersTable
                     ->sortable()
                     ->limit(50),
                 TextColumn::make('email')
+                    ->extraAttributes(['class' => 'bridge-latin'])
                     ->label(__('security::filament/resources/user.table.columns.email'))
                     ->searchable()
                     ->sortable(),
@@ -52,7 +53,8 @@ class UsersTable
                     ->badge()
                     ->listWithLineBreaks(),
                 TextColumn::make('roles.name')
-                    ->label(__('security::filament/resources/user.table.columns.role')),
+                    ->label(__('security::filament/resources/user.table.columns.role'))
+                    ->formatStateUsing(fn (?string $state): ?string => Role::displayName($state)),
                 TextColumn::make('resource_permission')
                     ->label(__('security::filament/resources/user.table.columns.resource-permission'))
                     ->formatStateUsing(fn (PermissionType $state) => $state->getLabel())
@@ -103,7 +105,7 @@ class UsersTable
                 SelectFilter::make('roles')
                     ->label(__('security::filament/resources/user.table.filters.roles'))
                     ->relationship('roles', 'name')
-                    ->options(fn (): array => Role::query()->pluck('name', 'id')->all())
+                    ->options(fn (): array => Role::query()->pluck('name', 'id')->map(fn (string $name): ?string => Role::displayName($name))->all())
                     ->multiple()
                     ->searchable()
                     ->preload(),

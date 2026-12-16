@@ -8,14 +8,23 @@ return [
 
     'modal' => [
         'heading' => 'Enviar presupuesto por correo electrónico',
+        'submit'  => 'Enviar',
     ],
 
     'form' => [
         'fields' => [
-            'partners'    => 'Contactos',
-            'subject'     => 'Asunto',
-            'description' => 'Descripción',
-            'attachment'  => 'Adjunto',
+            'partners'              => 'Destinatarios',
+            'subject'               => 'Asunto',
+            'description'           => 'Descripción',
+            'attachment'            => 'Adjunto',
+            'attach-quotation'      => 'Adjuntar el PDF del presupuesto (:file)',
+            'attach-quotation-help' => 'El PDF se genera a partir del presupuesto tal como está al enviarlo.',
+            'extra-attachment'      => 'Otro adjunto',
+        ],
+
+        'defaults' => [
+            'subject'     => 'Presupuesto de :partner (Ref. :name)',
+            'description' => 'Hola:<br/><br/>Su presupuesto <strong>:name</strong> por un importe de <strong>:amount</strong> está listo para su revisión.<br/><br/>Si tiene alguna pregunta o necesita ayuda, no dude en ponerse en contacto con nosotros.',
         ],
     ],
 
@@ -24,7 +33,7 @@ return [
             'email' => [
                 'no_recipients' => [
                     'title' => 'Ningún destinatario seleccionado',
-                    'body'  => 'Seleccione al menos un contacto al que enviar los presupuestos.',
+                    'body'  => 'Seleccione al menos un destinatario al que enviar los presupuestos.',
                 ],
 
                 'all_success' => [
@@ -44,6 +53,11 @@ return [
                 ],
 
                 'failure_item' => ':partner (:reason)',
+
+                'failure-reasons' => [
+                    'no-email-address' => 'Sin dirección de correo electrónico',
+                    'service-error'    => 'Error del servicio de correo electrónico: :message',
+                ],
             ],
         ],
     ],

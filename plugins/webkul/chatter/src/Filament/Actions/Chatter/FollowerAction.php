@@ -8,10 +8,13 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Throwable;
 use Webkul\Chatter\Mail\FollowerMail;
 use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
+use Webkul\Security\Models\User;
 use Webkul\Support\Services\EmailService;
 
 class FollowerAction extends Action
@@ -68,7 +71,7 @@ class FollowerAction extends Action
             ->badge(fn (Model $record): int => $record->followers()->count())
             ->modalWidth(Width::Large)
             ->slideOver(false)
-            ->schema(function ($schema) {
+            ->schema(function ($schema, Model $record) {
                 return $schema
                     ->components([
                         Select::make('partners')
@@ -77,20 +80,23 @@ class FollowerAction extends Action
                             ->preload()
                             ->live()
                             ->searchable()
-                            ->getSearchResultsUsing(function (string $search) {
-                                return Partner::query()
-                                    ->when($search, fn ($q) => $q->whereLike('name', "%{$search}%")
-                                        ->orWhereLike('email', "%{$search}%"))
+                            ->getSearchResultsUsing(function (string $search) use ($record) {
+                                return static::followablePartners($record)
+                                    ->when($search, fn (Builder $query): Builder => $query->where(fn (Builder $query): Builder => $query
+                                        ->whereLike('name', "%{$search}%")
+                                        ->orWhereLike('email', "%{$search}%")))
                                     ->limit(50)
                                     ->pluck('name', 'id')
                                     ->toArray();
                             })
-                            ->getOptionLabelsUsing(function (array $values) {
-                                return Partner::query()
+                            ->getOptionLabelsUsing(function (array $values) use ($record) {
+                                return static::followablePartners($record)
                                     ->whereIn('id', $values)
                                     ->pluck('name', 'id')
                                     ->toArray();
                             })
+                            ->rule(fn (): ReachableRecord => new ReachableRecord(Partner::class, static::followableExceptionIds($record)))
+                            ->validationMessages(ReachableRecord::selectMessages())
                             ->required(),
                         Toggle::make('notify')
                             ->live()
@@ -112,6 +118,7 @@ class FollowerAction extends Action
                                 'undo',
                             ])
                             ->visible(fn ($get) => $get('notify'))
+                            ->label(__('chatter::filament/resources/actions/chatter/follower-action.setup.form.fields.add-a-note'))
                             ->hiddenLabel()
                             ->placeholder(__('chatter::filament/resources/actions/chatter/follower-action.setup.form.fields.add-a-note')),
                     ])
@@ -128,7 +135,7 @@ class FollowerAction extends Action
 
                 try {
                     collect($data['partners'] ?? [])->each(function ($partnerId) use ($record, $data, &$missingEmailPartners, &$partner) {
-                        $partner = Partner::findOrFail($partnerId);
+                        $partner = static::followablePartners($record)->findOrFail($partnerId);
 
                         $record->addFollower($partner);
 
@@ -185,6 +192,7 @@ class FollowerAction extends Action
                         ->send();
                 }
             })
+            ->label(__('chatter::filament/resources/actions/chatter/follower-action.setup.title'))
             ->hiddenLabel()
             ->modalHeading(__('chatter::filament/resources/actions/chatter/follower-action.setup.title'))
             ->after(function ($livewire) {
@@ -200,6 +208,31 @@ class FollowerAction extends Action
             );
     }
 
+    /**
+     * The partners the user may add as followers of the record: those the user reaches through the
+     * partner ownership scope, plus the exceptions below. For a user with global record access,
+     * every partner, as before.
+     */
+    public static function followablePartners(Model $record): Builder
+    {
+        return Partner::query()->where(ReachableRecord::ownedOrSelected(fn (): array => static::followableExceptionIds($record)));
+    }
+
+    /**
+     * Partners a user with limited record access may still pick: those that already follow the
+     * record, and the partners of active users, so a colleague can be added the way the activity
+     * and mention pickers already list every colleague.
+     *
+     * @return array<int, int>
+     */
+    protected static function followableExceptionIds(Model $record): array
+    {
+        return [
+            ...$record->followers()->pluck('partner_id')->all(),
+            ...User::query()->where('is_active', true)->whereNotNull('partner_id')->pluck('partner_id')->all(),
+        ];
+    }
+
     private function notifyFollower(Model $record, Partner $partner, array $data): void
     {
         app(EmailService::class)->send(
@@ -213,27 +246,32 @@ class FollowerAction extends Action
     {
         $resource = $this->getResource();
 
-        if (empty($resource)) {
-            return '';
-        }
-
-        foreach (['view', 'edit'] as $page) {
-            try {
-                return $resource::getUrl($page, ['record' => $record]);
-            } catch (Throwable $e) {
-                continue;
+        if (! empty($resource)) {
+            foreach (['view', 'edit'] as $page) {
+                try {
+                    return $resource::getUrl($page, ['record' => $record]);
+                } catch (Throwable $e) {
+                    continue;
+                }
             }
         }
 
-        return '';
+        return method_exists($record, 'getChatterResourceUrl') ? (string) $record->getChatterResourceUrl() : '';
     }
 
+    /**
+     * The mail to a new follower. It links to the record only when the follower can sign in to
+     * the panel: a partner without a user account (a customer) gets no link to a page they
+     * cannot open.
+     */
     public function preparePayload(Model $record, Partner $partner, $data): array
     {
+        $hasAccount = User::query()->where('partner_id', $partner->getKey())->exists();
+
         return [
-            'record_url'     => $this->prepareResourceUrl($record) ?? '',
+            'record_url'     => $hasAccount ? $this->prepareResourceUrl($record) : '',
             'record_name'    => $recordName = $record->{$record->recordTitleAttribute} ?? $record->name,
-            'model_name'     => $modelName = class_basename($record),
+            'model_name'     => $modelName = method_exists($record, 'getChatterModelLabel') ? $record->getChatterModelLabel() : __('chatter::traits/has-chatter.model-label'),
             'subject'        => __('chatter::filament/resources/actions/chatter/follower-action.setup.actions.mail.subject', [
                 'model'      => $modelName,
                 'department' => $recordName,

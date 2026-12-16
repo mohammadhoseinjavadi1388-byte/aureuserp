@@ -10,11 +10,13 @@ return [
     'decrease'          => ':percent% decrease',
     'no-change'         => 'No change',
     'invoice-stats'     => [
-        'heading' => 'Invoices',
-        'total'   => 'Total Invoiced',
-        'count'   => 'Invoice Count',
-        'paid'    => 'Paid Invoices',
-        'unpaid'  => 'Unpaid Invoices',
+        'heading'       => 'Invoices',
+        'total'         => 'Total Invoiced',
+        'count'         => 'Invoice Count',
+        'paid'          => 'Paid Invoices',
+        'unpaid'        => 'Open invoices (unpaid or partly paid)',
+        'overdue'       => 'Overdue balance (as of today)',
+        'overdue-count' => '{0} No overdue invoice|{1} :count overdue invoice|[2,*] :count overdue invoices',
     ],
 
     'bill-stats'        => [
@@ -22,7 +24,7 @@ return [
         'total'   => 'Total Billed',
         'count'   => 'Bill Count',
         'paid'    => 'Paid Bills',
-        'unpaid'  => 'Unpaid Bills',
+        'unpaid'  => 'Open bills (unpaid or partly paid)',
     ],
 
     'revenue-over-time' => [

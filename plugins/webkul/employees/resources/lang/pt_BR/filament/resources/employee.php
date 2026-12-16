@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Colaboradores',
+    'title'       => 'Colaboradores',
+    'model-label' => 'Colaborador',
 
     'navigation' => [
         'title' => 'Colaboradores',
@@ -26,7 +27,14 @@ return [
                 'manager'       => 'Gerente',
                 'coach'         => 'Mentor',
                 'employee-tags' => 'Tags do colaborador',
+                'avatar'        => 'Foto',
             ],
+        ],
+
+        'suffix-actions' => [
+            'send-email'       => 'Enviar e-mail',
+            'call'             => 'Ligar',
+            'generate-barcode' => 'Gerar ID do crachá',
         ],
 
         'tabs' => [
@@ -152,6 +160,8 @@ return [
                     'fully-flexible-schedule'        => 'Horário totalmente flexível',
                     'work-permit-scheduled-activity' => 'Atividade agendada da permissão de trabalho',
                     'related-user'                   => 'Usuário relacionado',
+                    'related-user-deleted'           => ':name (Excluído)',
+                    'related-user-assigned'          => ':name (Atribuído)',
                     'create-user'                    => 'Criar usuário',
                     'departure-reason'               => 'Motivo de saída',
                     'departure-date'                 => 'Data de saída',
@@ -327,6 +337,7 @@ return [
                 'department'    => 'Departamento',
                 'job-position'  => 'Cargo',
                 'employee-tags' => 'Tags do colaborador',
+                'avatar'        => 'Foto',
                 'coach'         => 'Mentor',
             ],
         ],
@@ -337,16 +348,23 @@ return [
 
                 'entries' => [
                     'resume' => [
-                        'title'   => 'Currículo',
-                        'empty'   => 'Ainda não há linhas de currículo.',
-                        'untyped' => 'Outros',
-                        'present' => 'Atual',
+                        'title'       => 'Currículo',
+                        'empty'       => 'Ainda não há linhas de currículo.',
+                        'untyped'     => 'Outros',
+                        'present'     => 'Atual',
+                        'duration'    => 'Período',
+                        'name'        => 'Título',
+                        'description' => 'Descrição',
+                        'attachments' => 'Anexos',
                     ],
 
                     'skills' => [
-                        'title'   => 'Competências',
-                        'empty'   => 'Ainda não há competências.',
-                        'untyped' => 'Outras',
+                        'title'    => 'Competências',
+                        'empty'    => 'Ainda não há competências.',
+                        'untyped'  => 'Outras',
+                        'skill'    => 'Competência',
+                        'level'    => 'Nível',
+                        'progress' => 'Proficiência',
                     ],
                 ],
             ],
@@ -358,6 +376,7 @@ return [
                     'location'             => 'Localização',
                     'work-address'         => 'Endereço de trabalho',
                     'work-location'        => 'Local de trabalho',
+                    'approvers'            => 'Aprovadores',
                     'time-off'             => 'Ausências',
                     'attendance-manager'   => 'Gerente de presença',
                     'working-hours'        => 'Horário de trabalho',

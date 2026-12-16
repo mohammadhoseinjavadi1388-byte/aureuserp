@@ -4,7 +4,10 @@ namespace Webkul\Sale\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Models\Product;
+use Webkul\Sale\Models\Order;
 use Webkul\Support\Rules\WithinAllowedCompanies;
 
 class OrderRequest extends FormRequest
@@ -28,7 +31,7 @@ class OrderRequest extends FormRequest
         $requiredRule = $isUpdate ? ['sometimes', 'required'] : ['required'];
 
         $rules = [
-            'partner_id'                    => [...$requiredRule, 'integer', 'exists:partners_partners,id'],
+            'partner_id'                    => [...$requiredRule, 'integer', new ReachableRecord(Partner::class, [$this->storedOrder()?->partner_id])],
             'payment_term_id'               => [...$requiredRule, 'integer', 'exists:accounts_payment_terms,id'],
             'date_order'                    => [...$requiredRule, 'date'],
             'validity_date'                 => ['nullable', 'date'],
@@ -64,6 +67,17 @@ class OrderRequest extends FormRequest
     }
 
     /**
+     * The order being updated, read through its ownership scope, or null when one is created.
+     * Its customer stays valid on an update, as the panel keeps the selected customer.
+     */
+    protected function storedOrder(): ?Order
+    {
+        $orderId = $this->route('order');
+
+        return filled($orderId) ? Order::query()->withTrashed()->find($orderId) : null;
+    }
+
+    /**
      * Configure the validator instance.
      */
     public function withValidator($validator): void
@@ -85,7 +99,7 @@ class OrderRequest extends FormRequest
 
                             $validator->errors()->add(
                                 "lines.{$index}.product_id",
-                                "The product '{$product->name}' is configurable and cannot be used in orders. Please select a product variant instead."
+                                __('sales::validation.configurable-product', ['product' => $product->name])
                             );
                         }
                     }

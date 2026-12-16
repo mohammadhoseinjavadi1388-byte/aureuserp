@@ -5,6 +5,13 @@ return [
         'title' => 'Campos personalizados',
     ],
 
+    'model-label' => 'Campo personalizado',
+
+    'plugin-names' => [
+        'crm'           => 'CRM',
+        'point-of-sale' => 'Punto de venta',
+    ],
+
     'form' => [
         'sections' => [
             'general' => [

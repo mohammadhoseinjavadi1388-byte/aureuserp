@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'tax',
+    'plural-model-label' => 'taxes',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -51,6 +54,23 @@ return [
                     'description' => 'Description',
                     'legal-notes' => 'Legal Notes',
                 ],
+            ],
+        ],
+
+        'tabs' => [
+            'repartition-lines' => [
+                'title' => 'Repartition Lines',
+
+                'sections' => [
+                    'distribution' => [
+                        'title'       => 'Invoice & Refund Distribution',
+                        'description' => 'Define how this tax affects accounts for invoices and refunds.',
+                    ],
+                ],
+            ],
+
+            'descriptions' => [
+                'title' => 'Descriptions',
             ],
         ],
     ],

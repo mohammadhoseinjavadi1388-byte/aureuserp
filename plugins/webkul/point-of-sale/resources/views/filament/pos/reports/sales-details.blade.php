@@ -54,7 +54,7 @@
         .as-of {
             border: 1px solid #9ca3af;
             padding: 4px 10px;
-            float: right;
+            float: {{ $isRtl ? 'left' : 'right' }};
             font-weight: bold;
             margin-bottom: 20px;
         }
@@ -82,7 +82,7 @@
         }
 
         .numeric {
-            text-align: right;
+            text-align: {{ $isRtl ? 'left' : 'right' }};
             white-space: nowrap;
         }
 
@@ -91,7 +91,7 @@
         }
 
         .child td:first-child {
-            padding-left: 28px;
+            padding-{{ $isRtl ? 'right' : 'left' }}: 28px;
             color: #1f4e79;
         }
 
@@ -102,7 +102,7 @@
 
         .narrow {
             width: 60%;
-            margin-left: auto;
+            margin-{{ $isRtl ? 'right' : 'left' }}: auto;
         }
 
         .note {
@@ -125,7 +125,7 @@
         </div>
     </div>
 
-    <div class="as-of">{{ __($prefix.'as-of', ['date' => now()->translatedFormat('d/m/Y')]) }}</div>
+    <div class="as-of">{{ __($prefix.'as-of', ['date' => \App\Support\JalaliDate::isActive() ? \App\Support\JalaliDate::format(now(), 'd/m/Y') : now()->translatedFormat('d/m/Y')]) }}</div>
 
     <div class="clearfix"></div>
 

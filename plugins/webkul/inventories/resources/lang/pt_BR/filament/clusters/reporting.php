@@ -7,6 +7,9 @@ return [
     ],
 
     'moves' => [
+        'model-label'        => 'linha de movimentação',
+        'plural-model-label' => 'linhas de movimentação',
+
         'navigation' => [
             'title' => 'Histórico de movimentações',
         ],
@@ -31,6 +34,9 @@ return [
     ],
 
     'quantities' => [
+        'model-label'        => 'quantidade de produto',
+        'plural-model-label' => 'quantidades de produto',
+
         'navigation' => [
             'title' => 'Locais',
         ],

@@ -287,6 +287,7 @@ class ChatterAction extends Action
         $this
             ->slideOver()
             ->modalAutofocus(false)
+            ->label(__('chatter::filament/resources/actions/chatter-action.title'))
             ->hiddenLabel()
             ->icon(Heroicon::ChatBubbleLeftRight)
             ->extraAttributes(['class' => 'fi-chatter-btn'])

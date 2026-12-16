@@ -33,6 +33,11 @@ class ManageSubTasks extends ManageRelatedRecords
         return __('projects::filament/resources/task/pages/manage-sub-tasks.title');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     public function form(Schema $schema): Schema
     {
         return TaskResource::form($schema);
@@ -41,6 +46,8 @@ class ManageSubTasks extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return TaskResource::table($table)
+            ->modelLabel(TaskResource::getModelLabel())
+            ->pluralModelLabel(TaskResource::getPluralModelLabel())
             ->filters([
                 TrashedFilter::make(),
             ])

@@ -35,6 +35,16 @@ class UserResource extends Resource
         return parent::getEloquentQuery()->ownership();
     }
 
+    public static function getModelLabel(): string
+    {
+        return __('security::filament/resources/user.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('security::filament/resources/user.plural-model-label');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('security::filament/resources/user.navigation.title');

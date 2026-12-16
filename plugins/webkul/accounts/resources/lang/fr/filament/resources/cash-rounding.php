@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'arrondi de caisse',
+    'plural-model-label' => 'arrondis de caisse',
+
     'form' => [
         'fields' => [
             'name'               => 'Nom',

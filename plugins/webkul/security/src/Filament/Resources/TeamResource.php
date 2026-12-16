@@ -24,6 +24,16 @@ class TeamResource extends Resource
         return parent::getEloquentQuery()->ownership();
     }
 
+    public static function getModelLabel(): string
+    {
+        return __('security::filament/resources/team.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('security::filament/resources/team.plural-model-label');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('security::filament/resources/team.navigation.title');

@@ -16,6 +16,11 @@ class Configurations extends Cluster
         return __('purchases::filament/admin/clusters/configurations.navigation.title');
     }
 
+    public static function getClusterBreadcrumb(): ?string
+    {
+        return __('purchases::filament/admin/clusters/configurations.navigation.title');
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Purchase;

@@ -10,6 +10,7 @@ return [
         ],
 
         'refuse' => [
+            'label'        => 'Refuse',
             'title'        => 'Refuse Reason',
             'form'         => [
                 'fields' => [
@@ -24,6 +25,7 @@ return [
         ],
 
         'reopen' => [
+            'label'        => 'Restore',
             'title'        => 'Restore Applicant from refuse',
             'notification' => [
                 'title' => 'Applicant reopened',
@@ -32,6 +34,7 @@ return [
         ],
 
         'state' => [
+            'label'        => 'State',
             'notification' => [
                 'title' => 'Applicant state updated',
                 'body'  => 'The applicant state has been updated successfully.',

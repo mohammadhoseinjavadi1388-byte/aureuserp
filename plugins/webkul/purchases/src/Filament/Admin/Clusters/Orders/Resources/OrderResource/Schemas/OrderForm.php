@@ -18,6 +18,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Account\Enums\TypeTaxUse;
@@ -29,6 +30,7 @@ use Webkul\Account\Models\Tax;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Inventory\Enums as InventoryEnums;
 use Webkul\Inventory\Models\OperationType;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\PluginManager\Package;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Packaging;
@@ -86,20 +88,27 @@ class OrderForm
                                     ->relationship(
                                         'partner',
                                         'name',
-                                        modifyQueryUsing: fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
-                                            ->where(hide_deleted_unless_selected($state))
+                                        modifyQueryUsing: fn (Builder $query, ?Model $record) => $query->orderBy('id')->withTrashed()
+                                            ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                            ->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id')))
                                     )
+                                    ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                    ->validationMessages(ReachableRecord::selectMessages())
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                     })
                                     ->disableOptionWhen(function ($label) {
-                                        return str_contains($label, ' (Deleted)');
+                                        return str_contains($label, ' ('.__('Deleted').')');
                                     })
                                     ->searchable()
                                     ->required()
                                     ->preload()
                                     ->createOptionForm(fn (Schema $schema) => VendorResource::form($schema))
-                                    ->afterStateUpdated(fn ($state, Set $set, Get $get) => static::handleVendorChange($state, $set, $get))
+                                    ->afterStateUpdated(fn ($state, Set $set, Get $get, ?Model $record) => static::handleVendorChange(
+                                        ReachableRecord::findSelectable(Partner::class, $state, $record?->getAttribute('partner_id'))?->getKey(),
+                                        $set,
+                                        $get,
+                                    ))
                                     ->live()
                                     ->reactive()
                                     ->disabled(fn ($record): bool => $record && ! in_array($record?->state, [OrderState::DRAFT, OrderState::SENT])),
@@ -132,9 +141,9 @@ class OrderForm
                                                 });
                                         })
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                     })
-                                    ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)'))
+                                    ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('Deleted').')'))
                                     ->searchable()
                                     ->preload()
                                     ->visible(OrderResource::getOrderSettings()->enable_purchase_agreements)
@@ -199,7 +208,7 @@ class OrderForm
                                             return $record->name;
                                         }
 
-                                        return $record->warehouse->name.': '.$record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->warehouse->name.': '.$record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                     })
                                     ->required()
                                     ->searchable()
@@ -251,9 +260,9 @@ class OrderForm
                                                     ->where(hide_deleted_unless_selected($state)),
                                             )
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                             })
-                                            ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)'))
+                                            ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('Deleted').')'))
                                             ->searchable()
                                             ->preload()
                                             ->required()
@@ -450,7 +459,7 @@ class OrderForm
                             ->where(owned_by_company($get('../../company_id'))),
                     )
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
                     ->searchable()
                     ->preload()
@@ -459,7 +468,7 @@ class OrderForm
                     ->wrapOptionLabels(false)
                     ->disabled(fn (Get $get): bool => filled($get('id')) && in_array($record?->state, [OrderState::PURCHASE, OrderState::DONE, OrderState::CANCELED]))
                     ->disableOptionWhen(function ($value, $state, $component, $label) {
-                        if (str_contains($label, ' (Deleted)')) {
+                        if (str_contains($label, ' ('.__('Deleted').')')) {
                             return true;
                         }
 

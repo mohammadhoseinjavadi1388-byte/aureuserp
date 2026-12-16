@@ -25,6 +25,14 @@ class ManageVendors extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('purchases::filament/admin/clusters/products/resources/product/pages/manage-vendors.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('purchases::filament/admin/clusters/products/resources/product/pages/manage-vendors.title');
@@ -66,6 +74,8 @@ class ManageVendors extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return VendorPriceResource::table($table)
+            ->modelLabel(VendorPriceResource::getModelLabel())
+            ->pluralModelLabel(VendorPriceResource::getPluralModelLabel())
             ->headerActions([
                 CreateAction::make()
                     ->label(__('purchases::filament/admin/clusters/products/resources/product/pages/manage-vendors.table.header-actions.create.label'))

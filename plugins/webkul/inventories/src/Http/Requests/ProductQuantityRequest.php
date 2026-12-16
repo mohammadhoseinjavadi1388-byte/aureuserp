@@ -7,6 +7,8 @@ use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Inventory\Models\Lot;
 use Webkul\Inventory\Models\Package;
 use Webkul\Inventory\Models\Product;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Support\Rules\WithinAllowedCompanies;
 
 class ProductQuantityRequest extends FormRequest
@@ -27,7 +29,7 @@ class ProductQuantityRequest extends FormRequest
             'storage_category_id'=> ['nullable', 'integer', 'exists:inventories_storage_categories,id'],
             'lot_id'             => ['nullable', 'integer', 'exists:inventories_lots,id'],
             'package_id'         => ['nullable', 'integer', 'exists:inventories_packages,id'],
-            'partner_id'         => ['nullable', 'integer', 'exists:partners_partners,id'],
+            'partner_id'         => ['nullable', 'integer', new ReachableRecord(Partner::class)],
             'user_id'            => ['nullable', 'integer', 'exists:users,id'],
             'company_id'         => ['nullable', 'integer', 'exists:companies,id', new WithinAllowedCompanies],
             'counted_quantity'   => [...$requiredRule, 'numeric', 'min:0', 'max:99999999999'],

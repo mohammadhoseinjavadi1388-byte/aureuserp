@@ -8,15 +8,19 @@
 
         @php
             $data = $this->agedPayableData();
+            $currency = $this->reportCurrencyCode();
             $partners = $data['partners'];
             $asOfDate = $data['as_of_date'];
             $period = $data['period'];
             $hasUnposted = $data['has_unposted'];
+            $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+                ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+                : \Carbon\Carbon::parse($date)->format($format);
         @endphp
 
         <x-filament::section>
             <x-slot name="heading">
-                Aged Payable - As of {{ $asOfDate->format('m/d/Y') }}
+                {{ __('accounting::filament/clusters/reporting.common.as-of', ['report' => __('accounting::filament/clusters/reporting.pages.aged-payable.navigation.title'), 'date' => $reportDate($asOfDate, 'm/d/Y')]) }}
             </x-slot>
 
             <x-slot name="afterHeader">
@@ -27,7 +31,7 @@
                         size="sm"
                         color="primary"
                     >
-                        Expand All
+                        {{ __('accounting::filament/clusters/reporting.common.expand-all') }}
                     </x-filament::link>
 
                     <span class="text-gray-500 dark:text-gray-400 flex items-center">/</span>
@@ -38,66 +42,66 @@
                         size="sm"
                         color="primary"
                     >
-                        Collapse All
+                        {{ __('accounting::filament/clusters/reporting.common.collapse-all') }}
                     </x-filament::link>
                 </div>
             </x-slot>
 
             @if($hasUnposted)
                 <x-filament::badge color="warning" size="xl" class="mb-4 px-3 py-1.5 w-full justify-start text-sm!">
-                    There are unposted Journal Entries prior or included in this period.
+                    {{ __('accounting::filament/clusters/reporting.common.unposted-entries') }}
                 </x-filament::badge>
             @endif
 
             @if(empty($partners))
                 <div class="p-6 text-center text-gray-500 dark:text-gray-400">
-                    No receivables found for the selected criteria.
+                    {{ __('accounting::filament/clusters/reporting.common.no-entries-found') }}
                 </div>
             @else
                 <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-white/5!">
                     <table class="text-sm min-w-full divide-y divide-gray-200 dark:divide-white/5!">
                         <colgroup>
-                            <col style="width: 50px;">
-                            <col style="min-width: 250px;">
-                            <col style="width: 140px;">
-                            <col style="width: 140px;">
-                            <col style="width: 120px; min-width: 120px;">
-                            <col style="width: 120px; min-width: 120px;">
-                            <col style="width: 120px; min-width: 120px;">
-                            <col style="width: 120px; min-width: 120px;">
-                            <col style="width: 120px; min-width: 120px;">
-                            <col style="width: 120px; min-width: 120px;">
+                            <col style="width: 2.5rem;">
+                            <col>
+                            <col style="width: 6.5rem;">
+                            <col>
+                            <col>
+                            <col>
+                            <col>
+                            <col>
+                            <col>
+                            <col>
                         </colgroup>
 
                         <thead class="bg-gray-50/50 dark:bg-white/5">
                             <tr>
-                                <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400" style="width: 50px;"></th>
-                                <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                    Aged Payable
+                                <th scope="col" class="px-3 py-2 text-start text-xs font-medium text-gray-500 dark:text-gray-400" style="width: 2.5rem;"></th>
+                                <th scope="col" class="px-3 py-2 text-start text-xs font-medium text-gray-500 dark:text-gray-400" style="min-width: 10rem;">
+                                    {{ __('accounting::filament/clusters/reporting.pages.aged-payable.navigation.title') }}
                                 </th>
-                                <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                    Invoice Date
+                                <th scope="col" class="px-3 py-2 text-start text-xs font-medium text-gray-500 dark:text-gray-400">
+                                    {{ __('accounting::filament/clusters/reporting.common.invoice-date') }}
                                 </th>
-                                <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                    At Date
+                                <th scope="col" class="px-3 py-2 text-end whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
+                                    {{ __('accounting::filament/clusters/reporting.common.at-date') }}
                                 </th>
-                                <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                                <th scope="col" class="px-3 py-2 text-end whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
                                     1-{{ $period }}
                                 </th>
-                                <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                                <th scope="col" class="px-3 py-2 text-end whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
                                     {{ $period + 1 }}-{{ $period * 2 }}
                                 </th>
-                                <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                                <th scope="col" class="px-3 py-2 text-end whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
                                     {{ $period * 2 + 1 }}-{{ $period * 3 }}
                                 </th>
-                                <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                                <th scope="col" class="px-3 py-2 text-end whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
                                     {{ $period * 3 + 1 }}-{{ $period * 4 }}
                                 </th>
-                                <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                    Older
+                                <th scope="col" class="px-3 py-2 text-end whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
+                                    {{ __('accounting::filament/clusters/reporting.common.older') }}
                                 </th>
-                                <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                    Total
+                                <th scope="col" class="px-3 py-2 text-end whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400" style="position: sticky; inset-inline-end: 0; background-color: var(--bridge-surface); border-inline-start: 1px solid var(--bridge-border);">
+                                    {{ __('accounting::filament/clusters/reporting.common.total') }}
                                 </th>
                             </tr>
                         </thead>
@@ -129,45 +133,45 @@
                                                 <x-filament::loading-indicator x-show="loading" x-cloak class="h-4 w-4" />
                                             </div>
                                         </td>
-                                        <td class="px-3 py-2 whitespace-nowrap">
+                                        <td class="px-3 py-2">
                                             <span class="font-medium text-gray-900 dark:text-white">
                                                 {{ $partner['partner_name'] }}
                                             </span>
                                         </td>
                                         <td class="px-3 py-2"></td>
-                                        <td class="px-3 py-2 text-right whitespace-nowrap">
+                                        <td class="px-3 py-2 text-end whitespace-nowrap">
                                             <span class="{{ $partner['at_date'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                                {{ $partner['at_date'] != 0 ? '$' . number_format($partner['at_date'], 2) : '' }}
+                                                {{ $partner['at_date'] != 0 ? money((float) $partner['at_date'], $currency) : '' }}
                                             </span>
                                         </td>
-                                        <td class="px-3 py-2 text-right whitespace-nowrap">
+                                        <td class="px-3 py-2 text-end whitespace-nowrap">
                                             <span class="{{ $partner['period_1'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                                {{ $partner['period_1'] != 0 ? '$' . number_format($partner['period_1'], 2) : '' }}
+                                                {{ $partner['period_1'] != 0 ? money((float) $partner['period_1'], $currency) : '' }}
                                             </span>
                                         </td>
-                                        <td class="px-3 py-2 text-right whitespace-nowrap">
+                                        <td class="px-3 py-2 text-end whitespace-nowrap">
                                             <span class="{{ $partner['period_2'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                                {{ $partner['period_2'] != 0 ? '$' . number_format($partner['period_2'], 2) : '' }}
+                                                {{ $partner['period_2'] != 0 ? money((float) $partner['period_2'], $currency) : '' }}
                                             </span>
                                         </td>
-                                        <td class="px-3 py-2 text-right whitespace-nowrap">
+                                        <td class="px-3 py-2 text-end whitespace-nowrap">
                                             <span class="{{ $partner['period_3'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                                {{ $partner['period_3'] != 0 ? '$' . number_format($partner['period_3'], 2) : '' }}
+                                                {{ $partner['period_3'] != 0 ? money((float) $partner['period_3'], $currency) : '' }}
                                             </span>
                                         </td>
-                                        <td class="px-3 py-2 text-right whitespace-nowrap">
+                                        <td class="px-3 py-2 text-end whitespace-nowrap">
                                             <span class="{{ $partner['period_4'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                                {{ $partner['period_4'] != 0 ? '$' . number_format($partner['period_4'], 2) : '' }}
+                                                {{ $partner['period_4'] != 0 ? money((float) $partner['period_4'], $currency) : '' }}
                                             </span>
                                         </td>
-                                        <td class="px-3 py-2 text-right whitespace-nowrap">
+                                        <td class="px-3 py-2 text-end whitespace-nowrap">
                                             <span class="{{ $partner['older'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                                {{ $partner['older'] != 0 ? '$' . number_format($partner['older'], 2) : '' }}
+                                                {{ $partner['older'] != 0 ? money((float) $partner['older'], $currency) : '' }}
                                             </span>
                                         </td>
-                                        <td class="px-3 py-2 text-right whitespace-nowrap font-semibold">
+                                        <td class="px-3 py-2 text-end whitespace-nowrap font-semibold" style="position: sticky; inset-inline-end: 0; background-color: var(--bridge-surface); border-inline-start: 1px solid var(--bridge-border);">
                                             <span class="{{ $partner['total'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                                ${{ number_format($partner['total'], 2) }}
+                                                {{ money((float) $partner['total'], $currency) }}
                                             </span>
                                         </td>
                                     </tr>
@@ -177,43 +181,43 @@
                                         @foreach($this->getPartnerLines($partner['id']) as $line)
                                             <tr class="hover:bg-gray-50 dark:hover:bg-white/5!">
                                             <td class="px-3 py-1.5"></td>
-                                            <td class="px-3 py-1.5 pl-12 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                                            <td class="px-3 py-1.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400" style="padding-inline-start: 3rem;">
                                                 {{ $line['move_name'] }}
                                             </td>
                                             <td class="px-3 py-1.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                                                {{ Carbon\Carbon::parse($line['invoice_date'])->format('m/d/Y') }}
+                                                {{ $reportDate($line['invoice_date'], 'm/d/Y') }}
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="{{ $line['at_date'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400' }}">
-                                                    {{ $line['at_date'] != 0 ? '$' . number_format($line['at_date'], 2) : '' }}
+                                                    {{ $line['at_date'] != 0 ? money((float) $line['at_date'], $currency) : '' }}
                                                 </span>
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="{{ $line['period_1'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400' }}">
-                                                    {{ $line['period_1'] != 0 ? '$' . number_format($line['period_1'], 2) : '' }}
+                                                    {{ $line['period_1'] != 0 ? money((float) $line['period_1'], $currency) : '' }}
                                                 </span>
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="{{ $line['period_2'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400' }}">
-                                                    {{ $line['period_2'] != 0 ? '$' . number_format($line['period_2'], 2) : '' }}
+                                                    {{ $line['period_2'] != 0 ? money((float) $line['period_2'], $currency) : '' }}
                                                 </span>
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="{{ $line['period_3'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400' }}">
-                                                    {{ $line['period_3'] != 0 ? '$' . number_format($line['period_3'], 2) : '' }}
+                                                    {{ $line['period_3'] != 0 ? money((float) $line['period_3'], $currency) : '' }}
                                                 </span>
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="{{ $line['period_4'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400' }}">
-                                                    {{ $line['period_4'] != 0 ? '$' . number_format($line['period_4'], 2) : '' }}
+                                                    {{ $line['period_4'] != 0 ? money((float) $line['period_4'], $currency) : '' }}
                                                 </span>
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="{{ $line['older'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400' }}">
-                                                    {{ $line['older'] != 0 ? '$' . number_format($line['older'], 2) : '' }}
+                                                    {{ $line['older'] != 0 ? money((float) $line['older'], $currency) : '' }}
                                                 </span>
                                             </td>
-                                            <td class="px-3 py-1.5"></td>
+                                            <td class="px-3 py-1.5" style="position: sticky; inset-inline-end: 0; background-color: var(--bridge-surface); border-inline-start: 1px solid var(--bridge-border);"></td>
                                         </tr>
                                     @endforeach
                                     @endif
@@ -235,41 +239,41 @@
                                 <tr class="bg-gray-100/80 dark:bg-white/5 font-semibold border-t-2 border-gray-300 dark:border-white/5!">
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2 text-gray-900 dark:text-white">
-                                        Total Aged Payable
+                                        {{ __('accounting::filament/clusters/reporting.common.total-of', ['report' => __('accounting::filament/clusters/reporting.pages.aged-payable.navigation.title')]) }}
                                     </td>
                                     <td class="px-3 py-2"></td>
-                                    <td class="px-3 py-2 text-right whitespace-nowrap">
+                                    <td class="px-3 py-2 text-end whitespace-nowrap">
                                         <span class="{{ $totals['at_date'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                            {{ $totals['at_date'] != 0 ? '$' . number_format($totals['at_date'], 2) : '' }}
+                                            {{ $totals['at_date'] != 0 ? money((float) $totals['at_date'], $currency) : '' }}
                                         </span>
                                     </td>
-                                    <td class="px-3 py-2 text-right whitespace-nowrap">
+                                    <td class="px-3 py-2 text-end whitespace-nowrap">
                                         <span class="{{ $totals['period_1'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                            {{ $totals['period_1'] != 0 ? '$' . number_format($totals['period_1'], 2) : '' }}
+                                            {{ $totals['period_1'] != 0 ? money((float) $totals['period_1'], $currency) : '' }}
                                         </span>
                                     </td>
-                                    <td class="px-3 py-2 text-right whitespace-nowrap">
+                                    <td class="px-3 py-2 text-end whitespace-nowrap">
                                         <span class="{{ $totals['period_2'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                            {{ $totals['period_2'] != 0 ? '$' . number_format($totals['period_2'], 2) : '' }}
+                                            {{ $totals['period_2'] != 0 ? money((float) $totals['period_2'], $currency) : '' }}
                                         </span>
                                     </td>
-                                    <td class="px-3 py-2 text-right whitespace-nowrap">
+                                    <td class="px-3 py-2 text-end whitespace-nowrap">
                                         <span class="{{ $totals['period_3'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                            {{ $totals['period_3'] != 0 ? '$' . number_format($totals['period_3'], 2) : '' }}
+                                            {{ $totals['period_3'] != 0 ? money((float) $totals['period_3'], $currency) : '' }}
                                         </span>
                                     </td>
-                                    <td class="px-3 py-2 text-right whitespace-nowrap">
+                                    <td class="px-3 py-2 text-end whitespace-nowrap">
                                         <span class="{{ $totals['period_4'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                            {{ $totals['period_4'] != 0 ? '$' . number_format($totals['period_4'], 2) : '' }}
+                                            {{ $totals['period_4'] != 0 ? money((float) $totals['period_4'], $currency) : '' }}
                                         </span>
                                     </td>
-                                    <td class="px-3 py-2 text-right whitespace-nowrap">
+                                    <td class="px-3 py-2 text-end whitespace-nowrap">
                                         <span class="{{ $totals['older'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">
-                                            {{ $totals['older'] != 0 ? '$' . number_format($totals['older'], 2) : '' }}
+                                            {{ $totals['older'] != 0 ? money((float) $totals['older'], $currency) : '' }}
                                         </span>
                                     </td>
-                                    <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                        ${{ number_format($totals['total'], 2) }}
+                                    <td class="px-3 py-2 text-end whitespace-nowrap text-gray-900 dark:text-white" style="position: sticky; inset-inline-end: 0; background-color: var(--bridge-hair); border-inline-start: 1px solid var(--bridge-border);">
+                                        {{ money((float) $totals['total'], $currency) }}
                                     </td>
                                 </tr>
                             </tbody>

@@ -40,15 +40,15 @@
 
         .company-info {
             width: 50%;
-            float: left;
+            float: {{ $isRtl ? 'right' : 'left' }};
         }
 
         .vendor-info {
             width: 45%;
-            float: right;
-            text-align: right;
-            border-left: 2px solid #f0f0f0;
-            padding-left: 20px;
+            float: {{ $isRtl ? 'left' : 'right' }};
+            text-align: {{ $isRtl ? 'left' : 'right' }};
+            border-{{ $isRtl ? 'right' : 'left' }}: 2px solid #f0f0f0;
+            padding-{{ $isRtl ? 'right' : 'left' }}: 20px;
         }
 
         .clearfix {
@@ -84,7 +84,7 @@
             background: #1a4587;
             color: white;
             padding: 8px 10px;
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
         }
 
         .items-table td {
@@ -146,14 +146,14 @@
                         
                         @if ($record->company->email)
                             <div>
-                                Email: 
+                                {{ __('support::support.documents.email') }}: 
                                 {{ $record->company->email }}
                             </div>
                         @endif
                         
                         @if ($record->company->phone)
                             <div>
-                                Phone: 
+                                {{ __('support::support.documents.phone') }}: 
                                 {{ $record->company->phone }}
                             </div>
                         @endif
@@ -189,14 +189,14 @@
                     
                     @if ($record->partner->email)
                         <div>
-                            Email: 
+                            {{ __('support::support.documents.email') }}: 
                             {{ $record->partner->email }}
                         </div>
                     @endif
                     
                     @if ($record->partner->phone)
                         <div>
-                            Phone: 
+                            {{ __('support::support.documents.phone') }}: 
                             {{ $record->partner->phone }}
                         </div>
                     @endif
@@ -208,9 +208,9 @@
             <!-- Agreement Title -->
             <div class="agreement-title">
                 @if ($record->type == 'blanket_order')
-                    Blanket Order #{{ $record->name }}
+                    {{ __('purchases::app.documents.blanket-order-title', ['name' => $record->name]) }}
                 @else
-                    Purchase Agreement #{{ $record->name }}
+                    {{ __('purchases::app.documents.purchase-agreement-title', ['name' => $record->name]) }}
                 @endif
             </div>
 
@@ -293,7 +293,7 @@
             </div>
 
             <div class="note">
-                This agreement constitutes the entire understanding between the parties.
+                {{ __('purchases::app.documents.agreement-note') }}
             </div>
         </div>
     @endforeach

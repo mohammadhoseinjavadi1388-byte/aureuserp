@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'imposto da posição fiscal',
+    'plural-model-label' => 'impostos da posição fiscal',
+
     'form' => [
         'fields' => [
             'tax-source'      => 'Imposto de origem',

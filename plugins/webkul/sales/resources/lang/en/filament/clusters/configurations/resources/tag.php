@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Tag',
+    'title'              => 'Tag',
+    'plural-model-label' => 'Tags',
 
     'navigation' => [
         'title' => 'Tag',

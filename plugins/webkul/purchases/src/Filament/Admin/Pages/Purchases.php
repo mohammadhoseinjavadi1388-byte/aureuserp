@@ -67,7 +67,8 @@ class Purchases extends BaseDashboard
 
                     Select::make('country_id')
                         ->label(__('purchases::filament/admin/pages/dashboard.filters.country'))
-                        ->options(fn () => Country::pluck('name', 'id')->toArray())
+                        ->options(fn (): array => Country::selectOptions())
+                        ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                         ->multiple()
                         ->searchable()
                         ->placeholder(__('purchases::filament/admin/pages/dashboard.filters.all-countries'))

@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'Time off',
 
+    'plural-model-label' => 'Time offs',
+
     'navigation' => [
         'title' => 'Time off',
     ],
@@ -67,6 +69,10 @@ return [
                     'title' => 'Time Off approved',
                     'body'  => 'The time off has been approved successfully.',
                 ],
+                'first-approval' => [
+                    'title' => 'First approval recorded',
+                    'body'  => 'The time off now waits for the second approval.',
+                ],
             ],
 
             'delete' => [
@@ -107,6 +113,8 @@ return [
             'description'       => 'Description',
             'period'            => 'Period',
             'half-day'          => 'Half Day',
+            'yes'               => 'Yes',
+            'no'                => 'No',
             'requested-days'    => 'Requested (Days/Hours)',
             'attachment'        => 'Attachment',
             'day'               => ':day day',
@@ -114,6 +122,8 @@ return [
             'date-from'         => 'Date From',
             'date-to'           => 'Date To',
             'status'            => 'Status',
+            'first-approver'    => 'First Approver',
+            'second-approver'   => 'Second Approver',
         ],
     ],
 ];

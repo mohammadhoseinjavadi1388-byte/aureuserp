@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Employés',
+    'title'       => 'Employés',
+    'model-label' => 'Employé',
 
     'navigation' => [
         'title' => 'Employés',
@@ -26,7 +27,14 @@ return [
                 'manager'       => 'Responsable',
                 'coach'         => 'Coach',
                 'employee-tags' => 'Étiquettes employé',
+                'avatar'        => 'Photo',
             ],
+        ],
+
+        'suffix-actions' => [
+            'send-email'       => 'Envoyer un e-mail',
+            'call'             => 'Appeler',
+            'generate-barcode' => 'Générer l\'ID du badge',
         ],
 
         'tabs' => [
@@ -152,6 +160,8 @@ return [
                     'fully-flexible-schedule'        => 'Horaire entièrement flexible',
                     'work-permit-scheduled-activity' => 'Activité planifiée du permis de travail',
                     'related-user'                   => 'Utilisateur associé',
+                    'related-user-deleted'           => ':name (Supprimé)',
+                    'related-user-assigned'          => ':name (Attribué)',
                     'create-user'                    => 'Créer un utilisateur',
                     'departure-reason'               => 'Motif de départ',
                     'departure-date'                 => 'Date de départ',
@@ -327,6 +337,7 @@ return [
                 'department'    => 'Département',
                 'job-position'  => 'Poste',
                 'employee-tags' => 'Étiquettes employé',
+                'avatar'        => 'Photo',
                 'coach'         => 'Coach',
             ],
         ],
@@ -337,16 +348,23 @@ return [
 
                 'entries' => [
                     'resume' => [
-                        'title'   => 'CV',
-                        'empty'   => 'Aucune ligne de CV pour le moment.',
-                        'untyped' => 'Autre',
-                        'present' => 'Actuel',
+                        'title'       => 'CV',
+                        'empty'       => 'Aucune ligne de CV pour le moment.',
+                        'untyped'     => 'Autre',
+                        'present'     => 'Actuel',
+                        'duration'    => 'Période',
+                        'name'        => 'Titre',
+                        'description' => 'Description',
+                        'attachments' => 'Pièces jointes',
                     ],
 
                     'skills' => [
-                        'title'   => 'Compétences',
-                        'empty'   => 'Aucune compétence pour le moment.',
-                        'untyped' => 'Autre',
+                        'title'    => 'Compétences',
+                        'empty'    => 'Aucune compétence pour le moment.',
+                        'untyped'  => 'Autre',
+                        'skill'    => 'Compétence',
+                        'level'    => 'Niveau',
+                        'progress' => 'Maîtrise',
                     ],
                 ],
             ],
@@ -358,6 +376,7 @@ return [
                     'location'             => 'Lieu',
                     'work-address'         => 'Adresse professionnelle',
                     'work-location'        => 'Lieu de travail',
+                    'approvers'            => 'Approbateurs',
                     'time-off'             => 'Congés',
                     'attendance-manager'   => 'Responsable des présences',
                     'working-hours'        => 'Heures de travail',

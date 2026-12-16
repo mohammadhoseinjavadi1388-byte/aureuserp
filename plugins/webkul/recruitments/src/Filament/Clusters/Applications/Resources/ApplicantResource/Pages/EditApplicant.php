@@ -72,6 +72,7 @@ class EditApplicant extends EditRecord
                 })
                 ->schema([
                     ToggleButtons::make('state')
+                        ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.header-actions.state.label'))
                         ->inline()
                         ->options(RecruitmentState::class),
                 ])

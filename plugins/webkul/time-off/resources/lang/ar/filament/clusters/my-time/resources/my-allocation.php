@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'تخصيصاتي',
 
+    'plural-model-label' => 'تخصيصاتي',
+
     'navigation' => [
         'title' => 'تخصيصاتي',
     ],
@@ -22,6 +24,7 @@ return [
             'allocation'          => 'التخصيص',
             'allocation-suffix'   => 'عدد الأيام',
             'reason'              => 'السبب',
+            'state'               => 'الحالة',
         ],
     ],
 

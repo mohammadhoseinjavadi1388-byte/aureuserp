@@ -62,6 +62,8 @@
         style="overflow-x: auto;"
     >
         @if (count($items))
+            {{-- Livewire keeps this Alpine state when it re-renders the table, so a column that appears later
+                 (shown from the column manager, or after the record's state changes) passes its own settings. --}}
             <table
                 class="fi-fixed-positioning-context"
                 @if ($hasResizableColumns)
@@ -74,16 +76,24 @@
 
                         init() {
                             Object.keys(this.columns).forEach(name => {
-                                const col = this.columns[name];
+                                const col = this.column(name);
                                 if (col.width) {
                                     this.columnWidths[name] = parseInt(col.width, 10) || null;
                                 }
                             });
                         },
 
-                        getColumnStyle(name) {
+                        column(name, config = null) {
+                            if (! this.columns[name] && config) {
+                                this.columns[name] = config;
+                            }
+
+                            return this.columns[name] ?? {};
+                        },
+
+                        getColumnStyle(name, config = null) {
                             const width = this.columnWidths[name];
-                            const col = this.columns[name];
+                            const col = this.column(name, config);
 
                             if (!width && col.width) {
                                 return 'width: ' + col.width;
@@ -112,7 +122,7 @@
 
                                 const diff = e.pageX - this.startX;
                                 let newWidth = this.startWidth + diff;
-                                const col = this.columns[this.resizing];
+                                const col = this.column(this.resizing);
 
                                 if (col.minWidth) {
                                     const min = parseInt(col.minWidth, 10);
@@ -142,7 +152,7 @@
                         },
 
                         resetColumnWidth(name) {
-                            const col = this.columns[name];
+                            const col = this.column(name);
                             if (col.width) {
                                 this.columnWidths[name] = parseInt(col.width, 10) || null;
                             } else {
@@ -177,7 +187,7 @@
                                     (($columnAlignment = $tableColumn->getAlignment()) instanceof Alignment) ? ('fi-align-' . $columnAlignment->value) : $columnAlignment,
                                 ])
                                 @if ($hasResizableColumns && $isResizable)
-                                    x-bind:style="getColumnStyle('{{ $columnName }}')"
+                                    x-bind:style="getColumnStyle('{{ $columnName }}', @js($resizableColumnConfig[$columnName] ?? null))"
                                     data-column="{{ $columnName }}"
                                 @else
                                     @style([

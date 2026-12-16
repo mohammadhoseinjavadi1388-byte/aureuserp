@@ -6,7 +6,6 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -17,6 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Webkul\Crm\Filament\Clusters\Configurations\Resources\TagResource\Schemas\TagForm;
 use Webkul\Crm\Filament\Forms\Components\PriorityStars;
 use Webkul\Crm\Filament\Support\ProbabilityHint;
+use Webkul\Support\Models\Country;
 
 class LeadForm
 {
@@ -53,7 +53,10 @@ class LeadForm
                                                 TextInput::make('company_name')
                                                     ->label(__('crm::filament/clusters/leads/resources/lead.form.fields.company-name'))
                                                     ->maxLength(255),
-                                                Fieldset::make(__('crm::filament/clusters/leads/resources/lead.form.fields.address'))
+                                                Section::make(__('crm::filament/clusters/leads/resources/lead.form.fields.address'))
+                                                    ->compact()
+                                                    ->collapsible()
+                                                    ->collapsed(fn (string $operation): bool => $operation === 'create')
                                                     ->schema([
                                                         TextInput::make('street1')
                                                             ->label(__('crm::filament/clusters/leads/resources/lead.form.fields.street1'))
@@ -93,6 +96,8 @@ class LeadForm
                                                             ->hiddenLabel()
                                                             ->placeholder(__('crm::filament/clusters/leads/resources/lead.form.fields.country'))
                                                             ->relationship('country', 'name')
+                                                            ->options(fn (): array => Country::selectOptions())
+                                                            ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                             ->searchable()
                                                             ->preload()
                                                             ->live()
@@ -125,6 +130,8 @@ class LeadForm
                                     ]),
                             ]),
                         Section::make(__('crm::filament/clusters/leads/resources/lead.form.tabs.notes'))
+                            ->collapsible()
+                            ->collapsed(fn (string $operation): bool => $operation === 'create')
                             ->schema([
                                 RichEditor::make('description')
                                     ->label(__('crm::filament/clusters/leads/resources/lead.form.tabs.notes'))
@@ -158,6 +165,8 @@ class LeadForm
                                     ->createOptionForm(fn (Schema $schema): Schema => TagForm::configure($schema)),
                             ]),
                         Section::make(__('crm::filament/clusters/leads/resources/lead.form.fieldsets.marketing'))
+                            ->collapsible()
+                            ->collapsed(fn (string $operation): bool => $operation === 'create')
                             ->schema([
                                 Select::make('company_id')
                                     ->label(__('crm::filament/clusters/leads/resources/lead.form.fields.company'))
@@ -186,6 +195,7 @@ class LeadForm
                                     ->maxLength(255),
                             ]),
                         Section::make(__('crm::filament/clusters/leads/resources/lead.form.fieldsets.analysis'))
+                            ->hidden(fn (string $operation): bool => $operation === 'create')
                             ->schema([
                                 TextEntry::make('assigned_at')
                                     ->label(__('crm::filament/clusters/leads/resources/lead.form.fields.assignment-date'))

@@ -10,17 +10,19 @@ use Filament\Schemas\Schema;
 use UnitEnum;
 use Webkul\Account\Enums\InvoicePolicy;
 use Webkul\Sale\Settings\InvoiceSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageInvoice extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?string $slug = 'sale/manage-invoicing';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sales';
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Sale;
 
     protected static ?int $navigationSort = 2;
 

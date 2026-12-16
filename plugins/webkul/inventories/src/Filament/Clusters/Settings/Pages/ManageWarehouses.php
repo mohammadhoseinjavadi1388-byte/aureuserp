@@ -16,17 +16,19 @@ use Webkul\Inventory\Filament\Clusters\Configurations\Resources\WarehouseResourc
 use Webkul\Inventory\Models\OperationType;
 use Webkul\Inventory\Models\Warehouse;
 use Webkul\Inventory\Settings\WarehouseSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageWarehouses extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-storefront';
 
     protected static ?string $slug = 'inventory/manage-warehouses';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Inventory';
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Inventory;
 
     protected static ?int $navigationSort = 3;
 

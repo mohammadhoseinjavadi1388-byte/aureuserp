@@ -97,11 +97,11 @@
                         <div class="flex flex-wrap items-center gap-2">
                             @if ($this->hasFilters())
                                 <span class="text-xs text-gray-500 dark:text-gray-400">
-                                    {{ count($this->getActiveFilters()) }} active
+                                    {{ __('chatter::filament/resources/actions/chatter/filters-action.chips.active', ['count' => count($this->getActiveFilters())]) }}
                                 </span>
 
                                 <button type="button" wire:click="clearAllFilters" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">
-                                    Clear all
+                                    {{ __('chatter::filament/resources/actions/chatter/filters-action.chips.clear-all') }}
                                 </button>
                             @endif
                         </div>
@@ -123,7 +123,7 @@
                                     </button>
                                 @endforeach
 
-                                <span class="ml-auto text-xs text-gray-500 dark:text-gray-400">{{ $this->getFilteredCount() }} of {{ $this->getTotalCount() }}</span>
+                                <span class="ms-auto text-xs text-gray-500 dark:text-gray-400">{{ __('chatter::filament/resources/actions/chatter/filters-action.chips.count', ['filtered' => $this->getFilteredCount(), 'total' => $this->getTotalCount()]) }}</span>
                             </div>
                         @endif
                     </div>

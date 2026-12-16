@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'currency',
+    'plural-model-label' => 'currencies',
+
     'title' => 'Currencies',
 
     'navigation' => [
@@ -41,7 +44,7 @@ return [
 
             'rates' => [
                 'title'       => 'Currency Rates',
-                'description' => 'Manage historic exchange rates for this currency relative to the base currency (USD).',
+                'description' => 'Manage historic exchange rates for this currency relative to your company currency. Enter each rate the way it is quoted: how much of the company currency one unit of this currency costs. The inverse rate is worked out for you.',
 
                 'fields' => [
                     'name'              => 'Date',
@@ -155,6 +158,7 @@ return [
                 'title'       => 'Currency Rates',
 
                 'entries' => [
+                    'rates'             => 'Rates',
                     'name'              => 'Date',
                     'unit-per-currency' => 'Unit Per :currency',
                     'currency-per-unit' => ':currency Per Unit',

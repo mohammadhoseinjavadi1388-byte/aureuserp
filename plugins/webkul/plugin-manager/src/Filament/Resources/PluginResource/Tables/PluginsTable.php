@@ -112,8 +112,8 @@ class PluginsTable
                         ->color('success')
                         ->visible(fn ($record) => ! $record->is_installed)
                         ->requiresConfirmation()
-                        ->modalHeading(fn ($record) => __('plugin-manager::filament/resources/plugin.actions.install.heading', ['name' => $record->name]))
-                        ->modalDescription(fn ($record) => __('plugin-manager::filament/resources/plugin.actions.install.description', ['name' => $record->name]))
+                        ->modalHeading(fn ($record) => __('plugin-manager::filament/resources/plugin.actions.install.heading', ['name' => PluginResource::displayName($record->name)]))
+                        ->modalDescription(fn ($record) => __('plugin-manager::filament/resources/plugin.actions.install.description', ['name' => PluginResource::displayName($record->name)]))
                         ->modalSubmitActionLabel(__('plugin-manager::filament/resources/plugin.actions.install.submit'))
                         ->action(function ($record) {
                             DB::beginTransaction();
@@ -157,7 +157,7 @@ class PluginsTable
 
                                 Notification::make()
                                     ->title(__('plugin-manager::filament/resources/plugin.notifications.installed.title'))
-                                    ->body(__('plugin-manager::filament/resources/plugin.notifications.installed.body', ['name' => $record->name]))
+                                    ->body(__('plugin-manager::filament/resources/plugin.notifications.installed.body', ['name' => PluginResource::displayName($record->name)]))
                                     ->success()
                                     ->send();
                             } catch (Throwable $e) {
@@ -250,8 +250,8 @@ class PluginsTable
             Notification::make()
                 ->title(__('plugin-manager::filament/resources/plugin.notifications.uninstalled-blocked.title'))
                 ->body(__('plugin-manager::filament/resources/plugin.notifications.uninstalled-blocked.body', [
-                    'name'       => $record->name,
-                    'dependents' => $installedDependents->map(fn ($dependent) => ucfirst($dependent))->implode(', '),
+                    'name'       => PluginResource::displayName($record->name),
+                    'dependents' => $installedDependents->map(fn ($dependent) => PluginResource::displayName($dependent))->implode(', '),
                 ]))
                 ->danger()
                 ->persistent()
@@ -309,7 +309,7 @@ class PluginsTable
         if (empty($errors)) {
             Notification::make()
                 ->title(__('plugin-manager::filament/resources/plugin.notifications.uninstalled.title'))
-                ->body(__('plugin-manager::filament/resources/plugin.notifications.uninstalled.body', ['name' => $record->name]))
+                ->body(__('plugin-manager::filament/resources/plugin.notifications.uninstalled.body', ['name' => PluginResource::displayName($record->name)]))
                 ->success()
                 ->send();
         } else {

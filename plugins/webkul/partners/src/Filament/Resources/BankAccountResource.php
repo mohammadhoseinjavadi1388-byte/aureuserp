@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Webkul\Partner\Filament\Resources\BankAccountResource\Schemas\BankAccountForm;
 use Webkul\Partner\Filament\Resources\BankAccountResource\Tables\BankAccountsTable;
 use Webkul\Partner\Models\BankAccount;
+use Webkul\Partner\Models\Partner;
 
 class BankAccountResource extends Resource
 {
@@ -17,6 +18,16 @@ class BankAccountResource extends Resource
     protected static bool $shouldRegisterNavigation = false;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-banknotes';
+
+    public static function getModelLabel(): string
+    {
+        return __('partners::filament/resources/bank-account.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('partners::filament/resources/bank-account.plural-model-label');
+    }
 
     public static function getNavigationGroup(): string
     {
@@ -28,9 +39,28 @@ class BankAccountResource extends Resource
         return __('partners::filament/resources/bank-account.navigation.title');
     }
 
+    /**
+     * Only accounts whose holder is an active contact the current user reaches through the partner
+     * ownership scope, the same one the contacts list applies. Accounts of archived contacts stay
+     * hidden for everyone, as upstream did, because their holder cannot be picked when editing.
+     */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->whereHas('partner');
+        return static::scopeToReachableHolders(parent::getEloquentQuery()->whereHas('partner'));
+    }
+
+    /**
+     * Limits a bank account query to the accounts whose active holder the current user reaches
+     * through the partner ownership scope. A user whose partner scope is global gets the query back
+     * unchanged, so filters and lists built on it keep every account for them.
+     */
+    public static function scopeToReachableHolders(Builder $query): Builder
+    {
+        if (blank(Partner::query()->ownership()->getQuery()->wheres)) {
+            return $query;
+        }
+
+        return $query->whereHas('partner', fn (Builder $holder): Builder => $holder->ownership());
     }
 
     public static function form(Schema $schema): Schema

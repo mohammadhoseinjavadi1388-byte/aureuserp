@@ -31,6 +31,14 @@ class ManageCapacityByPackages extends ManageRelatedRecords
     /**
      * @param  array<string, mixed>  $parameters
      */
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('inventories::filament/clusters/configurations/resources/storage-category/pages/manage-capacity-by-packages.title');
+    }
+
     public static function canAccess(array $parameters = []): bool
     {
         $canAccess = parent::canAccess($parameters);
@@ -76,6 +84,8 @@ class ManageCapacityByPackages extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('inventories::filament/clusters/configurations/resources/storage-category/pages/manage-capacity-by-packages.model-label'))
+            ->pluralModelLabel(__('inventories::filament/clusters/configurations/resources/storage-category/pages/manage-capacity-by-packages.plural-model-label'))
             ->recordTitleAttribute('name')
             ->columns([
                 TextColumn::make('packageType.name')

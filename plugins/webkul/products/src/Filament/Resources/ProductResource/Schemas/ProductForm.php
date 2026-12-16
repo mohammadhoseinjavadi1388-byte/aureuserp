@@ -7,6 +7,7 @@ use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\FusedGroup;
 use Filament\Schemas\Components\Group;
@@ -16,6 +17,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Webkul\PluginManager\Package;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Filament\Resources\CategoryResource;
 use Webkul\Product\Filament\Resources\ProductResource;
@@ -32,9 +34,7 @@ class ProductForm
             [static::generalSection()],
             Registry::renderForm('left.general.after'),
             [static::mediaSection()],
-            Registry::hasFormSlot('left.inventory')
-                ? Registry::renderForm('left.inventory')
-                : [static::inventorySection()],
+            static::inventorySections(),
             Registry::renderForm('left.append'),
         );
 
@@ -93,6 +93,7 @@ class ProductForm
         return Section::make(__('products::filament/resources/product.form.sections.images.title'))
             ->schema([
                 FileUpload::make('images')
+                    ->label(__('products::filament/resources/product.form.sections.images.title'))
                     ->image()
                     ->acceptedFileTypes([
                         'image/jpeg',
@@ -104,6 +105,21 @@ class ProductForm
                     ->multiple()
                     ->storeFileNamesIn('products'),
             ]);
+    }
+
+    /**
+     * Weight and volume are only read by the inventories plugin, which brings its own section through the
+     * left.inventory slot. Without it the logistics section is left out, so a form only asks what is used.
+     *
+     * @return array<int, Section>
+     */
+    public static function inventorySections(): array
+    {
+        if (Registry::hasFormSlot('left.inventory')) {
+            return Registry::renderForm('left.inventory');
+        }
+
+        return Package::isPluginInstalled('inventories') ? [static::inventorySection()] : [];
     }
 
     public static function inventorySection(): Section
@@ -136,15 +152,28 @@ class ProductForm
                     ->options(ProductType::class)
                     ->default(ProductType::GOODS->value)
                     ->live()
-                    ->afterStateUpdated(function (Set $set, ProductType|string|null $state): void {
+                    ->afterStateUpdated(function (Set $set, Get $get, ProductType|string|null $state, ProductType|string|null $old): void {
                         $defaultUomId = ProductResource::getDefaultUomIdByProductType($state);
 
-                        if (! $defaultUomId) {
+                        $currentUomId = filled($get('uom_id')) ? (int) $get('uom_id') : null;
+
+                        if (! $defaultUomId || $currentUomId === $defaultUomId) {
+                            return;
+                        }
+
+                        if ($currentUomId && $currentUomId !== ProductResource::getDefaultUomIdByProductType($old)) {
                             return;
                         }
 
                         $set('uom_id', $defaultUomId);
                         $set('uom_po_id', $defaultUomId);
+
+                        Notification::make()
+                            ->info()
+                            ->title(__('products::filament/resources/product.form.sections.settings.notifications.uom-changed', [
+                                'unit' => UOM::query()->whereKey($defaultUomId)->value('name'),
+                            ]))
+                            ->send();
                     }),
                 TextInput::make('reference')
                     ->label(__('products::filament/resources/product.form.sections.settings.fields.reference'))
@@ -170,9 +199,9 @@ class ProductForm
                             ->where(hide_deleted_unless_selected($state)),
                     )
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
-                    ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)'))
+                    ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('Deleted').')'))
                     ->placeholder(__('products::filament/resources/product.form.sections.settings.fields.company-placeholder'))
                     ->searchable()
                     ->preload()
@@ -198,12 +227,16 @@ class ProductForm
             ->schema(array_merge([
                 FusedGroup::make([
                     TextInput::make('price')
+                        ->label(__('products::filament/resources/product.form.sections.pricing.fields.price'))
+                        ->hiddenLabel()
                         ->numeric()
                         ->required()
                         ->default(0.00)
                         ->minValue(0)
                         ->columnSpan(2),
                     Select::make('uom_id')
+                        ->label(__('products::filament/resources/product.form.sections.pricing.fields.uom-placeholder'))
+                        ->hiddenLabel()
                         ->placeholder(__('products::filament/resources/product.form.sections.pricing.fields.uom-placeholder'))
                         ->native(false)
                         ->required()
@@ -217,11 +250,15 @@ class ProductForm
                     ->columns(3),
                 FusedGroup::make([
                     TextInput::make('cost')
+                        ->label(__('products::filament/resources/product.form.sections.pricing.fields.cost'))
+                        ->hiddenLabel()
                         ->numeric()
                         ->default(0.00)
                         ->minValue(0)
                         ->columnSpan(2),
                     Select::make('uom_po_id')
+                        ->label(__('products::filament/resources/product.form.sections.pricing.fields.uom-placeholder'))
+                        ->hiddenLabel()
                         ->placeholder(__('products::filament/resources/product.form.sections.pricing.fields.uom-placeholder'))
                         ->native(false)
                         ->required()

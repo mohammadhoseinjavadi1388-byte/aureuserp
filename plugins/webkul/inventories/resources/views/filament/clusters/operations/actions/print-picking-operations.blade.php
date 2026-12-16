@@ -40,15 +40,15 @@
 
         .left-info {
             width: 50%;
-            float: left;
+            float: {{ $isRtl ? 'right' : 'left' }};
         }
 
         .right-info {
             width: 45%;
-            float: right;
-            text-align: right;
-            border-left: 2px solid #f0f0f0;
-            padding-left: 20px;
+            float: {{ $isRtl ? 'left' : 'right' }};
+            text-align: {{ $isRtl ? 'left' : 'right' }};
+            border-{{ $isRtl ? 'right' : 'left' }}: 2px solid #f0f0f0;
+            padding-{{ $isRtl ? 'right' : 'left' }}: 20px;
         }
 
         .clearfix {
@@ -99,7 +99,7 @@
             background: #1a4587;
             color: white;
             padding: 8px 10px;
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
         }
 
         .items-table td {
@@ -156,11 +156,11 @@
                         @endif
 
                         @if ($record->company->email)
-                            <div>Email: {{ $record->company->email }}</div>
+                            <div>{{ __('support::support.documents.email') }}: {{ $record->company->email }}</div>
                         @endif
 
                         @if ($record->company->phone)
-                            <div>Phone: {{ $record->company->phone }}</div>
+                            <div>{{ __('support::support.documents.phone') }}: {{ $record->company->phone }}</div>
                         @endif
                     @endif
 
@@ -191,11 +191,11 @@
                             @endif
 
                             @if ($address->email)
-                                <div>Email: {{ $address->email }}</div>
+                                <div>{{ __('support::support.documents.email') }}: {{ $address->email }}</div>
                             @endif
 
                             @if ($address->phone)
-                                <div>Phone: {{ $address->phone }}</div>
+                                <div>{{ __('support::support.documents.phone') }}: {{ $address->phone }}</div>
                             @endif
                         </div>
                     @endif
@@ -231,11 +231,11 @@
                             @endif
 
                             @if ($record->partner->email)
-                                <div>Email: {{ $record->partner->email }}</div>
+                                <div>{{ __('support::support.documents.email') }}: {{ $record->partner->email }}</div>
                             @endif
 
                             @if ($record->partner->phone)
-                                <div>Phone: {{ $record->partner->phone }}</div>
+                                <div>{{ __('support::support.documents.phone') }}: {{ $record->partner->phone }}</div>
                             @endif
                         </div>
                     </div>
@@ -258,10 +258,10 @@
                 <tr>
                     <td width="50%">
                         <strong>{{ __('inventories::app.documents.status') }}</strong><br>
-                        {{ $record->state->name }}
+                        {{ $record->state?->getLabel() }}
                     </td>
                     
-                    <td width="50%" style="text-align: right;">
+                    <td width="50%" style="text-align: {{ $isRtl ? 'left' : 'right' }};">
                         <strong>{{ __('inventories::app.documents.scheduled-at') }}</strong><br>
                         {{ $record->scheduled_at }}
                     </td>
@@ -324,7 +324,7 @@
             @endif
 
             <div class="note">
-                All items have been checked and packed according to quality standards.
+                {{ __('inventories::app.documents.picking-note') }}
             </div>
         </div>
     @endforeach

@@ -53,6 +53,7 @@ return [
         ],
 
         'state' => [
+            'label'        => 'État',
             'notification' => [
                 'title' => 'État du candidat mis à jour',
                 'body'  => 'L\'état du candidat a été mis à jour avec succès.',

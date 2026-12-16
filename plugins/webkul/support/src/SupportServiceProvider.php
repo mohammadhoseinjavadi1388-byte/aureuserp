@@ -4,7 +4,6 @@ namespace Webkul\Support;
 
 use Filament\Navigation\NavigationItem;
 use Filament\Panel;
-use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
@@ -25,6 +24,7 @@ use Webkul\Support\Http\Controllers\CompanyContextController;
 use Webkul\Support\Livewire\QuickNavigation;
 use Webkul\Support\Services\CompanyContext;
 use Webkul\Support\Support\VersionedCss;
+use Webkul\Support\Support\VersionedJs;
 use Webkul\Support\Traits\HasFilamentDefaults;
 use Webkul\Support\Traits\HasRouterMacros;
 use Webkul\Support\Traits\HasRtlSupport;
@@ -82,10 +82,13 @@ class SupportServiceProvider extends PackageServiceProvider
                 '2026_07_16_000001_create_quick_navigation_favorites_table',
                 '2026_07_30_110000_null_company_on_utm_campaigns',
                 '2026_08_03_120000_create_sequences_table',
+                '2026_12_14_000001_correct_iranian_rial_currency',
+                '2026_12_15_100101_widen_currency_rates_rate_column',
             ])
             ->runsMigrations()
             ->hasSettings([
                 '2026_06_12_000001_create_brand_settings',
+                '2026_12_13_000001_apply_bridge_brand_defaults',
             ])
             ->runsSettings()
             ->hasSeeder('Webkul\\Support\\Database\\Seeders\\DatabaseSeeder');
@@ -158,7 +161,7 @@ class SupportServiceProvider extends PackageServiceProvider
 
         FilamentAsset::register([
             VersionedCss::make('support', __DIR__.'/../resources/dist/support.css'),
-            Js::make('dashboard-charts', __DIR__.'/../resources/js/dashboard-charts.js'),
+            VersionedJs::make('dashboard-charts', __DIR__.'/../resources/js/dashboard-charts.js'),
         ], 'support');
 
         $this->registerFilamentDefaults();

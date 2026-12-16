@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'شروط الدفع',
+    'plural-model-label' => 'شروط الدفع',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -8,6 +11,8 @@ return [
                 'company'              => 'الشركة',
                 'company-placeholder'  => 'كل الشركات',
                 'early-discount'       => 'خصم السداد المبكر',
+                'discount-percentage'  => 'نسبة الخصم',
+                'discount-days'        => 'أيام الخصم',
                 'discount-days-prefix' => 'إذا تم الدفع خلال',
                 'discount-days-suffix' => 'أيام',
                 'reduced-tax'          => 'ضريبة مخفضة',
@@ -23,13 +28,22 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'fields' => [
-                            'value'                  => 'القيمة',
-                            'due'                    => 'المستحق',
+                            'value'                  => 'النوع',
+                            'due'                    => 'النسبة أو المبلغ',
                             'delay-type'             => 'نوع التأخير',
                             'days-on-the-next-month' => 'أيام في الشهر التالي',
-                            'days'                   => 'أيام',
+                            'days'                   => 'عدد الأيام',
                         ],
                     ],
+                ],
+
+                'preview' => [
+                    'label'                 => 'معاينة شرط الدفع',
+                    'example'               => 'فاتورة نموذجية بمبلغ :amount بتاريخ :date',
+                    'title'                 => 'معاينة شروط الدفع',
+                    'installment'           => 'قسط بقيمة :amount يستحق في :date',
+                    'percent-total-warning' => 'مجموع سطور النسبة المئوية :total%. يجب أن يكون المجموع 100%.',
+                    'exceeds-total-warning' => 'السطور السابقة تتجاوز إجمالي الفاتورة، لذا سيكون القسط الأخير سالبًا.',
                 ],
             ],
         ],
@@ -135,11 +149,11 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'entries' => [
-                            'value'                  => 'القيمة',
-                            'due'                    => 'المستحق',
+                            'value'                  => 'النوع',
+                            'due'                    => 'النسبة أو المبلغ',
                             'delay-type'             => 'نوع التأخير',
                             'days-on-the-next-month' => 'أيام في الشهر التالي',
-                            'days'                   => 'أيام',
+                            'days'                   => 'عدد الأيام',
                         ],
                     ],
                 ],

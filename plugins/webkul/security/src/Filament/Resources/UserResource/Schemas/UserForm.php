@@ -20,7 +20,9 @@ use Webkul\Security\Enums\PermissionType;
 use Webkul\Security\Filament\Resources\CompanyResource;
 use Webkul\Security\Filament\Resources\TeamResource;
 use Webkul\Security\Filament\Resources\UserResource;
+use Webkul\Security\Models\Role;
 use Webkul\Security\Models\User;
+use Webkul\Security\Support\GrantableAccess;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Scopes\AllowedCompanyScope;
 
@@ -69,12 +71,25 @@ class UserForm
                                     ->schema([
                                         Select::make('roles')
                                             ->label(__('security::filament/resources/user.form.sections.permissions.fields.roles'))
-                                            ->relationship('roles', 'name')
+                                            ->relationship(
+                                                name: 'roles',
+                                                titleAttribute: 'name',
+                                                modifyQueryUsing: fn (Builder $query): Builder => static::onlyAssignableRoles($query),
+                                            )
+                                            ->getOptionLabelFromRecordUsing(fn (Role $record): string => (string) Role::displayName($record->name))
                                             ->multiple()
                                             ->required()
                                             ->preload()
                                             ->rule(function (?User $record) {
                                                 return function (string $attribute, $value, Closure $fail) use ($record): void {
+                                                    foreach ((array) $value as $roleId) {
+                                                        if (! GrantableAccess::canAssignRoleId($roleId)) {
+                                                            $fail(__('security::filament/resources/user.form.validation.role-not-assignable'));
+
+                                                            return;
+                                                        }
+                                                    }
+
                                                     try {
                                                         UserResource::ensureAdminRoleConstraints($record, (array) $value);
                                                     } catch (ValidationException $exception) {
@@ -98,7 +113,7 @@ class UserForm
                                                 ? __('security::filament/resources/user.form.sections.permissions.fields.resource-permission-self-change-disabled')
                                                 : null)
                                             ->preload()
-                                            ->default(PermissionType::GLOBAL->value)
+                                            ->default(PermissionType::INDIVIDUAL->value)
                                             ->afterStateUpdated(function (Get $get, Set $set) {
                                                 if ($get('resource_permission') != PermissionType::GROUP) {
                                                     $set('teams', []);
@@ -127,6 +142,7 @@ class UserForm
                                     ->relationship('partner', 'avatar')
                                     ->schema([
                                         FileUpload::make('avatar')
+                                            ->label(__('security::filament/resources/user.form.sections.avatar.title'))
                                             ->hiddenLabel()
                                             ->automaticallyResizeImagesMode('cover')
                                             ->image()
@@ -166,6 +182,7 @@ class UserForm
                                         Select::make('allowed_companies')
                                             ->label(__('security::filament/resources/user.form.sections.multi-company.allowed-companies'))
                                             ->relationship('allowedCompanies', 'name', fn (Builder $query) => $query->withoutGlobalScope(AllowedCompanyScope::class))
+                                            ->default(fn (): array => array_filter([current_company_id()]))
                                             ->multiple()
                                             ->preload()
                                             ->searchable(),
@@ -177,9 +194,10 @@ class UserForm
                                                 modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state))->withoutGlobalScope(AllowedCompanyScope::class),
                                             )
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                             })
-                                            ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)'))
+                                            ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('Deleted').')'))
+                                            ->default(fn (): ?int => current_company_id())
                                             ->required()
                                             ->rule(fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
                                                 $allowed = $get('allowed_companies') ?? [];
@@ -224,5 +242,20 @@ class UserForm
                     ->columns(3),
             ])
             ->columns(1);
+    }
+
+    /**
+     * Admin and super_admin see every role. Anyone else sees only the roles whose
+     * permissions they hold themselves, so nobody can give out more than they have.
+     */
+    public static function onlyAssignableRoles(Builder $query): Builder
+    {
+        $assignableRoleIds = GrantableAccess::assignableRoleIds();
+
+        if ($assignableRoleIds === null) {
+            return $query;
+        }
+
+        return $query->whereKey($assignableRoleIds);
     }
 }

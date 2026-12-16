@@ -228,6 +228,8 @@ trait LeaveAccrualPlan
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('time-off::traits/leave-accrual-plan.model-label'))
+            ->pluralModelLabel(__('time-off::traits/leave-accrual-plan.plural-model-label'))
             ->columns([
                 TextColumn::make('added_value')
                     ->label(__('time-off::traits/leave-accrual-plan.table.columns.accrual-amount'))

@@ -9,10 +9,13 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
 use Webkul\Support\Models\Currency;
+use Webkul\Support\Models\CurrencyRate;
 
 class CurrencyForm
 {
@@ -37,6 +40,7 @@ class CurrencyForm
                                             ->maxLength(10),
                                         TextInput::make('full_name')
                                             ->label(__('support::filament/resources/currency.form.sections.currency-details.fields.full-name'))
+                                            ->hint(fn (?Currency $record): ?string => $record && $record->display_name !== $record->full_name ? $record->display_name : null)
                                             ->maxLength(255),
                                         TextInput::make('iso_numeric')
                                             ->label(__('support::filament/resources/currency.form.sections.currency-details.fields.iso-numeric'))
@@ -86,6 +90,7 @@ class CurrencyForm
                     ->schema([
                         Repeater::make('rates')
                             ->relationship('rates')
+                            ->label(__('support::filament/resources/currency.form.sections.rates.title'))
                             ->hiddenLabel()
                             ->compact()
                             ->minItems(1)
@@ -98,13 +103,13 @@ class CurrencyForm
                                 TableColumn::make('name')
                                     ->label(__('support::filament/resources/currency.form.sections.rates.fields.name'))
                                     ->resizable(),
-                                TableColumn::make('rate')
-                                    ->label(__('support::filament/resources/currency.form.sections.rates.fields.unit-per-currency', [
+                                TableColumn::make('rate_temp')
+                                    ->label(__('support::filament/resources/currency.form.sections.rates.fields.currency-per-unit', [
                                         'currency' => default_currency_code(),
                                     ]))
                                     ->resizable(),
-                                TableColumn::make('rate_temp')
-                                    ->label(__('support::filament/resources/currency.form.sections.rates.fields.currency-per-unit', [
+                                TableColumn::make('rate')
+                                    ->label(__('support::filament/resources/currency.form.sections.rates.fields.unit-per-currency', [
                                         'currency' => default_currency_code(),
                                     ]))
                                     ->resizable(),
@@ -117,33 +122,46 @@ class CurrencyForm
                                     ->default(today())
                                     ->format('Y-m-d')
                                     ->displayFormat('Y-m-d'),
+                                TextInput::make('rate_temp')
+                                    ->label(__('support::filament/resources/currency.form.sections.rates.fields.currency-per-unit', [
+                                        'currency' => default_currency_code(),
+                                    ]))
+                                    ->validationAttribute(__('support::filament/resources/currency.form.sections.rates.fields.currency-per-unit', [
+                                        'currency' => default_currency_code(),
+                                    ]))
+                                    ->required()
+                                    ->numeric()
+                                    ->step('any')
+                                    ->rule('gt:0')
+                                    ->default(1)
+                                    ->dehydrated(false)
+                                    ->live(onBlur: true)
+                                    ->afterStateUpdated(function ($state, Set $set): void {
+                                        if (is_numeric($state) && (float) $state > 0) {
+                                            $set('rate', CurrencyRate::formatRate(1 / (float) $state));
+                                        }
+                                    }),
                                 TextInput::make('rate')
                                     ->label(__('support::filament/resources/currency.form.sections.rates.fields.unit-per-currency', [
                                         'currency' => default_currency_code(),
                                     ]))
                                     ->required()
-                                    ->numeric()
-                                    ->step(0.000001)
-                                    ->minValue(0.000001)
-                                    ->default(1.000000)
-                                    ->live(onBlur: true)
-                                    ->afterStateUpdated(function ($state, callable $set) {
-                                        if ($state && $state > 0) {
-                                            $set('rate_temp', round(1 / $state, 6));
+                                    ->readOnly()
+                                    ->default(1)
+                                    ->afterStateHydrated(function ($state, Set $set): void {
+                                        if (is_numeric($state) && (float) $state > 0) {
+                                            $set('rate', CurrencyRate::formatRate((float) $state));
+
+                                            $set('rate_temp', CurrencyRate::formatQuotedRate(1 / (float) $state));
                                         }
                                     })
-                                    ->afterStateHydrated(function ($state, callable $set) {
-                                        if ($state && $state > 0) {
-                                            $set('rate_temp', round(1 / $state, 6));
-                                        }
+                                    ->dehydrateStateUsing(function ($state, Get $get): string {
+                                        $quotedRate = $get('rate_temp');
+
+                                        return is_numeric($quotedRate) && (float) $quotedRate > 0
+                                            ? CurrencyRate::formatRate(1 / (float) $quotedRate)
+                                            : (string) $state;
                                     }),
-                                TextInput::make('rate_temp')
-                                    ->label(__('support::filament/resources/currency.form.sections.rates.fields.currency-per-unit', [
-                                        'currency' => default_currency_code(),
-                                    ]))
-                                    ->readOnly()
-                                    ->dehydrated(false)
-                                    ->default(1.000000),
                             ]),
                     ]),
             ])

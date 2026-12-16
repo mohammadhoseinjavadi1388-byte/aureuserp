@@ -26,6 +26,11 @@ class FiscalPositionResource extends BaseFiscalPositionResource
         return __('accounting::filament/clusters/configurations/resources/fiscal-position.model-label');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounting::filament/clusters/configurations/resources/fiscal-position.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/configurations/resources/fiscal-position.navigation.title');

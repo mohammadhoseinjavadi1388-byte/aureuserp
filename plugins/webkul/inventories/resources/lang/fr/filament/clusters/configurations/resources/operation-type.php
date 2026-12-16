@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'type d\'opération',
+    'plural-model-label' => 'types d\'opération',
+
     'navigation' => [
         'title' => 'Types d\'opération',
         'group' => 'Gestion des entrepôts',
@@ -33,6 +36,7 @@ return [
                     'sequence-prefix'                    => 'Préfixe de séquence',
                     'generate-shipping-labels'           => 'Générer les étiquettes d\'expédition',
                     'warehouse'                          => 'Entrepôt',
+                    'reservation-method'                 => 'Méthode de réservation',
                     'show-reception-report'              => 'Afficher le rapport de réception à la validation',
                     'show-reception-report-hint-tooltip' => 'Si sélectionné, le système affichera automatiquement le rapport de réception lors de la validation, à condition qu\'il y ait des mouvements à allouer.',
                     'company'                            => 'Société',

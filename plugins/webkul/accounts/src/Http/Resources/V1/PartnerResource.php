@@ -4,17 +4,23 @@ namespace Webkul\Account\Http\Resources\V1;
 
 use Illuminate\Http\Request;
 use Webkul\Partner\Http\Resources\V1\PartnerResource as BasePartnerResource;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class PartnerResource extends BasePartnerResource
 {
     /**
-     * Transform the resource into an array.
+     * Transform the resource into an array. A partner the user cannot reach keeps the id and
+     * name the base resource returns, without its accounting properties.
      *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
         $data = parent::toArray($request);
+
+        if (! ReachableRecord::reaches($this->resource)) {
+            return $data;
+        }
 
         return array_merge($data, [
             'message_bounce'                              => $this->message_bounce,

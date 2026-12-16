@@ -7,17 +7,19 @@ use Filament\Forms\Components\TextInput;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Schema;
 use Webkul\Manufacturing\Settings\PlanningSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManagePlanning extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
     protected static ?string $slug = 'manufacturing/manage-planning';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Manufacturing';
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Manufacturing;
 
     protected static ?int $navigationSort = 5;
 

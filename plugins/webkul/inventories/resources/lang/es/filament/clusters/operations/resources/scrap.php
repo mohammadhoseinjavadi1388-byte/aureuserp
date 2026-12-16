@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'merma',
+    'plural-model-label' => 'mermas',
+
     'navigation' => [
         'title' => 'Mermas',
         'group' => 'Ajustes',

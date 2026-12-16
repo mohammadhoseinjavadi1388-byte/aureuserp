@@ -26,6 +26,11 @@ class JobByPositionResource extends Resource
         return __('recruitments::filament/clusters/applications/resources/job-by-application.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('recruitments::filament/clusters/applications/resources/job-by-application.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('recruitments::filament/clusters/applications/resources/job-by-application.navigation.title');

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'invoice',
+    'plural-model-label' => 'invoices',
+
     'title' => 'Invoice',
 
     'navigation' => [
@@ -20,13 +23,14 @@ return [
                 'title'  => 'General',
 
                 'fields' => [
-                    'customer-invoice' => 'Customer Invoice',
-                    'customer'         => 'Customer',
-                    'invoice-date'     => 'Invoice Date',
-                    'due-date'         => 'Due Date',
-                    'payment-term'     => 'Payment Term',
-                    'journal'          => 'Journal',
-                    'currency'         => 'Currency',
+                    'customer-invoice'   => 'Customer Invoice',
+                    'customer'           => 'Customer',
+                    'invoice-date'       => 'Invoice Date',
+                    'due-date'           => 'Due Date',
+                    'due-date-from-term' => 'Worked out from the payment term on save',
+                    'payment-term'       => 'Payment Term',
+                    'journal'            => 'Journal',
+                    'currency'           => 'Currency',
                 ],
             ],
         ],
@@ -123,6 +127,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Amount Due',
             'invoice-currency' => 'Invoice Currency',
+            'due-today'        => 'Today',
         ],
 
         'summarizers' => [
@@ -173,8 +178,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Payment deleted',
-                    'body'  => 'The payment has been deleted successfully.',
+                    'title' => 'Invoice deleted',
+                    'body'  => 'The invoice has been deleted successfully.',
                 ],
             ],
         ],
@@ -182,8 +187,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Payments deleted',
-                    'body'  => 'The payments has been deleted successfully.',
+                    'title' => 'Invoices deleted',
+                    'body'  => 'The invoices have been deleted successfully.',
                 ],
             ],
         ],
@@ -200,13 +205,26 @@ return [
             'general' => [
                 'title'   => 'General',
                 'entries' => [
-                    'customer-invoice' => 'Customer Invoice',
-                    'customer'         => 'Customer',
-                    'invoice-date'     => 'Invoice Date',
-                    'due-date'         => 'Due Date',
-                    'payment-term'     => 'Payment Term',
-                    'journal'          => 'Journal',
-                    'currency'         => 'Currency',
+                    'customer-invoice'       => 'Customer Invoice',
+                    'payment-state'          => 'Payment Status',
+                    'customer'               => 'Customer',
+                    'invoice-date'           => 'Invoice Date',
+                    'due-date'               => 'Due Date',
+                    'payment-term'           => 'Payment Term',
+                    'journal'                => 'Journal',
+                    'currency'               => 'Currency',
+                    'source-document'        => 'Source Document',
+                    'original-invoice'       => 'Original Invoice',
+                    'credit-notes'           => 'Credit Notes',
+                    'credit-note-with-state' => ':name (:state)',
+                ],
+            ],
+
+            'installments' => [
+                'title'   => 'Installments',
+                'entries' => [
+                    'due-date' => 'Due Date',
+                    'amount'   => 'Amount',
                 ],
             ],
         ],
@@ -288,6 +306,12 @@ return [
     ],
 
     'summary' => [
+        'paid-on'             => 'Paid on :date',
+        'amount-due'          => 'Amount Due',
+        'outstanding-credits' => 'Outstanding credits',
+        'outstanding-debits'  => 'Outstanding debits',
+        'less-payment'        => 'Less payment',
+
         'actions' => [
             'reconcile' => [
                 'label' => 'Add',

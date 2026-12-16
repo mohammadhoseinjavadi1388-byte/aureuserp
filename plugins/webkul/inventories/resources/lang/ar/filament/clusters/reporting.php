@@ -7,6 +7,9 @@ return [
     ],
 
     'moves' => [
+        'model-label'        => 'بند الحركة',
+        'plural-model-label' => 'بنود الحركات',
+
         'navigation' => [
             'title' => 'سجل الحركات',
         ],
@@ -31,6 +34,9 @@ return [
     ],
 
     'quantities' => [
+        'model-label'        => 'كمية المنتج',
+        'plural-model-label' => 'كميات المنتجات',
+
         'navigation' => [
             'title' => 'المواقع',
         ],

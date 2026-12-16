@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'إجازاتي',
 
+    'plural-model-label' => 'إجازاتي',
+
     'navigation' => [
         'title' => 'إجازاتي',
     ],
@@ -96,6 +98,8 @@ return [
             'description'       => 'الوصف',
             'period'            => 'الفترة',
             'half-day'          => 'نصف يوم',
+            'yes'               => 'نعم',
+            'no'                => 'لا',
             'requested-days'    => 'المطلوب (أيام/ساعات)',
             'description'       => 'الوصف',
             'attachment'        => 'المرفق',

@@ -14,7 +14,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 use Webkul\Chatter\Models\Attachment;
 use Webkul\Chatter\Models\Follower;
@@ -35,6 +34,51 @@ trait HasChatter
         static::updated(function (Model $model): void {
             $model->syncResponsibleChatterFollower();
         });
+
+        static::deleted(function (Model $model): void {
+            if (method_exists($model, 'isForceDeleting') && ! $model->isForceDeleting()) {
+                return;
+            }
+
+            $model->getConnection()->afterCommit(fn () => $model->purgeChatterRecords());
+        });
+    }
+
+    /**
+     * Deletes the chatter of a record that is gone for good (a hard delete, or a force delete
+     * of a record that can be trashed): its messages and activities with their attachments,
+     * its other attachments, and its followers. A stored file goes with its attachment unless
+     * another attachment still uses it (Attachment::deleteStoredFile()). Runs once the delete
+     * is committed, so a rolled-back delete keeps everything. A trashed record keeps its
+     * chatter, so restoring it brings the history back.
+     */
+    public function purgeChatterRecords(): void
+    {
+        try {
+            $owner = $this->resolveChatterMessageOwner();
+
+            $type = $owner->getMorphClass();
+            $id = $owner->getKey();
+
+            Message::query()
+                ->withoutGlobalScopes()
+                ->where('messageable_type', $type)
+                ->where('messageable_id', $id)
+                ->chunkById(100, fn (Collection $messages) => $messages->each->delete());
+
+            Attachment::query()
+                ->withoutGlobalScopes()
+                ->where('messageable_type', $type)
+                ->where('messageable_id', $id)
+                ->chunkById(100, fn (Collection $attachments) => $attachments->each->delete());
+
+            Follower::query()
+                ->where('followable_type', $type)
+                ->where('followable_id', $id)
+                ->delete();
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 
     public function syncResponsibleChatterFollower(): void
@@ -499,24 +543,142 @@ trait HasChatter
                 return '';
             }
 
-            foreach ($panel->getResources() as $resource) {
-                if ($resource::getModel() !== static::class) {
-                    continue;
-                }
+            [$resource, $page] = $this->findChatterResource($panel->getResources());
 
-                $pages = $resource::getPages();
-
-                foreach (['view', 'edit'] as $page) {
-                    if (array_key_exists($page, $pages)) {
-                        return $resource::getUrl($page, ['record' => $this], panel: $panel->getId());
-                    }
-                }
+            if ($resource) {
+                return $resource::getUrl($page, ['record' => $this], panel: $panel->getId());
             }
         } catch (Throwable $e) {
             report($e);
         }
 
         return '';
+    }
+
+    /**
+     * The translated name of this kind of record, taken from the panel resource whose page getChatterResourceUrl() links to (a model may pick that page itself, such as a quotation or a confirmed order), so a notification reads «مشاهده پیش‌فاکتور» instead of the class name «Order».
+     */
+    public function getChatterModelLabel(): string
+    {
+        try {
+            $panel = Filament::getCurrentPanel() ?? Filament::getPanel('admin');
+
+            if (! $panel) {
+                return $this->chatterFallbackModelLabel();
+            }
+
+            $recordUrl = $this->getChatterResourceUrl();
+
+            foreach ($panel->getResources() as $resource) {
+                if (! is_a($resource::getModel(), static::class, true) && ! is_a(static::class, $resource::getModel(), true)) {
+                    continue;
+                }
+
+                foreach (array_intersect(['view', 'edit'], array_keys($resource::getPages())) as $page) {
+                    if ($this->chatterPageUrl($resource, $page, $panel->getId()) === $recordUrl) {
+                        return $resource::getModelLabel();
+                    }
+                }
+            }
+
+            [$resource] = $this->findChatterResource($panel->getResources());
+
+            $resource ??= collect($panel->getResources())
+                ->first(fn (string $candidate): bool => $candidate::getModel() === static::class);
+
+            if ($resource) {
+                return $resource::getModelLabel();
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        return $this->chatterFallbackModelLabel();
+    }
+
+    /**
+     * The translated name used when no panel resource shows this record, so a notification never reads a class name such as «Move».
+     */
+    protected function chatterFallbackModelLabel(): string
+    {
+        return __('chatter::traits/has-chatter.model-label');
+    }
+
+    /**
+     * The URL of a resource page for this record, or null when the page needs more route parameters than the record (a page nested under a parent record).
+     *
+     * @param  class-string  $resource
+     */
+    protected function chatterPageUrl(string $resource, string $page, string $panelId): ?string
+    {
+        try {
+            return $resource::getUrl($page, ['record' => $this], panel: $panelId);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * The first resource for this model whose view or edit page can link to this record, with the name of that page. A resource of this exact model wins; otherwise a resource of a subclass model whose list contains this record is used (a contact shown by the customers resource, for example). Pages nested under a parent record are skipped because the record alone cannot build their URL.
+     *
+     * @param  array<class-string>  $resources
+     * @return array{0: class-string|null, 1: string|null}
+     */
+    protected function findChatterResource(array $resources): array
+    {
+        $panelId = (Filament::getCurrentPanel() ?? Filament::getPanel('admin'))?->getId();
+
+        if (! $panelId) {
+            return [null, null];
+        }
+
+        foreach ($resources as $resource) {
+            if ($resource::getModel() !== static::class) {
+                continue;
+            }
+
+            if ($page = $this->linkableChatterPage($resource, $panelId)) {
+                return [$resource, $page];
+            }
+        }
+
+        foreach ($resources as $resource) {
+            if (! is_subclass_of($resource::getModel(), static::class)) {
+                continue;
+            }
+
+            try {
+                if (! $resource::getEloquentQuery()->whereKey($this->getKey())->exists()) {
+                    continue;
+                }
+            } catch (Throwable) {
+                continue;
+            }
+
+            if ($page = $this->linkableChatterPage($resource, $panelId)) {
+                return [$resource, $page];
+            }
+        }
+
+        return [null, null];
+    }
+
+    /**
+     * The view or edit page of the resource that can build a URL from this record alone, or null.
+     *
+     * @param  class-string  $resource
+     */
+    protected function linkableChatterPage(string $resource, string $panelId): ?string
+    {
+        $pages = $resource::getPages();
+
+        foreach (['view', 'edit'] as $page) {
+            if (array_key_exists($page, $pages) && $this->chatterPageUrl($resource, $page, $panelId) !== null) {
+                return $page;
+            }
+        }
+
+        return null;
     }
 
     protected function ownsChatterRecord(Model $record): bool
@@ -627,16 +789,16 @@ trait HasChatter
             );
     }
 
+    /**
+     * Delete an attachment of this record. Deleting the row also deletes its file from the disk
+     * the file is on (see Attachment::deleteStoredFile()).
+     */
     public function removeAttachment($attachmentId): bool
     {
         $attachment = $this->attachments()->find($attachmentId);
 
         if (! $attachment || ! $this->ownsChatterRecord($attachment)) {
             return false;
-        }
-
-        if (Storage::exists('public/'.$attachment->file_path)) {
-            Storage::delete('public/'.$attachment->file_path);
         }
 
         return $attachment->delete();
@@ -672,7 +834,7 @@ trait HasChatter
     {
         $attachment = $this->attachments()->find($attachmentId);
 
-        return $attachment && Storage::exists('public/'.$attachment->file_path);
+        return $attachment && $attachment->storageDisks() !== [];
     }
 
     public function followers(): MorphMany

@@ -9,6 +9,15 @@ return [
             'subject' => 'Asunto',
             'message' => 'Mensaje',
         ],
+
+        'defaults' => [
+            'subject'     => 'Pedido de compra n.º :name',
+            'greeting'    => 'Estimado/a **:vendor**:',
+            'body'        => 'Le adjuntamos el pedido de compra **:name** por un importe de **:amount**.',
+            'receipt'     => 'La recepción está prevista para el **:date**.',
+            'acknowledge' => '¿Podría confirmar la recepción de este pedido?',
+            'regards'     => 'Saludos cordiales,',
+        ],
     ],
 
     'action' => [

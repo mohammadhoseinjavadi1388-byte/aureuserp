@@ -2,10 +2,11 @@
 
 return [
     'navigation' => [
-        'title' => 'Fatura',
+        'title' => 'Faturas',
     ],
 
     'filters'    => [
+        'heading'            => 'Filtros',
         'date-range'         => 'Período',
         'product'            => 'Produto',
         'all-products'       => 'Todos os Produtos',

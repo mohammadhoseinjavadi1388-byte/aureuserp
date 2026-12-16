@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'قاعدة التخزين',
+    'plural-model-label' => 'قواعد التخزين',
+
     'navigation' => [
         'title' => 'قواعد التخزين',
         'group' => 'إدارة المستودعات',

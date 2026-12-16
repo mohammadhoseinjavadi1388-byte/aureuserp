@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'model-label'        => 'empresa',
+    'plural-model-label' => 'empresas',
+    'unique-name'        => 'El nombre de la empresa ya existe. Utilice un nombre único.',
+
     'title' => 'Empresas',
 
     'navigation' => [
@@ -19,6 +23,7 @@ return [
                     'name'                  => 'Nombre de la empresa',
                     'registration-number'   => 'Número de registro',
                     'company-id'            => 'ID de la empresa',
+                    'company-id-tooltip'    => 'El ID de la empresa es un identificador único para su empresa.',
                     'tax-id'                => 'Identificación fiscal',
                     'tax-id-tooltip'        => 'La identificación fiscal es un identificador único de su empresa.',
                     'website'               => 'Sitio web',

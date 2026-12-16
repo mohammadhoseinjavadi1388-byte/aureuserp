@@ -30,10 +30,21 @@ class ProbabilityHint
                     TextEntry::make('computed_probability')
                         ->label(__('crm::filament/lead-scoring.popover.computed'))
                         ->state($probability === null ? __('crm::filament/lead-scoring.popover.no-history') : number_format((float) $probability, 2).'%'),
+                    TextEntry::make('limited_history')
+                        ->label(__('crm::filament/lead-scoring.popover.basis'))
+                        ->hiddenLabel()
+                        ->state(__('crm::filament/lead-scoring.popover.limited-history', [
+                            'won'     => $explanation['won'],
+                            'lost'    => $explanation['lost'],
+                            'minimum' => LeadScoring::MIN_HISTORY,
+                        ]))
+                        ->color('gray')
+                        ->visible($probability !== null && $explanation['limited']),
                     TextEntry::make('scoring_team')
                         ->label(__('crm::filament/lead-scoring.popover.team'))
                         ->state($explanation['team'] ?? __('crm::filament/lead-scoring.popover.no-team')),
                     TextEntry::make('manual_probability')
+                        ->label(__('crm::filament/lead-scoring.popover.basis'))
                         ->hiddenLabel()
                         ->state(__('crm::filament/lead-scoring.popover.manual'))
                         ->color('gray')

@@ -11,6 +11,7 @@ return [
         'customer'  => 'العميل',
         'reference' => 'المرجع',
         'amount'    => 'المبلغ',
+        'date'      => 'تاريخ عرض السعر',
     ],
 
     'form' => [
@@ -316,6 +317,7 @@ return [
                     'customer'       => 'العميل',
                     'expiration'     => 'تاريخ الانتهاء',
                     'quotation-date' => 'تاريخ عرض السعر',
+                    'order-date'     => 'تاريخ الطلب',
                     'payment-term'   => 'شروط الدفع',
                 ],
             ],
@@ -338,6 +340,7 @@ return [
                             'qty-invoiced'        => 'الكمية المفوترة',
                             'uom'                 => 'وحدة القياس',
                             'lead-time'           => 'وقت التسليم',
+                            'lead-time-days'      => 'يوم',
                             'packaging-qty'       => 'كمية التغليف',
                             'packaging'           => 'التغليف',
                             'unit-price'          => 'سعر الوحدة',

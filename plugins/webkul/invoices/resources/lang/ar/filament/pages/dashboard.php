@@ -2,10 +2,11 @@
 
 return [
     'navigation' => [
-        'title' => 'الفاتورة',
+        'title' => 'الفواتير',
     ],
 
     'filters'    => [
+        'heading'            => 'التصفيات',
         'date-range'         => 'النطاق الزمني',
         'product'            => 'المنتج',
         'all-products'       => 'كل المنتجات',

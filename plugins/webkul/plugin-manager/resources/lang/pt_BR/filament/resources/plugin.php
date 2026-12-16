@@ -2,7 +2,8 @@
 
 return [
 
-    'title' => 'Plugin',
+    'title'        => 'Plugin',
+    'plural-title' => 'Plugins',
 
     'table' => [
         'version'             => 'Versão',
@@ -99,9 +100,11 @@ return [
         'blogs'          => 'Blogs',
         'chatter'        => 'Chatter',
         'contacts'       => 'Contatos',
+        'crm'            => 'CRM',
         'employees'      => 'Colaboradores',
         'fields'         => 'Campos personalizados',
         'full-calendar'  => 'Calendário',
+        'gamification'   => 'Gamificação',
         'inventories'    => 'Estoque',
         'invoices'       => 'Faturas',
         'maintenance'    => 'Manutenção',
@@ -109,6 +112,7 @@ return [
         'partners'       => 'Parceiros',
         'payments'       => 'Pagamentos',
         'plugin-manager' => 'Gerenciador de plugins',
+        'point-of-sale'  => 'Ponto de venda',
         'products'       => 'Produtos',
         'projects'       => 'Projetos',
         'purchases'      => 'Compras',
@@ -130,9 +134,11 @@ return [
         'blogs'          => 'Gerencie blogs',
         'chatter'        => 'Registro de atividades, mensagens e acompanhamentos em registros',
         'contacts'       => 'Gerenciamento de contatos para clientes e fornecedores',
+        'crm'            => 'Gestão de relacionamento com clientes',
         'employees'      => 'Gerenciamento de colaboradores',
         'fields'         => 'Adicione campos personalizados aos recursos',
         'full-calendar'  => 'Visualizações de calendário e agendamento de eventos',
+        'gamification'   => 'Página Hoje, pontos verificados, sequências, níveis e metas de equipe',
         'inventories'    => 'Gerenciamento de estoque e armazéns',
         'invoices'       => 'Geração e gerenciamento de faturas',
         'maintenance'    => 'Gerenciamento de manutenção',
@@ -140,6 +146,7 @@ return [
         'partners'       => 'Gerencie parceiros comerciais',
         'payments'       => 'Gerencie pagamentos e transações',
         'plugin-manager' => 'Gerenciador de plugins para o Aureus ERP',
+        'point-of-sale'  => 'Terminal de ponto de venda, sessões e pedidos',
         'products'       => 'Catálogo de produtos e gerenciamento de variantes',
         'projects'       => 'Planejamento e gerenciamento de projetos',
         'purchases'      => 'Gerenciamento de compras e pedidos de compra',

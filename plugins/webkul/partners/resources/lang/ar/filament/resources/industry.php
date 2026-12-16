@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الصناعة',
+    'plural-model-label' => 'الصناعات',
+
     'navigation' => [
         'title' => 'الصناعات',
     ],

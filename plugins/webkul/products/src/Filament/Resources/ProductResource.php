@@ -16,7 +16,9 @@ use Webkul\Product\Filament\Resources\ProductResource\Schemas\ProductInfolist;
 use Webkul\Product\Filament\Resources\ProductResource\Support\ProductSchemaRegistry;
 use Webkul\Product\Filament\Resources\ProductResource\Tables\ProductsTable;
 use Webkul\Product\Models\Product;
+use Webkul\Support\Enums\UOMType;
 use Webkul\Support\Models\UOM;
+use Webkul\Support\Models\UOMCategory;
 
 class ProductResource extends Resource
 {
@@ -113,6 +115,10 @@ class ProductResource extends Resource
             ->with(array_merge(['uom', 'uomPO'], ProductSchemaRegistry::eagerLoads()));
     }
 
+    /**
+     * The unit a new product starts with: hours for a service, otherwise the reference unit of the unit category.
+     * The seeded units are found by their category id and type, never by their name, which erp:localize-data translates.
+     */
     public static function getDefaultUomIdByProductType(ProductType|string|null $type): ?int
     {
         if (is_string($type)) {
@@ -121,8 +127,8 @@ class ProductResource extends Resource
 
         if ($type === ProductType::SERVICE) {
             $hoursUomId = UOM::query()
-                ->whereHas('category', fn (Builder $query) => $query->where('name', 'Working Time'))
-                ->whereRaw('LOWER(name) = ?', ['hours'])
+                ->where('category_id', UOMCategory::WORKING_TIME_ID)
+                ->where('type', UOMType::BIGGER)
                 ->orderBy('id')
                 ->value('id');
 
@@ -131,10 +137,11 @@ class ProductResource extends Resource
             }
         }
 
-        $categoryName = $type === ProductType::SERVICE ? 'Working Time' : 'Unit';
+        $categoryId = $type === ProductType::SERVICE ? UOMCategory::WORKING_TIME_ID : UOMCategory::UNIT_ID;
 
         return UOM::query()
-            ->whereHas('category', fn (Builder $query) => $query->where('name', $categoryName))
+            ->where('category_id', $categoryId)
+            ->orderByRaw('CASE WHEN type = ? THEN 0 ELSE 1 END', [UOMType::REFERENCE->value])
             ->orderBy('id')
             ->value('id')
             ?? UOM::query()->orderBy('id')->value('id');

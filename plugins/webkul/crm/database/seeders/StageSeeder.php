@@ -8,6 +8,8 @@ use Webkul\Security\Models\User;
 
 class StageSeeder extends Seeder
 {
+    use MatchesTranslatedSeedNames;
+
     public function run(): void
     {
         $creator = User::find(1);
@@ -36,16 +38,23 @@ class StageSeeder extends Seeder
         ];
 
         foreach ($stages as $stage) {
-            DB::table('crm_stages')->updateOrInsert(
-                ['name' => $stage['name']],
-                [
-                    'sort'       => $stage['sort'],
-                    'is_won'     => $stage['is_won'],
-                    'creator_id' => $creator?->id,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ],
-            );
+            $values = [
+                'sort'       => $stage['sort'],
+                'is_won'     => $stage['is_won'],
+                'creator_id' => $creator?->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            $existingId = $this->seededRecordId('crm_stages', 'crm-stages', $stage['name']);
+
+            if ($existingId) {
+                DB::table('crm_stages')->where('id', $existingId)->update($values);
+
+                continue;
+            }
+
+            DB::table('crm_stages')->insert(['name' => $stage['name'], ...$values]);
         }
     }
 }

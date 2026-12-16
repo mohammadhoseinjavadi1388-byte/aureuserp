@@ -1,7 +1,9 @@
 <?php
 
 return [
-    'title' => 'Timesheets',
+    'title'              => 'Timesheets',
+    'model-label'        => 'timesheet',
+    'plural-model-label' => 'timesheets',
 
     'form' => [
         'date'                   => 'Date',

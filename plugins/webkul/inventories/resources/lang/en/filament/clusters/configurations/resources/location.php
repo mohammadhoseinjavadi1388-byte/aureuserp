@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'location',
+    'plural-model-label' => 'locations',
+
     'navigation' => [
         'title' => 'Locations',
         'group' => 'Warehouse Management',

@@ -8,6 +8,7 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Group;
@@ -20,6 +21,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\View\Components\InputComponent\WrapperComponent\IconComponent;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema as DBSchema;
@@ -32,6 +34,7 @@ use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressSteppe
 use Webkul\Inventory\Models\Product as InventoryProduct;
 use Webkul\Inventory\Models\Warehouse;
 use Webkul\Inventory\Support\StockScope;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\PluginManager\Package;
 use Webkul\Product\Models\Packaging;
 use Webkul\Product\Models\PriceList;
@@ -59,6 +62,7 @@ class QuotationForm
         return $schema
             ->components([
                 FormProgressStepper::make('state')
+                    ->label(__('sales::filament/clusters/orders/resources/quotation.table.columns.status'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -92,16 +96,19 @@ class QuotationForm
                                             ->relationship(
                                                 'partner',
                                                 'name',
-                                                modifyQueryUsing: fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
-                                                    ->where(hide_deleted_unless_selected($state))
+                                                modifyQueryUsing: fn (Builder $query, ?Model $record, mixed $livewire) => $query->orderBy('id')->withTrashed()
+                                                    ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                                    ->where(ReachableRecord::ownedOrSelected(static::allowedCustomerIds($record, $livewire)))
                                             )
+                                            ->rule(fn (?Model $record, mixed $livewire): ReachableRecord => new ReachableRecord(Partner::class, static::allowedCustomerIds($record, $livewire)))
+                                            ->validationMessages(ReachableRecord::selectMessages())
                                             ->searchable()
                                             ->preload()
                                             ->required()
                                             ->createOptionForm(fn (Schema $schema) => CustomerResource::form($schema))
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, Get $get, $state) {
-                                                $partner = $state ? Partner::find($state) : null;
+                                            ->afterStateUpdated(function (Set $set, Get $get, $state, ?Model $record, mixed $livewire) {
+                                                $partner = ReachableRecord::findSelectable(Partner::class, $state, static::allowedCustomerIds($record, $livewire));
 
                                                 $set('user_id', $partner?->user?->id);
                                                 $set('payment_term_id', $partner?->propertyPaymentTerm?->id);
@@ -110,8 +117,8 @@ class QuotationForm
                                             })
                                             ->disabled(fn ($record): bool => $record?->locked || in_array($record?->state, [OrderState::SALE, OrderState::CANCEL]))
                                             ->columnSpan(1)
-                                            ->getOptionLabelFromRecordUsing(fn ($record): string => $record->name.($record->trashed() ? ' (Deleted)' : ''))
-                                            ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)')),
+                                            ->getOptionLabelFromRecordUsing(fn ($record): string => $record->name.($record->trashed() ? ' ('.__('Deleted').')' : ''))
+                                            ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('Deleted').')')),
                                     ]),
                                 DatePicker::make('validity_date')
                                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.section.general.fields.expiration'))
@@ -263,10 +270,10 @@ class QuotationForm
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.other-information.fieldset.additional-information.fields.company'))
                                             ->relationship('company', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                             })
                                             ->disableOptionWhen(function ($label) {
-                                                return str_contains($label, ' (Deleted)');
+                                                return str_contains($label, ' ('.__('Deleted').')');
                                             })
                                             ->searchable()
                                             ->preload()
@@ -297,11 +304,31 @@ class QuotationForm
                             ->icon('heroicon-o-clipboard-document-list')
                             ->schema([
                                 RichEditor::make('note')
+                                    ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.term-and-conditions.title'))
                                     ->hiddenLabel(),
                             ]),
                     ]),
             ])
             ->columns(1);
+    }
+
+    /**
+     * The customers the form keeps or fills in although the user may not own them, all read on the
+     * server: the one stored on the quotation, and on a quotation created from an opportunity the
+     * customer stored on that opportunity, which the page loads only when the user may view it.
+     *
+     * @return array<int, int|null>
+     */
+    protected static function allowedCustomerIds(?Model $record, mixed $livewire): array
+    {
+        $opportunity = is_object($livewire) && method_exists($livewire, 'getOpportunity')
+            ? $livewire->getOpportunity()
+            : null;
+
+        return [
+            $record?->getAttribute('partner_id'),
+            $opportunity instanceof Model ? $opportunity->getAttribute('partner_id') : null,
+        ];
     }
 
     private static function canUseInventoryWarehouses(): bool
@@ -370,7 +397,7 @@ class QuotationForm
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.product'))
                     ->resizable()
                     ->wrapHeader(false)
-                    ->width(300)
+                    ->width(230)
                     ->markAsRequired()
                     ->toggleable(),
                 TableColumn::make('product_qty')
@@ -420,6 +447,7 @@ class QuotationForm
                 TableColumn::make('price_unit')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.unit-price'))
                     ->markAsRequired()
+                    ->width(150)
                     ->resizable()
                     ->wrapHeader(false),
                 TableColumn::make('margin')
@@ -436,17 +464,19 @@ class QuotationForm
                     ->visible(fn () => settings(PriceSettings::class)->enable_margin),
                 TableColumn::make('taxes')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.taxes'))
+                    ->width(120)
                     ->toggleable()
                     ->resizable()
                     ->wrapHeader(false),
                 TableColumn::make('discount')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.discount-percentage'))
-                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->toggleable()
                     ->resizable()
                     ->wrapHeader(false)
                     ->visible(fn () => settings(PriceSettings::class)->enable_discount),
-                TableColumn::make('price_subtotal')
+                TableColumn::make('price_subtotal_amount')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.amount'))
+                    ->width(160)
                     ->toggleable()
                     ->resizable()
                     ->wrapHeader(false),
@@ -464,7 +494,7 @@ class QuotationForm
                             ->where(owned_by_company($get('../../company_id'))),
                     )
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
                     ->selectablePlaceholder(false)
                     ->searchable()
@@ -475,7 +505,7 @@ class QuotationForm
                     ->wrapOptionLabels(false)
                     ->disabled(fn (Get $get): bool => filled($get('id')) && in_array($record?->state, [OrderState::SALE, OrderState::CANCEL]))
                     ->disableOptionWhen(function ($label, $value, $state, $component) {
-                        $isDeleted = str_contains($label, ' (Deleted)');
+                        $isDeleted = str_contains($label, ' ('.__('Deleted').')');
 
                         if ($isDeleted) {
                             return true;
@@ -703,10 +733,15 @@ class QuotationForm
                     ->visible(fn (PriceSettings $settings) => $settings->enable_discount)
                     ->afterStateUpdated(fn (Set $set, Get $get) => self::calculateLineTotals($set, $get))
                     ->disabled(fn (): bool => $record?->locked || in_array($record?->state, [OrderState::CANCEL])),
-                TextInput::make('price_subtotal')
-                    ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.fields.amount'))
+                Hidden::make('price_subtotal')
                     ->default(0)
-                    ->disabled(),
+                    ->dehydrated(false),
+                TextEntry::make('price_subtotal_amount')
+                    ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.fields.amount'))
+                    ->hiddenLabel()
+                    ->dehydrated(false)
+                    ->state(fn (Get $get): string => money((float) ($get('price_subtotal') ?? 0), static::currencyCode($get('../../currency_id'))))
+                    ->extraAttributes(['class' => 'tabular-nums']),
                 Hidden::make('product_uom_qty')
                     ->default(0),
                 Hidden::make('price_tax')
@@ -721,6 +756,7 @@ class QuotationForm
             ->mutateRelationshipDataBeforeSaveUsing(fn (array $data, $record, $livewire) => static::mutateProductRelationship($data, $record, $livewire))
             ->extraItemActions([
                 Action::make('openProduct')
+                    ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.actions.open-product.tooltip'))
                     ->tooltip(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.actions.open-product.tooltip'))
                     ->icon('heroicon-m-arrow-top-right-on-square')
                     ->url(
@@ -813,10 +849,10 @@ class QuotationForm
                     ->dehydrated(true)
                     ->wrapOptionLabels(false)
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
                     ->disableOptionWhen(function ($value, $state, $component, $label) {
-                        if (str_contains($label, ' (Deleted)')) {
+                        if (str_contains($label, ' ('.__('Deleted').')')) {
                             return true;
                         }
 
@@ -1410,6 +1446,19 @@ class QuotationForm
         }
 
         return null;
+    }
+
+    /**
+     * The code of the order's currency, used to show a line amount the way the
+     * totals under the table show it.
+     */
+    private static function currencyCode(mixed $currencyId): ?string
+    {
+        if (blank($currencyId)) {
+            return null;
+        }
+
+        return once(fn (): ?string => Currency::query()->whereKey($currencyId)->value('name'));
     }
 
     private static function calculateLineTotals($set, $get, ?string $prefix = ''): void

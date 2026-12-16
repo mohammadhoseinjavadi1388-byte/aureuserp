@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource;
+use Webkul\Security\Enums\PermissionType;
 use Webkul\TableViews\Filament\Components\PresetView;
 use Webkul\TableViews\Filament\Concerns\HasTableViews;
 
@@ -25,13 +26,22 @@ class ListQuotations extends ListRecords
         ];
     }
 
+    /**
+     * Only a user who sees their own records alone opens on the "my" tab. Everyone else
+     * opens on all the records they can read, because they may own none of them.
+     */
+    public static function seesOnlyOwnRecords(): bool
+    {
+        return Auth::user()?->resource_permission === PermissionType::INDIVIDUAL;
+    }
+
     public function getPresetTableViews(): array
     {
         return [
             'my_quotations' => PresetView::make(__('sales::filament/clusters/orders/resources/quotation/pages/list-quotation.tabs.my-quotations'))
                 ->icon('heroicon-s-user')
                 ->favorite()
-                ->setAsDefault()
+                ->setAsDefault(fn (): bool => static::seesOnlyOwnRecords())
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('user_id', Auth::id())),
             'quotations' => PresetView::make(__('sales::filament/clusters/orders/resources/quotation/pages/list-quotation.tabs.quotations'))
                 ->icon('heroicon-s-receipt-percent')

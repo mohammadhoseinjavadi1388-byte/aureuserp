@@ -6,4 +6,8 @@ return [
     'navigation' => [
         'title' => 'الطلبات',
     ],
+
+    'global-search' => [
+        'date' => 'تاريخ الطلب',
+    ],
 ];

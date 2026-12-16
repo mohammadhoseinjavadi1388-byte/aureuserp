@@ -3,6 +3,9 @@
 return [
     'title' => 'الأقسام',
 
+    'model-label'        => 'قسم',
+    'plural-model-label' => 'الأقسام',
+
     'navigation' => [
         'title' => 'الأقسام',
     ],

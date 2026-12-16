@@ -11,6 +11,7 @@ return [
         'invoice-created' => [
             'title' => 'Facture créée',
             'body'  => 'La facture a été créée avec succès.',
+            'view'  => 'Voir la facture',
         ],
 
         'no-invoiceable-lines' => [

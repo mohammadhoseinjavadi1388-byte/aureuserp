@@ -25,6 +25,11 @@ class JobPositionResource extends Resource
 
     public static function getModelLabel(): string
     {
+        return __('employees::filament/clusters/configurations/resources/job-position.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
         return __('employees::filament/clusters/configurations/resources/job-position.title');
     }
 

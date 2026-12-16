@@ -17,7 +17,9 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Webkul\Account\Models\Account;
 use Webkul\Accounting\Filament\Exports\JournalItemExporter;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class JournalItemsTable
 {
@@ -181,6 +183,9 @@ class JournalItemsTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => static::selectableAccounts($query)->orderBy('code'))
+                                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => trim($record->code.' '.$record->name))
+                                    ->getSearchResultsUsing(fn (?string $search): array => static::searchAccounts((string) $search))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('partner')
@@ -191,6 +196,7 @@ class JournalItemsTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected()))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('journal')
@@ -270,5 +276,34 @@ class JournalItemsTable
                 $query->with(['currency', 'account', 'partner', 'journal', 'company', 'move']);
             })
             ->defaultSort('date', 'desc');
+    }
+
+    /**
+     * Accounts are found by code («630») as well as by name, and read «code name».
+     *
+     * @return array<int, string>
+     */
+    protected static function searchAccounts(string $search): array
+    {
+        return static::selectableAccounts(Account::query())
+            ->where(fn (Builder $query): Builder => $query
+                ->where('code', 'like', $search.'%')
+                ->orWhere('name', 'like', '%'.$search.'%'))
+            ->orderBy('code')
+            ->limit(50)
+            ->get()
+            ->mapWithKeys(fn (Account $account): array => [$account->id => trim($account->code.' '.$account->name)])
+            ->all();
+    }
+
+    /**
+     * The accounts the filter offers: those of the current company, as the journal entry lines
+     * offer them, without the deprecated ones.
+     */
+    protected static function selectableAccounts(Builder $query): Builder
+    {
+        return $query
+            ->where(owned_by_company())
+            ->where($query->qualifyColumn('deprecated'), false);
     }
 }

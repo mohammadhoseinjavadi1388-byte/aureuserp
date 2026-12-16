@@ -62,6 +62,7 @@ class SalespersonPerformanceChart extends ChartWidget
     protected function getOptions(): array
     {
         return [
+            'locale'              => $this->chartLocale(),
             'maintainAspectRatio' => false,
             'interaction'         => $this->chartInteraction('index'),
             'plugins'             => [

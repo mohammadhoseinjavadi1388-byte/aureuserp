@@ -27,6 +27,11 @@ class PublicHolidayResource extends Resource
 
     public static function getModelLabel(): string
     {
+        return __('time-off::filament/clusters/configurations/resources/public-holiday.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
         return __('time-off::filament/clusters/configurations/resources/public-holiday.title');
     }
 

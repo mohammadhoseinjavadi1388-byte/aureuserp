@@ -1,10 +1,14 @@
 <?php
 
 return [
-    'title' => 'Cancelar',
+    'title'       => 'Cancelar presupuesto',
+    'order-title' => 'Cancelar pedido',
+
     'modal' => [
-        'heading'     => 'Cancelar presupuesto',
-        'description' => '¿Seguro que quiere cancelar este presupuesto?',
+        'heading'           => 'Cancelar presupuesto',
+        'description'       => '¿Seguro que quiere cancelar este presupuesto?',
+        'order-heading'     => 'Cancelar pedido',
+        'order-description' => '¿Seguro que quiere cancelar este pedido?',
     ],
 
     'footer-actions' => [
@@ -15,6 +19,11 @@ return [
                 'cancelled' => [
                     'title' => 'Presupuesto cancelado',
                     'body'  => 'El presupuesto se ha cancelado y el correo se ha enviado correctamente.',
+                ],
+
+                'email-failed' => [
+                    'title' => 'Presupuesto cancelado, correo no enviado',
+                    'body'  => 'El presupuesto se ha cancelado, pero no se pudo enviar el correo: :reason',
                 ],
             ],
         ],
@@ -37,12 +46,12 @@ return [
 
     'form' => [
         'fields' => [
-            'partner'             => 'Contacto',
+            'partner'             => 'Destinatarios',
             'subject'             => 'Asunto',
             'subject-placeholder' => 'Asunto',
             'subject-default'     => 'El presupuesto :name se ha cancelado para el pedido de venta #:id',
             'description'         => 'Descripción',
-            'description-default' => 'Estimado/a <b>:partner_name</b>, <br/><br/>Le informamos que su pedido de venta <b>:name</b> ha sido cancelado. Como resultado, no se aplicarán más cargos a este pedido. Si se requiere un reembolso, se procesará lo antes posible.<br/><br/>Si tiene alguna pregunta o necesita más ayuda, no dude en ponerse en contacto con nosotros.',
+            'description-default' => 'Hola:<br/><br/>Le informamos que su pedido de venta <b>:name</b> ha sido cancelado. Como resultado, no se aplicarán más cargos a este pedido. Si se requiere un reembolso, se procesará lo antes posible.<br/><br/>Si tiene alguna pregunta o necesita más ayuda, no dude en ponerse en contacto con nosotros.',
         ],
     ],
 ];

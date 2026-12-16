@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'conta bancária',
+    'plural-model-label' => 'contas bancárias',
+
     'navigation' => [
         'group' => 'Bancos',
         'title' => 'Contas bancárias',

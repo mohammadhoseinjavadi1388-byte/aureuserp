@@ -7,12 +7,14 @@ use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\FormatsExportCells;
 
 class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings, WithStyles
 {
+    use FormatsExportCells;
+
     protected array $partners;
 
     protected Carbon $asOfDate;
@@ -37,18 +39,21 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
     public function headings(): array
     {
         return [
-            ['Aged Receivable - As of '.$this->asOfDate->format('m/d/Y')],
+            [__('accounting::filament/clusters/reporting.common.as-of', [
+                'report' => __('accounting::filament/clusters/reporting.pages.aged-receivable.navigation.title'),
+                'date'   => $this->exportDate($this->asOfDate),
+            ])],
             [],
             [
-                'Partner',
-                'Invoice Date',
-                'At Date',
+                __('accounting::filament/clusters/reporting.common.partner'),
+                __('accounting::filament/clusters/reporting.common.invoice-date'),
+                __('accounting::filament/clusters/reporting.common.at-date'),
                 '1-'.$this->period,
                 ($this->period + 1).'-'.($this->period * 2),
                 (($this->period * 2) + 1).'-'.($this->period * 3),
                 (($this->period * 3) + 1).'-'.($this->period * 4),
-                'Older',
-                'Total',
+                __('accounting::filament/clusters/reporting.common.older'),
+                __('accounting::filament/clusters/reporting.common.total'),
             ],
         ];
     }
@@ -76,8 +81,8 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
             if (in_array($partnerId, $this->expandedPartners) && ! empty($partner['lines'])) {
                 foreach ($partner['lines'] as $line) {
                     $rows[] = [
-                        '        '.$line['move_name'],
-                        Carbon::parse($line['invoice_date'])->format('m/d/Y'),
+                        $line['move_name'],
+                        $this->exportDate($line['invoice_date']),
                         ...collect(['at_date', 'period_1', 'period_2', 'period_3', 'period_4', 'older'])
                             ->map(fn ($key) => $line[$key] != 0 ? $line[$key] : '')
                             ->toArray(),
@@ -87,12 +92,13 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
                 }
             }
 
-            collect(['at_date', 'period_1', 'period_2', 'period_3', 'period_4', 'older', 'total'])
-                ->each(fn ($key) => $totals[$key] += $partner[$key]);
+            foreach (array_keys($totals) as $key) {
+                $totals[$key] += $partner[$key];
+            }
         }
 
         $rows[] = [
-            'Total Aged Receivable',
+            __('accounting::filament/clusters/reporting.common.total-of', ['report' => __('accounting::filament/clusters/reporting.pages.aged-receivable.navigation.title')]),
             '',
             ...collect(['at_date', 'period_1', 'period_2', 'period_3', 'period_4', 'older'])
                 ->map(fn ($key) => $totals[$key] != 0 ? $totals[$key] : '')
@@ -113,15 +119,17 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
 
     public function styles(Worksheet $sheet)
     {
+        $this->applyExportDirection($sheet);
+
         $sheet->getStyle('A1:I1')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 14],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
         ]);
         $sheet->mergeCells('A1:I1');
 
         $sheet->getStyle('A3:I3')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '000000']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
             'borders'   => [
                 'bottom' => [
                     'borderStyle' => Border::BORDER_THICK,
@@ -133,7 +141,7 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
         $styleMap = [
             'partner_header' => [
                 'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
                 'borders'   => [
                     'bottom' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -143,7 +151,7 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
             ],
             'line' => [
                 'font'      => ['size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'grand_total' => [
                 'font'    => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '666666']],
@@ -163,8 +171,10 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
         }
 
         $lastRow = count($this->rowMetadata) + 4;
-        $sheet->getStyle("C4:I{$lastRow}")->getNumberFormat()->setFormatCode('#,##0.00');
-        $sheet->getStyle("C4:I{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->getStyle("C4:I{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
+        $sheet->getStyle("C4:I{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
+
+        $this->applyExportIndents($sheet, $this->rowMetadata, ['line' => 1]);
 
         return [];
     }

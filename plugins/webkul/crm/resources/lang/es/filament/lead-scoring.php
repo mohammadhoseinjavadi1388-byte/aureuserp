@@ -6,14 +6,16 @@ return [
     'convert-100' => 'Un lead con 100 % de probabilidad no se puede convertir. Baje primero su probabilidad.',
 
     'popover' => [
-        'heading'    => 'Detalles de la probabilidad',
-        'computed'   => 'Probabilidad calculada',
-        'team'       => 'Equipo de ventas',
-        'no-team'    => 'Sin equipo de ventas',
-        'no-history' => 'Aún no hay suficiente historial de ganados y perdidos para calcular una probabilidad.',
-        'manual'     => 'La probabilidad se fijó a mano; esta es la calculada.',
-        'positives'  => 'Principales factores positivos',
-        'negatives'  => 'Principales factores negativos',
+        'heading'         => 'Detalles de la probabilidad',
+        'computed'        => 'Probabilidad calculada',
+        'basis'           => 'Cómo se calcula',
+        'team'            => 'Equipo de ventas',
+        'no-team'         => 'Sin equipo de ventas',
+        'no-history'      => 'Aún no hay suficiente historial de ganados y perdidos para calcular una probabilidad.',
+        'limited-history' => 'Todavía hay poco historial (:won ganados, :lost perdidos), así que la probabilidad es la proporción de registros anteriores en esta etapa que se ganaron. Los detalles del registro cuentan cuando hay al menos :minimum ganados y :minimum perdidos.',
+        'manual'          => 'La probabilidad se fijó a mano; esta es la calculada.',
+        'positives'       => 'Principales factores positivos',
+        'negatives'       => 'Principales factores negativos',
     ],
 
     'factors' => [

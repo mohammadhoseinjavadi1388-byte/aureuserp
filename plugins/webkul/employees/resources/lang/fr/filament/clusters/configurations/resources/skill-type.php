@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Types de compétence',
+    'title'       => 'Types de compétence',
+    'model-label' => 'Type de compétence',
 
     'navigation' => [
         'title' => 'Types de compétence',

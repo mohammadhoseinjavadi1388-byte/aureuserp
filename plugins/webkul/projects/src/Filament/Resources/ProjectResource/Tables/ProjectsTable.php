@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Project\Enums\ProjectVisibility;
 use Webkul\Project\Filament\Resources\ProjectResource;
 use Webkul\Project\Filament\Resources\ProjectResource\Pages\ManageMilestones;
@@ -69,7 +70,7 @@ class ProjectsTable
                         TextColumn::make('planned_date')
                             ->icon('heroicon-o-calendar')
                             ->tooltip(__('projects::filament/resources/project.table.columns.planned-date'))
-                            ->state(fn (Project $record): string => $record->start_date->format('d M Y').' - '.$record->end_date->format('d M Y')),
+                            ->state(fn (Project $record): ?string => ProjectResource::formatPlannedDate($record)),
                     ])
                         ->visible(fn (Project $record) => filled($record->start_date) && filled($record->end_date)),
                     Stack::make([
@@ -78,7 +79,7 @@ class ProjectsTable
                             ->badge()
                             ->color('success')
                             ->color(fn (Project $record): string => $record->remaining_hours < 0 ? 'danger' : 'success')
-                            ->state(fn (Project $record): string => $record->remaining_hours.' Hours')
+                            ->state(fn (Project $record): string => $record->remaining_hours.__('projects::filament/resources/project.infolist.sections.additional.entries.remaining-hours-suffix'))
                             ->tooltip(__('projects::filament/resources/project.table.columns.remaining-hours')),
                     ])
                         ->visible(fn (Project $record) => ProjectResource::getTimeSettings()->enable_timesheets && $record->allow_milestones && $record->remaining_hours),
@@ -167,7 +168,8 @@ class ProjectsTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->preload()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected())),
                             )
                             ->icon('heroicon-o-user'),
                         RelationshipConstraint::make('user')

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'devise',
+    'plural-model-label' => 'devises',
+
     'title' => 'Devises',
 
     'navigation' => [
@@ -41,7 +44,7 @@ return [
 
             'rates' => [
                 'title'       => 'Taux de change',
-                'description' => 'Gérez les taux de change historiques de cette devise par rapport à la devise de base (USD).',
+                'description' => 'Gérez les taux de change historiques de cette devise par rapport à la devise de votre société. Saisissez chaque taux tel qu\'il est coté : combien de devise de la société coûte une unité de cette devise. Le taux inverse est calculé pour vous.',
 
                 'fields' => [
                     'name'              => 'Date',
@@ -155,6 +158,7 @@ return [
                 'title'       => 'Taux de change',
 
                 'entries' => [
+                    'rates'             => 'Taux',
                     'name'              => 'Date',
                     'unit-per-currency' => 'Unité par :currency',
                     'currency-per-unit' => ':currency par unité',

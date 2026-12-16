@@ -2,23 +2,28 @@
 
 namespace Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Livewire\Component;
-use Webkul\Partner\Models\Partner;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\AuthorizesOrderUpdate;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Concerns\ChoosesReachableRecipients;
 use Webkul\Sale\Models\Order;
+use Webkul\Sale\Services\QuotationDocument;
 
 class SendByEmailAction extends Action
 {
+    use AuthorizesOrderUpdate, ChoosesReachableRecipients;
+
     public static function getDefaultName(): ?string
     {
         return 'orders.sales.send-by-email';
@@ -31,28 +36,27 @@ class SendByEmailAction extends Action
         $this
             ->color(fn (): string => $this->getRecord()->state === OrderState::DRAFT ? 'primary' : 'gray')
             ->beforeFormFilled(function (Order $record, Action $action) {
-                $pdf = Pdf::loadView('sales::sales.quotation', ['record' => $record, 'isPdf' => true])
-                    ->setPaper('A4', 'portrait')
-                    ->setOption('defaultFont', 'Arial');
-
-                $fileName = "$record->name-".time().'.pdf';
-                $filePath = 'sales-orders/'.$fileName;
-
-                Storage::disk('public')->put($filePath, $pdf->output());
-
                 $action->fillForm([
-                    'file'        => $filePath,
-                    'partners'    => [$record->partner_id],
-                    'subject'     => $record->partner->name.' Quotation (Ref '.$record->name.')',
-                    'description' => 'Dear '.$record->partner->name.', <br/><br/>Your quotation <strong>'.$record->name.'</strong> amounting in <strong>'.$record->currency->symbol.' '.$record->amount_total.'</strong> is ready for review.<br/><br/>Should you have any questions or require further assistance, please feel free to reach out to us.',
+                    'partners'         => static::defaultRecipientIds($record),
+                    'attach_quotation' => true,
+                    'subject'          => __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.defaults.subject', [
+                        'partner' => $record->partner->name,
+                        'name'    => $record->name,
+                    ]),
+                    'description' => __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.defaults.description', [
+                        'partner' => e($record->partner->name),
+                        'name'    => e($record->name),
+                        'amount'  => e(money((float) $record->amount_total, $record->currency?->name)),
+                    ]),
                 ]);
             })
             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.title'))
             ->schema(
-                function (Schema $schema) {
+                function (Schema $schema, Order $record) {
                     return $schema->components([
                         Select::make('partners')
-                            ->options(Partner::all()->pluck('name', 'id'))
+                            ->options(fn (): array => static::reachableRecipientOptions($record))
+                            ->rule(static::reachableRecipientRule($record))
                             ->multiple()
                             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.partners'))
                             ->searchable()
@@ -63,8 +67,13 @@ class SendByEmailAction extends Action
                         RichEditor::make('description')
                             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.description'))
                             ->hiddenLabel(),
+                        Checkbox::make('attach_quotation')
+                            ->label(new HtmlString(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.attach-quotation', [
+                                'file' => '<span class="bridge-latin" dir="ltr">'.e(app(QuotationDocument::class)->fileName($record)).'</span>',
+                            ])))
+                            ->helperText(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.attach-quotation-help')),
                         FileUpload::make('file')
-                            ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.attachment'))
+                            ->label(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.form.fields.extra-attachment'))
                             ->acceptedFileTypes([
                                 'image/jpeg',
                                 'image/png',
@@ -75,14 +84,20 @@ class SendByEmailAction extends Action
                             ])
                             ->downloadable()
                             ->openable()
-                            ->disk('public')
-                            ->hiddenLabel(),
+                            ->disk(QuotationDocument::DISK)
+                            ->directory(fn (): string => QuotationDocument::uploadFolder())
+                            ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => QuotationDocument::uploadFileName($file))
+                            ->storeFileNamesIn('file_name')
+                            ->visibility('private')
+                            ->preventFilePathTampering(),
                     ]);
                 }
             )
             ->modalIcon('heroicon-s-envelope')
             ->modalHeading(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.modal.heading'))
+            ->modalSubmitActionLabel(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.modal.submit'))
             ->hidden(fn (Order $record) => in_array($record->state, [OrderState::SALE, OrderState::CANCEL]))
+            ->authorizeOrderUpdate()
             ->action(function (Order $record, array $data, Component $livewire) {
                 $result = SaleOrder::sendQuotationOrOrderByEmail($record, $data);
 

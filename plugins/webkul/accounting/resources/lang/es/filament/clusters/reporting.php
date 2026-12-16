@@ -6,6 +6,7 @@ return [
     ],
     'common' => [
         'from-to'                  => ':report - Desde :from hasta :to',
+        'as-of'                    => ':report - Al :date',
         'expand-all'               => 'Expandir todo',
         'collapse-all'             => 'Contraer todo',
         'account'                  => 'Cuenta',
@@ -25,6 +26,22 @@ return [
         'not-due'                  => 'No vencido',
         'no-data'                  => 'No hay datos disponibles',
         'no-accounts-transactions' => 'No hay cuentas con transacciones en este período',
+        'no-partners-transactions' => 'No hay contactos con transacciones en este período',
+        'amount'                   => 'Importe',
+        'net-profit'               => 'Beneficio neto',
+        'net-loss'                 => 'Pérdida neta',
+        'at-date'                  => 'A la fecha',
+        'older'                    => 'Más antiguo',
+        'total-of'                 => 'Total de :report',
+        'unposted-entries'         => 'Hay asientos contables sin publicar anteriores a este período o incluidos en él.',
+        'no-entries-found'         => 'No se encontraron saldos para los criterios seleccionados.',
+        'period'                   => 'Desde :from hasta :to',
+        'as-of-date'               => 'Al :date',
+        'generated-on'             => 'Generado el :date a las :time',
+        'page'                     => 'Página',
+        'consolidated'             => 'Consolidado de :count empresas, expresado en :currency.',
+        'missing-rates'            => 'No se encontró tipo de cambio para :companies. Sus importes se incluyen sin convertir, por lo que los totales siguientes no son fiables.',
+        'list-separator'           => ', ',
     ],
     'pages' => [
         'balance-sheet' => [
@@ -95,6 +112,7 @@ return [
             ],
         ],
         'profit-loss' => [
+            'title'      => 'Informe de pérdidas y ganancias',
             'navigation' => [
                 'title' => 'Pérdidas y ganancias',
                 'group' => 'Informes de estados',
@@ -156,8 +174,8 @@ return [
                 'group' => 'Informes de contactos',
             ],
             'actions' => [
-                'export-excel' => 'Exportar Excel',
-                'export-pdf'   => 'Exportar PDF',
+                'export-excel' => 'Exportar a Excel',
+                'export-pdf'   => 'Exportar a PDF',
             ],
             'filters' => [
                 'date-range' => 'Rango de fechas',
@@ -171,8 +189,8 @@ return [
                 'group' => 'Informes de contactos',
             ],
             'actions' => [
-                'export-excel' => 'Exportar Excel',
-                'export-pdf'   => 'Exportar PDF',
+                'export-excel' => 'Exportar a Excel',
+                'export-pdf'   => 'Exportar a PDF',
             ],
             'filters' => [
                 'as-of'         => 'A fecha de',
@@ -198,8 +216,8 @@ return [
                 'group' => 'Informes de contactos',
             ],
             'actions' => [
-                'export-excel' => 'Exportar Excel',
-                'export-pdf'   => 'Exportar PDF',
+                'export-excel' => 'Exportar a Excel',
+                'export-pdf'   => 'Exportar a PDF',
             ],
             'filters' => [
                 'as-of'         => 'A fecha de',

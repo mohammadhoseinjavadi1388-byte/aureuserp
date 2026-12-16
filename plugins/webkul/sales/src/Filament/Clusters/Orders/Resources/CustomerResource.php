@@ -34,6 +34,11 @@ class CustomerResource extends BaseCustomerResource
 
     public static function getModelLabel(): string
     {
+        return __('sales::filament/clusters/orders/resources/customer.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
         return __('sales::filament/clusters/orders/resources/customer.title');
     }
 

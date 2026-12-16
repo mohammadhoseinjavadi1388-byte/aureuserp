@@ -13,11 +13,21 @@ return [
             'recipient-bank-account' => 'Recipient Bank Account',
             'communication'          => 'Memo',
         ],
+
+        'actions' => [
+            'installments' => 'Pay in installments',
+            'full-amount'  => 'Pay full amount',
+        ],
     ],
 
     'notifications' => [
         'payment-failed' => [
             'title' => 'Payment Failed',
+        ],
+
+        'payment-registered' => [
+            'title' => 'Payment registered',
+            'body'  => 'A payment of :amount was registered for :name.',
         ],
     ],
 ];

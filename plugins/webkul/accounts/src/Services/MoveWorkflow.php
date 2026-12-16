@@ -2,11 +2,16 @@
 
 namespace Webkul\Account\Services;
 
+use App\Support\JalaliDate;
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Exception;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Spatie\LaravelSettings\Exceptions\MissingSettings;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\DisplayType;
 use Webkul\Account\Enums\MoveState;
@@ -22,12 +27,17 @@ use Webkul\Account\Models\Move as AccountMove;
 use Webkul\Account\Models\MoveLine;
 use Webkul\Account\Models\PartialReconcile;
 use Webkul\Account\Models\Partner;
+use Webkul\Account\Settings\CustomerInvoiceSettings;
 use Webkul\Support\Services\EmailService;
 
 class MoveWorkflow
 {
     public function cancel(AccountMove $move): AccountMove
     {
+        if ($move->state === MoveState::POSTED) {
+            $this->assertNotInLockedPeriod($move);
+        }
+
         $move->state = MoveState::CANCEL;
 
         $move->save();
@@ -88,6 +98,10 @@ class MoveWorkflow
         }
 
         $this->assertNotExchangeDifference($move);
+
+        if ($move->state === MoveState::POSTED) {
+            $this->assertNotInLockedPeriod($move);
+        }
 
         $reconciler = app(Reconciler::class);
 
@@ -186,13 +200,27 @@ class MoveWorkflow
         return app(MoveCalculator::class)->recompute($reversal);
     }
 
+    /**
+     * Mail the entry to the chosen partners and log the mail in its chatter. When a mail went
+     * out, the sent files (the invoice PDF and the files the user added, all on the private
+     * disk under pdfs/) are linked to the logged message, so the chatter keeps what was sent;
+     * InvoiceDocumentController serves them to the people who may view the entry. A file is
+     * mailed and shown under its name in `file_names` (the name the user's file had), or else
+     * under its stored name.
+     *
+     * @param  array{partners: array<int, int|string>, subject: ?string, description: ?string, files: array<int, string>, file_names?: array<string, string>}  $data
+     */
     public function sendByEmail(AccountMove $move, array $data): AccountMove
     {
         $partners = Partner::whereIn('id', $data['partners'])->get();
 
         $view = 'accounts::mail/invoice/actions/invoice';
 
-        $attachments = array_map(fn ($file) => ['path' => $file, 'name' => basename($file)], $data['files']);
+        $fileName = fn (string $file): string => filled($data['file_names'][$file] ?? null) && is_string($data['file_names'][$file])
+            ? $data['file_names'][$file]
+            : basename($file);
+
+        $attachments = array_map(fn ($file) => ['path' => $file, 'name' => $fileName($file)], $data['files']);
 
         $lastPartner = null;
 
@@ -211,11 +239,26 @@ class MoveWorkflow
             );
         }
 
-        $move->addMessage([
+        $message = $move->addMessage([
             'from' => ['company' => current_company()->toArray()],
             'body' => view($view, ['payload' => $this->buildEmailPayload($move, $lastPartner, $data)])->render(),
             'type' => 'comment',
         ], Auth::user()->id);
+
+        $disk = Storage::disk('local');
+
+        foreach ($lastPartner ? $data['files'] : [] as $file) {
+            if ($disk->exists($file)) {
+                $move->attachments()->create([
+                    'file_path'          => $file,
+                    'original_file_name' => $fileName($file),
+                    'mime_type'          => $disk->mimeType($file) ?: 'application/octet-stream',
+                    'file_size'          => $disk->size($file) ?: 0,
+                    'creator_id'         => Auth::id(),
+                    'message_id'         => $message->id,
+                ]);
+            }
+        }
 
         Notification::make()
             ->success()
@@ -288,6 +331,12 @@ class MoveWorkflow
             throw new Exception(__('accounts::account-manager.post-action-validate.currency-archived'));
         }
 
+        $this->assertCurrencyRateResolves($move);
+
+        $move->computeDate();
+
+        $this->assertNotInLockedPeriod($move);
+
         if ($move->move_type === MoveType::ENTRY) {
             $balance = $move->lines->sum(fn (MoveLine $line) => (float) $line->debit - (float) $line->credit);
 
@@ -295,6 +344,67 @@ class MoveWorkflow
                 throw new Exception(__('accounts::account-manager.post-action-validate.unbalanced'));
             }
         }
+    }
+
+    /**
+     * A document in a foreign currency is booked in the company currency through its rate. A
+     * rate that resolves to 0, or no rate at all (which converts 1:1), would book it at face
+     * value, so posting is refused instead.
+     */
+    protected function assertCurrencyRateResolves(AccountMove $move): void
+    {
+        if (! $move->isInvoice(true) || ! $move->company || $move->currency_id === $move->company->currency_id) {
+            return;
+        }
+
+        $move->computeInvoiceCurrencyRate();
+
+        $rateDate = ($move->invoice_date ?? now())->toDateString();
+
+        if ((float) $move->invoice_currency_rate > 0 && $move->currency->hasRateOn($move->company, $rateDate)) {
+            return;
+        }
+
+        throw new Exception(__('accounts::account-manager.post-action-validate.currency-rate-missing', [
+            'currency' => $move->currency->name,
+        ]));
+    }
+
+    /**
+     * Entries dated on or before the lock date in the accounting settings are closed: they
+     * cannot be posted, and once posted they cannot be reset to draft or cancelled. Drafts can
+     * still be edited, and a cancelled entry (no effect on the ledger) can be reset to draft.
+     */
+    public function assertNotInLockedPeriod(AccountMove $move): void
+    {
+        $lockDate = $this->lockDate();
+
+        if (! $lockDate || ! $move->date || $move->date->toDateString() > $lockDate->toDateString()) {
+            return;
+        }
+
+        throw new Exception(__('accounts::account-manager.post-action-validate.locked-period', [
+            'date'      => $this->formatDate($move->date),
+            'lock_date' => $this->formatDate($lockDate),
+        ]));
+    }
+
+    protected function lockDate(): ?Carbon
+    {
+        try {
+            $lockDate = app(CustomerInvoiceSettings::class)->lock_date;
+        } catch (MissingSettings) {
+            return null;
+        }
+
+        return filled($lockDate) ? Carbon::parse($lockDate)->startOfDay() : null;
+    }
+
+    protected function formatDate(CarbonInterface $date): string
+    {
+        return JalaliDate::isActive()
+            ? JalaliDate::format($date, 'Y/m/d')
+            : $date->format('Y-m-d');
     }
 
     protected function assertNotExchangeDifference(AccountMove $move): void

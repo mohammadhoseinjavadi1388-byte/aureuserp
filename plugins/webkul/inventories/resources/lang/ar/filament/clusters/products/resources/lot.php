@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الدفعة',
+    'plural-model-label' => 'الدفعات',
+
     'navigation' => [
         'title' => 'الدفعات / الأرقام التسلسلية',
         'group' => 'المخزون',

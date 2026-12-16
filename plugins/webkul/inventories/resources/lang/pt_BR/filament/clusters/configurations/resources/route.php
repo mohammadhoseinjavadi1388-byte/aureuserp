@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'rota',
+    'plural-model-label' => 'rotas',
+
     'navigation' => [
         'title' => 'Rotas',
         'group' => 'Gestão de armazéns',

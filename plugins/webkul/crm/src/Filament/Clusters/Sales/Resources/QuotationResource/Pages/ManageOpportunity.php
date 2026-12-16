@@ -27,6 +27,14 @@ class ManageOpportunity extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-funnel';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('crm::filament/clusters/sales/resources/quotation.tabs.opportunity');
+    }
+
     public static function canAccess(array $parameters = []): bool
     {
         $quotation = $parameters['record'] ?? null;

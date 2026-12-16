@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Tipos de vínculo',
+    'title'       => 'Tipos de vínculo',
+    'model-label' => 'Tipo de vínculo',
 
     'navigation' => [
         'title' => 'Tipos de vínculo',

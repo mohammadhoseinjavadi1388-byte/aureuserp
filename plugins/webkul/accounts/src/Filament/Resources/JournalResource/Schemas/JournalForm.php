@@ -167,8 +167,9 @@ class JournalForm
                                                                         }
                                                                     )
                                                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                                        return $record->account_number.($record->trashed() ? ' (Deleted)' : '');
+                                                                        return $record->account_number.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                                                     })
+                                                                    ->label(__('accounts::filament/resources/journal.form.tabs.journal-entries.field-set.bank-account-number.title'))
                                                                     ->hiddenLabel(),
                                                             ]),
                                                     ]),
@@ -182,6 +183,7 @@ class JournalForm
                                             ]))
                                             ->schema([
                                                 Repeater::make('inboundPaymentMethodLines')
+                                                    ->label(__('accounts::filament/resources/journal.form.tabs.incoming-payments.title'))
                                                     ->hiddenLabel()
                                                     ->relationship('inboundPaymentMethodLines')
                                                     ->compact()
@@ -240,6 +242,7 @@ class JournalForm
                                             ]))
                                             ->schema([
                                                 Repeater::make('outboundPaymentMethodLines')
+                                                    ->label(__('accounts::filament/resources/journal.form.tabs.outgoing-payments.title'))
                                                     ->hiddenLabel()
                                                     ->relationship('outboundPaymentMethodLines')
                                                     ->compact()
@@ -365,10 +368,10 @@ class JournalForm
                                                             ->where(hide_deleted_unless_selected($state))
                                                     )
                                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                                        return $record->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                                     })
                                                     ->disableOptionWhen(function ($label) {
-                                                        return str_contains($label, ' (Deleted)');
+                                                        return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                                     })
                                                     ->dehydrated()
                                                     ->default(current_company_id())

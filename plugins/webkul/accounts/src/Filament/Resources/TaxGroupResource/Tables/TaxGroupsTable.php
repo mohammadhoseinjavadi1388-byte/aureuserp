@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Webkul\Account\Models\TaxGroup;
+use Webkul\Support\Filament\Tables\TranslatedName;
 
 class TaxGroupsTable
 {
@@ -27,7 +28,7 @@ class TaxGroupsTable
                     ->sortable(),
                 TextColumn::make('country.name')
                     ->label(__('accounts::filament/resources/tax-group.table.columns.country'))
-                    ->sortable(),
+                    ->sortable(query: TranslatedName::sort('country')),
                 TextColumn::make('creator.name')
                     ->label(__('accounts::filament/resources/tax-group.table.columns.created-by'))
                     ->sortable(),
@@ -55,7 +56,7 @@ class TaxGroupsTable
                 Group::make('company.name')
                     ->label(__('accounts::filament/resources/tax-group.table.groups.company'))
                     ->collapsible(),
-                Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('accounts::filament/resources/tax-group.table.groups.country'))
                     ->collapsible(),
                 Group::make('creator.name')
@@ -72,10 +73,12 @@ class TaxGroupsTable
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
-                    ->action(function (TaxGroup $record) {
+                    ->action(function (TaxGroup $record, DeleteAction $action) {
                         try {
                             $record->delete();
                         } catch (QueryException $e) {
+                            $action->failure();
+
                             Notification::make()
                                 ->danger()
                                 ->title(__('accounts::filament/resources/tax-group.table.actions.delete.notification.error.title'))
@@ -92,21 +95,22 @@ class TaxGroupsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
+                        ->authorizeIndividualRecords('delete')
                         ->action(function (Collection $records, DeleteBulkAction $action) {
-                            try {
-                                $records->each(fn (Model $record) => $record->delete());
-
-                                $action->success();
-                            } catch (QueryException $e) {
-                                $action->failure();
-
-                                Notification::make()
-                                    ->danger()
-                                    ->title(__('accounts::filament/resources/tax-group.table.bulk-actions.delete.notification.error.title'))
-                                    ->body(__('accounts::filament/resources/tax-group.table.bulk-actions.delete.notification.error.body'))
-                                    ->send();
-                            }
+                            $records->each(function (Model $record) use ($action): void {
+                                try {
+                                    $record->delete();
+                                } catch (QueryException $e) {
+                                    $action->reportBulkProcessingFailure(
+                                        'in-use',
+                                        __('accounts::filament/resources/tax-group.table.bulk-actions.delete.notification.error.body'),
+                                    );
+                                }
+                            });
                         })
+                        ->failureNotificationTitle(fn (int $successCount, int $totalCount): string => $successCount
+                            ? trans_choice('filament-actions::delete.multiple.notifications.deleted_partial.title', $successCount, ['count' => $successCount, 'total' => $totalCount])
+                            : __('accounts::filament/resources/tax-group.table.bulk-actions.delete.notification.error.title'))
                         ->successNotification(
                             Notification::make()
                                 ->success()

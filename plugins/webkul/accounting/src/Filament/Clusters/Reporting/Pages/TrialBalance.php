@@ -14,11 +14,11 @@ use Filament\Schemas\Components\Section;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Maatwebsite\Excel\Facades\Excel;
-use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Journal;
 use Webkul\Accounting\Filament\Clusters\Reporting;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NamesExportFiles;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NormalizeDateFilter;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\ShowsCurrencyNotice;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Exports\TrialBalanceExport;
@@ -27,7 +27,7 @@ use Webkul\Accounting\Support\CompanyRateMap;
 class TrialBalance extends Page implements HasForms
 {
     use HasPageShield, InteractsWithForms, NormalizeDateFilter;
-    use ShowsCurrencyNotice;
+    use NamesExportFiles, ShowsCurrencyNotice;
 
     protected string $view = 'accounting::filament.clusters.reporting.pages.trial-balance';
 
@@ -70,7 +70,7 @@ class TrialBalance extends Page implements HasForms
             Action::make('excel')
                 ->label(__('accounting::filament/clusters/reporting.pages.trial-balance.actions.export-excel'))
                 ->icon('heroicon-o-document-arrow-down')
-                ->color('success')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->trialBalanceData;
 
@@ -81,23 +81,24 @@ class TrialBalance extends Page implements HasForms
                             $data['date_to'],
                             $data['totals']
                         ),
-                        'trial-balance-'.$data['date_from']->format('Y-m-d').'-'.$data['date_to']->format('Y-m-d').'.xlsx'
+                        $this->exportFileName('trial-balance', $data['date_from'], $data['date_to'])
                     );
                 }),
             Action::make('pdf')
                 ->label(__('accounting::filament/clusters/reporting.pages.trial-balance.actions.export-pdf'))
                 ->icon('heroicon-o-document-text')
-                ->color('danger')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->trialBalanceData;
 
                     $pdf = Pdf::loadView('accounting::filament.clusters.reporting.pages.pdfs.trial-balance', [
-                        'data' => $data,
+                        'data'     => $data,
+                        'currency' => $this->reportCurrencyCode(),
                     ])->setPaper('a4', 'landscape');
 
                     return response()->streamDownload(function () use ($pdf) {
-                        echo $pdf->stream();
-                    }, 'trial-balance-'.$data['date_from']->format('Y-m-d').'-'.$data['date_to']->format('Y-m-d').'.pdf');
+                        echo $pdf->output();
+                    }, $this->exportFileName('trial-balance', $data['date_from'], $data['date_to'], 'pdf'));
                 }),
         ];
     }
@@ -111,22 +112,7 @@ class TrialBalance extends Page implements HasForms
                     'sm'      => 2,
                 ])
                 ->schema([
-                    DateRangePicker::make('date_range')
-                        ->label(__('accounting::filament/clusters/reporting.pages.trial-balance.filters.date-range'))
-                        ->suffixIcon('heroicon-o-calendar')
-                        ->defaultThisMonth()
-                        ->ranges([
-                            'Today'        => [now()->startOfDay(), now()->endOfDay()],
-                            'Yesterday'    => [now()->subDay()->startOfDay(), now()->subDay()->endOfDay()],
-                            'This Month'   => [now()->startOfMonth(), now()->endOfMonth()],
-                            'Last Month'   => [now()->subMonth()->startOfMonth(), now()->subMonth()->endOfMonth()],
-                            'This Quarter' => [now()->startOfQuarter(), now()->endOfQuarter()],
-                            'Last Quarter' => [now()->subQuarter()->startOfQuarter(), now()->subQuarter()->endOfQuarter()],
-                            'This Year'    => [now()->startOfYear(), now()->endOfYear()],
-                            'Last Year'    => [now()->subYear()->startOfYear(), now()->subYear()->endOfYear()],
-                        ])
-                        ->alwaysShowCalendar()
-                        ->live()
+                    $this->reportDateRangePicker(__('accounting::filament/clusters/reporting.pages.trial-balance.filters.date-range'))
                         ->afterStateUpdated(fn () => null),
                     Select::make('journals')
                         ->label(__('accounting::filament/clusters/reporting.pages.trial-balance.filters.journals'))
@@ -150,8 +136,9 @@ class TrialBalance extends Page implements HasForms
     public function trialBalanceData(): array
     {
         $dateRange = $this->parseDateRange();
-        $dateFrom = $dateRange ? Carbon::parse($dateRange[0]) : now()->startOfMonth();
-        $dateTo = $dateRange ? Carbon::parse($dateRange[1]) : now()->endOfMonth();
+        [$dateFrom, $dateTo] = $dateRange
+            ? [Carbon::parse($dateRange[0]), Carbon::parse($dateRange[1])]
+            : $this->defaultReportPeriod();
 
         $rateMap = CompanyRateMap::make(date: $dateTo instanceof Carbon ? $dateTo->toDateString() : (string) $dateTo);
         $journalIds = $this->data['journals'] ?? [];
@@ -186,7 +173,10 @@ class TrialBalance extends Page implements HasForms
             $accountsQuery->whereIn('accounts_account_moves.journal_id', $journalIds);
         }
 
-        $accounts = $accountsQuery->get();
+        $accounts = $accountsQuery->get()->each(function (Account $account): void {
+            $this->netBalance($account, 'initial');
+            $this->netBalance($account, 'end');
+        });
 
         return [
             'accounts'  => $accounts,
@@ -201,5 +191,20 @@ class TrialBalance extends Page implements HasForms
             'date_from' => $dateFrom,
             'date_to'   => $dateTo,
         ];
+    }
+
+    /**
+     * A balance sits on one side only: the debit column when the account's debits are larger,
+     * the credit column when its credits are. The period columns keep the turnover of both
+     * sides, as a trial balance shows them.
+     *
+     * @param  'initial'|'end'  $prefix
+     */
+    protected function netBalance(Account $account, string $prefix): void
+    {
+        $balance = round((float) $account->{$prefix.'_debit'} - (float) $account->{$prefix.'_credit'}, 6);
+
+        $account->{$prefix.'_debit'} = max(0.0, $balance);
+        $account->{$prefix.'_credit'} = max(0.0, -$balance);
     }
 }

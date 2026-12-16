@@ -3,6 +3,9 @@
 return [
     'title' => 'Departamentos',
 
+    'model-label'        => 'tipo de atividade',
+    'plural-model-label' => 'tipos de atividade',
+
     'navigation' => [
         'title' => 'Departamentos',
         'group' => 'Colaboradores',
@@ -62,6 +65,7 @@ return [
             'name'       => 'Tipo de atividade',
             'summary'    => 'Resumo',
             'planned-in' => 'Planejado em',
+            'no-delay'   => 'Sem atraso',
             'type'       => 'Tipo',
             'action'     => 'Ação',
             'status'     => 'Status',
@@ -157,6 +161,10 @@ return [
                     'summary'      => 'Resumo',
                     'note'         => 'Nota',
                 ],
+            ],
+
+            'summary-and-note' => [
+                'title' => 'Resumo e nota',
             ],
 
             'delay-information' => [

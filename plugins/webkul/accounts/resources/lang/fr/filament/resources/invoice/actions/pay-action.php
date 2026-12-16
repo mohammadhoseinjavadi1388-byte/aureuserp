@@ -13,11 +13,21 @@ return [
             'recipient-bank-account' => 'Compte bancaire du bénéficiaire',
             'communication'          => 'Mémo',
         ],
+
+        'actions' => [
+            'installments' => 'Payer en plusieurs fois',
+            'full-amount'  => 'Payer le montant total',
+        ],
     ],
 
     'notifications' => [
         'payment-failed' => [
             'title' => 'Échec du paiement',
+        ],
+
+        'payment-registered' => [
+            'title' => 'Paiement enregistré',
+            'body'  => 'Un paiement de :amount a été enregistré pour :name.',
         ],
     ],
 ];

@@ -29,6 +29,11 @@ class PaymentResource extends BasePaymentResource
         return __('invoices::filament/clusters/customers/resources/payment.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('invoices::filament/clusters/customers/resources/payment.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('invoices::filament/clusters/customers/resources/payment.navigation.title');

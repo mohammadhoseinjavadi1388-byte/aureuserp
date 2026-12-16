@@ -15,10 +15,12 @@ use Webkul\TimeOff\Filament\Clusters\MyTime\Resources\MyTimeOffResource\Pages\Li
 use Webkul\TimeOff\Filament\Clusters\MyTime\Resources\MyTimeOffResource\Pages\ViewMyTimeOff;
 use Webkul\TimeOff\Filament\Clusters\MyTime\Resources\MyTimeOffResource\Schemas\MyTimeOffInfolist;
 use Webkul\TimeOff\Models\Leave;
+use Webkul\TimeOff\Traits\HasOwnEmployeeRecords;
 use Webkul\TimeOff\Traits\TimeOffHelper;
 
 class MyTimeOffResource extends Resource
 {
+    use HasOwnEmployeeRecords;
     use TimeOffHelper;
 
     protected static ?string $model = Leave::class;
@@ -29,9 +31,19 @@ class MyTimeOffResource extends Resource
 
     protected static ?string $cluster = MyTime::class;
 
+    protected static function getOwnPermissionSubject(): string
+    {
+        return 'my::time::off';
+    }
+
     public static function getModelLabel(): string
     {
         return __('time-off::filament/clusters/my-time/resources/my-time-off.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('time-off::filament/clusters/my-time/resources/my-time-off.plural-model-label');
     }
 
     public static function getNavigationLabel(): string

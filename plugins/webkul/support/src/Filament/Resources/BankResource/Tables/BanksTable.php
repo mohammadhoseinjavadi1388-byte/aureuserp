@@ -14,6 +14,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
+use Webkul\Support\Filament\Tables\TranslatedName;
 
 class BanksTable
 {
@@ -31,24 +32,25 @@ class BanksTable
                     ->sortable(),
                 TextColumn::make('country.name')
                     ->label(__('support::filament/resources/bank.table.columns.country'))
-                    ->numeric()
-                    ->sortable()
-                    ->sortable(),
+                    ->sortable(query: TranslatedName::sort('country')),
                 TextColumn::make('deleted_at')
+                    ->label(__('support::filament/resources/bank.table.columns.deleted-at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
+                    ->label(__('support::filament/resources/bank.table.columns.created-at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label(__('support::filament/resources/bank.table.columns.updated-at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->groups([
-                Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('support::filament/resources/bank.table.groups.country')),
                 Group::make('created_at')
                     ->label(__('support::filament/resources/bank.table.groups.created-at'))

@@ -18,6 +18,14 @@ class ManageJournalEntries extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-receipt-percent';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('accounting::filament/clusters/configurations/resources/journal/pages/manage-journal-entries.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/configurations/resources/journal/pages/manage-journal-entries.navigation.title');
@@ -26,6 +34,8 @@ class ManageJournalEntries extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return JournalItemResource::table($table)
+            ->modelLabel(JournalItemResource::getModelLabel())
+            ->pluralModelLabel(JournalItemResource::getPluralModelLabel())
             ->defaultGroup('move.name');
     }
 }

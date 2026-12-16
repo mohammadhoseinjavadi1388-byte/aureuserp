@@ -3,6 +3,7 @@
 namespace Webkul\Account\Filament\Resources\TaxResource\Schemas;
 
 use Closure;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -25,10 +26,13 @@ use Webkul\Account\Enums\TypeTaxUse;
 use Webkul\Account\Exceptions\InvalidTaxFormulaException;
 use Webkul\Account\Filament\Resources\TaxGroupResource;
 use Webkul\Account\Filament\Resources\TaxResource;
+use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Tax;
+use Webkul\Account\Models\TaxGroup;
 use Webkul\Account\Services\TaxFormulaEvaluator;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
+use Webkul\Support\Models\Country;
 
 class TaxForm
 {
@@ -74,6 +78,7 @@ class TaxForm
                                     ->label(__('accounts::filament/resources/tax.form.sections.fields.tax-scope')),
                                 Toggle::make('is_active')
                                     ->label(__('accounts::filament/resources/tax.form.sections.fields.status'))
+                                    ->default(true)
                                     ->inline(false),
                                 TextInput::make('amount')
                                     ->label(__('accounts::filament/resources/tax.form.sections.fields.amount'))
@@ -163,11 +168,14 @@ class TaxForm
                                     ->required()
                                     ->native(false)
                                     ->createOptionForm(fn (Schema $schema): Schema => TaxGroupResource::form($schema))
+                                    ->createOptionAction(fn (Action $action): Action => $action->visible(fn (): bool => auth()->user()?->can('create', TaxGroup::class) ?? false))
                                     ->label(__('accounts::filament/resources/tax.form.sections.field-set.advanced-options.fields.tax-group')),
                                 Select::make('country_id')
                                     ->searchable()
                                     ->preload()
                                     ->relationship('country', 'name')
+                                    ->options(fn (): array => Country::selectOptions())
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                     ->label(__('accounts::filament/resources/tax.form.sections.field-set.advanced-options.fields.country')),
                                 Select::make('price_include_override')
                                     ->options(TaxIncludeOverride::class)
@@ -188,12 +196,12 @@ class TaxForm
 
                 Tabs::make('Tax Configuration')
                     ->tabs([
-                        Tab::make('Repartition Lines')
+                        Tab::make(__('accounts::filament/resources/tax.form.tabs.repartition-lines.title'))
                             ->icon('heroicon-o-banknotes')
                             ->visible(fn (Get $get): bool => TaxResource::normalizeAmountType($get('amount_type')) !== AmountType::GROUP->value)
                             ->schema([
-                                Section::make('Invoice & Refund Distribution')
-                                    ->description('Define how this tax affects accounts for invoices and refunds.')
+                                Section::make(__('accounts::filament/resources/tax.form.tabs.repartition-lines.sections.distribution.title'))
+                                    ->description(__('accounts::filament/resources/tax.form.tabs.repartition-lines.sections.distribution.description'))
                                     ->schema([
                                         Group::make()
                                             ->schema([
@@ -232,10 +240,11 @@ class TaxForm
 
                                                         Select::make('account_id')
                                                             ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.account'))
-                                                            ->relationship('account', 'name')
+                                                            ->relationship('account', 'name', modifyQueryUsing: fn (Builder $query): Builder => $query->orderBy('code'))
+                                                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => trim($record->code.' '.$record->name))
                                                             ->required(fn (callable $get) => $get('repartition_type') !== 'base')
                                                             ->preload()
-                                                            ->searchable()
+                                                            ->searchable(['code', 'name'])
                                                             ->disabled(fn (callable $get) => $get('repartition_type') === 'base'),
                                                     ])
                                                     ->columns(3)
@@ -291,10 +300,11 @@ class TaxForm
 
                                                         Select::make('account_id')
                                                             ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.account'))
-                                                            ->relationship('account', 'name')
+                                                            ->relationship('account', 'name', modifyQueryUsing: fn (Builder $query): Builder => $query->orderBy('code'))
+                                                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => trim($record->code.' '.$record->name))
                                                             ->required(fn (callable $get) => $get('repartition_type') !== 'base')
                                                             ->preload()
-                                                            ->searchable()
+                                                            ->searchable(['code', 'name'])
                                                             ->disabled(fn (callable $get) => $get('repartition_type') === 'base'),
                                                     ])
                                                     ->columns(3)
@@ -320,7 +330,7 @@ class TaxForm
 
                             ]),
 
-                        Tab::make('Descriptions')
+                        Tab::make(__('accounts::filament/resources/tax.form.tabs.descriptions.title'))
                             ->icon('heroicon-o-document-text')
                             ->schema([
                                 RichEditor::make('description')

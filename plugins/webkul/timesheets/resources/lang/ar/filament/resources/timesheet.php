@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'سجل الوقت',
+    'plural-model-label' => 'سجلات الوقت',
+
     'title' => 'سجلات الوقت',
 
     'navigation' => [

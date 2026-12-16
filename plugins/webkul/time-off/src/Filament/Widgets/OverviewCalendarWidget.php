@@ -2,8 +2,10 @@
 
 namespace Webkul\TimeOff\Filament\Widgets;
 
+use App\Support\JalaliDate;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -18,6 +20,7 @@ use Webkul\FullCalendar\Filament\Actions\ViewAction;
 use Webkul\FullCalendar\Filament\Widgets\FullCalendarWidget;
 use Webkul\TimeOff\Enums\State;
 use Webkul\TimeOff\Models\Leave;
+use Webkul\TimeOff\Services\LeaveDuration;
 use Webkul\TimeOff\Traits\TimeOffHelper;
 
 class OverviewCalendarWidget extends FullCalendarWidget
@@ -37,8 +40,25 @@ class OverviewCalendarWidget extends FullCalendarWidget
         return __('time-off::filament/widgets/overview-calendar-widget.heading.title');
     }
 
+    /**
+     * FullCalendar's year view cuts the year into Gregorian months and names each block after the
+     * Jalali month its first day falls in, so in Persian the overview opens on the month grid, whose
+     * title names the Jalali months it covers, and the week starts on Saturday.
+     */
     public function config(): array
     {
+        if (JalaliDate::isActive()) {
+            return [
+                'initialView'   => 'dayGridMonth',
+                'firstDay'      => CarbonInterface::SATURDAY,
+                'headerToolbar' => [
+                    'left'   => 'prev,next today',
+                    'center' => 'title',
+                    'right'  => 'dayGridMonth,dayGridWeek,dayGridDay',
+                ],
+            ];
+        }
+
         return [
             'initialView'   => 'multiMonthYear',
             'headerToolbar' => [
@@ -53,6 +73,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
     {
         return [
             EditAction::make()
+                ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.modal-actions.edit.title'))
                 ->action(function ($data, $record, EditAction $action) {
                     $data = $this->mutateTimeOffData($data, $this->record?->id, $action);
@@ -80,6 +101,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
                     }
                 ),
             DeleteAction::make()
+                ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.modal-actions.delete.title'))
                 ->successNotification(
                     Notification::make()
@@ -93,6 +115,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
     protected function viewAction(): Action
     {
         return ViewAction::make()
+            ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
             ->modalIcon('heroicon-o-lifebuoy')
             ->label(__('time-off::filament/widgets/overview-calendar-widget.view-action.title'))
             ->modalDescription(__('time-off::filament/widgets/overview-calendar-widget.view-action.description'))
@@ -103,6 +126,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
     {
         return [
             CreateAction::make()
+                ->modelLabel(__('time-off::filament/clusters/management/resources/time-off.model-label'))
                 ->icon('heroicon-o-plus-circle')
                 ->modalIcon('heroicon-o-lifebuoy')
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.header-actions.create.title'))
@@ -143,13 +167,14 @@ class OverviewCalendarWidget extends FullCalendarWidget
                 ->icon('heroicon-o-calendar-days'),
             TextEntry::make('number_of_days')
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.duration'))
-                ->formatStateUsing(fn ($state) => round($state, 1).' day(s)')
+                ->formatStateUsing(fn ($state, Leave $record): string => LeaveDuration::describeLeave($record))
                 ->icon('heroicon-o-clock'),
             TextEntry::make('private_name')
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.description'))
                 ->icon('heroicon-o-document-text')
                 ->placeholder(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.description-placeholder')),
             TextEntry::make('state')
+                ->label(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.state'))
                 ->placeholder(__('time-off::filament/widgets/overview-calendar-widget.infolist.entries.status'))
                 ->badge()
                 ->formatStateUsing(fn ($state) => State::options()[$state->value])
@@ -172,11 +197,9 @@ class OverviewCalendarWidget extends FullCalendarWidget
             ->map(function (Leave $leave) {
                 $title = $leave->holidayStatus?->name;
 
-                if ($leave->request_unit_half) {
-                    $title .= ' (0.5 day)';
-                } else {
-                    $title .= ' ('.round($leave->number_of_days, 1).'d)';
-                }
+                $title .= $leave->request_unit_half
+                    ? ' ('.LeaveDuration::halfDay().')'
+                    : ' ('.LeaveDuration::formatDays($leave->number_of_days).')';
 
                 return [
                     'id'              => $leave->id,

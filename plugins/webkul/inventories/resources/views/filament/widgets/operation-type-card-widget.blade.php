@@ -33,45 +33,24 @@
             </div>
         </div>
 
-        <div class="mt-2" wire:ignore>
-            <canvas
-                id="operation-type-chart-{{ $operationType->id }}"
-                style="height: 120px;"
-            ></canvas>
+        <div class="mt-2">
+            @include('support::filament.widgets.local-chart', [
+                'data' => $this->getChartData(),
+                'type' => 'bar',
+                'label' => $operationType->name,
+                'maxHeight' => '120px',
+                'options' => [
+                    'plugins' => [
+                        'legend' => ['display' => false],
+                    ],
+                    'scales' => [
+                        'y' => [
+                            'beginAtZero' => true,
+                            'ticks' => ['precision' => 0],
+                        ],
+                    ],
+                ],
+            ])
         </div>
     </x-filament::section>
-
-    @assets
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-    @endassets
-
-    @script
-        <script>
-            setTimeout(() => {
-                const canvas = document.getElementById('operation-type-chart-{{ $operationType->id }}');
-
-                if (! canvas || canvas.chart) {
-                    return;
-                }
-
-                const chartData = @js($this->getChartData());
-
-                canvas.chart = new Chart(canvas.getContext('2d'), {
-                    type: 'bar',
-                    data: chartData,
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                        },
-                        scales: {
-                            x: { grid: { display: false } },
-                            y: { beginAtZero: true, ticks: { precision: 0 } },
-                        },
-                    },
-                });
-            }, 100);
-        </script>
-    @endscript
 </div>

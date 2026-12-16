@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'variant',
+    'plural-model-label' => 'variants',
+
     'title' => 'Variants',
 
     'form' => [

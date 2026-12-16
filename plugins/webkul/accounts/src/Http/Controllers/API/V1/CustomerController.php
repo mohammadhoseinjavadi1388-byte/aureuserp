@@ -17,6 +17,10 @@ use Webkul\Account\Http\Requests\CustomerRequest;
 use Webkul\Account\Http\Resources\V1\PartnerResource;
 use Webkul\Account\Models\Partner;
 
+/**
+ * Customers are read through the partner ownership scope, the same one the panel uses,
+ * so a token sees and changes exactly the partners its user sees there.
+ */
 #[Group('Account API Management')]
 #[Subgroup('Customers', 'Manage customers with accounting properties')]
 #[Authenticated]
@@ -40,7 +44,7 @@ class CustomerController extends Controller
     {
         Gate::authorize('viewAny', Partner::class);
 
-        $customers = QueryBuilder::for(Partner::class)
+        $customers = QueryBuilder::for(Partner::query()->ownership())
             ->where('customer_rank', '>', 0)
             ->allowedFilters(
                 AllowedFilter::exact('id'),
@@ -108,7 +112,7 @@ class CustomerController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function show(string $id)
     {
-        $customer = QueryBuilder::for(Partner::where('id', $id)->where('customer_rank', '>', 0))
+        $customer = QueryBuilder::for(Partner::query()->ownership()->where('id', $id)->where('customer_rank', '>', 0))
             ->allowedIncludes(
                 'parent',
                 'country',
@@ -145,7 +149,7 @@ class CustomerController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function update(CustomerRequest $request, string $id)
     {
-        $customer = Partner::where('customer_rank', '>', 0)->findOrFail($id);
+        $customer = Partner::query()->ownership()->where('customer_rank', '>', 0)->findOrFail($id);
 
         Gate::authorize('update', $customer);
 
@@ -162,7 +166,7 @@ class CustomerController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function destroy(string $id)
     {
-        $customer = Partner::where('customer_rank', '>', 0)->findOrFail($id);
+        $customer = Partner::query()->ownership()->where('customer_rank', '>', 0)->findOrFail($id);
 
         Gate::authorize('delete', $customer);
 
@@ -180,7 +184,7 @@ class CustomerController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function restore(string $id)
     {
-        $customer = Partner::where('customer_rank', '>', 0)->withTrashed()->findOrFail($id);
+        $customer = Partner::query()->ownership()->where('customer_rank', '>', 0)->withTrashed()->findOrFail($id);
 
         Gate::authorize('restore', $customer);
 
@@ -198,7 +202,7 @@ class CustomerController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function forceDestroy(string $id)
     {
-        $customer = Partner::where('customer_rank', '>', 0)->withTrashed()->findOrFail($id);
+        $customer = Partner::query()->ownership()->where('customer_rank', '>', 0)->withTrashed()->findOrFail($id);
 
         Gate::authorize('forceDelete', $customer);
 

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'entrepôt',
+    'plural-model-label' => 'entrepôts',
+
     'navigation' => [
         'title' => 'Entrepôts',
         'group' => 'Gestion des entrepôts',

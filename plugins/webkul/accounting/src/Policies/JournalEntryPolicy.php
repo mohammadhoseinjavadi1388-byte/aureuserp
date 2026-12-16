@@ -3,6 +3,7 @@
 namespace Webkul\Accounting\Policies;
 
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Webkul\Account\Enums\MoveState;
 use Webkul\Accounting\Models\JournalEntry;
 use Webkul\Security\Models\User;
 
@@ -43,10 +44,16 @@ class JournalEntryPolicy
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * Determine whether the user can delete the model. A posted entry is part of the books
+     * and is never deleted, whatever the role: it leaves them only through a reversal or
+     * a reset to draft, so the audit trail and the sequence stay whole.
      */
     public function delete(User $user, JournalEntry $journalEntry): bool
     {
+        if ($journalEntry->state === MoveState::POSTED) {
+            return false;
+        }
+
         return $user->can('delete_accounting_journal::entry');
     }
 

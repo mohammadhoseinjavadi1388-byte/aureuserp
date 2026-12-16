@@ -63,4 +63,18 @@ return [
             'sale-orders'   => 'Pedidos de venta',
         ],
     ],
+
+    'pages' => [
+        'create' => [
+            'title' => 'Nuevo cliente',
+        ],
+
+        'edit' => [
+            'title' => 'Editar cliente',
+        ],
+
+        'view' => [
+            'title' => 'Ver cliente',
+        ],
+    ],
 ];

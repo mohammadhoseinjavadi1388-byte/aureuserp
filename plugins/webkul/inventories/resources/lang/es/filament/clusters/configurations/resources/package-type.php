@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'tipo de paquete',
+    'plural-model-label' => 'tipos de paquete',
+
     'navigation' => [
         'title' => 'Tipos de paquete',
         'group' => 'Entrega',

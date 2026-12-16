@@ -2,7 +2,8 @@
 
 return [
 
-    'title' => 'Plugin',
+    'title'        => 'Plugin',
+    'plural-title' => 'Plugins',
 
     'table' => [
         'version'             => 'Versión',
@@ -99,9 +100,11 @@ return [
         'blogs'          => 'Blogs',
         'chatter'        => 'Chatter',
         'contacts'       => 'Contactos',
+        'crm'            => 'CRM',
         'employees'      => 'Empleados',
         'fields'         => 'Campos personalizados',
         'full-calendar'  => 'Calendario',
+        'gamification'   => 'Gamificación',
         'inventories'    => 'Inventario',
         'invoices'       => 'Facturas',
         'maintenance'    => 'Mantenimiento',
@@ -109,6 +112,7 @@ return [
         'partners'       => 'Socios',
         'payments'       => 'Pagos',
         'plugin-manager' => 'Gestor de plugins',
+        'point-of-sale'  => 'Punto de venta',
         'products'       => 'Productos',
         'projects'       => 'Proyectos',
         'purchases'      => 'Compras',
@@ -130,9 +134,11 @@ return [
         'blogs'          => 'Gestionar blogs',
         'chatter'        => 'Registro de actividad, mensajería y seguimientos en los registros',
         'contacts'       => 'Gestión de contactos para clientes y proveedores',
+        'crm'            => 'Gestión de relaciones con clientes',
         'employees'      => 'Gestión de empleados',
         'fields'         => 'Añadir campos personalizados a los recursos',
         'full-calendar'  => 'Vistas de calendario y programación de eventos',
+        'gamification'   => 'Página Hoy, puntos verificados, rachas, niveles y objetivos de equipo',
         'inventories'    => 'Gestión de inventario y almacén',
         'invoices'       => 'Generación y gestión de facturas',
         'maintenance'    => 'Gestión de mantenimiento',
@@ -140,6 +146,7 @@ return [
         'partners'       => 'Gestionar socios comerciales',
         'payments'       => 'Gestionar pagos y transacciones',
         'plugin-manager' => 'Gestor de plugins para Aureus ERP',
+        'point-of-sale'  => 'Terminal de punto de venta, sesiones y pedidos',
         'products'       => 'Catálogo de productos y gestión de variantes',
         'projects'       => 'Planificación y gestión de proyectos',
         'purchases'      => 'Gestión de adquisiciones y órdenes de compra',

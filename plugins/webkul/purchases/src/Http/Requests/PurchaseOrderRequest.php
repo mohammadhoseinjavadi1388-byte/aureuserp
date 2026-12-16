@@ -4,7 +4,10 @@ namespace Webkul\Purchase\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Models\Product;
+use Webkul\Purchase\Models\PurchaseOrder;
 use Webkul\Support\Rules\WithinAllowedCompanies;
 
 class PurchaseOrderRequest extends FormRequest
@@ -28,7 +31,7 @@ class PurchaseOrderRequest extends FormRequest
         $requiredRule = $isUpdate ? ['sometimes', 'required'] : ['required'];
 
         $rules = [
-            'partner_id'                   => [...$requiredRule, 'integer', 'exists:partners_partners,id'],
+            'partner_id'                   => [...$requiredRule, 'integer', new ReachableRecord(Partner::class, [$this->storedPurchaseOrder()?->partner_id])],
             'currency_id'                  => [...$requiredRule, 'integer', 'exists:currencies,id'],
             'ordered_at'                   => [...$requiredRule, 'date'],
             'company_id'                   => [...$requiredRule, 'integer', 'exists:companies,id', new WithinAllowedCompanies],
@@ -57,6 +60,17 @@ class PurchaseOrderRequest extends FormRequest
         ];
 
         return $rules;
+    }
+
+    /**
+     * The purchase order being updated, read through its ownership scope, or null when one is
+     * created. Its vendor stays valid on an update.
+     */
+    protected function storedPurchaseOrder(): ?PurchaseOrder
+    {
+        $purchaseOrderId = $this->route('purchase_order');
+
+        return filled($purchaseOrderId) ? PurchaseOrder::query()->find($purchaseOrderId) : null;
     }
 
     /**

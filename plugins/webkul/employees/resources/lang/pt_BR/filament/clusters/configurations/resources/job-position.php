@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Cargos',
+    'title'       => 'Cargos',
+    'model-label' => 'Cargo',
 
     'navigation' => [
         'title' => 'Cargos',
@@ -42,6 +43,8 @@ return [
 
                 'fields' => [
                     'recruitment-target' => 'Meta de recrutamento',
+                    'current-employees'  => 'Colaboradores atuais',
+                    'expected-employees' => 'Colaboradores esperados',
                     'date-from'          => 'Data inicial',
                     'date-to'            => 'Data até',
                     'expected-skills'    => 'Habilidades esperadas',

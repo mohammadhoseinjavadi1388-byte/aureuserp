@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'اليوميات',
+    'plural-model-label' => 'اليوميات',
+
     'form' => [
         'tabs' => [
             'journal-entries' => [

@@ -4,6 +4,7 @@ namespace Webkul\Partner\Http\Resources\V1;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Security\Http\Resources\V1\UserResource;
 use Webkul\Support\Http\Resources\V1\CompanyResource;
 use Webkul\Support\Http\Resources\V1\CountryResource;
@@ -12,12 +13,28 @@ use Webkul\Support\Http\Resources\V1\StateResource;
 class PartnerResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
+     * Transform the resource into an array. A partner the user cannot reach through the
+     * ownership scope, such as another salesperson's customer linked to a task or order,
+     * shows only what the panel shows for a related record: its id and name. The contacts and
+     * addresses of a partner the user reaches are shown in full, as in the panel.
      *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        if (! ReachableRecord::reaches($this->resource)) {
+            return [
+                'id'   => $this->id,
+                'name' => $this->name,
+            ];
+        }
+
+        foreach (['contacts', 'addresses'] as $children) {
+            if ($this->resource->relationLoaded($children)) {
+                ReachableRecord::grant($this->resource->getRelation($children));
+            }
+        }
+
         return [
             'id'               => $this->id,
             'account_type'     => $this->account_type,

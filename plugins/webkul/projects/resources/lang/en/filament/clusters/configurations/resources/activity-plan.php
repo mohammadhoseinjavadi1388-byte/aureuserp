@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'activity plan',
+    'plural-model-label' => 'activity plans',
+
     'navigation' => [
         'title' => 'Activity Plans',
     ],
@@ -82,7 +85,8 @@ return [
     ],
 
     'infolist' => [
-        'name'   => 'Name',
-        'status' => 'Status',
+        'general-information' => 'General Information',
+        'name'                => 'Name',
+        'status'              => 'Status',
     ],
 ];

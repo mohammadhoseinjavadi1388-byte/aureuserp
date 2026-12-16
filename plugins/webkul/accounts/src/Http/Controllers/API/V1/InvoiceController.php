@@ -415,7 +415,10 @@ class InvoiceController extends Controller
             $moveReversal->moves()->attach($invoice);
 
             $defaultValues = [
-                'reference'         => Str::limit("Reversal of: {$invoice->name}, {$moveReversal->reason}", 250),
+                'reference'         => Str::limit(__('accounts::filament/resources/invoice/actions/reverse.reference', [
+                    'name'   => $invoice->name,
+                    'reason' => $moveReversal->reason,
+                ]), 250),
                 'date'              => $moveReversal->date,
                 'invoice_date_due'  => $moveReversal->date,
                 'invoice_date'      => $invoice->isInvoice(true) ? $moveReversal->date : null,
@@ -428,7 +431,7 @@ class InvoiceController extends Controller
 
             $reversedMoves = AccountFacade::reverseMoves(
                 collect([$invoice]),
-                $defaultValues,
+                [$defaultValues],
                 $isCancelNeeded
             )->each(function ($move) use ($moveReversal) {
                 $moveReversal->newMoves()->attach($move->id);

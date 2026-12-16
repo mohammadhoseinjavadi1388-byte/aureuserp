@@ -19,12 +19,14 @@ use Webkul\Account\Filament\Resources\BillResource\Schemas\BillInfolist;
 use Webkul\Account\Filament\Resources\BillResource\Tables\BillsTable;
 use Webkul\Account\Livewire\InvoiceSummary;
 use Webkul\Account\Models\Bill;
+use Webkul\Account\Traits\FormatsGlobalSearchDates;
 use Webkul\Field\Filament\Traits\HasCustomFields;
 use Webkul\Partner\Filament\Resources\PartnerResource;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 
 class BillResource extends Resource
 {
+    use FormatsGlobalSearchDates;
     use HasCustomFields;
 
     protected static ?string $model = Bill::class;
@@ -37,12 +39,22 @@ class BillResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('accounts::filament/resources/bill.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounts::filament/resources/bill.plural-model-label');
+    }
+
     public static function getGlobalSearchResultDetails(Model $record): array
     {
         return [
             __('accounts::filament/resources/bill.global-search.vendor')   => $record->partner?->name ?? '—',
-            __('accounts::filament/resources/bill.global-search.date')     => $record?->invoice_date ?? '—',
-            __('accounts::filament/resources/bill.global-search.due-date') => $record?->invoice_date_due ?? '—',
+            __('accounts::filament/resources/bill.global-search.date')     => static::formatGlobalSearchDate($record?->invoice_date),
+            __('accounts::filament/resources/bill.global-search.due-date') => static::formatGlobalSearchDate($record?->invoice_date_due),
         ];
     }
 

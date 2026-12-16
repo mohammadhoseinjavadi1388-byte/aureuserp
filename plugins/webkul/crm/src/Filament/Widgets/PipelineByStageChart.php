@@ -33,14 +33,12 @@ class PipelineByStageChart extends DashboardChartWidget
 
         $stages = Stage::query()->where('is_won', false)->orderBy('sort')->get(['id', 'name']);
 
-        $ramp = $this->chartRamp();
-
         return [
             'datasets' => [
                 [
                     'label'           => __('crm::filament/widgets/crm-dashboard.pipeline.expected-revenue'),
                     'data'            => $stages->map(fn (Stage $stage): float => round((float) ($revenues[$stage->id] ?? 0), 2))->all(),
-                    'backgroundColor' => $stages->keys()->map(fn (int $index): string => $ramp[$index % count($ramp)])->all(),
+                    'backgroundColor' => $this->brandColor('primary'),
                     'borderRadius'    => 8,
                     'borderSkipped'   => 'bottom',
                     'maxBarThickness' => 34,

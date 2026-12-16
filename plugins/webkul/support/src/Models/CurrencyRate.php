@@ -24,7 +24,7 @@ class CurrencyRate extends Model
 
     protected $casts = [
         'name' => 'date',
-        'rate' => 'decimal:6',
+        'rate' => 'decimal:18',
     ];
 
     public function currency()
@@ -40,6 +40,35 @@ class CurrencyRate extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    /**
+     * Digits kept for a stored rate: enough that a weak base currency survives, so a rate typed
+     * as 1150000 rial per dollar is stored as 1/1150000 and comes back as 1150000 to the rial.
+     */
+    public const RATE_SCALE = 18;
+
+    /**
+     * A stored rate (units of this currency per one unit of the company currency) as a plain
+     * decimal string, never in scientific notation.
+     */
+    public static function formatRate(float $rate): string
+    {
+        return static::trimZeros(number_format($rate, static::RATE_SCALE, '.', ''));
+    }
+
+    /**
+     * A quoted rate (company currency per one unit of this currency, the way rates are
+     * announced) as a plain decimal string.
+     */
+    public static function formatQuotedRate(float $quotedRate): string
+    {
+        return static::trimZeros(number_format(round($quotedRate, 6), 6, '.', ''));
+    }
+
+    protected static function trimZeros(string $number): string
+    {
+        return str_contains($number, '.') ? rtrim(rtrim($number, '0'), '.') : $number;
     }
 
     public function getInverseRateAttribute()

@@ -30,6 +30,11 @@ class StageResource extends Resource
         return __('recruitments::filament/clusters/configurations/resources/stage.navigation.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('recruitments::filament/clusters/configurations/resources/stage.navigation.title');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('recruitments::filament/clusters/configurations/resources/stage.navigation.group');

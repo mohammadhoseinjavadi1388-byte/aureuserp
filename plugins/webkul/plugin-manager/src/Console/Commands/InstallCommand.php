@@ -41,6 +41,14 @@ class InstallCommand extends Command
 
     public $hidden = true;
 
+    /**
+     * How many install commands are running in this process. A dependency is installed by a nested call,
+     * and only the outermost call translates the seeded names, once every seeder has run.
+     */
+    protected static int $runningInstalls = 0;
+
+    protected bool $installed = false;
+
     public function __construct(Package $package)
     {
         $this->signature = $package->shortName().':install';
@@ -53,6 +61,21 @@ class InstallCommand extends Command
     }
 
     public function handle()
+    {
+        static::$runningInstalls++;
+
+        try {
+            $this->install();
+        } finally {
+            static::$runningInstalls--;
+        }
+
+        if ($this->installed && static::$runningInstalls === 0) {
+            $this->localizeSeededData();
+        }
+    }
+
+    protected function install(): void
     {
         if ($this->startWith) {
             ($this->startWith)($this);
@@ -92,7 +115,9 @@ class InstallCommand extends Command
 
                 $this->newLine();
 
-                return $this->handle();
+                $this->install();
+
+                return;
             } else {
                 $this->error('Please install the dependencies first.');
 
@@ -177,7 +202,37 @@ class InstallCommand extends Command
 
         Package::refreshPluginCaches();
 
+        $this->installed = true;
+
         $this->info("🎉 Package <comment>{$this->package->shortName()}</comment> has been installed!");
+    }
+
+    /**
+     * Translate the names the seeders just wrote in English into the application locale, the same way
+     * erp:install does, so a module installed later does not bring English stages, journals or units.
+     * A failure here never fails the install.
+     */
+    protected function localizeSeededData(): void
+    {
+        $locale = (string) config('app.locale');
+
+        if ($locale === '' || $locale === 'en') {
+            return;
+        }
+
+        $this->info("🌐 Translating the seeded names into {$locale}...");
+
+        try {
+            $exitCode = $this->call('erp:localize-data', ['--locale' => $locale]);
+
+            if ($exitCode !== self::SUCCESS) {
+                $this->warn('⚠️  The seeded names could not be translated. Run php artisan erp:localize-data when the installation has finished.');
+            }
+        } catch (Throwable $exception) {
+            $this->warn('⚠️  The seeded names could not be translated: '.$exception->getMessage());
+
+            $this->warn('   Run php artisan erp:localize-data when the installation has finished.');
+        }
     }
 
     public function publish(string ...$tag): self

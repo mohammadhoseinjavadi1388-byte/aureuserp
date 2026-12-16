@@ -14,13 +14,26 @@ class OrderToUpsellResource extends QuotationResource
 {
     protected static ?string $cluster = ToInvoice::class;
 
+    /**
+     * These lists show orders that global search already finds under «Orders».
+     */
+    protected static bool $isGloballySearchable = false;
+
     protected static ?string $model = Order::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-arrow-up';
 
+    /**
+     * Names one record of this list: a single sales order, not the list itself.
+     */
     public static function getModelLabel(): string
     {
-        return __('sales::filament/clusters/to-invoice/resources/order-to-upsell.title');
+        return __('sales::filament/clusters/orders/resources/order.title');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('sales::filament/clusters/to-invoice/resources/order-to-upsell.plural-model-label');
     }
 
     public static function getNavigationLabel(): string

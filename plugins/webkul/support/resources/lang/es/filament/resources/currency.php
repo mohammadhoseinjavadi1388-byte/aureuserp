@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'moneda',
+    'plural-model-label' => 'monedas',
+
     'title' => 'Monedas',
 
     'navigation' => [
@@ -41,7 +44,7 @@ return [
 
             'rates' => [
                 'title'       => 'Tasas de cambio',
-                'description' => 'Gestione las tasas de cambio históricas de esta moneda respecto a la moneda base (USD).',
+                'description' => 'Gestione las tasas de cambio históricas de esta moneda respecto a la moneda de su empresa. Introduzca cada tasa tal como se cotiza: cuánto de la moneda de la empresa cuesta una unidad de esta moneda. La tasa inversa se calcula automáticamente.',
 
                 'fields' => [
                     'name'              => 'Fecha',
@@ -155,6 +158,7 @@ return [
                 'title'       => 'Tasas de cambio',
 
                 'entries' => [
+                    'rates'             => 'Tasas',
                     'name'              => 'Fecha',
                     'unit-per-currency' => 'Unidad por :currency',
                     'currency-per-unit' => ':currency por unidad',

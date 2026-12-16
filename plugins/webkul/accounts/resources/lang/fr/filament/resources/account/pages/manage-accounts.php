@@ -21,6 +21,7 @@ return [
     ],
 
     'tree' => [
-        'all' => 'Tous',
+        'all'    => 'Tous',
+        'resize' => 'Faites glisser pour redimensionner',
     ],
 ];

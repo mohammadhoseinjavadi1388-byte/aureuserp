@@ -21,6 +21,8 @@ use Webkul\Account\Enums\InvoiceSendingMethod;
 use Webkul\Account\Enums\PartyIdentificationScheme;
 use Webkul\Account\Enums\PaymentType;
 use Webkul\Account\Models\Account;
+use Webkul\Account\Models\PartnerCompanyProperty;
+use Webkul\Support\Models\Company;
 
 class AccountPartnerSchema
 {
@@ -137,7 +139,8 @@ class AccountPartnerSchema
                             ->required()
                             ->searchable()
                             ->preload()
-                            ->default(Account::where('account_type', AccountType::ASSET_RECEIVABLE)->where('deprecated', false)->where(fn ($q) => $q->whereHas('companies', fn ($c) => $c->where('companies.id', current_company_id()))->orWhereDoesntHave('companies'))->first()?->id),
+                            ->default(fn (): ?int => static::defaultAccountId(AccountType::ASSET_RECEIVABLE))
+                            ->afterStateHydrated(fn (Select $component, mixed $state, ?Model $record) => static::fillDefaultAccount($component, $state, $record, AccountType::ASSET_RECEIVABLE)),
                         Select::make('property_account_payable_id')
                             ->label(__('accounts::filament/resources/partner.form.tabs.invoicing.fieldsets.accounting-entries.fields.account-payable'))
                             ->relationship(
@@ -151,7 +154,8 @@ class AccountPartnerSchema
                             ->required()
                             ->searchable()
                             ->preload()
-                            ->default(Account::where('account_type', AccountType::LIABILITY_PAYABLE)->where('deprecated', false)->where(fn ($q) => $q->whereHas('companies', fn ($c) => $c->where('companies.id', current_company_id()))->orWhereDoesntHave('companies'))->first()?->id),
+                            ->default(fn (): ?int => static::defaultAccountId(AccountType::LIABILITY_PAYABLE))
+                            ->afterStateHydrated(fn (Select $component, mixed $state, ?Model $record) => static::fillDefaultAccount($component, $state, $record, AccountType::LIABILITY_PAYABLE)),
                     ]),
 
                 Fieldset::make(__('accounts::filament/resources/partner.form.tabs.invoicing.fieldsets.automation.title'))
@@ -169,12 +173,73 @@ class AccountPartnerSchema
             ]);
     }
 
+    /**
+     * The receivable and payable accounts a customer gets when nobody picked them: those set on
+     * the company's own contact for that company, otherwise the company's first active account
+     * of each type, the same fallback an invoice uses for its journal items. Customers created
+     * outside the contact form (lead conversion, imports) are given them when they are created,
+     * so a salesperson never has to choose accounting accounts to save a customer.
+     *
+     * @return array{property_account_receivable_id?: int, property_account_payable_id?: int}
+     */
+    public static function defaultAccountIds(?int $companyId = null): array
+    {
+        return array_filter([
+            'property_account_receivable_id' => static::defaultAccountId(AccountType::ASSET_RECEIVABLE, $companyId),
+            'property_account_payable_id'    => static::defaultAccountId(AccountType::LIABILITY_PAYABLE, $companyId),
+        ]);
+    }
+
+    public static function defaultAccountId(AccountType $type, ?int $companyId = null): ?int
+    {
+        $companyId ??= current_company_id();
+
+        $accounts = Account::query()
+            ->where('account_type', $type)
+            ->where('deprecated', false)
+            ->where(fn (Builder $query): Builder => $query
+                ->whereHas('companies', fn (Builder $companies): Builder => $companies->where('companies.id', $companyId))
+                ->orWhereDoesntHave('companies'));
+
+        $companyPartnerId = $companyId ? Company::query()->whereKey($companyId)->value('partner_id') : null;
+
+        $companyDefaultId = $companyPartnerId
+            ? PartnerCompanyProperty::query()
+                ->withoutGlobalScopes()
+                ->where('partner_id', $companyPartnerId)
+                ->where('company_id', $companyId)
+                ->value($type === AccountType::LIABILITY_PAYABLE ? 'property_account_payable_id' : 'property_account_receivable_id')
+            : null;
+
+        if ($companyDefaultId && (clone $accounts)->whereKey($companyDefaultId)->exists()) {
+            return (int) $companyDefaultId;
+        }
+
+        $accountId = $accounts->orderBy('id')->value('id');
+
+        return $accountId ? (int) $accountId : null;
+    }
+
+    /**
+     * A customer saved before it had accounts (created from a lead, an import or the API) opens
+     * with the company defaults filled in, so saving it does not stop on two required fields.
+     */
+    protected static function fillDefaultAccount(Select $component, mixed $state, ?Model $record, AccountType $type): void
+    {
+        if (filled($state)) {
+            return;
+        }
+
+        $component->state(static::defaultAccountId($type, $record?->company_id));
+    }
+
     public static function internalNotesTab(): Tab
     {
         return Tab::make(__('accounts::filament/resources/partner.form.tabs.internal-notes.title'))
             ->icon('heroicon-o-chat-bubble-left-right')
             ->schema([
                 RichEditor::make('comment')
+                    ->label(__('accounts::filament/resources/partner.form.tabs.internal-notes.fields.comment'))
                     ->hiddenLabel(),
             ]);
     }
@@ -292,6 +357,7 @@ class AccountPartnerSchema
             ->icon('heroicon-o-chat-bubble-left-right')
             ->schema([
                 TextEntry::make('comment')
+                    ->label(__('accounts::filament/resources/partner.infolist.tabs.internal-notes.entries.comment'))
                     ->hiddenLabel()
                     ->html()
                     ->placeholder('-')

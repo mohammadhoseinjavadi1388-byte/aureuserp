@@ -17,7 +17,9 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Webkul\Account\Enums\TaxScope;
+use Webkul\Account\Filament\Resources\TaxResource\Schemas\TaxInfolist;
 use Webkul\Account\Models\Tax;
+use Webkul\Support\Filament\Tables\TranslatedName;
 
 class TaxesTable
 {
@@ -40,7 +42,7 @@ class TaxesTable
                     ->sortable(),
                 TextColumn::make('country.name')
                     ->label(__('accounts::filament/resources/tax.table.columns.country'))
-                    ->sortable()
+                    ->sortable(query: TranslatedName::sort('country'))
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('type_tax_use')
                     ->label(__('accounts::filament/resources/tax.table.columns.tax-type'))
@@ -67,6 +69,7 @@ class TaxesTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('amount')
                     ->label(__('accounts::filament/resources/tax.table.columns.amount'))
+                    ->formatStateUsing(fn (mixed $state): string => TaxInfolist::formatTrimmedNumber($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('is_active')
@@ -94,7 +97,7 @@ class TaxesTable
                 Tables\Grouping\Group::make('taxGroup.name')
                     ->label(__('accounts::filament/resources/tax.table.groups.tax-group'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('accounts::filament/resources/tax.table.groups.country'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('creator.name')

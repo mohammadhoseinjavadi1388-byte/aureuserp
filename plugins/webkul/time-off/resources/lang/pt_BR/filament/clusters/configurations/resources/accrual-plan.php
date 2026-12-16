@@ -6,6 +6,8 @@ return [
         'title' => 'Plano de acúmulo',
     ],
 
+    'plural-model-label' => 'Planos de acúmulo',
+
     'form' => [
         'fields' => [
             'name'                    => 'Título',
@@ -13,6 +15,8 @@ return [
             'accrued-gain-time'       => 'Tempo ganho acumulado',
             'carry-over-time'         => 'Tempo transferido',
             'carry-over-date'         => 'Data de transferência',
+            'carry-over-day'          => 'Dia da transferência',
+            'carry-over-month'        => 'Mês da transferência',
             'status'                  => 'Status',
         ],
     ],

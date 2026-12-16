@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Puestos de trabajo',
+    'title'       => 'Puestos de trabajo',
+    'model-label' => 'Puesto de trabajo',
 
     'navigation' => [
         'title' => 'Puestos de trabajo',
@@ -42,6 +43,8 @@ return [
 
                 'fields' => [
                     'recruitment-target'         => 'Objetivo de reclutamiento',
+                    'current-employees'          => 'Empleados actuales',
+                    'expected-employees'         => 'Empleados esperados',
                     'date-from'                  => 'Fecha desde',
                     'date-to'                    => 'Fecha hasta',
                     'expected-skills'            => 'Competencias esperadas',

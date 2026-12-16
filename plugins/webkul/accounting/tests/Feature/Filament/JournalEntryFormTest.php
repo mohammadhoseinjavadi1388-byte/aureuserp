@@ -35,7 +35,7 @@ it('renders the journal entry create page', function () {
     Livewire::test(CreateJournalEntry::class)->assertOk();
 });
 
-it('renders the edit form for an entry that includes auto-generated tax and balancing lines', function () {
+it('renders the edit form for an entry that includes an auto-generated tax line', function () {
     FilamentHelper::actingAs(['view_any_accounting_journal::entry', 'update_accounting_journal::entry']);
 
     $entry = AccountHelper::journalEntry();
@@ -43,19 +43,19 @@ it('renders the edit form for an entry that includes auto-generated tax and bala
     $normalLine = AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
 
     $taxLine = AccountHelper::entryLine($entry, $this->debitAccount, debit: 15, credit: 0);
-    $taxLine->update(['name' => 'Tax: VAT', 'display_type' => DisplayType::TAX]);
+    $taxLine->update(['name' => 'VAT', 'display_type' => DisplayType::TAX]);
 
-    $balancingLine = AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 115);
-    $balancingLine->update(['name' => 'Automatic Balancing']);
+    $legacyBalancingLine = AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 115);
+    $legacyBalancingLine->update(['name' => 'Automatic Balancing']);
 
     Livewire::test(EditJournalEntry::class, ['record' => $entry->id])
         ->assertOk()
         ->assertFormComponentActionVisible('lines', 'delete', ['item' => 'record-'.$normalLine->id])
         ->assertFormComponentActionHidden('lines', 'delete', ['item' => 'record-'.$taxLine->id])
-        ->assertFormComponentActionHidden('lines', 'delete', ['item' => 'record-'.$balancingLine->id]);
+        ->assertFormComponentActionVisible('lines', 'delete', ['item' => 'record-'.$legacyBalancingLine->id]);
 });
 
-it('recalculates the balancing line when a line amount changes', function () {
+it('never balances an entry behind the accountant with a hidden line', function () {
     FilamentHelper::actingAs(['view_any_accounting_journal::entry', 'update_accounting_journal::entry']);
 
     $journal = AccountHelper::generalJournal();
@@ -69,7 +69,8 @@ it('recalculates the balancing line when a line amount changes', function () {
         ->set('data.lines.record-'.$line->id.'.debit', 100)
         ->assertHasNoErrors();
 
-    $names = collect($component->get('data.lines'))->pluck('name');
+    $lines = collect($component->get('data.lines'));
 
-    expect($names)->toContain('Automatic Balancing');
+    expect($lines)->toHaveCount(1)
+        ->and($lines->pluck('account_id')->all())->not->toContain($this->creditAccount->id);
 });

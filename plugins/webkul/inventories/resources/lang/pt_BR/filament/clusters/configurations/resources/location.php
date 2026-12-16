@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'local',
+    'plural-model-label' => 'locais',
+
     'navigation' => [
         'title' => 'Locais',
         'group' => 'Gestão de armazéns',

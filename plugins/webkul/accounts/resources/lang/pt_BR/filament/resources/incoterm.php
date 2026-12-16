@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'incoterm',
+    'plural-model-label' => 'incoterms',
+
     'form' => [
         'fields' => [
             'code' => 'Código',

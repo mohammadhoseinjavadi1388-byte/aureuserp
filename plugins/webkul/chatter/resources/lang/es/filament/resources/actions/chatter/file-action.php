@@ -12,6 +12,12 @@ return [
                 'files'                  => 'Archivos',
                 'attachment-helper-text' => 'Tamaño máximo de archivo: 10 MB. Tipos permitidos: imágenes, PDF, Word, Excel, texto',
 
+                'documents' => [
+                    'label'       => 'Documentos enviados',
+                    'helper-text' => 'Se guardan con el mensaje con el que se enviaron. Solo pueden abrirlos quienes pueden ver este registro y no se pueden eliminar aquí.',
+                    'missing'     => ':name (archivo no encontrado)',
+                ],
+
                 'actions' => [
                     'delete' => [
                         'title' => 'Archivo eliminado',

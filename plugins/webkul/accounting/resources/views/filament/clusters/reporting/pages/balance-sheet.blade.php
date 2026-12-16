@@ -9,10 +9,14 @@
         <x-filament::section>
             @php
                 $data = $this->balanceSheetData;
+                $currency = $this->reportCurrencyCode();
+                $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+                    ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+                    : \Carbon\Carbon::parse($date)->format($format);
             @endphp
             
             <x-slot name="heading">
-                Balance Sheet - As of {{ \Carbon\Carbon::parse($data['date'])->format('M d, Y') }}
+                {{ __('accounting::filament/clusters/reporting.common.as-of', ['report' => __('accounting::filament/clusters/reporting.pages.balance-sheet.navigation.title'), 'date' => $reportDate($data['date'], 'M d, Y')]) }}
             </x-slot>
             
             {{-- Balance Sheet Table --}}
@@ -20,11 +24,11 @@
                 <table class="text-sm min-w-full divide-y divide-gray-200 dark:divide-white/5!">
                     <thead class="bg-gray-50/50 dark:bg-white/5">
                         <tr>
-                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Account
+                            <th scope="col" class="px-3 py-2 text-start text-xs font-medium text-gray-500 dark:text-gray-400">
+                                {{ __('accounting::filament/clusters/reporting.common.account') }}
                             </th>
-                            <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                                Balance
+                            <th scope="col" class="px-3 py-2 text-end text-xs font-medium text-gray-500 dark:text-gray-400">
+                                {{ __('accounting::filament/clusters/reporting.common.balance') }}
                             </th>
                         </tr>
                     </thead>
@@ -48,32 +52,32 @@
                                 @if($showSubsection)
                                     {{-- Subsection Header --}}
                                     <tr class="bg-gray-50/50 dark:bg-gray-900/50">
-                                        <td class="px-3 py-1.5 font-semibold text-gray-900 dark:text-white" style="padding-left: 2rem;">
+                                        <td class="px-3 py-1.5 font-semibold text-gray-900 dark:text-white" style="padding-inline-start: 2rem;">
                                             {{ $subsection['title'] }}
                                         </td>
-                                        <td class="px-3 py-1.5 text-right"></td>
+                                        <td class="px-3 py-1.5 text-end"></td>
                                     </tr>
 
                                     {{-- Accounts --}}
                                     @if($hasAccounts)
                                         @foreach($subsection['accounts'] as $account)
                                             <tr class="hover:bg-gray-50 dark:hover:bg-white/5!">
-                                                <td class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400" style="padding-left: 4rem;">
+                                                <td class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400" style="padding-inline-start: 4rem;">
                                                     {{ $account['code'] ? $account['code'] . ' - ' : '' }}{{ $account['name'] }}
                                                 </td>
-                                                <td class="px-3 py-1.5 text-right text-sm text-gray-900 dark:text-gray-100!">
-                                                    {{ number_format($account['balance'], 2) }}
+                                                <td class="px-3 py-1.5 text-end text-sm text-gray-900 dark:text-gray-100!">
+                                                    {{ money((float) $account['balance'], $currency) }}
                                                 </td>
                                             </tr>
                                         @endforeach
 
                                         {{-- Subsection Total --}}
                                         <tr class="border-t border-gray-200 font-semibold bg-gray-50/50 dark:border-gray-700 dark:bg-gray-900/50">
-                                            <td class="px-3 py-1.5 text-gray-900 dark:text-white" style="padding-left: 2rem;">
+                                            <td class="px-3 py-1.5 text-gray-900 dark:text-white" style="padding-inline-start: 2rem;">
                                                 {{ $subsection['total_label'] }}
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-gray-900 dark:text-white">
-                                                {{ number_format($subsection['total'], 2) }}
+                                            <td class="px-3 py-1.5 text-end text-gray-900 dark:text-white">
+                                                {{ money((float) $subsection['total'], $currency) }}
                                             </td>
                                         </tr>
                                     @endif
@@ -85,8 +89,8 @@
                                 <td class="px-3 py-2 text-gray-900 dark:text-white">
                                     {{ $section['total_label'] }}
                                 </td>
-                                <td class="px-3 py-2 text-right text-gray-900 dark:text-white">
-                                    {{ number_format($section['total'], 2) }}
+                                <td class="px-3 py-2 text-end text-gray-900 dark:text-white">
+                                    {{ money((float) $section['total'], $currency) }}
                                 </td>
                             </tr>
                         @endforeach
@@ -96,8 +100,8 @@
                             <td class="px-3 py-2 text-gray-900 dark:text-white">
                                 {{ $data['grand_total_label'] }}
                             </td>
-                            <td class="px-3 py-2 text-right text-gray-900 dark:text-white">
-                                {{ number_format($data['grand_total'], 2) }}
+                            <td class="px-3 py-2 text-end text-gray-900 dark:text-white">
+                                {{ money((float) $data['grand_total'], $currency) }}
                             </td>
                         </tr>
                     </tbody>

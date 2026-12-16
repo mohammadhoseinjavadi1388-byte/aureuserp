@@ -11,6 +11,7 @@ return [
         'customer'  => 'Client',
         'reference' => 'Référence',
         'amount'    => 'Montant',
+        'date'      => 'Date du devis',
     ],
 
     'form' => [
@@ -316,6 +317,7 @@ return [
                     'customer'       => 'Client',
                     'expiration'     => 'Expiration',
                     'quotation-date' => 'Date du devis',
+                    'order-date'     => 'Date de commande',
                     'payment-term'   => 'Condition de paiement',
                 ],
             ],
@@ -338,6 +340,7 @@ return [
                             'qty-invoiced'        => 'Facturée',
                             'uom'                 => 'UdM',
                             'lead-time'           => 'Délai',
+                            'lead-time-days'      => 'jours',
                             'packaging-qty'       => 'Quantité de conditionnement',
                             'packaging'           => 'Conditionnement',
                             'unit-price'          => 'Prix unitaire',

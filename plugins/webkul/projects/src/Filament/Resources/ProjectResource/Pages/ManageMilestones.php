@@ -41,6 +41,11 @@ class ManageMilestones extends ManageRelatedRecords
         return __('projects::filament/resources/project/pages/manage-milestones.title');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     public function form(Schema $schema): Schema
     {
         return MilestoneResource::form($schema);
@@ -49,6 +54,8 @@ class ManageMilestones extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return MilestoneResource::table($table)
+            ->modelLabel(MilestoneResource::getModelLabel())
+            ->pluralModelLabel(MilestoneResource::getPluralModelLabel())
             ->headerActions([
                 CreateAction::make()
                     ->label(__('projects::filament/resources/project/pages/manage-milestones.table.header-actions.create.label'))

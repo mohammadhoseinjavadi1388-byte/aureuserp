@@ -21,6 +21,7 @@ class FiltersAction extends Action
         parent::setUp();
 
         $this
+            ->label(__('chatter::filament/resources/actions/chatter/filters-action.tooltip'))
             ->hiddenLabel()
             ->icon('heroicon-o-funnel')
             ->color('gray')

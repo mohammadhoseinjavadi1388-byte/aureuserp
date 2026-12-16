@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'سطر توزيع',
+    'plural-model-label' => 'أسطر التوزيع',
+
     'form' => [
         'factor-percent'    => 'نسبة العامل',
         'factor-ratio'      => 'معدل العامل',

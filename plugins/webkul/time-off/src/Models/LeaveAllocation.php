@@ -16,6 +16,7 @@ use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Scopes\CompanyScope;
 use Webkul\Support\Traits\BelongsToCompany;
 use Webkul\TimeOff\Enums\AllocationType;
+use Webkul\TimeOff\Enums\State;
 
 class LeaveAllocation extends Model
 {
@@ -87,6 +88,19 @@ class LeaveAllocation extends Model
             'number_of_hours_display'           => __('time-off::models/leave-allocation.log-attributes.number_of_hours_display'),
             'yearly_accrued_amount'             => __('time-off::models/leave-allocation.log-attributes.yearly_accrued_amount'),
             'expiring_carryover_days'           => __('time-off::models/leave-allocation.log-attributes.expiring_carryover_days'),
+        ];
+    }
+
+    /**
+     * The enums of logged columns that are stored without an enum cast, so the change log
+     * reads their labels instead of the raw values such as «confirm → validate_two».
+     *
+     * @return array<string, class-string<State>>
+     */
+    public function getLogAttributeEnums(): array
+    {
+        return [
+            'state' => State::class,
         ];
     }
 

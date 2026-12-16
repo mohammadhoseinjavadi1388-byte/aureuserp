@@ -26,9 +26,24 @@ class JobPositionResource extends Resource
 
     protected static ?string $cluster = Configurations::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('recruitments::filament/clusters/configurations/resources/job-position.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('recruitments::filament/clusters/configurations/resources/job-position.plural-model-label');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('recruitments::filament/clusters/configurations/resources/job-position.navigation.group');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('recruitments::filament/clusters/configurations/resources/job-position.navigation.title');
     }
 
     public static function getGlobalSearchResultDetails(Model $record): array

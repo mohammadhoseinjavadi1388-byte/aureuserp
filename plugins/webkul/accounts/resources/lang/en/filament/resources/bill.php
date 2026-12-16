@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'bill',
+    'plural-model-label' => 'bills',
+
     'title' => 'Invoice',
 
     'navigation' => [
@@ -19,17 +22,18 @@ return [
             'general' => [
                 'title'  => 'General',
                 'fields' => [
-                    'vendor-bill'       => 'Vendor Bill',
-                    'vendor'            => 'Vendor',
-                    'bill-date'         => 'Bill Date',
-                    'bill-reference'    => 'Bill Reference',
-                    'accounting-date'   => 'Accounting Date',
-                    'payment-reference' => 'Payment Reference',
-                    'recipient-bank'    => 'Recipient Bank',
-                    'due-date'          => 'Due Date',
-                    'payment-term'      => 'Payment Term',
-                    'journal'           => 'Journal',
-                    'currency'          => 'Currency',
+                    'vendor-bill'        => 'Vendor Bill',
+                    'vendor'             => 'Vendor',
+                    'bill-date'          => 'Bill Date',
+                    'bill-reference'     => 'Bill Reference',
+                    'accounting-date'    => 'Accounting Date',
+                    'payment-reference'  => 'Payment Reference',
+                    'recipient-bank'     => 'Recipient Bank',
+                    'due-date'           => 'Due Date',
+                    'due-date-from-term' => 'Worked out from the payment term on save',
+                    'payment-term'       => 'Payment Term',
+                    'journal'            => 'Journal',
+                    'currency'           => 'Currency',
                 ],
             ],
         ],
@@ -113,6 +117,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Amount Due',
             'bill-currency'    => 'Bill Currency',
+            'due-today'        => 'Today',
         ],
 
         'summarizers' => [
@@ -163,8 +168,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Payment deleted',
-                    'body'  => 'The payment has been deleted successfully.',
+                    'title' => 'Bill deleted',
+                    'body'  => 'The bill has been deleted successfully.',
                 ],
             ],
         ],
@@ -172,8 +177,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Payments deleted',
-                    'body'  => 'The payments has been deleted successfully.',
+                    'title' => 'Bills deleted',
+                    'body'  => 'The bills have been deleted successfully.',
                 ],
             ],
         ],
@@ -192,6 +197,7 @@ return [
 
                 'entries' => [
                     'vendor-invoice'    => 'Vendor Invoice',
+                    'payment-state'     => 'Payment Status',
                     'vendor'            => 'Vendor',
                     'bill-date'         => 'Bill Date',
                     'bill-reference'    => 'Bill Reference',

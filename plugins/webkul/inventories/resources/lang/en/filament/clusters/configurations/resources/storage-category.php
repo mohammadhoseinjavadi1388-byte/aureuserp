@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'storage category',
+    'plural-model-label' => 'storage categories',
+
     'navigation' => [
         'title' => 'Storage Categories',
         'group' => 'Warehouse Management',

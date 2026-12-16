@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'remboursement',
+    'plural-model-label' => 'remboursements',
+
     'title' => 'Facture',
 
     'navigation' => [
@@ -90,7 +93,7 @@ return [
             'general' => [
                 'title'   => 'Général',
                 'entries' => [
-                    'vendor-invoice'    => 'Facture fournisseur',
+                    'vendor-invoice'    => 'Avoir fournisseur',
                     'vendor'            => 'Fournisseur',
                     'bill-date'         => 'Date de facture',
                     'bill-reference'    => 'Référence de facture',

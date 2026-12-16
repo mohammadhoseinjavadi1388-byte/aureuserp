@@ -19,6 +19,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Webkul\Inventory\Enums\LocationType;
 use Webkul\Inventory\Enums\ProductTracking;
+use Webkul\Inventory\Filament\Clusters\Operations\Resources\QuantityResource;
 use Webkul\Inventory\Filament\Clusters\Products\Resources\LotResource;
 use Webkul\Inventory\Filament\Clusters\Products\Resources\PackageResource;
 use Webkul\Inventory\Filament\Clusters\Products\Resources\ProductResource;
@@ -41,6 +42,14 @@ class ManageQuantities extends ManageRelatedRecords
     protected static string $relationship = 'quantities';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-scale';
+
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('inventories::filament/clusters/products/resources/product/pages/manage-quantities.title');
+    }
 
     public static function canAccess(array $parameters = []): bool
     {
@@ -207,6 +216,8 @@ class ManageQuantities extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(QuantityResource::getModelLabel())
+            ->pluralModelLabel(QuantityResource::getPluralModelLabel())
             ->recordTitleAttribute('name')
             ->columns([
                 TextColumn::make('product.name')

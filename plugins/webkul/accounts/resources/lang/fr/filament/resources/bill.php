@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'facture fournisseur',
+    'plural-model-label' => 'factures fournisseur',
+
     'title' => 'Facture',
 
     'navigation' => [
@@ -19,17 +22,18 @@ return [
             'general' => [
                 'title'  => 'Général',
                 'fields' => [
-                    'vendor-bill'       => 'Facture fournisseur',
-                    'vendor'            => 'Fournisseur',
-                    'bill-date'         => 'Date de la facture',
-                    'bill-reference'    => 'Référence de la facture',
-                    'accounting-date'   => 'Date comptable',
-                    'payment-reference' => 'Référence de paiement',
-                    'recipient-bank'    => 'Banque du bénéficiaire',
-                    'due-date'          => 'Date d\'échéance',
-                    'payment-term'      => 'Condition de paiement',
-                    'journal'           => 'Journal',
-                    'currency'          => 'Devise',
+                    'vendor-bill'        => 'Facture fournisseur',
+                    'vendor'             => 'Fournisseur',
+                    'bill-date'          => 'Date de la facture',
+                    'bill-reference'     => 'Référence de la facture',
+                    'accounting-date'    => 'Date comptable',
+                    'payment-reference'  => 'Référence de paiement',
+                    'recipient-bank'     => 'Banque du bénéficiaire',
+                    'due-date'           => 'Date d\'échéance',
+                    'due-date-from-term' => 'Calculée à partir des conditions de paiement à l\'enregistrement',
+                    'payment-term'       => 'Condition de paiement',
+                    'journal'            => 'Journal',
+                    'currency'           => 'Devise',
                 ],
             ],
         ],
@@ -113,6 +117,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Montant dû',
             'bill-currency'    => 'Devise de la facture',
+            'due-today'        => 'Aujourd\'hui',
         ],
 
         'summarizers' => [
@@ -163,8 +168,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Paiement supprimé',
-                    'body'  => 'Le paiement a été supprimé avec succès.',
+                    'title' => 'Facture fournisseur supprimée',
+                    'body'  => 'La facture fournisseur a été supprimée avec succès.',
                 ],
             ],
         ],
@@ -172,8 +177,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Paiements supprimés',
-                    'body'  => 'Les paiements ont été supprimés avec succès.',
+                    'title' => 'Factures fournisseur supprimées',
+                    'body'  => 'Les factures fournisseur ont été supprimées avec succès.',
                 ],
             ],
         ],
@@ -192,6 +197,7 @@ return [
 
                 'entries' => [
                     'vendor-invoice'    => 'Facture fournisseur',
+                    'payment-state'     => 'Statut du paiement',
                     'vendor'            => 'Fournisseur',
                     'bill-date'         => 'Date de la facture',
                     'bill-reference'    => 'Référence de la facture',

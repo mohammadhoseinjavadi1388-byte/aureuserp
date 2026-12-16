@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'facture',
+    'plural-model-label' => 'factures',
+
     'title' => 'Facture',
 
     'navigation' => [
@@ -20,13 +23,14 @@ return [
                 'title'  => 'Général',
 
                 'fields' => [
-                    'customer-invoice' => 'Facture client',
-                    'customer'         => 'Client',
-                    'invoice-date'     => 'Date de facture',
-                    'due-date'         => 'Date d\'échéance',
-                    'payment-term'     => 'Condition de paiement',
-                    'journal'          => 'Journal',
-                    'currency'         => 'Devise',
+                    'customer-invoice'   => 'Facture client',
+                    'customer'           => 'Client',
+                    'invoice-date'       => 'Date de facture',
+                    'due-date'           => 'Date d\'échéance',
+                    'due-date-from-term' => 'Calculée à partir des conditions de paiement à l\'enregistrement',
+                    'payment-term'       => 'Condition de paiement',
+                    'journal'            => 'Journal',
+                    'currency'           => 'Devise',
                 ],
             ],
         ],
@@ -123,6 +127,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Montant dû',
             'invoice-currency' => 'Devise de la facture',
+            'due-today'        => 'Aujourd\'hui',
         ],
 
         'summarizers' => [
@@ -173,8 +178,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Paiement supprimé',
-                    'body'  => 'Le paiement a été supprimé avec succès.',
+                    'title' => 'Facture supprimée',
+                    'body'  => 'La facture a été supprimée avec succès.',
                 ],
             ],
         ],
@@ -182,8 +187,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Paiements supprimés',
-                    'body'  => 'Les paiements ont été supprimés avec succès.',
+                    'title' => 'Factures supprimées',
+                    'body'  => 'Les factures ont été supprimées avec succès.',
                 ],
             ],
         ],
@@ -200,13 +205,26 @@ return [
             'general' => [
                 'title'   => 'Général',
                 'entries' => [
-                    'customer-invoice' => 'Facture client',
-                    'customer'         => 'Client',
-                    'invoice-date'     => 'Date de facture',
-                    'due-date'         => 'Date d\'échéance',
-                    'payment-term'     => 'Condition de paiement',
-                    'journal'          => 'Journal',
-                    'currency'         => 'Devise',
+                    'customer-invoice'       => 'Facture client',
+                    'payment-state'          => 'Statut du paiement',
+                    'customer'               => 'Client',
+                    'invoice-date'           => 'Date de facture',
+                    'due-date'               => 'Date d\'échéance',
+                    'payment-term'           => 'Condition de paiement',
+                    'journal'                => 'Journal',
+                    'currency'               => 'Devise',
+                    'source-document'        => 'Document d\'origine',
+                    'original-invoice'       => 'Facture d\'origine',
+                    'credit-notes'           => 'Avoirs',
+                    'credit-note-with-state' => ':name (:state)',
+                ],
+            ],
+
+            'installments' => [
+                'title'   => 'Échéances',
+                'entries' => [
+                    'due-date' => 'Date d\'échéance',
+                    'amount'   => 'Montant',
                 ],
             ],
         ],
@@ -288,6 +306,12 @@ return [
     ],
 
     'summary' => [
+        'paid-on'             => 'Payé le :date',
+        'amount-due'          => 'Montant dû',
+        'outstanding-credits' => 'Avoirs en attente',
+        'outstanding-debits'  => 'Débits en attente',
+        'less-payment'        => 'Moins paiements',
+
         'actions' => [
             'reconcile' => [
                 'label' => 'Ajouter',

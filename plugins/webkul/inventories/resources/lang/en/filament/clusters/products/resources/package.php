@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'package',
+    'plural-model-label' => 'packages',
+
     'navigation' => [
         'title' => 'Packages',
         'group' => 'Inventory',

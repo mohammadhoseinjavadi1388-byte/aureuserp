@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'شروط التسليم',
+    'plural-model-label' => 'شروط التسليم',
+
     'form' => [
         'fields' => [
             'code' => 'الرمز',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'taxe',
+    'plural-model-label' => 'taxes',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -51,6 +54,23 @@ return [
                     'description' => 'Description',
                     'legal-notes' => 'Mentions légales',
                 ],
+            ],
+        ],
+
+        'tabs' => [
+            'repartition-lines' => [
+                'title' => 'Lignes de répartition',
+
+                'sections' => [
+                    'distribution' => [
+                        'title'       => 'Répartition des factures et des avoirs',
+                        'description' => 'Définissez comment cette taxe affecte les comptes pour les factures et les avoirs.',
+                    ],
+                ],
+            ],
+
+            'descriptions' => [
+                'title' => 'Descriptions',
             ],
         ],
     ],

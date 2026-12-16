@@ -94,8 +94,16 @@ class ProcurementRequester
         return $group;
     }
 
+    /**
+     * The line's outgoing and incoming stock moves, or two empty lists when the inventories
+     * module is not installed and its tables do not exist.
+     */
     public function outgoingAndIncomingMoves(OrderLine $orderLine, bool $strict = true): array
     {
+        if (! Package::isPluginInstalled('inventories')) {
+            return [collect(), collect()];
+        }
+
         $moves = $orderLine->inventoryMoves->filter(
             fn ($move) => $move->state != InventoryEnums\MoveState::CANCELED
                 && ! $move->is_scraped

@@ -51,6 +51,10 @@ return [
                     'company'             => 'Company',
                     'company-placeholder' => 'All Companies',
                 ],
+
+                'notifications' => [
+                    'uom-changed' => 'The unit of measure changed to :unit. You can change it under Pricing.',
+                ],
             ],
 
             'pricing' => [

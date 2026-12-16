@@ -15,9 +15,12 @@ use Webkul\TimeOff\Filament\Clusters\MyTime\Resources\MyAllocationResource\Schem
 use Webkul\TimeOff\Filament\Clusters\MyTime\Resources\MyAllocationResource\Schemas\MyAllocationInfolist;
 use Webkul\TimeOff\Filament\Clusters\MyTime\Resources\MyAllocationResource\Tables\MyAllocationsTable;
 use Webkul\TimeOff\Models\LeaveAllocation;
+use Webkul\TimeOff\Traits\HasOwnEmployeeRecords;
 
 class MyAllocationResource extends Resource
 {
+    use HasOwnEmployeeRecords;
+
     protected static ?string $model = LeaveAllocation::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar';
@@ -26,9 +29,19 @@ class MyAllocationResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    protected static function getOwnPermissionSubject(): string
+    {
+        return 'my::allocation';
+    }
+
     public static function getModelLabel(): string
     {
         return __('time-off::filament/clusters/my-time/resources/my-allocation.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('time-off::filament/clusters/my-time/resources/my-allocation.plural-model-label');
     }
 
     public static function getNavigationLabel(): string

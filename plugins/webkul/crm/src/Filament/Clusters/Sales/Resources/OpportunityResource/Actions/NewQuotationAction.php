@@ -93,7 +93,7 @@ class NewQuotationAction extends Action
         $partner = ConvertToOpportunityAction::customersFor($record)->find($partnerId);
 
         if (! $partner) {
-            throw ValidationException::withMessages(['mountedActions.0.data.partner_id' => __('validation.exists', ['attribute' => 'customer'])]);
+            throw ValidationException::withMessages(['mountedActions.0.data.partner_id' => __('partners::validation.reachable-record')]);
         }
 
         $record->partner()->associate($partner)->save();

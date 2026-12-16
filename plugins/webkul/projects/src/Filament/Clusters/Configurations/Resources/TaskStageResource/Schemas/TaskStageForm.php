@@ -6,6 +6,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Webkul\Project\Filament\Resources\ProjectResource\Pages\ManageTaskStages;
 use Webkul\Project\Filament\Resources\ProjectResource\RelationManagers\TaskStagesRelationManager;
 
 class TaskStageForm
@@ -27,10 +28,13 @@ class TaskStageForm
                             ->where(hide_deleted_unless_selected($state)),
                     )
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
-                    ->disableOptionWhen(fn ($label) => str_contains($label, ' (Deleted)'))
-                    ->hiddenOn(TaskStagesRelationManager::class)
+                    ->disableOptionWhen(fn ($label) => str_contains($label, ' ('.__('Deleted').')'))
+                    ->hiddenOn([
+                        TaskStagesRelationManager::class,
+                        ManageTaskStages::class,
+                    ])
                     ->required()
                     ->searchable()
                     ->preload(),

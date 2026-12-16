@@ -181,6 +181,7 @@ class AssignmentRuleFields
                         ->state(fn (Lead $record): ?string => $record->contact_name ?: $record->partner?->name)
                         ->placeholder('—'),
                     TextEntry::make('email')
+                        ->extraAttributes(['class' => 'bridge-latin'])
                         ->placeholder('—'),
                     TextEntry::make('user.name')
                         ->placeholder('—'),

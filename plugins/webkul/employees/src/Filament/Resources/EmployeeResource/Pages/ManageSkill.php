@@ -16,6 +16,14 @@ class ManageSkill extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bolt';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('employees::filament/resources/employee/pages/manage-skill.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('employees::filament/resources/employee/pages/manage-skill.navigation.title');

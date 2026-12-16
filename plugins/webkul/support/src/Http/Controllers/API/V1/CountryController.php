@@ -2,6 +2,7 @@
 
 namespace Webkul\Support\Http\Controllers\API\V1;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Knuckles\Scribe\Attributes\Authenticated;
 use Knuckles\Scribe\Attributes\Endpoint;
@@ -24,11 +25,12 @@ class CountryController extends Controller
     #[Endpoint('List countries', 'Retrieve a paginated list of countries with filtering and sorting')]
     #[QueryParam('include', 'string', 'Comma-separated list of relationships to include. </br></br><b>Available options:</b> currency, states', required: false, example: 'currency')]
     #[QueryParam('filter[id]', 'string', 'Comma-separated list of IDs to filter by', required: false, example: 'No-example')]
-    #[QueryParam('filter[name]', 'string', 'Filter by country name (partial match)', required: false, example: 'No-example')]
+    #[QueryParam('filter[name]', 'string', 'Filter by the stored English country name (partial match)', required: false, example: 'No-example')]
+    #[QueryParam('filter[search]', 'string', 'Find countries by their name in any supported language, an everyday name or the two- or three-letter code', required: false, example: 'No-example')]
     #[QueryParam('filter[code]', 'string', 'Filter by country code (exact match)', required: false, example: 'No-example')]
     #[QueryParam('filter[phone_code]', 'string', 'Filter by phone code (partial match)', required: false, example: 'No-example')]
     #[QueryParam('filter[currency_id]', 'int', 'Filter by currency ID', required: false, example: 'No-example')]
-    #[QueryParam('sort', 'string', 'Sort field', example: 'name')]
+    #[QueryParam('sort', 'string', 'Sort field; name sorts by the stored English name', example: 'name')]
     #[QueryParam('page', 'int', 'Page number', example: 1)]
     #[ResponseFromApiResource(CountryResource::class, Country::class, collection: true, paginate: 10)]
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
@@ -40,6 +42,10 @@ class CountryController extends Controller
             ->allowedFilters(
                 AllowedFilter::exact('id'),
                 AllowedFilter::partial('name'),
+                AllowedFilter::callback('search', fn (Builder $query, mixed $value): Builder => $query->whereIn(
+                    $query->qualifyColumn('id'),
+                    Country::idsMatching(is_array($value) ? implode(' ', $value) : (string) $value),
+                )),
                 AllowedFilter::exact('code'),
                 AllowedFilter::partial('phone_code'),
                 AllowedFilter::exact('currency_id'),

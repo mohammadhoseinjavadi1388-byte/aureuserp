@@ -25,6 +25,11 @@ class DegreeResource extends Resource
         return __('recruitments::filament/clusters/configurations/resources/degree.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('recruitments::filament/clusters/configurations/resources/degree.title');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('recruitments::filament/clusters/configurations/resources/degree.navigation.group');

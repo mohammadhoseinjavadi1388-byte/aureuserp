@@ -25,6 +25,11 @@ class RefuseReasonResource extends Resource
         return __('recruitments::filament/clusters/configurations/resources/refuse-reason.navigation.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('recruitments::filament/clusters/configurations/resources/refuse-reason.navigation.title');
+    }
+
     public static function getNavigationGroup(): string
     {
         return __('recruitments::filament/clusters/configurations/resources/refuse-reason.navigation.group');

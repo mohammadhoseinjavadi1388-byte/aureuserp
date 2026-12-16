@@ -9,6 +9,15 @@ return [
             'subject' => 'Subject',
             'message' => 'Message',
         ],
+
+        'defaults' => [
+            'subject'     => 'Purchase Order #:name',
+            'greeting'    => 'Dear **:vendor**',
+            'body'        => 'Here is in attachment a purchase order **:name** amounting to **:amount**.',
+            'receipt'     => 'The receipt is expected for **:date**.',
+            'acknowledge' => 'Could you please acknowledge the receipt of this order?',
+            'regards'     => 'Best regards,',
+        ],
     ],
 
     'action' => [

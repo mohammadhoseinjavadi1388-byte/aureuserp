@@ -9,8 +9,10 @@ return [
     ],
 
     'global-search' => [
-        'contact' => 'Contact',
-        'company' => 'Company',
+        'contact'    => 'Contact',
+        'company'    => 'Company',
+        'created-at' => 'Created On',
+        'lost-title' => ':name (lost)',
     ],
 
     'form' => [
@@ -115,10 +117,20 @@ return [
                 'action'     => 'Conversion action',
                 'duplicates' => 'Similar leads and opportunities to merge',
 
-                'customer'          => 'Customer',
-                'existing-customer' => 'Existing Customer',
-                'salesperson'       => 'Salesperson',
-                'team'              => 'Sales Team',
+                'customer'                => 'Customer',
+                'existing-customer'       => 'Existing Customer',
+                'existing-customer-found' => [
+                    'name'  => 'A company with the same name already exists and is selected. Choose «Create a new customer» only if this is a different one.',
+                    'email' => 'A customer with the same e-mail already exists and is selected. Choose «Create a new customer» only if this is a different one.',
+                ],
+
+                'other-customer-found' => [
+                    'email' => 'Another customer with the same e-mail was found: «:name». If it is the same customer, choose «Link to an existing customer».',
+                    'phone' => 'Another customer with the same phone number was found: «:name». If it is the same customer, choose «Link to an existing customer».',
+                ],
+
+                'salesperson' => 'Salesperson',
+                'team'        => 'Sales Team',
             ],
 
             'notification' => [

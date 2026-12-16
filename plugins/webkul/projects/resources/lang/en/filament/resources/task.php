@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'task',
+    'plural-model-label' => 'tasks',
+
     'title' => 'Tasks',
 
     'navigation' => [
@@ -19,16 +22,20 @@ return [
                 'title' => 'General',
 
                 'fields' => [
-                    'title'             => 'Title',
-                    'title-placeholder' => 'Task Title...',
-                    'tags'              => 'Tags',
-                    'name'              => 'Name',
-                    'color'             => 'Color',
-                    'description'       => 'Description',
-                    'project'           => 'Project',
-                    'status'            => 'Status',
-                    'start_date'        => 'Start Date',
-                    'end_date'          => 'End Date',
+                    'title'               => 'Title',
+                    'title-placeholder'   => 'Task Title...',
+                    'tags'                => 'Tags',
+                    'name'                => 'Name',
+                    'color'               => 'Color',
+                    'description'         => 'Description',
+                    'project'             => 'Project',
+                    'state'               => 'State',
+                    'status'              => 'Status',
+                    'stage'               => 'Stage',
+                    'stage-missing'       => 'This project has no task stages yet. Add one in the project\'s Task Stages tab, then save the task.',
+                    'stage-needs-project' => 'Choose a project first; its task stages appear here.',
+                    'start_date'          => 'Start Date',
+                    'end_date'            => 'End Date',
                 ],
             ],
 
@@ -194,6 +201,7 @@ return [
 
                 'entries' => [
                     'allocated-time'        => 'Allocated Time',
+                    'allocated-time-suffix' => ' Hours',
                     'time-spent'            => 'Time Spent',
                     'time-spent-suffix'     => ' Hours',
                     'time-remaining'        => 'Time Remaining',

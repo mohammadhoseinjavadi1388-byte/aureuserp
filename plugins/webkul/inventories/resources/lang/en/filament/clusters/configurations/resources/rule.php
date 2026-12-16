@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'rule',
+    'plural-model-label' => 'rules',
+
     'navigation' => [
         'title' => 'Rules',
         'group' => 'Warehouse Management',

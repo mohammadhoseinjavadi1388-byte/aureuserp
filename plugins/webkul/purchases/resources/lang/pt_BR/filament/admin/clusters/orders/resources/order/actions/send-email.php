@@ -10,6 +10,16 @@ return [
             'subject' => 'Assunto',
             'message' => 'Mensagem',
         ],
+
+        'defaults' => [
+            'subject'   => 'Solicitação de cotação nº :name',
+            'greeting'  => 'Prezado(a) :vendor,',
+            'body'      => 'Segue em anexo a solicitação de cotação **:name**.',
+            'questions' => 'Se tiver alguma dúvida, não hesite em entrar em contato conosco.',
+            'accept'    => 'Aceitar',
+            'decline'   => 'Recusar',
+            'regards'   => 'Atenciosamente,',
+        ],
     ],
 
     'action' => [

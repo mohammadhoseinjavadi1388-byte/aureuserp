@@ -35,6 +35,14 @@ class ManageAttributes extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-swatch';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('products::filament/resources/product/pages/manage-attributes.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('products::filament/resources/product/pages/manage-attributes.title');
@@ -54,7 +62,7 @@ class ManageAttributes extends ManageRelatedRecords
                             ->where(hide_deleted_unless_selected($state)),
                     )
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
                     ->disableOptionWhen(function ($value, $state) {
                         return $this->getOwnerRecord()->attributes->contains('attribute_id', $value)
@@ -85,6 +93,8 @@ class ManageAttributes extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(AttributeResource::getModelLabel())
+            ->pluralModelLabel(AttributeResource::getPluralModelLabel())
             ->recordTitleAttribute('name')
             ->description(__('products::filament/resources/product/pages/manage-attributes.table.description'))
             ->columns([

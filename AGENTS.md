@@ -245,3 +245,101 @@ protected function isAccessible(User $user, ?string $path = null): bool
 - IMPORTANT: Always use `search-docs` tool for version-specific Tailwind CSS documentation and updated code examples. Never rely on training data.
 - IMPORTANT: Activate `tailwindcss-development` every time you're working with a Tailwind CSS or styling-related task.
 </laravel-boost-guidelines>
+
+<bridge-design-rules>
+=== bridge design rules ===
+
+# Bridge Design Rules
+
+Every UI change in this project (Filament panels, Blade views, the POS Vue app, CSS) must follow these rules. The **look** (colour, type, radii, borders, shadows) comes from the Bridge design system. The **behaviour** (response, motion, focus, accessibility) keeps the rules taken from Apple's WWDC design talks. The working implementation lives in `resources/css/filament/shared/bridge.css`; read it before adding styles and reuse its `--bridge-*` tokens instead of inventing new values.
+
+## Where things live
+
+- `resources/css/filament/shared/bridge.css` — the Bridge layer (tokens, type, press feedback, chrome, panels, tables, tabs, buttons, inputs, selectors, badges, floating surfaces, accessibility). Imported last by `resources/css/filament/admin/theme.css` and `resources/css/filament/customer/theme.css`, so it wins over the upstream theme and over Filament's own component styles.
+- `app/Support/BridgePalette.php` — the panel colour palettes, the default logo, favicon and logo height. Panel providers and the branding settings page read their defaults from here. A changed default also needs a new settings migration next to `plugins/webkul/support/database/settings/2026_12_13_000001_apply_bridge_brand_defaults.php`, because the stored `branding.*` rows override this class through `ApplyBrandSettings`.
+- `app/Support/BridgeAvatarProvider.php` — the local placeholder avatar. Never send a person's name to an outside avatar service.
+- `plugins/webkul/support/resources/views/rtl/styles.blade.php` — font loading for right-to-left locales.
+- After any change to theme CSS run `npm run build:theme` and commit the rebuilt `public/css/filament/*/theme.css`. The panels load the built files, not the sources.
+
+## The eight principles (use these names when you reason about a design choice)
+
+1. **Purpose** — every element costs the user attention. Decide what not to build.
+2. **Agency** — the user stays in control. Undo for slips; a confirm dialog only for destructive, irreversible actions.
+3. **Responsibility** — ask only for what is needed, at the moment it is needed. Preview before money, stock or accounting postings change.
+4. **Familiarity** — things that look the same behave the same and live in the same place. Break a known pattern only with proof.
+5. **Flexibility** — works with mouse and finger, light and dark, left-to-right and right-to-left, every supported language.
+6. **Simplicity, not minimalism** — common path first, advanced options one level deeper. Clear hierarchy through order, spacing and contrast.
+7. **Craft** — no random values. Every spacing, radius, timing and colour comes from a token and can be defended.
+8. **Delight** — the result of the other seven, never decoration added on top.
+
+## Colour
+
+- Ink (`--bridge-ink`, `#27272a`) is the primary colour: filled buttons, the brand tile, the current step. The Filament `primary` palette is `BridgePalette::INK`.
+- Orange is the accent. Bridge has two exact values and both are tokens: `--bridge-orange` (`#f9681c`) for the checked radio and toggle, the focus outline, the icon of the active navigation item, and count badges; `--bridge-orange-fill` (`#f97316`) only for the checked checkbox fill and the 3px underline of the active tab. Orange is used nowhere else.
+- Orange is never used for body text or for a button background (its contrast on white is 3.0:1).
+- Canvas `--bridge-back`, surfaces `--bridge-surface`, borders `--bridge-border`, hairlines `--bridge-hair`, text `--bridge-tx` / `-mid` / `-low` / `-dim`. Status colours come from the Filament palettes (`danger`, `success`, `warning`, `info`).
+- No gradients. No colour that is not a token. No orange other than these two tokens.
+- Bridge defines the light theme. The dark theme in `bridge.css` is derived from the same zinc scale; keep both in step when a token changes.
+
+## Shape, borders and shadows
+
+- Radii: checkbox `--bridge-radius-check`, chips and badges `--bridge-radius-chip`, inputs `--bridge-radius-input`, buttons and menus `--bridge-radius-control`, cards, panels, modals and toasts `--bridge-radius-card`.
+- Panels, cards, tables and sections are flat: a 1px ring (`box-shadow: 0 0 0 1px var(--bridge-border)`), never a drop shadow.
+- Shadows are only for small things that float: top-bar buttons and the search pill (`--bridge-shadow-control`), menus (`--bridge-shadow-menu`), modals (`--bridge-shadow-modal`).
+- A blocking task (modal, slide-over) dims the page with `--bridge-scrim` and a 2px blur. Top bar and sidebar are solid surfaces with a 1px border.
+- Inputs have a 1px border, and on focus only the border gets darker (`--bridge-border-focus`). No ring and no glow on inputs.
+- In a button the icon comes after the label.
+
+## Response
+
+- Give feedback on pointer-down, not on release. Pressable controls scale to `0.97` in `100ms` (already applied to `.fi-btn`, `.fi-icon-btn`; reuse the pattern for custom controls).
+- No artificial delays, debounces or timers on the input path unless they are essential.
+- During a drag, slider or sheet gesture, update the UI 1:1 with the pointer the whole way through.
+
+## Motion
+
+- Anything the user can touch or drag uses a spring, never a fixed-duration keyframe animation, so it can be grabbed and reversed mid-flight.
+- Default spring: critically damped (no bounce), response `0.3–0.4s`. Add a little bounce (damping about `0.8`) only when the gesture itself carried momentum (a flick or throw).
+- Never block input while a transition runs. Animate from the value that is on screen now, not from the logical target.
+- Enter and exit along the same path. Popovers and menus grow from the control that opened them (`transform-origin` on the trigger).
+- For CSS-only state changes, hover, focus and press may fade `background-color`, `color`, `border-color`, `box-shadow` and `opacity` over 150ms `ease-out` (100ms on press), as `bridge.css` does. Anything that moves or enters (menus, modals, toasts, sheets) animates only `transform` and `opacity` and uses `var(--bridge-ease)`.
+- At a boundary, resist progressively (rubber-band). Never stop hard.
+
+## Typography and digits
+
+- Persian uses IRANYekanX. The font is licensed, so its file is **never committed**: it is git-ignored and is placed by hand at `public/fonts/iranyekanx/IRANYekanX-Variable.woff2`. When the file is missing the page falls back to the self-hosted Vazirmatn (`public/fonts/vazirmatn`). Arabic uses Cairo. Left-to-right locales use the system font stack.
+- **Persian digits are drawn by the font, never written into the data.** IRANYekanX (the FaNum build) draws Persian digits for Latin digit characters, and the Vazirmatn fallback does the same through `font-feature-settings: 'ss01'`. Do not convert digits in PHP, JavaScript or the database; stored values, copy-paste and exports stay Latin.
+- Emails, URLs, passwords and code keep Latin digits (see the `[lang='fa'] :is(input[type='email'], …)` rule in `bridge.css`). Add new identifier-like fields to that rule.
+- The type scale is set on `.fi-body` in `rem`. Never fixed pixels, so the user's text-size setting is respected.
+- **Right-to-left scripts: letter-spacing must be `0` and `text-transform: uppercase` must not be used.** Arabic-script letters join to each other and tracking cuts the joins.
+- Build hierarchy from weight, size and leading together. Numbers in tables use `font-variant-numeric: tabular-nums`.
+
+## Layout and right-to-left
+
+- Right-to-left is the first-class layout. Check every new screen in Persian before English.
+- Use logical properties and utilities only: `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `border-s`, `text-start`, `padding-inline`, `inset-inline-start`. Never `ml-*`, `mr-*`, `left-*`, `right-*`, `text-left`, or a four-value `padding`/`margin` shorthand that carries a side.
+- Direction-carrying icons (arrows, chevrons) must flip in right-to-left.
+- Emails, URLs, phone numbers, codes and amounts stay left-to-right inside right-to-left text.
+- Touch targets are at least 44px on coarse pointers; desktop density may stay compact.
+
+## Feedback and wording
+
+- Four kinds of feedback: status, completion, warning, error. Validate inline, not only on submit.
+- Every screen answers: where am I, where can I go, how do I get out.
+- Labels are specific ("Quotations", "Stock Moves"), never vague umbrellas.
+- No hard-coded user-facing strings. Every string goes through `__()` and must exist in every locale folder, including `fa`.
+
+## Accessibility (all three are required for any new surface)
+
+- `prefers-reduced-motion: reduce` — replace movement with a short opacity change; no scale, slide or bounce.
+- `prefers-reduced-transparency: reduce` — solid backgrounds, no blur.
+- `prefers-contrast: more` — solid backgrounds with a clearly visible border.
+- Every interactive element has a visible `:focus-visible` state: `outline: 2px solid var(--bridge-orange); outline-offset: 2px`.
+
+## Persian (fa) translation rules
+
+- Persian is a first-class locale (`config/app.php` → `supported_locales.fa`, right-to-left). When you add or change an English string, add the Persian one in the matching `lang/fa/` file in the same change.
+- Same keys, same order, placeholders (`:name`, `:count`) untouched.
+- Natural Iranian business Persian. Use ی and ک (not Arabic ي and ك) and the half-space (U+200C): «می‌شود»، «گزارش‌ها»، «به‌روزرسانی».
+- Fixed terms: Quotation «پیش‌فاکتور», Invoice «فاکتور», Bill «صورت‌حساب خرید», Vendor «تأمین‌کننده», Customer «مشتری», Warehouse «انبار», Journal Entry «سند حسابداری», Debit/Credit «بدهکار/بستانکار», Lead «سرنخ», Opportunity «فرصت», Time Off «مرخصی», Point of Sale «پایانه فروش», Draft «پیش‌نویس», Settings «تنظیمات».
+</bridge-design-rules>

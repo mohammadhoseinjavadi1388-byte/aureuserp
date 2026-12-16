@@ -3,17 +3,19 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <style type="text/css">
-        .agreement,
-        .agreement table,
-        .agreement th,
-        .agreement td,
-        .agreement div,
-        .agreement span,
-        .agreement p,
-        .agreement b,
-        .agreement strong {
-            font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
-        }
+        @unless ($forScreen ?? false)
+            .agreement,
+            .agreement table,
+            .agreement th,
+            .agreement td,
+            .agreement div,
+            .agreement span,
+            .agreement p,
+            .agreement b,
+            .agreement strong {
+                font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
+            }
+        @endunless
 
         body {
             margin: 0;
@@ -55,6 +57,24 @@
 
         .clearfix {
             clear: both;
+        }
+
+        .company-logo {
+            display: block;
+            max-width: 180px;
+            max-height: 60px;
+            margin-bottom: 8px;
+        }
+
+        .installments {
+            clear: both;
+            margin-top: 15px;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
+        }
+
+        .items-table.installments-table th:first-child,
+        .items-table.installments-table td:first-child {
+            width: 50%;
         }
 
         .agreement-title {
@@ -107,6 +127,11 @@
         .items-table th:first-child,
         .items-table td:first-child {
             width: 40%;
+        }
+
+        .items-table th.taxes,
+        .items-table td.taxes {
+            width: {{ $isRtl ? '20%' : 'auto' }};
         }
 
         .items-table tr:nth-child(even) {
@@ -176,97 +201,7 @@
 <body>
     <div class="agreement">
         <!-- Header Section -->
-        <div class="header">
-            <!-- Company Address -->
-            <div class="company-info">
-                <div style="font-size: 22px; color: #1a4587; margin-bottom: 6px;">{{ $record->company->name }}</div>
-
-                @if ($record->company->partner)
-                    <div>
-                        {{ $record->company->partner->street1 }}
-
-                        @if ($record->company->partner->street2)
-                            ,{{ $record->company->partner->street2 }}
-                        @endif
-                    </div>
-
-                    <div>
-                        {{ $record->company->partner->city }},
-
-                        @if ($record->company->partner->state)
-                            {{ $record->company->partner->state->name }},
-                        @endif
-
-                        {{ $record->company->partner->zip }}
-                    </div>
-
-                    @if ($record->company->partner->country)
-                        <div>
-                            {{ $record->company->partner->country->name }}
-                        </div>
-                    @endif
-
-                    @if ($record->company->email)
-                        <div>
-                            Email:
-                            {{ $record->company->email }}
-                        </div>
-                    @endif
-
-                    @if ($record->company->phone)
-                        <div>
-                            Phone:
-                            {{ $record->company->phone }}
-                        </div>
-                    @endif
-                @endif
-            </div>
-
-            <!-- Customer Address -->
-            <div class="vendor-info">
-                <div style="font-size: 22px; margin-bottom: 6px;">{{ $record->partner->name }}</div>
-
-                <div>
-                    {{ $record->partner->street1 }}
-
-                    @if ($record->partner->street2)
-                        ,{{ $record->partner->street2 }}
-                    @endif
-                </div>
-
-                <div>
-                    {{ $record->partner->city }},
-
-                    @if ($record->partner->state)
-                        {{ $record->partner->state->name }},
-                    @endif
-
-                    {{ $record->partner->zip }}
-                </div>
-
-                @if ($record->partner->country)
-                    <div>
-                        {{ $record->partner->country->name }}
-                    </div>
-                @endif
-
-                @if ($record->partner->email)
-                    <div>
-                        Email:
-                        {{ $record->partner->email }}
-                    </div>
-                @endif
-
-                @if ($record->partner->phone)
-                    <div>
-                        Phone:
-                        {{ $record->partner->phone }}
-                    </div>
-                @endif
-            </div>
-
-            <div class="clearfix"></div>
-        </div>
+        @include('accounts::invoice/actions/preview.parties')
 
         <!-- Agreement Title -->
         <div class="agreement-title">
@@ -279,21 +214,21 @@
                 @if ($record->invoice_date)
                     <td width="33%">
                         <strong>{{ __('accounts::account-manager.documents.labels.credit-note-date') }}</strong><br>
-                        {{ $record->invoice_date }}
+                        {{ \App\Support\JalaliDate::isActive() ? \App\Support\JalaliDate::format($record->invoice_date, 'Y/m/d') : $record->invoice_date->format('Y-m-d') }}
                     </td>
                 @endif
 
-                @if ($record->ref)
+                @if ($record->invoice_origin)
                     <td width="33%">
                         <strong>{{ __('accounts::account-manager.documents.labels.source') }}</strong><br>
-                        {{ $record->ref }}
+                        {{ $record->invoice_origin }}
                     </td>
                 @endif
 
                 @if ($record->invoice_date_due)
                     <td width="33%">
                         <strong>{{ __('accounts::account-manager.documents.labels.due-date') }}</strong><br>
-                        {{ $record->invoice_date_due?->format('Y-m-d') }}
+                        {{ \App\Support\JalaliDate::isActive() ? \App\Support\JalaliDate::format($record->invoice_date_due, 'Y/m/d') : $record->invoice_date_due->format('Y-m-d') }}
                     </td>
                 @endif
             </tr>
@@ -321,7 +256,7 @@
                             <th class="numeric">{{ __('accounts::account-manager.documents.labels.discount-percentage') }}</th>
                         @endif
 
-                        <th>{{ __('accounts::account-manager.documents.labels.taxes') }}</th>
+                        <th class="taxes">{{ __('accounts::account-manager.documents.labels.taxes') }}</th>
                         <th class="numeric">{{ __('accounts::account-manager.documents.labels.amount') }}</th>
                     </tr>
                 </thead>
@@ -329,8 +264,8 @@
                 <tbody>
                     @foreach ($record->invoiceLines as $item)
                     <tr>
-                        <td>{{ $item->product->name }}</td>
-                        <td class="numeric">{{ number_format($item->quantity) }}</td>
+                        <td>{{ $item->product?->name ?? $item->name }}</td>
+                        <td class="numeric">{{ rtrim(rtrim(number_format((float) $item->quantity, 4, '.', ','), '0'), '.') }}</td>
 
                         @if (settings(\Webkul\Product\Settings\ProductSettings::class)->enable_uom)
                             <td>{{ $item->product->uom->name }}</td>
@@ -342,7 +277,7 @@
                             <td class="numeric">{{ floatval($item->discount) }}%</td>
                         @endif
 
-                        <td>{{ $item->taxes->pluck('name')->implode(', ') ?: '-' }}</td>
+                        <td class="taxes">{{ $item->taxes->pluck('name')->implode($isRtl ? '، ' : ', ') ?: '-' }}</td>
                         <td class="numeric">{{ money($item->price_subtotal, $record->currency->name) }}</td>
                     </tr>
                     @endforeach
@@ -375,6 +310,8 @@
                 </tbody>
             </table>
         </div>
+
+        @include('accounts::invoice/actions/preview.installments')
 
         <!-- Payment Information Section -->
         @if ($record->name)

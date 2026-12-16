@@ -37,6 +37,11 @@ class ManageTasks extends ManageRelatedRecords
         return __('projects::filament/resources/project/pages/manage-tasks.title');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -50,6 +55,8 @@ class ManageTasks extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return TaskResource::table($table)
+            ->modelLabel(TaskResource::getModelLabel())
+            ->pluralModelLabel(TaskResource::getPluralModelLabel())
             ->recordActions([
                 ActionGroup::make([
                     ViewAction::make()

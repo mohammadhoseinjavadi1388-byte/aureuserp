@@ -16,9 +16,14 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\DateConstraint;
 use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint;
 use Filament\Tables\Filters\QueryBuilder\Constraints\RelationshipConstraint\Operators\IsRelatedToOperator;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Webkul\Account\Filament\Exports\PaymentExporter;
 use Webkul\Account\Models\Payment;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
+use Webkul\Partner\Filament\Resources\BankAccountResource;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class PaymentsTable
 {
@@ -141,6 +146,7 @@ class PaymentsTable
                                     ->label(__('accounts::filament/resources/payment.table.filters.customer-bank-account'))
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => BankAccountResource::scopeToReachableHolders($query))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('paymentMethodLine')
@@ -189,6 +195,7 @@ class PaymentsTable
                                     ->label(__('accounts::filament/resources/payment.table.filters.partner'))
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected()))
                                     ->preload(),
                             ),
                         DateConstraint::make('created_at')
@@ -202,6 +209,7 @@ class PaymentsTable
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
+                    ->visible(fn (Payment $record): bool => $record->isDeletable())
                     ->successNotification(
                         Notification::make()
                             ->success()
@@ -212,6 +220,9 @@ class PaymentsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(fn (Payment $record): Response => $record->isDeletable()
+                            ? Gate::inspect('delete', $record)
+                            : Response::deny(__('accounts::models/payment.errors.delete-not-allowed', ['name' => $record->name])))
                         ->successNotification(
                             Notification::make()
                                 ->success()

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'pedido',
+    'plural-model-label' => 'pedidos',
+
     'global-search' => [
         'vendor'    => 'Fornecedor',
         'reference' => 'Referência',

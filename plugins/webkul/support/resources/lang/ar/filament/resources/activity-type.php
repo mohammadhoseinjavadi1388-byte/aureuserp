@@ -3,6 +3,9 @@
 return [
     'title' => 'الأقسام',
 
+    'model-label'        => 'نوع النشاط',
+    'plural-model-label' => 'أنواع الأنشطة',
+
     'navigation' => [
         'title' => 'الأقسام',
         'group' => 'الموظفون',
@@ -62,6 +65,7 @@ return [
             'name'       => 'نوع النشاط',
             'summary'    => 'الملخص',
             'planned-in' => 'مخطط في',
+            'no-delay'   => 'بدون تأخير',
             'type'       => 'النوع',
             'action'     => 'الإجراء',
             'status'     => 'الحالة',
@@ -157,6 +161,10 @@ return [
                     'summary'             => 'الملخص',
                     'note'                => 'ملاحظة',
                 ],
+            ],
+
+            'summary-and-note' => [
+                'title' => 'الملخص والملاحظة',
             ],
 
             'delay-information' => [

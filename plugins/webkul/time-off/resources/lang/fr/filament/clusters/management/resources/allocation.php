@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'Allocation',
 
+    'plural-model-label' => 'Allocations',
+
     'navigation' => [
         'title' => 'Allocation',
     ],
@@ -30,6 +32,7 @@ return [
             'allocation'          => 'Allocation',
             'allocation-suffix'   => 'Nombre de jours',
             'reason'              => 'Motif',
+            'state'               => 'État',
         ],
     ],
 

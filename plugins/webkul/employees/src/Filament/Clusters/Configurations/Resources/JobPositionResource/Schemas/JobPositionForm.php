@@ -100,9 +100,11 @@ class JobPositionForm
                                             ->maxValue(99999999999)
                                             ->default(0),
                                         TextInput::make('no_of_employee')
+                                            ->label(__('employees::filament/clusters/configurations/resources/job-position.form.sections.workforce-planning.fields.current-employees'))
                                             ->disabled()
                                             ->dehydrated(false),
                                         TextInput::make('expected_employees')
+                                            ->label(__('employees::filament/clusters/configurations/resources/job-position.form.sections.workforce-planning.fields.expected-employees'))
                                             ->disabled()
                                             ->dehydrated(false),
                                         Select::make('employment_type_id')

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'hito',
+    'plural-model-label' => 'hitos',
+
     'navigation' => [
         'title' => 'Hitos',
     ],

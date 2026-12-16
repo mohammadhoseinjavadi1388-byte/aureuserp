@@ -3,6 +3,7 @@
 namespace Webkul\Sale\Services;
 
 use Exception;
+use Webkul\Chatter\Models\Message;
 use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Mail\SaleOrderCancelQuotation;
@@ -12,25 +13,71 @@ use Webkul\Support\Services\EmailService;
 
 class OrderMailer
 {
+    public function __construct(protected QuotationDocument $documents) {}
+
+    /**
+     * Mail the quotation to the chosen partners. With `attach_quotation` the quotation PDF is
+     * rendered now, once for all recipients, straight into the chatter folder, and linked to
+     * each logged message. A file the user added (`file`, stored by the send dialog in its own
+     * folder of the chatter folder) is mailed and linked the same way under the name the user
+     * gave it (`file_name`, see QuotationDocument::attachmentName()), so each file is kept
+     * once. When no mail goes out both are deleted again, so a send that fails leaves no file
+     * behind.
+     *
+     * @param  array{partners: array<int, int|string>, subject: ?string, description: ?string, attach_quotation?: bool, file?: ?string, file_name?: ?string}  $data
+     * @return array{sent: array<int, string>, failed: array<string, string>}
+     */
     public function sendQuotation(Order $record, array $data): array
     {
         $sent = [];
 
         $failed = [];
 
+        $quotationPdf = null;
+
+        $addedFile = $this->documents->keepForChatter($data['file'] ?? null);
+
+        $addedFileName = $addedFile !== null ? QuotationDocument::attachmentName($data['file_name'] ?? null, $addedFile) : null;
+
         foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
             if (empty($partner->email)) {
-                $failed[$partner->name] = 'No email address';
+                $failed[$partner->name] = __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.actions.notification.email.failure-reasons.no-email-address');
 
                 continue;
             }
 
+            if (($data['attach_quotation'] ?? false) && $quotationPdf === null) {
+                $quotationPdf = $this->documents->storeForChatter($record);
+            }
+
+            $files = [];
+
+            if ($quotationPdf !== null) {
+                $files[$quotationPdf] = basename($quotationPdf);
+            }
+
+            if ($addedFile !== null) {
+                $files[$addedFile] = $addedFileName;
+            }
+
             try {
-                $this->deliverQuotation($record, $partner, $data);
+                $message = $this->deliverQuotation($record, $partner, $data, $files);
+
+                foreach ($files as $path => $name) {
+                    $this->documents->attachToMessage($record, $message, $path, $name);
+                }
 
                 $sent[] = $partner->name;
             } catch (Exception $exception) {
-                $failed[$partner->name] = 'Email service error: '.$exception->getMessage();
+                $failed[$partner->name] = __('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.actions.notification.email.failure-reasons.service-error', [
+                    'message' => $exception->getMessage(),
+                ]);
+            }
+        }
+
+        if ($sent === []) {
+            foreach (array_filter([$quotationPdf, $addedFile]) as $path) {
+                $this->documents->delete($path);
             }
         }
 
@@ -43,7 +90,13 @@ class OrderMailer
         return ['sent' => $sent, 'failed' => $failed];
     }
 
-    protected function deliverQuotation(Order $record, Partner $partner, array $data): void
+    /**
+     * Mail the quotation to one partner and log the mail in the order's chatter. The files
+     * come from the private disk (see QuotationDocument) and are mailed under the given names.
+     *
+     * @param  array<string, string>  $files  path on the private disk => name in the e-mail
+     */
+    protected function deliverQuotation(Order $record, Partner $partner, array $data, array $files): Message
     {
         $view = 'sales::mails.sale-order-quotation';
 
@@ -53,19 +106,18 @@ class OrderMailer
             mailClass: SaleOrderQuotation::class,
             view: $view,
             payload: $payload,
-            attachments: [[
-                'path' => $data['file'],
-                'name' => basename($data['file']),
-            ]]
+            attachments: array_map(fn (string $path, string $name): array => [
+                'disk' => QuotationDocument::DISK,
+                'path' => $path,
+                'name' => $name,
+            ], array_keys($files), $files)
         );
 
-        $message = $record->addMessage([
+        return $record->addMessage([
             'from' => ['company' => current_company()->toArray()],
             'body' => view($view, compact('payload'))->render(),
             'type' => 'comment',
         ]);
-
-        $record->addAttachments([$data['file']], ['message_id' => $message->id]);
     }
 
     public function sendCancellation(Order $record, array $data): void
@@ -73,7 +125,7 @@ class OrderMailer
         $view = 'sales::mails.sale-order-cancel-quotation';
 
         foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
-            $payload = $this->payload($record, $partner, $data, 'Quotation');
+            $payload = $this->payload($record, $partner, $data, __('sales::filament/clusters/orders/resources/quotation.title'));
 
             app(EmailService::class)->send(
                 mailClass: SaleOrderCancelQuotation::class,

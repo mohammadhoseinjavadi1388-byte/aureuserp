@@ -10,6 +10,16 @@ return [
             'subject' => 'Objet',
             'message' => 'Message',
         ],
+
+        'defaults' => [
+            'subject'   => 'Demande de prix n° :name',
+            'greeting'  => 'Bonjour :vendor,',
+            'body'      => 'Veuillez trouver ci-joint la demande de prix **:name**.',
+            'questions' => 'Pour toute question, n’hésitez pas à nous contacter.',
+            'accept'    => 'Accepter',
+            'decline'   => 'Refuser',
+            'regards'   => 'Cordialement,',
+        ],
     ],
 
     'action' => [

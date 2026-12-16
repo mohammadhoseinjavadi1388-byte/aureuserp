@@ -27,5 +27,8 @@ return [
         'product-barcode'     => 'Product Barcode',
         'lot-serial-number'   => 'Lot/Serial Number',
         'lot-serial'          => 'Lot/Serial:',
+        'delivery-slip-note'  => 'Please inspect all items upon delivery. Report any discrepancies within 24 hours.',
+        'picking-note'        => 'All items have been checked and packed according to quality standards.',
+        'package-note'        => 'Verify contents against packing list before accepting delivery.',
     ],
 ];

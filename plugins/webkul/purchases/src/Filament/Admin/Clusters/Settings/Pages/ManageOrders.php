@@ -10,17 +10,19 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Webkul\Purchase\Settings\OrderSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageOrders extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-cart';
 
     protected static ?string $slug = 'purchase/manage-orders';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Purchase';
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Purchase;
 
     protected static ?int $navigationSort = 1;
 

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'البنود اليومية',
+    'title' => 'بند يومية',
 
     'navigation' => [
         'title' => 'البنود اليومية',

@@ -25,6 +25,14 @@ class ManageVariants extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('products::filament/resources/product/pages/manage-variants.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('products::filament/resources/product/pages/manage-variants.title');
@@ -113,7 +121,9 @@ class ManageVariants extends ManageRelatedRecords
             ...$table->getColumns(),
         ]);
 
-        $table->modelLabel(__('products::filament/resources/product/pages/manage-variants.title'));
+        $table
+            ->modelLabel(__('products::filament/resources/product/pages/manage-variants.model-label'))
+            ->pluralModelLabel(__('products::filament/resources/product/pages/manage-variants.plural-model-label'));
 
         return $table;
     }

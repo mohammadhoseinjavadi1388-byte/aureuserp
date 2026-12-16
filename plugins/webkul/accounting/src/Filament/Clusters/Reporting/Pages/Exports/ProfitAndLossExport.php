@@ -5,13 +5,21 @@ namespace Webkul\Accounting\Filament\Clusters\Reporting\Pages\Exports;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
+use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\FormatsExportCells;
 
-class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyles
+/**
+ * Amounts are written as numbers with the number format of the report currency, so Excel
+ * can add them up. The strict null comparison keeps a zero balance as the number 0 instead
+ * of an empty cell.
+ */
+class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStrictNullComparison, WithStyles
 {
+    use FormatsExportCells;
+
     protected array $profitLossData;
 
     protected Carbon $dateFrom;
@@ -31,9 +39,13 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
     {
         $rows = collect();
 
-        $rows->push([null, 'From '.$this->dateFrom->format('M d, Y').' to '.$this->dateTo->format('M d, Y')]);
+        $rows->push([__('accounting::filament/clusters/reporting.common.from-to', [
+            'report' => __('accounting::filament/clusters/reporting.pages.profit-loss.navigation.title'),
+            'from'   => $this->exportDate($this->dateFrom),
+            'to'     => $this->exportDate($this->dateTo),
+        ]), null]);
         $rows->push([null, null]);
-        $rows->push([null, 'Balance']);
+        $rows->push([null, __('accounting::filament/clusters/reporting.common.balance')]);
         $rows->push([null, null]);
 
         $rowIndex = 5;
@@ -50,8 +62,8 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
                 foreach ($section['accounts'] as $account) {
                     $accountName = ($account['code'] ? $account['code'].' - ' : '').$account['name'];
                     $rows->push([
-                        '            '.$accountName,
-                        number_format($account['balance'], 2),
+                        $accountName,
+                        $this->exportAmount($account['balance']),
                     ]);
                     $this->rowMetadata[$rowIndex] = 'account_line';
                     $rowIndex++;
@@ -59,13 +71,13 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
 
                 $rows->push([
                     $section['total_label'],
-                    number_format($section['total'], 2),
+                    $this->exportAmount($section['total']),
                 ]);
                 $this->rowMetadata[$rowIndex] = 'section_total';
                 $rowIndex++;
             } else {
                 $rows->push([
-                    '            '.$section['empty_message'],
+                    $section['empty_message'],
                     '',
                 ]);
                 $this->rowMetadata[$rowIndex] = 'empty_message';
@@ -77,8 +89,10 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
         }
 
         $rows->push([
-            $this->profitLossData['is_profit'] ? 'Net Profit' : 'Net Loss',
-            number_format(abs($this->profitLossData['net_income']), 2),
+            $this->profitLossData['is_profit']
+                ? __('accounting::filament/clusters/reporting.common.net-profit')
+                : __('accounting::filament/clusters/reporting.common.net-loss'),
+            $this->exportAmount(abs($this->profitLossData['net_income'])),
         ]);
         $this->rowMetadata[$rowIndex] = 'net_income';
 
@@ -95,16 +109,19 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
 
     public function styles(Worksheet $sheet)
     {
-        $lastRow = count($this->rowMetadata) + 5;
+        $this->applyExportDirection($sheet);
 
-        $sheet->getStyle('B1')->applyFromArray([
-            'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+        $lastRow = $sheet->getHighestRow();
+
+        $sheet->getStyle('A1:B1')->applyFromArray([
+            'font'      => ['bold' => true, 'size' => 14, 'color' => ['rgb' => '000000']],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
         ]);
+        $sheet->mergeCells('A1:B1');
 
         $sheet->getStyle('B3')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
             'borders'   => [
                 'bottom' => [
                     'borderStyle' => Border::BORDER_THICK,
@@ -116,7 +133,7 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
         $styleMap = [
             'section_header' => [
                 'font'      => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
                 'borders'   => [
                     'bottom' => [
                         'borderStyle' => Border::BORDER_DOUBLE,
@@ -126,11 +143,11 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
             ],
             'account_line' => [
                 'font'      => ['size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'section_total' => [
                 'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
                 'borders'   => [
                     'bottom' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -140,7 +157,7 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
             ],
             'empty_message' => [
                 'font'      => ['italic' => true, 'size' => 12, 'color' => ['rgb' => '999999']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
         ];
 
@@ -148,11 +165,11 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
             if ($type === 'net_income') {
                 $sheet->getStyle("A{$rowNum}")->applyFromArray([
                     'font'      => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '666666']],
-                    'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                    'alignment' => ['horizontal' => $this->exportStartAlignment()],
                 ]);
                 $sheet->getStyle("B{$rowNum}")->applyFromArray([
                     'font'      => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '666666']],
-                    'alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT],
+                    'alignment' => ['horizontal' => $this->exportEndAlignment()],
                 ]);
                 $sheet->getStyle("A{$rowNum}:B{$rowNum}")->applyFromArray([
                     'borders' => [
@@ -167,7 +184,10 @@ class ProfitAndLossExport implements FromCollection, WithColumnWidths, WithStyle
             }
         }
 
-        $sheet->getStyle("B5:B{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->getStyle("B5:B{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
+        $sheet->getStyle("B5:B{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
+
+        $this->applyExportIndents($sheet, $this->rowMetadata, ['account_line' => 1, 'empty_message' => 1]);
 
         return [];
     }

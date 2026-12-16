@@ -73,6 +73,32 @@ class Role extends BaseRole
             ->all();
     }
 
+    /**
+     * The name to show for a role: the system roles get a translated name («Admin» reads as the
+     * administrator in the viewer's language); every other role keeps the name it was given.
+     */
+    public static function displayName(?string $name): ?string
+    {
+        if (blank($name)) {
+            return $name;
+        }
+
+        $normalized = static::normalizeRoleName($name);
+
+        if (! in_array($normalized, static::getSystemRoleNames(), true)) {
+            return $name;
+        }
+
+        $superAdminNames = array_map(
+            fn (string $roleName): string => static::normalizeRoleName($roleName),
+            array_filter([config('filament-shield.super_admin.name'), 'super_admin'], 'is_string'),
+        );
+
+        return in_array($normalized, $superAdminNames, true)
+            ? __('security::filament/resources/role.system-roles.super-admin')
+            : __('security::filament/resources/role.system-roles.admin');
+    }
+
     protected static function normalizeRoleName(string $name): string
     {
         return Str::of($name)->trim()->lower()->toString();

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'factura de proveedor',
+    'plural-model-label' => 'facturas de proveedor',
+
     'title' => 'Factura',
 
     'navigation' => [
@@ -19,17 +22,18 @@ return [
             'general' => [
                 'title'  => 'General',
                 'fields' => [
-                    'vendor-bill'       => 'Factura de proveedor',
-                    'vendor'            => 'Proveedor',
-                    'bill-date'         => 'Fecha de la factura',
-                    'bill-reference'    => 'Referencia de la factura',
-                    'accounting-date'   => 'Fecha contable',
-                    'payment-reference' => 'Referencia de pago',
-                    'recipient-bank'    => 'Banco del destinatario',
-                    'due-date'          => 'Fecha de vencimiento',
-                    'payment-term'      => 'Condición de pago',
-                    'journal'           => 'Diario',
-                    'currency'          => 'Moneda',
+                    'vendor-bill'        => 'Factura de proveedor',
+                    'vendor'             => 'Proveedor',
+                    'bill-date'          => 'Fecha de la factura',
+                    'bill-reference'     => 'Referencia de la factura',
+                    'accounting-date'    => 'Fecha contable',
+                    'payment-reference'  => 'Referencia de pago',
+                    'recipient-bank'     => 'Banco del destinatario',
+                    'due-date'           => 'Fecha de vencimiento',
+                    'due-date-from-term' => 'Se calcula a partir del plazo de pago al guardar',
+                    'payment-term'       => 'Condición de pago',
+                    'journal'            => 'Diario',
+                    'currency'           => 'Moneda',
                 ],
             ],
         ],
@@ -113,6 +117,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Importe pendiente',
             'bill-currency'    => 'Moneda de la factura',
+            'due-today'        => 'Hoy',
         ],
 
         'summarizers' => [
@@ -163,8 +168,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pago eliminado',
-                    'body'  => 'El pago se ha eliminado correctamente.',
+                    'title' => 'Factura de proveedor eliminada',
+                    'body'  => 'La factura de proveedor se ha eliminado correctamente.',
                 ],
             ],
         ],
@@ -172,8 +177,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagos eliminados',
-                    'body'  => 'Los pagos se han eliminado correctamente.',
+                    'title' => 'Facturas de proveedor eliminadas',
+                    'body'  => 'Las facturas de proveedor se han eliminado correctamente.',
                 ],
             ],
         ],
@@ -192,6 +197,7 @@ return [
 
                 'entries' => [
                     'vendor-invoice'    => 'Factura de proveedor',
+                    'payment-state'     => 'Estado del pago',
                     'vendor'            => 'Proveedor',
                     'bill-date'         => 'Fecha de la factura',
                     'bill-reference'    => 'Referencia de la factura',

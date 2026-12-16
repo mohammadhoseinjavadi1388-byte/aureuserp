@@ -15,6 +15,7 @@ use Webkul\Crm\CRMServiceProvider;
 use Webkul\Employee\EmployeeServiceProvider;
 use Webkul\Field\FieldServiceProvider;
 use Webkul\FullCalendar\FullCalendarServiceProvider;
+use Webkul\Gamification\GamificationServiceProvider;
 use Webkul\Inventory\InventoryServiceProvider;
 use Webkul\Invoice\InvoiceServiceProvider;
 use Webkul\Maintenance\MaintenanceServiceProvider;
@@ -69,5 +70,6 @@ return [
     FullCalendarServiceProvider::class,
     TimesheetServiceProvider::class,
     WebsiteServiceProvider::class,
+    GamificationServiceProvider::class,
     PluginManagerServiceProvider::class,
 ];

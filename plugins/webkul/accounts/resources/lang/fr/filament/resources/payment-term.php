@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'condition de paiement',
+    'plural-model-label' => 'conditions de paiement',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -8,6 +11,8 @@ return [
                 'company'              => 'Société',
                 'company-placeholder'  => 'Toutes les sociétés',
                 'early-discount'       => 'Escompte anticipé',
+                'discount-percentage'  => 'Pourcentage d\'escompte',
+                'discount-days'        => 'Jours d\'escompte',
                 'discount-days-prefix' => 'si payé sous',
                 'discount-days-suffix' => 'jours',
                 'reduced-tax'          => 'Taxe réduite',
@@ -23,13 +28,22 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'fields' => [
-                            'value'                  => 'Valeur',
-                            'due'                    => 'Échéance',
+                            'value'                  => 'Type',
+                            'due'                    => 'Pourcentage ou montant',
                             'delay-type'             => 'Type de délai',
                             'days-on-the-next-month' => 'Jours du mois suivant',
                             'days'                   => 'Jours',
                         ],
                     ],
+                ],
+
+                'preview' => [
+                    'label'                 => 'Aperçu de la condition de paiement',
+                    'example'               => 'Facture type de :amount du :date',
+                    'title'                 => 'Aperçu des conditions de paiement',
+                    'installment'           => 'Échéance de :amount due le :date',
+                    'percent-total-warning' => 'Les lignes en pourcentage totalisent :total%. Elles doivent totaliser 100%.',
+                    'exceeds-total-warning' => 'Les lignes précédentes dépassent déjà le total de la facture, la dernière échéance serait donc négative.',
                 ],
             ],
         ],
@@ -135,8 +149,8 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'entries' => [
-                            'value'                  => 'Valeur',
-                            'due'                    => 'Échéance',
+                            'value'                  => 'Type',
+                            'due'                    => 'Pourcentage ou montant',
                             'delay-type'             => 'Type de délai',
                             'days-on-the-next-month' => 'Jours du mois suivant',
                             'days'                   => 'Jours',

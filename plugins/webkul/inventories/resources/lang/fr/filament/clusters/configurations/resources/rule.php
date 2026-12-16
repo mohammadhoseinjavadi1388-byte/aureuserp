@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'règle',
+    'plural-model-label' => 'règles',
+
     'navigation' => [
         'title' => 'Règles',
         'group' => 'Gestion d\'entrepôt',

@@ -36,6 +36,11 @@ class ApplicantResource extends Resource
         return __('recruitments::filament/clusters/applications/resources/applicant.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('recruitments::filament/clusters/applications/resources/applicant.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('recruitments::filament/clusters/applications/resources/applicant.navigation.title');

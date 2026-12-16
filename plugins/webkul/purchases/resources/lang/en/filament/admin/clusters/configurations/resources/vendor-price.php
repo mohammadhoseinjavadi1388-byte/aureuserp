@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'product supplier',
+    'plural-model-label' => 'product suppliers',
+
     'navigation' => [
         'title' => 'Vendor Price Lists',
     ],
@@ -71,6 +74,8 @@ return [
             'ends-before'   => 'Valid To Date',
             'created-from'  => 'Created From',
             'created-until' => 'Created Until',
+            'range-from'    => 'From',
+            'range-to'      => 'To',
         ],
 
         'groups' => [

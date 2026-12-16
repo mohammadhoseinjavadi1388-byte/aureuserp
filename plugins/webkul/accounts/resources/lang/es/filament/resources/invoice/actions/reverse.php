@@ -3,6 +3,8 @@
 return [
     'title' => 'Revertir',
 
+    'reference' => 'Reversión de: :name, :reason',
+
     'modal' => [
         'heading' => 'Crear reversión',
 

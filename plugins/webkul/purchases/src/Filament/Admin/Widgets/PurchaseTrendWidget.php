@@ -2,6 +2,7 @@
 
 namespace Webkul\Purchase\Filament\Admin\Widgets;
 
+use App\Support\PeriodLabel;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use DateInterval;
 use DatePeriod;
@@ -43,7 +44,7 @@ class PurchaseTrendWidget extends DashboardChartWidget
         $series = array_fill_keys(array_keys(self::SERIES_COLORS), []);
 
         foreach (new DatePeriod($start, new DateInterval('P1D'), (clone $end)->addDay()) as $date) {
-            $labels[] = $date->format('M d');
+            $labels[] = PeriodLabel::day($date, 'M d');
 
             $daily = $byDay[$date->format('Y-m-d')] ?? collect();
 

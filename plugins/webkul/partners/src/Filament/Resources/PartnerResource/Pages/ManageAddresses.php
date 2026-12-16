@@ -27,6 +27,11 @@ class ManageAddresses extends ManageRelatedRecords
         return __('partners::filament/resources/partner/pages/manage-addresses.title');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -57,6 +62,8 @@ class ManageAddresses extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return AddressResource::table($table)
+            ->modelLabel(PartnerResource::getModelLabel())
+            ->pluralModelLabel(PartnerResource::getPluralModelLabel())
             ->headerActions([]);
     }
 }

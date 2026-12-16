@@ -18,6 +18,14 @@ class ManageDistributionForInvoice extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('accounts::filament/resources/tax/pages/manage-distribution-for-invoice.title');
+    }
+
     public function getDocumentType(): string
     {
         return DocumentType::INVOICE->value;

@@ -11,6 +11,7 @@ return [
         'customer'  => 'Customer',
         'reference' => 'Reference',
         'amount'    => 'Amount',
+        'date'      => 'Quotation date',
     ],
 
     'form' => [
@@ -316,6 +317,7 @@ return [
                     'customer'       => 'Customer',
                     'expiration'     => 'Expiration',
                     'quotation-date' => 'Quotation Date',
+                    'order-date'     => 'Order Date',
                     'payment-term'   => 'Payment Term',
                 ],
             ],
@@ -338,6 +340,7 @@ return [
                             'qty-invoiced'        => 'Invoiced',
                             'uom'                 => 'UOM',
                             'lead-time'           => 'Lead Time',
+                            'lead-time-days'      => 'days',
                             'packaging-qty'       => 'Packaging Quantity',
                             'packaging'           => 'Packaging',
                             'unit-price'          => 'Unit Price',

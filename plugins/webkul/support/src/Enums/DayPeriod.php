@@ -6,6 +6,8 @@ enum DayPeriod: string
 {
     case Morning = 'morning';
 
+    case Lunch = 'lunch';
+
     case Afternoon = 'afternoon';
 
     case Evening = 'evening';
@@ -16,6 +18,7 @@ enum DayPeriod: string
     {
         return [
             self::Morning->value   => __('support::enums/day-period.morning'),
+            self::Lunch->value     => __('support::enums/day-period.lunch'),
             self::Afternoon->value => __('support::enums/day-period.afternoon'),
             self::Evening->value   => __('support::enums/day-period.evening'),
             self::Night->value     => __('support::enums/day-period.night'),

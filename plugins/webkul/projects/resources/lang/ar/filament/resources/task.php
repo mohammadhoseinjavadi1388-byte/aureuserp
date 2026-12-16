@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مهمة',
+    'plural-model-label' => 'المهام',
+
     'title' => 'المهام',
 
     'navigation' => [
@@ -19,16 +22,20 @@ return [
                 'title' => 'عام',
 
                 'fields' => [
-                    'title'             => 'العنوان',
-                    'title-placeholder' => 'عنوان المهمة...',
-                    'tags'              => 'الوسوم',
-                    'name'              => 'الاسم',
-                    'color'             => 'اللون',
-                    'description'       => 'الوصف',
-                    'project'           => 'المشروع',
-                    'status'            => 'الحالة',
-                    'start_date'        => 'تاريخ البداية',
-                    'end_date'          => 'تاريخ النهاية',
+                    'title'               => 'العنوان',
+                    'title-placeholder'   => 'عنوان المهمة...',
+                    'tags'                => 'الوسوم',
+                    'name'                => 'الاسم',
+                    'color'               => 'اللون',
+                    'description'         => 'الوصف',
+                    'project'             => 'المشروع',
+                    'state'               => 'الحالة',
+                    'status'              => 'الحالة',
+                    'stage'               => 'المرحلة',
+                    'stage-missing'       => 'لا يحتوي هذا المشروع على مراحل مهام بعد. أضف مرحلة في تبويب مراحل المهام في المشروع، ثم احفظ المهمة.',
+                    'stage-needs-project' => 'اختر مشروعًا أولًا؛ تظهر مراحل مهامه هنا.',
+                    'start_date'          => 'تاريخ البداية',
+                    'end_date'            => 'تاريخ النهاية',
                 ],
             ],
 
@@ -194,6 +201,7 @@ return [
 
                 'entries' => [
                     'allocated-time'        => 'الوقت المخصص',
+                    'allocated-time-suffix' => ' ساعة',
                     'time-spent'            => 'الوقت المستغرق',
                     'time-spent-suffix'     => ' ساعة',
                     'time-remaining'        => 'الوقت المتبقي',

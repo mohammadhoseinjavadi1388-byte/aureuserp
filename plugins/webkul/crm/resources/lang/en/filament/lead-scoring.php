@@ -6,14 +6,16 @@ return [
     'convert-100' => 'A lead at 100% probability cannot be converted. Lower its probability first.',
 
     'popover' => [
-        'heading'    => 'Probability details',
-        'computed'   => 'Computed probability',
-        'team'       => 'Sales team',
-        'no-team'    => 'No sales team',
-        'no-history' => 'Not enough won and lost history yet to compute a probability.',
-        'manual'     => 'The probability was set by hand; this is the computed one.',
-        'positives'  => 'Top Positives',
-        'negatives'  => 'Top Negatives',
+        'heading'         => 'Probability details',
+        'computed'        => 'Computed probability',
+        'basis'           => 'How it is computed',
+        'team'            => 'Sales team',
+        'no-team'         => 'No sales team',
+        'no-history'      => 'Not enough won and lost history yet to compute a probability.',
+        'limited-history' => 'There is little history yet (:won won, :lost lost), so the probability is the share of past records at this stage that were won. The record\'s details count once there are at least :minimum won and :minimum lost records.',
+        'manual'          => 'The probability was set by hand; this is the computed one.',
+        'positives'       => 'Top Positives',
+        'negatives'       => 'Top Negatives',
     ],
 
     'factors' => [

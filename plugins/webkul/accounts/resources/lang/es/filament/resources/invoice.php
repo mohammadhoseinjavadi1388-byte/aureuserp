@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'factura',
+    'plural-model-label' => 'facturas',
+
     'title' => 'Factura',
 
     'navigation' => [
@@ -20,13 +23,14 @@ return [
                 'title'  => 'General',
 
                 'fields' => [
-                    'customer-invoice' => 'Factura de cliente',
-                    'customer'         => 'Cliente',
-                    'invoice-date'     => 'Fecha de factura',
-                    'due-date'         => 'Fecha de vencimiento',
-                    'payment-term'     => 'Condición de pago',
-                    'journal'          => 'Diario',
-                    'currency'         => 'Moneda',
+                    'customer-invoice'   => 'Factura de cliente',
+                    'customer'           => 'Cliente',
+                    'invoice-date'       => 'Fecha de factura',
+                    'due-date'           => 'Fecha de vencimiento',
+                    'due-date-from-term' => 'Se calcula a partir del plazo de pago al guardar',
+                    'payment-term'       => 'Condición de pago',
+                    'journal'            => 'Diario',
+                    'currency'           => 'Moneda',
                 ],
             ],
         ],
@@ -123,6 +127,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Importe pendiente',
             'invoice-currency' => 'Moneda de la factura',
+            'due-today'        => 'Hoy',
         ],
 
         'summarizers' => [
@@ -173,8 +178,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pago eliminado',
-                    'body'  => 'El pago se ha eliminado correctamente.',
+                    'title' => 'Factura eliminada',
+                    'body'  => 'La factura se ha eliminado correctamente.',
                 ],
             ],
         ],
@@ -182,8 +187,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagos eliminados',
-                    'body'  => 'Los pagos se han eliminado correctamente.',
+                    'title' => 'Facturas eliminadas',
+                    'body'  => 'Las facturas se han eliminado correctamente.',
                 ],
             ],
         ],
@@ -200,13 +205,26 @@ return [
             'general' => [
                 'title'   => 'General',
                 'entries' => [
-                    'customer-invoice' => 'Factura de cliente',
-                    'customer'         => 'Cliente',
-                    'invoice-date'     => 'Fecha de factura',
-                    'due-date'         => 'Fecha de vencimiento',
-                    'payment-term'     => 'Condición de pago',
-                    'journal'          => 'Diario',
-                    'currency'         => 'Moneda',
+                    'customer-invoice'       => 'Factura de cliente',
+                    'payment-state'          => 'Estado del pago',
+                    'customer'               => 'Cliente',
+                    'invoice-date'           => 'Fecha de factura',
+                    'due-date'               => 'Fecha de vencimiento',
+                    'payment-term'           => 'Condición de pago',
+                    'journal'                => 'Diario',
+                    'currency'               => 'Moneda',
+                    'source-document'        => 'Documento de origen',
+                    'original-invoice'       => 'Factura original',
+                    'credit-notes'           => 'Notas de crédito',
+                    'credit-note-with-state' => ':name (:state)',
+                ],
+            ],
+
+            'installments' => [
+                'title'   => 'Plazos',
+                'entries' => [
+                    'due-date' => 'Fecha de vencimiento',
+                    'amount'   => 'Importe',
                 ],
             ],
         ],
@@ -288,6 +306,12 @@ return [
     ],
 
     'summary' => [
+        'paid-on'             => 'Pagado el :date',
+        'amount-due'          => 'Importe pendiente',
+        'outstanding-credits' => 'Créditos pendientes',
+        'outstanding-debits'  => 'Débitos pendientes',
+        'less-payment'        => 'Menos pagos',
+
         'actions' => [
             'reconcile' => [
                 'label' => 'Agregar',

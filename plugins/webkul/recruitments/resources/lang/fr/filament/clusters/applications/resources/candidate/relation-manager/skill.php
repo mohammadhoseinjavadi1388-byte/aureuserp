@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'compétence',
+    'plural-model-label' => 'compétences',
+
     'form' => [
         'sections' => [
             'fields' => [

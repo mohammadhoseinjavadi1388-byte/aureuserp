@@ -1,7 +1,9 @@
 <?php
 
 return [
-    'title' => 'Apontamentos de horas',
+    'title'              => 'Apontamentos de horas',
+    'model-label'        => 'apontamento de horas',
+    'plural-model-label' => 'apontamentos de horas',
 
     'form' => [
         'date'                   => 'Data',

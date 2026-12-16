@@ -128,7 +128,7 @@ class CalendarAttendance extends RelationManager
                     ->formatStateUsing(fn ($state) => DayOfWeek::options()[$state]),
                 TextColumn::make('day_period')
                     ->label(__('support::filament/resources/calendar/relation-managers/working-hours.table.columns.day-period'))
-                    ->formatStateUsing(fn ($state) => ucfirst($state))
+                    ->formatStateUsing(fn ($state) => DayPeriod::options()[$state] ?? $state)
                     ->badge()
                     ->color('secondary'),
                 TextColumn::make('hour_from')
@@ -261,7 +261,7 @@ class CalendarAttendance extends RelationManager
                                         TextEntry::make('day_period')
                                             ->label(__('support::filament/resources/calendar/relation-managers/working-hours.infolist.sections.timing-information.entries.day-period'))
                                             ->placeholder('—')
-                                            ->formatStateUsing(fn ($state) => DayPeriod::options()[$state])
+                                            ->formatStateUsing(fn ($state) => DayPeriod::options()[$state] ?? $state)
                                             ->icon('heroicon-o-clock'),
                                         TextEntry::make('week_type')
                                             ->formatStateUsing(fn ($state) => WeekType::options()[$state])

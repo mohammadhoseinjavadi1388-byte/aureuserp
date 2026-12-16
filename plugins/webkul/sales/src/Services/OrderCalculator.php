@@ -140,6 +140,11 @@ class OrderCalculator
         return $line;
     }
 
+    /**
+     * The delivered quantity of a line. A stock-move line counts its done deliveries only
+     * while the inventories module is installed; without it the stored quantity is kept,
+     * as for a manual line, because there are no moves to count.
+     */
     public function refreshQtyDelivered(OrderLine $line): OrderLine
     {
         if ($line->qty_delivered_method == QtyDeliveredMethod::MANUAL) {
@@ -147,6 +152,12 @@ class OrderCalculator
         }
 
         if ($line->qty_delivered_method != QtyDeliveredMethod::STOCK_MOVE) {
+            return $line;
+        }
+
+        if (! Package::isPluginInstalled('inventories')) {
+            $line->qty_delivered ??= 0.0;
+
             return $line;
         }
 
@@ -233,13 +244,21 @@ class OrderCalculator
         return $order;
     }
 
+    /**
+     * Give a new line the same delivered-quantity method the quotation form gives it: stock
+     * moves when the inventories module is installed, manual otherwise.
+     */
     public function refreshDeliveryMethod(OrderLine $line): OrderLine
     {
         if ($line->qty_delivered_method) {
             return $line;
         }
 
-        $line->qty_delivered_method = $line->is_expense ? 'analytic' : 'stock_move';
+        $line->qty_delivered_method = match (true) {
+            (bool) $line->is_expense                  => 'analytic',
+            Package::isPluginInstalled('inventories') => QtyDeliveredMethod::STOCK_MOVE,
+            default                                   => QtyDeliveredMethod::MANUAL,
+        };
 
         return $line;
     }

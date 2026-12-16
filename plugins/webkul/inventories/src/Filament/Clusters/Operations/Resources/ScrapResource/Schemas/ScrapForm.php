@@ -11,6 +11,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Inventory\Enums\LocationType;
 use Webkul\Inventory\Enums\ProductTracking;
@@ -24,6 +25,8 @@ use Webkul\Inventory\Models\Lot;
 use Webkul\Inventory\Models\Package;
 use Webkul\Inventory\Models\Product;
 use Webkul\Partner\Filament\Resources\PartnerResource;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Enums\ProductType;
 
 class ScrapForm
@@ -57,10 +60,10 @@ class ScrapForm
                                                     ->where(owned_by_company($get('company_id'))),
                                             )
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                             })
                                             ->disableOptionWhen(function ($label) {
-                                                return str_contains($label, ' (Deleted)');
+                                                return str_contains($label, ' ('.__('Deleted').')');
                                             })
                                             ->searchable()
                                             ->preload()
@@ -167,7 +170,9 @@ class ScrapForm
                                             ->disabled(fn ($record): bool => $record?->state == ScrapState::DONE),
                                         Select::make('partner_id')
                                             ->label(__('inventories::filament/clusters/operations/resources/scrap.form.sections.general.fields.owner'))
-                                            ->relationship('partner', 'name')
+                                            ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $query->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id'))))
+                                            ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                            ->validationMessages(ReachableRecord::selectMessages())
                                             ->searchable()
                                             ->preload()
                                             ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))

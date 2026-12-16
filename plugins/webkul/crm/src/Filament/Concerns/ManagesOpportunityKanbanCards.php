@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Concerns;
 
+use App\Support\PersianMoney;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -76,10 +77,10 @@ trait ManagesOpportunityKanbanCards
         if ($shows('expected_revenue')
             && (float) $record->expected_revenue > 0) {
             $card->line(
-                Number::currency((float) $record->expected_revenue, $currency),
+                PersianMoney::isActive() ? PersianMoney::format($record->expected_revenue, $currency) : Number::currency((float) $record->expected_revenue, $currency),
                 tooltip: __('crm::filament/clusters/sales/resources/opportunity/pages/kanban-opportunities.card.expected-revenue'),
                 strong: true,
-                suffix: (float) $record->recurring_revenue > 0 ? '+ '.Number::currency((float) $record->recurring_revenue, $currency).($record->recurringPlan ? ' '.$record->recurringPlan->name : '') : null,
+                suffix: (float) $record->recurring_revenue > 0 ? '+ '.(PersianMoney::isActive() ? PersianMoney::format($record->recurring_revenue, $currency) : Number::currency((float) $record->recurring_revenue, $currency)).($record->recurringPlan ? ' '.$record->recurringPlan->name : '') : null,
             );
         }
 

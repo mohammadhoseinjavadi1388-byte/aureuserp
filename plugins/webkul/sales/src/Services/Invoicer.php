@@ -48,6 +48,7 @@ class Invoicer
             'invoice_payment_term_id' => $record->payment_term_id,
             'partner_id'              => $record->partner_id,
             'fiscal_position_id'      => $record->fiscal_position_id,
+            'invoice_user_id'         => $record->user_id,
         ]);
 
         $record->accountMoves()->attach($accountMove->id);

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'شرط استحقاق',
+    'plural-model-label' => 'شروط الاستحقاق',
+
     'form' => [
         'value'                  => 'القيمة',
         'due'                    => 'الاستحقاق',

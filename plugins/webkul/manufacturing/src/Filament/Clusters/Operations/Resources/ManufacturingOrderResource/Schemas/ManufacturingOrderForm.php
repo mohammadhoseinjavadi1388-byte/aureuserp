@@ -41,10 +41,12 @@ use Webkul\Manufacturing\Models\Order;
 use Webkul\Manufacturing\Models\Product;
 use Webkul\Manufacturing\Models\WorkOrder;
 use Webkul\Product\Enums\ProductType;
+use Webkul\Support\Enums\UOMType;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn as RepeaterTableColumn;
 use Webkul\Support\Models\Scopes\CompanyScope;
 use Webkul\Support\Models\UOM;
+use Webkul\Support\Models\UOMCategory;
 
 class ManufacturingOrderForm
 {
@@ -116,11 +118,11 @@ class ManufacturingOrderForm
                                     ->live()
                                     ->disabled(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                                     })
                                     ->wrapOptionLabels(false)
                                     ->disableOptionWhen(function ($label, $value, $state, $component) {
-                                        $isDeleted = str_contains($label, ' (Deleted)');
+                                        $isDeleted = str_contains($label, ' ('.__('Deleted').')');
 
                                         $isDuplicate = false;
 
@@ -629,11 +631,11 @@ class ManufacturingOrderForm
                     ->wrapOptionLabels(false)
                     ->live()
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
                     ->wrapOptionLabels(false)
                     ->disableOptionWhen(function ($label, $value, $state, $component) {
-                        $isDeleted = str_contains($label, ' (Deleted)');
+                        $isDeleted = str_contains($label, ' ('.__('Deleted').')');
 
                         $isDuplicate = false;
 
@@ -1074,12 +1076,17 @@ class ManufacturingOrderForm
             ->all();
     }
 
+    /**
+     * The reference unit of the seeded unit category («Units»), found by category and type because erp:localize-data translates its name.
+     */
     private static function getDefaultUomId(): ?int
     {
         return UOM::query()
-            ->where('name', 'Units')
+            ->where('category_id', UOMCategory::UNIT_ID)
+            ->where('type', UOMType::REFERENCE)
+            ->orderBy('id')
             ->value('id')
-            ?? UOM::query()->value('id');
+            ?? UOM::query()->orderBy('id')->value('id');
     }
 
     private static function applyQuantityProducingDefaults(

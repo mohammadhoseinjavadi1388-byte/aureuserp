@@ -2,10 +2,12 @@
 
 namespace Webkul\Invoice\Filament\Widgets\Concerns;
 
+use App\Support\JalaliDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
+use Webkul\Account\Enums\PaymentState;
 use Webkul\Invoice\Models\Invoice;
 use Webkul\Support\Filament\Concerns\HasDashboardMetrics;
 
@@ -23,13 +25,19 @@ trait HasInvoiceDashboardFilters
         return 'amount_total_signed';
     }
 
-    protected function applyFilters(Builder $query, string $partnerFilter, ?Carbon $start = null, ?Carbon $end = null): Builder
+    /**
+     * Applies the dashboard filters. A figure that is about today rather than about the chosen
+     * period (what is overdue now) passes $withinPeriod false and keeps every other filter.
+     */
+    protected function applyFilters(Builder $query, string $partnerFilter, ?Carbon $start = null, ?Carbon $end = null, bool $withinPeriod = true): Builder
     {
         $filters = $this->dashboardFilters();
 
-        [$defaultStart, $defaultEnd] = $this->periodRange();
+        if ($withinPeriod) {
+            [$defaultStart, $defaultEnd] = $this->periodRange();
 
-        $query->whereBetween($query->qualifyColumn('invoice_date'), [$start ?? $defaultStart, $end ?? $defaultEnd]);
+            $query->whereBetween($query->qualifyColumn('invoice_date'), [$start ?? $defaultStart, $end ?? $defaultEnd]);
+        }
 
         if (! empty($filters['salesperson_id'])) {
             $query->whereIn($query->qualifyColumn('invoice_user_id'), (array) $filters['salesperson_id']);
@@ -63,6 +71,23 @@ trait HasInvoiceDashboardFilters
         return $this->applyFilters($query, 'customer_id', $start, $end)
             ->where($query->qualifyColumn('move_type'), MoveType::OUT_INVOICE)
             ->where($query->qualifyColumn('state'), MoveState::POSTED);
+    }
+
+    /**
+     * Posted customer invoices that are still open (not paid or partly paid) and whose due date
+     * is before today, whenever they were issued. Today is the business's own day (Tehran time
+     * on a Persian install), not the storage zone's.
+     */
+    protected function overdueCustomerInvoices(): Builder
+    {
+        $query = Invoice::query();
+
+        return $this->applyFilters($query, 'customer_id', withinPeriod: false)
+            ->where($query->qualifyColumn('move_type'), MoveType::OUT_INVOICE)
+            ->where($query->qualifyColumn('state'), MoveState::POSTED)
+            ->whereIn($query->qualifyColumn('payment_state'), [PaymentState::NOT_PAID, PaymentState::PARTIAL])
+            ->where($query->qualifyColumn('amount_residual'), '>', 0)
+            ->whereDate($query->qualifyColumn('invoice_date_due'), '<', today(JalaliDate::displayTimezone())->toDateString());
     }
 
     protected function vendorBills(?Carbon $start = null, ?Carbon $end = null): Builder

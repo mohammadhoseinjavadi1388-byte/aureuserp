@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Tipos de competencia',
+    'title'       => 'Tipos de competencia',
+    'model-label' => 'Tipo de competencia',
 
     'navigation' => [
         'title' => 'Tipos de competencia',

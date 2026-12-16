@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الوسم',
+    'plural-model-label' => 'الوسوم',
+
     'form' => [
         'fields' => [
             'color'         => 'اللون',

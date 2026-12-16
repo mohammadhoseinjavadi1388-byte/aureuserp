@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'catégorie de stockage',
+    'plural-model-label' => 'catégories de stockage',
+
     'navigation' => [
         'title' => 'Catégories de stockage',
         'group' => 'Gestion des entrepôts',

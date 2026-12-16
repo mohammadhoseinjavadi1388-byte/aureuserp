@@ -31,4 +31,8 @@ return [
         'invoice-payment-term'  => 'شروط دفع الفاتورة',
         'invoice-cash-rounding' => 'تقريب النقد للفاتورة',
     ],
+
+    'partner-display-name' => [
+        'created-by' => 'أنشأه :name',
+    ],
 ];

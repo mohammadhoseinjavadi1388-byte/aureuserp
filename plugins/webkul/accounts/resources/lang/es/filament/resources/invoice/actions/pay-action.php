@@ -13,11 +13,21 @@ return [
             'recipient-bank-account' => 'Cuenta bancaria del destinatario',
             'communication'          => 'Nota',
         ],
+
+        'actions' => [
+            'installments' => 'Pagar a plazos',
+            'full-amount'  => 'Pagar el importe total',
+        ],
     ],
 
     'notifications' => [
         'payment-failed' => [
             'title' => 'Pago fallido',
+        ],
+
+        'payment-registered' => [
+            'title' => 'Pago registrado',
+            'body'  => 'Se registró un pago de :amount para :name.',
         ],
     ],
 ];

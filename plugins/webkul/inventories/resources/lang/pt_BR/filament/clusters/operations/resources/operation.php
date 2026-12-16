@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'operação',
+    'plural-model-label' => 'operações',
+
     'navigation' => [
         'title' => 'Produtos',
         'group' => 'Estoque',

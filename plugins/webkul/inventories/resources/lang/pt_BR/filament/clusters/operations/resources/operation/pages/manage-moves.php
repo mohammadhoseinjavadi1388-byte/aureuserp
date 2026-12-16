@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'movimentação',
+    'plural-model-label' => 'movimentações',
+
     'title' => 'Movimentações',
 
     'table' => [

@@ -24,6 +24,14 @@ class ManageMoves extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrows-right-left';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('inventories::filament/clusters/operations/resources/operation/pages/manage-moves.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('inventories::filament/clusters/operations/resources/operation/pages/manage-moves.title');
@@ -32,6 +40,8 @@ class ManageMoves extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('inventories::filament/clusters/operations/resources/operation/pages/manage-moves.model-label'))
+            ->pluralModelLabel(__('inventories::filament/clusters/operations/resources/operation/pages/manage-moves.plural-model-label'))
             ->columns([
                 TextColumn::make('product.name')
                     ->label(__('inventories::filament/clusters/operations/resources/operation/pages/manage-moves.table.columns.product'))

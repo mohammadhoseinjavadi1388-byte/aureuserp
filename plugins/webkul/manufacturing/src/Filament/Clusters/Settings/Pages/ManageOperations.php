@@ -12,17 +12,19 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Webkul\Manufacturing\Filament\Clusters\Configurations\Resources\WorkCenterResource;
 use Webkul\Manufacturing\Settings\OperationSettings;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageOperations extends SettingsPage
 {
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog';
 
     protected static ?string $slug = 'manufacturing/manage-operations';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Manufacturing';
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Manufacturing;
 
     protected static ?int $navigationSort = 1;
 

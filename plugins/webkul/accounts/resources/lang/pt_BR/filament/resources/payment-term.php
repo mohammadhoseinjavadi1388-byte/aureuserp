@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'condição de pagamento',
+    'plural-model-label' => 'condições de pagamento',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -8,6 +11,8 @@ return [
                 'company'              => 'Empresa',
                 'company-placeholder'  => 'Todas as empresas',
                 'early-discount'       => 'Desconto antecipado',
+                'discount-percentage'  => 'Percentual de desconto',
+                'discount-days'        => 'Dias de desconto',
                 'discount-days-prefix' => 'se pago em até',
                 'discount-days-suffix' => 'dias',
                 'reduced-tax'          => 'Imposto reduzido',
@@ -23,13 +28,22 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'fields' => [
-                            'value'                  => 'Valor',
-                            'due'                    => 'Vencimento',
+                            'value'                  => 'Tipo',
+                            'due'                    => 'Percentual ou valor',
                             'delay-type'             => 'Tipo de prazo',
                             'days-on-the-next-month' => 'Dias no próximo mês',
                             'days'                   => 'Dias',
                         ],
                     ],
+                ],
+
+                'preview' => [
+                    'label'                 => 'Pré-visualização da condição de pagamento',
+                    'example'               => 'Fatura de exemplo de :amount com data :date',
+                    'title'                 => 'Pré-visualização das condições de pagamento',
+                    'installment'           => 'Parcela de :amount com vencimento em :date',
+                    'percent-total-warning' => 'As linhas percentuais somam :total%. Elas devem somar 100%.',
+                    'exceeds-total-warning' => 'As linhas anteriores já ultrapassam o total da fatura, então a última parcela seria negativa.',
                 ],
             ],
         ],
@@ -135,8 +149,8 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'entries' => [
-                            'value'                  => 'Valor',
-                            'due'                    => 'Vencimento',
+                            'value'                  => 'Tipo',
+                            'due'                    => 'Percentual ou valor',
                             'delay-type'             => 'Tipo de prazo',
                             'days-on-the-next-month' => 'Dias no próximo mês',
                             'days'                   => 'Dias',

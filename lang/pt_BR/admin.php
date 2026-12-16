@@ -28,4 +28,16 @@ return [
         'label' => 'Aplicativos',
         'close' => 'Fechar',
     ],
+
+    'date-picker' => [
+        'year-range' => 'Informe um ano entre :first e :last.',
+    ],
+
+    'dashboard-quick-links' => [
+        'label' => 'Listas de trabalho',
+    ],
+    'file-upload' => [
+        'placeholder' => 'Arraste os arquivos para cá ou :action',
+        'choose'      => 'escolha-os',
+    ],
 ];

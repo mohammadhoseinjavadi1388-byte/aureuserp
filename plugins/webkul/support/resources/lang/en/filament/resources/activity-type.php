@@ -3,6 +3,9 @@
 return [
     'title' => 'Departments',
 
+    'model-label'        => 'activity type',
+    'plural-model-label' => 'activity types',
+
     'navigation' => [
         'title' => 'Departments',
         'group' => 'Employees',
@@ -62,6 +65,7 @@ return [
             'name'       => 'Activity Type',
             'summary'    => 'Summary',
             'planned-in' => 'Planned In',
+            'no-delay'   => 'No Delay',
             'type'       => 'Type',
             'action'     => 'Action',
             'status'     => 'Status',
@@ -157,6 +161,10 @@ return [
                     'summary'             => 'Summary',
                     'note'                => 'Note',
                 ],
+            ],
+
+            'summary-and-note' => [
+                'title' => 'Summary & Note',
             ],
 
             'delay-information' => [

@@ -8,14 +8,23 @@ return [
 
     'modal' => [
         'heading' => 'Send Quotation By Email',
+        'submit'  => 'Send',
     ],
 
     'form' => [
         'fields' => [
-            'partners'    => 'Partners',
-            'subject'     => 'Subject',
-            'description' => 'Description',
-            'attachment'  => 'Attachment',
+            'partners'              => 'Recipients',
+            'subject'               => 'Subject',
+            'description'           => 'Description',
+            'attachment'            => 'Attachment',
+            'attach-quotation'      => 'Attach the quotation PDF (:file)',
+            'attach-quotation-help' => 'The PDF is made from the quotation as it stands when you send it.',
+            'extra-attachment'      => 'Other attachment',
+        ],
+
+        'defaults' => [
+            'subject'     => ':partner Quotation (Ref :name)',
+            'description' => 'Hello,<br/><br/>Your quotation <strong>:name</strong> amounting to <strong>:amount</strong> is ready for review.<br/><br/>Should you have any questions or require further assistance, please feel free to reach out to us.',
         ],
     ],
 
@@ -24,7 +33,7 @@ return [
             'email' => [
                 'no_recipients' => [
                     'title' => 'No Recipients Selected',
-                    'body'  => 'Please select at least one partner to send quotations to.',
+                    'body'  => 'Please select at least one recipient to send quotations to.',
                 ],
 
                 'all_success' => [
@@ -44,6 +53,11 @@ return [
                 ],
 
                 'failure_item' => ':partner (:reason)',
+
+                'failure-reasons' => [
+                    'no-email-address' => 'No email address',
+                    'service-error'    => 'Email service error: :message',
+                ],
             ],
         ],
     ],

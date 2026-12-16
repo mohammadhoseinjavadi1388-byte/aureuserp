@@ -6,6 +6,8 @@ return [
         'title' => 'Type de congé',
     ],
 
+    'plural-model-label' => 'Types de congé',
+
     'form' => [
         'sections' => [
             'general' => [
@@ -140,6 +142,7 @@ return [
                     'allow-to-attach-supporting-document' => 'Autoriser la jointure d\'un justificatif',
                     'show-on-dashboard'                   => 'Afficher sur le tableau de bord',
                     'kind-off-time'                       => 'Type de temps',
+                    'allows-negative'                     => 'Autoriser le plafond négatif',
                     'max-negative-cap'                    => 'Plafond négatif maximum',
                     'kind-of-time'                        => 'Type de congé',
                 ],

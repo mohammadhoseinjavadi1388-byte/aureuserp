@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مرحلة رئيسية',
+    'plural-model-label' => 'المراحل الرئيسية',
+
     'navigation' => [
         'title' => 'المراحل الرئيسية',
     ],

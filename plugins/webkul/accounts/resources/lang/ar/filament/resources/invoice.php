@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الفاتورة',
+    'plural-model-label' => 'الفواتير',
+
     'title' => 'فاتورة',
 
     'navigation' => [
@@ -20,13 +23,14 @@ return [
                 'title'  => 'عام',
 
                 'fields' => [
-                    'customer-invoice' => 'فاتورة العميل',
-                    'customer'         => 'العميل',
-                    'invoice-date'     => 'تاريخ الفاتورة',
-                    'due-date'         => 'تاريخ الاستحقاق',
-                    'payment-term'     => 'شروط الدفع',
-                    'journal'          => 'دفتر اليومية',
-                    'currency'         => 'العملة',
+                    'customer-invoice'   => 'فاتورة العميل',
+                    'customer'           => 'العميل',
+                    'invoice-date'       => 'تاريخ الفاتورة',
+                    'due-date'           => 'تاريخ الاستحقاق',
+                    'due-date-from-term' => 'يُحسب من شروط الدفع عند الحفظ',
+                    'payment-term'       => 'شروط الدفع',
+                    'journal'            => 'دفتر اليومية',
+                    'currency'           => 'العملة',
                 ],
             ],
         ],
@@ -123,6 +127,7 @@ return [
             'total'            => 'الإجمالي',
             'amount-due'       => 'المبلغ المستحق',
             'invoice-currency' => 'عملة الفاتورة',
+            'due-today'        => 'اليوم',
         ],
 
         'summarizers' => [
@@ -173,8 +178,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'تم حذف الدفعة',
-                    'body'  => 'تم حذف الدفعة بنجاح.',
+                    'title' => 'تم حذف الفاتورة',
+                    'body'  => 'تم حذف الفاتورة بنجاح.',
                 ],
             ],
         ],
@@ -182,8 +187,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'تم حذف الدفعات',
-                    'body'  => 'تم حذف الدفعات بنجاح.',
+                    'title' => 'تم حذف الفواتير',
+                    'body'  => 'تم حذف الفواتير بنجاح.',
                 ],
             ],
         ],
@@ -200,13 +205,26 @@ return [
             'general' => [
                 'title'   => 'عام',
                 'entries' => [
-                    'customer-invoice' => 'فاتورة العميل',
-                    'customer'         => 'العميل',
-                    'invoice-date'     => 'تاريخ الفاتورة',
-                    'due-date'         => 'تاريخ الاستحقاق',
-                    'payment-term'     => 'شروط الدفع',
-                    'journal'          => 'دفتر اليومية',
-                    'currency'         => 'العملة',
+                    'customer-invoice'       => 'فاتورة العميل',
+                    'payment-state'          => 'حالة الدفع',
+                    'customer'               => 'العميل',
+                    'invoice-date'           => 'تاريخ الفاتورة',
+                    'due-date'               => 'تاريخ الاستحقاق',
+                    'payment-term'           => 'شروط الدفع',
+                    'journal'                => 'دفتر اليومية',
+                    'currency'               => 'العملة',
+                    'source-document'        => 'المستند المصدر',
+                    'original-invoice'       => 'الفاتورة الأصلية',
+                    'credit-notes'           => 'الإشعارات الدائنة',
+                    'credit-note-with-state' => ':name (:state)',
+                ],
+            ],
+
+            'installments' => [
+                'title'   => 'الأقساط',
+                'entries' => [
+                    'due-date' => 'تاريخ الاستحقاق',
+                    'amount'   => 'المبلغ',
                 ],
             ],
         ],
@@ -288,6 +306,12 @@ return [
     ],
 
     'summary' => [
+        'paid-on'             => 'دُفع في :date',
+        'amount-due'          => 'المبلغ المستحق',
+        'outstanding-credits' => 'أرصدة دائنة مستحقة',
+        'outstanding-debits'  => 'أرصدة مدينة مستحقة',
+        'less-payment'        => 'ناقص المدفوعات',
+
         'actions' => [
             'reconcile' => [
                 'label' => 'إضافة',

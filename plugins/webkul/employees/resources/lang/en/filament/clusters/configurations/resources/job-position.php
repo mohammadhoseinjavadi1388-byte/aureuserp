@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Job Positions',
+    'title'       => 'Job Positions',
+    'model-label' => 'Job Position',
 
     'navigation' => [
         'title' => 'Job Positions',
@@ -42,6 +43,8 @@ return [
 
                 'fields' => [
                     'recruitment-target'         => 'Recruitment Target',
+                    'current-employees'          => 'No of employee',
+                    'expected-employees'         => 'Expected employees',
                     'date-from'                  => 'Date From',
                     'date-to'                    => 'Date To',
                     'expected-skills'            => 'Expected Skills',

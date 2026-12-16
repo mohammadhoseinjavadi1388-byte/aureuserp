@@ -2,6 +2,7 @@
 
 namespace Webkul\PointOfSale\Filament\Pos\Pages;
 
+use App\Support\BridgePalette;
 use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
@@ -110,7 +111,7 @@ abstract class Terminal extends Page
 
     public function brandLogo(): string
     {
-        return asset('images/logo.svg');
+        return asset(BridgePalette::LIGHT_LOGO);
     }
 
     public function userName(): string

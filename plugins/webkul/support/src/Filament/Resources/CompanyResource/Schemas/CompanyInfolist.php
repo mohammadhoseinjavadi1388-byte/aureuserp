@@ -41,6 +41,7 @@ class CompanyInfolist
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company.infolist.sections.company-information.entries.tax-id')),
                                         TextEntry::make('website')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->icon('heroicon-o-globe-alt')
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company.infolist.sections.company-information.entries.website')),
@@ -75,7 +76,7 @@ class CompanyInfolist
 
                                 Section::make(__('support::filament/resources/company.infolist.sections.additional-information.title'))
                                     ->schema([
-                                        TextEntry::make('currency.full_name')
+                                        TextEntry::make('currency.display_name')
                                             ->icon('heroicon-o-currency-dollar')
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company.infolist.sections.additional-information.entries.default-currency')),
@@ -116,6 +117,7 @@ class CompanyInfolist
                                         ->placeholder('—')
                                         ->label(__('support::filament/resources/company.infolist.sections.contact-information.entries.mobile')),
                                     TextEntry::make('email')
+                                        ->extraAttributes(['class' => 'bridge-latin'])
                                         ->icon('heroicon-o-envelope')
                                         ->placeholder('—')
                                         ->label(__('support::filament/resources/company.infolist.sections.contact-information.entries.email'))

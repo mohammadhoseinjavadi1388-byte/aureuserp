@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'tarea',
+    'plural-model-label' => 'tareas',
+
     'title' => 'Tareas',
 
     'navigation' => [
@@ -19,16 +22,20 @@ return [
                 'title' => 'General',
 
                 'fields' => [
-                    'title'             => 'Título',
-                    'title-placeholder' => 'Título de la tarea...',
-                    'tags'              => 'Etiquetas',
-                    'name'              => 'Nombre',
-                    'color'             => 'Color',
-                    'description'       => 'Descripción',
-                    'project'           => 'Proyecto',
-                    'status'            => 'Estado',
-                    'start_date'        => 'Fecha de inicio',
-                    'end_date'          => 'Fecha de fin',
+                    'title'               => 'Título',
+                    'title-placeholder'   => 'Título de la tarea...',
+                    'tags'                => 'Etiquetas',
+                    'name'                => 'Nombre',
+                    'color'               => 'Color',
+                    'description'         => 'Descripción',
+                    'project'             => 'Proyecto',
+                    'state'               => 'Estado',
+                    'status'              => 'Estado',
+                    'stage'               => 'Etapa',
+                    'stage-missing'       => 'Este proyecto aún no tiene etapas de tareas. Añade una en la pestaña Etapas de tareas del proyecto y guarda la tarea.',
+                    'stage-needs-project' => 'Elige primero un proyecto; aquí aparecerán sus etapas de tareas.',
+                    'start_date'          => 'Fecha de inicio',
+                    'end_date'            => 'Fecha de fin',
                 ],
             ],
 
@@ -194,6 +201,7 @@ return [
 
                 'entries' => [
                     'allocated-time'        => 'Tiempo asignado',
+                    'allocated-time-suffix' => ' Horas',
                     'time-spent'            => 'Tiempo dedicado',
                     'time-spent-suffix'     => ' Horas',
                     'time-remaining'        => 'Tiempo restante',

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مورد المنتج',
+    'plural-model-label' => 'موردو المنتجات',
+
     'navigation' => [
         'title' => 'قوائم أسعار الموردين',
     ],
@@ -71,6 +74,8 @@ return [
             'ends-before'   => 'تاريخ الصلاحية إلى',
             'created-from'  => 'أنشئ من',
             'created-until' => 'أنشئ حتى',
+            'range-from'    => 'من',
+            'range-to'      => 'إلى',
         ],
 
         'groups' => [

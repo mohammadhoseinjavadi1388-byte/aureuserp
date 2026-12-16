@@ -22,6 +22,14 @@ class ManageInvoices extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-currency-dollar';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('invoices::filament/clusters/customers/resources/payment/pages/manage-invoices.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('invoices::filament/clusters/customers/resources/payment/pages/manage-invoices.navigation.title');
@@ -30,6 +38,8 @@ class ManageInvoices extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return InvoiceResource::table($table)
+            ->modelLabel(InvoiceResource::getModelLabel())
+            ->pluralModelLabel(InvoiceResource::getPluralModelLabel())
             ->recordActions([
                 ViewAction::make()
                     ->url(function ($record) {

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'task stage',
+    'plural-model-label' => 'task stages',
+
     'navigation' => [
         'title' => 'Task Stages',
     ],

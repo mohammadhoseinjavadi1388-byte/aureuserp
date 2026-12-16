@@ -76,7 +76,7 @@ class PaymentDueTermSeeder extends Seeder
                 'value'           => DueTermValue::PERCENT,
                 'delay_type'      => DelayType::DAYS_AFTER_END_OF_NEXT_MONTH,
                 'days_next_month' => 10,
-                'value_amount'    => 30.000000,
+                'value_amount'    => 100.000000,
                 'created_at'      => now(),
                 'updated_at'      => now(),
             ], [

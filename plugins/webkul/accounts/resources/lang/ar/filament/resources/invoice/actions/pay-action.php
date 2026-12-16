@@ -13,11 +13,21 @@ return [
             'recipient-bank-account' => 'الحساب البنكي للمستلم',
             'communication'          => 'البيان',
         ],
+
+        'actions' => [
+            'installments' => 'الدفع على أقساط',
+            'full-amount'  => 'دفع المبلغ كاملاً',
+        ],
     ],
 
     'notifications' => [
         'payment-failed' => [
             'title' => 'فشلت عملية الدفع',
+        ],
+
+        'payment-registered' => [
+            'title' => 'تم تسجيل الدفعة',
+            'body'  => 'تم تسجيل دفعة بمبلغ :amount لـ :name.',
         ],
     ],
 ];

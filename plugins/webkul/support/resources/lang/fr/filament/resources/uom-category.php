@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'catégorie UdM',
+    'plural-model-label' => 'catégories UdM',
+
     'navigation' => [
         'title' => 'Catégories UdM',
     ],

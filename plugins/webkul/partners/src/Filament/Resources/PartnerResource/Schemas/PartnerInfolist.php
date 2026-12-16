@@ -40,10 +40,12 @@ class PartnerInfolist
                         Group::make()
                             ->schema([
                                 TextEntry::make('account_type')
+                                    ->label(__('partners::filament/resources/partner.infolist.sections.general.fields.account-type'))
                                     ->badge()
                                     ->color('primary'),
 
                                 TextEntry::make('name')
+                                    ->label(__('partners::filament/resources/partner.infolist.sections.general.fields.name'))
                                     ->weight(FontWeight::Bold)
                                     ->size(TextSize::Large),
 
@@ -55,6 +57,7 @@ class PartnerInfolist
                         Group::make()
                             ->schema([
                                 ImageEntry::make('avatar')
+                                    ->label(__('partners::filament/resources/partner.infolist.sections.general.fields.avatar'))
                                     ->circular()
                                     ->height(100)
                                     ->width(100),
@@ -65,6 +68,7 @@ class PartnerInfolist
                     ->schema([
                         TextEntry::make('tax_id')
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.fields.tax-id'))
+                            ->extraAttributes(['class' => 'bridge-latin'])
                             ->placeholder('—'),
 
                         TextEntry::make('job_title')
@@ -83,10 +87,12 @@ class PartnerInfolist
                             ->placeholder('—'),
 
                         TextEntry::make('email')
+                            ->extraAttributes(['class' => 'bridge-latin'])
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.fields.email'))
                             ->icon('heroicon-o-envelope'),
 
                         TextEntry::make('website')
+                            ->extraAttributes(['class' => 'bridge-latin'])
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.fields.website'))
                             ->icon('heroicon-o-globe-alt')
                             ->placeholder('—'),
@@ -112,7 +118,7 @@ class PartnerInfolist
                             ->visible(fn ($record): bool => (bool) $record->tags()->count()),
                     ]),
 
-                Fieldset::make('Address')
+                Fieldset::make(__('partners::filament/resources/partner.infolist.sections.general.address.title'))
                     ->schema([
                         TextEntry::make('street1')
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.address.fields.street1'))
@@ -155,7 +161,7 @@ class PartnerInfolist
         return Tab::make(__('partners::filament/resources/partner.infolist.tabs.sales-purchase.title'))
             ->icon('heroicon-o-currency-dollar')
             ->schema(array_merge([
-                Section::make('Sales')
+                Section::make(__('partners::filament/resources/partner.infolist.tabs.sales-purchase.sections.sales'))
                     ->schema(array_merge([
                         TextEntry::make('user.name')
                             ->label(__('partners::filament/resources/partner.infolist.tabs.sales-purchase.fields.responsible'))
@@ -163,7 +169,7 @@ class PartnerInfolist
                     ], Registry::renderInfolist('sales.fields')))
                     ->columns(1),
 
-                Section::make('Others')
+                Section::make(__('partners::filament/resources/partner.infolist.tabs.sales-purchase.sections.others'))
                     ->schema([
                         TextEntry::make('company_registry')
                             ->label(__('partners::filament/resources/partner.infolist.tabs.sales-purchase.fields.company-id'))

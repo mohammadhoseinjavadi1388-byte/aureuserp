@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'ضريبة المركز المالي',
+    'plural-model-label' => 'ضرائب المركز المالي',
+
     'form' => [
         'fields' => [
             'tax-source'      => 'مصدر الضريبة',

@@ -28,6 +28,7 @@ class ProjectInfolist
                 Group::make()
                     ->schema([
                         InfolistProgressStepper::make('stage_id')
+                            ->label(__('projects::filament/resources/project.table.groups.stage'))
                             ->hiddenLabel()
                             ->inline()
                             ->visible(ProjectResource::getTaskSettings()->enable_project_stages)
@@ -63,13 +64,7 @@ class ProjectInfolist
                                         TextEntry::make('planned_date')
                                             ->label(__('projects::filament/resources/project.infolist.sections.additional.entries.project-timeline'))
                                             ->icon('heroicon-o-calendar')
-                                            ->state(function (Project $record): ?string {
-                                                if (! $record->start_date || ! $record->end_date) {
-                                                    return '—';
-                                                }
-
-                                                return $record->start_date->format('d M Y').' - '.$record->end_date->format('d M Y');
-                                            }),
+                                            ->state(fn (Project $record): string => ProjectResource::formatPlannedDate($record) ?? '—'),
 
                                         TextEntry::make('allocated_hours')
                                             ->label(__('projects::filament/resources/project.infolist.sections.additional.entries.allocated-hours'))

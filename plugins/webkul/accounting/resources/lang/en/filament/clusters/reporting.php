@@ -6,6 +6,7 @@ return [
     ],
     'common' => [
         'from-to'                  => ':report - From :from to :to',
+        'as-of'                    => ':report - As of :date',
         'expand-all'               => 'Expand All',
         'collapse-all'             => 'Collapse All',
         'account'                  => 'Account',
@@ -25,6 +26,22 @@ return [
         'not-due'                  => 'Not due',
         'no-data'                  => 'No data available',
         'no-accounts-transactions' => 'No accounts with transactions in this period',
+        'no-partners-transactions' => 'No partners with transactions in this period',
+        'amount'                   => 'Amount',
+        'net-profit'               => 'Net Profit',
+        'net-loss'                 => 'Net Loss',
+        'at-date'                  => 'At Date',
+        'older'                    => 'Older',
+        'total-of'                 => 'Total :report',
+        'unposted-entries'         => 'There are unposted Journal Entries prior or included in this period.',
+        'no-entries-found'         => 'No receivables found for the selected criteria.',
+        'period'                   => 'From :from to :to',
+        'as-of-date'               => 'As of :date',
+        'generated-on'             => 'Generated on :date at :time',
+        'page'                     => 'Page',
+        'consolidated'             => 'Consolidated across :count companies, shown in :currency.',
+        'missing-rates'            => 'No exchange rate found for :companies. Their amounts are included unconverted, so the totals below are not reliable.',
+        'list-separator'           => ', ',
     ],
     'pages' => [
         'balance-sheet' => [
@@ -95,6 +112,7 @@ return [
             ],
         ],
         'profit-loss' => [
+            'title'      => 'Profit & Loss Report',
             'navigation' => [
                 'title' => 'Profit & Loss',
                 'group' => 'Statement Reports',
@@ -156,8 +174,8 @@ return [
                 'group' => 'Partner Reports',
             ],
             'actions' => [
-                'export-excel' => 'Export Excel',
-                'export-pdf'   => 'Export PDF',
+                'export-excel' => 'Export to Excel',
+                'export-pdf'   => 'Export to PDF',
             ],
             'filters' => [
                 'date-range' => 'Date Range',
@@ -171,8 +189,8 @@ return [
                 'group' => 'Partner Reports',
             ],
             'actions' => [
-                'export-excel' => 'Export Excel',
-                'export-pdf'   => 'Export PDF',
+                'export-excel' => 'Export to Excel',
+                'export-pdf'   => 'Export to PDF',
             ],
             'filters' => [
                 'as-of'         => 'As of',
@@ -198,8 +216,8 @@ return [
                 'group' => 'Partner Reports',
             ],
             'actions' => [
-                'export-excel' => 'Export Excel',
-                'export-pdf'   => 'Export PDF',
+                'export-excel' => 'Export to Excel',
+                'export-pdf'   => 'Export to PDF',
             ],
             'filters' => [
                 'as-of'         => 'As of',

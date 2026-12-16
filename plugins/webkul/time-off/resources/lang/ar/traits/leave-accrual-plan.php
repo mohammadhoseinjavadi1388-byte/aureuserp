@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مرحلة',
+    'plural-model-label' => 'مراحل',
+
     'form' => [
         'fields' => [
             'accrual-amount'              => 'مبلغ الاستحقاق',

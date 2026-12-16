@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'partner',
+    'plural-model-label' => 'partners',
+
     'global-search' => [
         'email' => 'Email',
         'phone' => 'Phone',
@@ -12,19 +15,26 @@ return [
                 'title' => 'General',
 
                 'fields' => [
-                    'company'    => 'Company',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Tax ID',
-                    'job-title'  => 'Job Title',
-                    'phone'      => 'Phone',
-                    'mobile'     => 'Mobile',
-                    'email'      => 'Email',
-                    'website'    => 'Website',
-                    'title'      => 'Title',
-                    'name'       => 'Name',
-                    'short-name' => 'Short Name',
-                    'tags'       => 'Tags',
-                    'color'      => 'Color',
+                    'company'                     => 'Company',
+                    'account-type'                => 'Account Type',
+                    'avatar'                      => 'Avatar',
+                    'tax-id'                      => 'Tax ID',
+                    'tax-id-placeholder'          => 'e.g. 29ABCDE1234F1Z5',
+                    'job-title'                   => 'Job Title',
+                    'job-title-placeholder'       => 'e.g. CEO',
+                    'phone'                       => 'Phone',
+                    'mobile'                      => 'Mobile',
+                    'email'                       => 'Email',
+                    'website'                     => 'Website',
+                    'title'                       => 'Title',
+                    'name'                        => 'Name',
+                    'name-placeholder-individual' => 'John Doe',
+                    'name-placeholder-company'    => 'ACME Corp',
+                    'name-duplicate-hint'         => 'A contact with this name already exists.',
+                    'name-duplicate-open'         => 'Open it',
+                    'short-name'                  => 'Short Name',
+                    'tags'                        => 'Tags',
+                    'color'                       => 'Color',
                 ],
 
                 'address' => [
@@ -56,12 +66,18 @@ return [
                     'reference'             => 'Reference',
                     'industry'              => 'Industry',
                 ],
+
+                'fieldsets' => [
+                    'sales'  => 'Sales',
+                    'others' => 'Others',
+                ],
             ],
         ],
     ],
 
     'table' => [
         'columns' => [
+            'name'       => 'Name',
             'parent'     => 'Parent',
             'work-email' => 'Work Email',
             'work-phone' => 'Work Phone',
@@ -176,18 +192,19 @@ return [
                 'title' => 'General',
 
                 'fields' => [
-                    'company'    => 'Company',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Tax ID',
-                    'job-title'  => 'Job Title',
-                    'phone'      => 'Phone',
-                    'mobile'     => 'Mobile',
-                    'email'      => 'Email',
-                    'website'    => 'Website',
-                    'title'      => 'Title',
-                    'name'       => 'Name',
-                    'short-name' => 'Short Name',
-                    'tags'       => 'Tags',
+                    'company'      => 'Company',
+                    'avatar'       => 'Avatar',
+                    'tax-id'       => 'Tax ID',
+                    'job-title'    => 'Job Title',
+                    'phone'        => 'Phone',
+                    'mobile'       => 'Mobile',
+                    'email'        => 'Email',
+                    'website'      => 'Website',
+                    'title'        => 'Title',
+                    'name'         => 'Name',
+                    'short-name'   => 'Short Name',
+                    'tags'         => 'Tags',
+                    'account-type' => 'Account type',
                 ],
 
                 'address' => [
@@ -218,6 +235,11 @@ return [
                     'company-id-hint-text'  => 'The registry number of the company. Use it if it is different from the Tax ID. It must be unique across all partners of a same country',
                     'reference'             => 'Reference',
                     'industry'              => 'Industry',
+                ],
+
+                'sections' => [
+                    'sales'  => 'Sales',
+                    'others' => 'Others',
                 ],
             ],
         ],

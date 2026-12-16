@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Clusters\Sales\Resources;
 
+use App\Support\PeriodLabel;
 use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -66,11 +67,31 @@ class OpportunityResource extends Resource
         return ['name', 'email', 'partner.name'];
     }
 
+    /**
+     * Lost records stay findable, so a lost deal can be looked up and restored, but they are
+     * listed after the open ones and their title says that they were lost.
+     */
+    public static function modifyGlobalSearchQuery(Builder $query, string $search): void
+    {
+        $query->orderByRaw('CASE WHEN '.$query->getModel()->getQualifiedDeletedAtColumn().' IS NULL THEN 0 ELSE 1 END');
+    }
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return $record->trashed()
+            ? __('crm::filament/clusters/sales/resources/opportunity.global-search.lost-title', ['name' => $record->name])
+            : (string) $record->name;
+    }
+
+    /**
+     * @return array<string, string>
+     */
     public static function getGlobalSearchResultDetails(Model $record): array
     {
         return [
-            __('crm::filament/clusters/sales/resources/opportunity.global-search.customer') => $record->partner?->name ?? '—',
-            __('crm::filament/clusters/sales/resources/opportunity.global-search.stage')    => $record->stage?->name ?? '—',
+            __('crm::filament/clusters/sales/resources/opportunity.global-search.customer')         => $record->partner?->name ?? '—',
+            __('crm::filament/clusters/sales/resources/opportunity.global-search.stage')            => $record->stage?->name ?? '—',
+            __('crm::filament/clusters/sales/resources/opportunity.global-search.expected-closing') => $record->expected_closing_date ? PeriodLabel::day($record->expected_closing_date, 'j F Y', translated: true) : '—',
         ];
     }
 

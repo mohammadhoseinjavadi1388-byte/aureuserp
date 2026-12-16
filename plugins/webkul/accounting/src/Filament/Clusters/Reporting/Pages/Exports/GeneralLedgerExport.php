@@ -7,12 +7,14 @@ use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\FormatsExportCells;
 
 class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, WithStyles
 {
+    use FormatsExportCells;
+
     protected $accounts;
 
     protected Carbon $dateFrom;
@@ -37,9 +39,21 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
     public function headings(): array
     {
         return [
-            ['General Ledger - From '.$this->dateFrom->format('M d, Y').' to '.$this->dateTo->format('M d, Y')],
+            [__('accounting::filament/clusters/reporting.common.from-to', [
+                'report' => __('accounting::filament/clusters/reporting.pages.general-ledger.navigation.title'),
+                'from'   => $this->exportDate($this->dateFrom),
+                'to'     => $this->exportDate($this->dateTo),
+            ])],
             [],
-            ['Account', 'Date', 'Communication', 'Partner', 'Debit', 'Credit', 'Balance'],
+            [
+                __('accounting::filament/clusters/reporting.common.account'),
+                __('accounting::filament/clusters/reporting.common.date'),
+                __('accounting::filament/clusters/reporting.common.communication'),
+                __('accounting::filament/clusters/reporting.common.partner'),
+                __('accounting::filament/clusters/reporting.common.debit'),
+                __('accounting::filament/clusters/reporting.common.credit'),
+                __('accounting::filament/clusters/reporting.common.balance'),
+            ],
         ];
     }
 
@@ -70,8 +84,8 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
             if (in_array($account->id, $this->expandedAccounts)) {
                 if ($account->opening_balance != 0) {
                     $rows[] = [
-                        '        Opening Balance',
-                        $this->dateFrom->format('M d, Y'),
+                        __('accounting::filament/clusters/reporting.common.opening-balance'),
+                        $this->exportDate($this->dateFrom),
                         '',
                         '',
                         $account->opening_balance > 0 ? $account->opening_balance : '',
@@ -87,8 +101,8 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
                 collect($moves)->each(function ($move) use (&$rows, &$rowIndex, &$runningBalance) {
                     $runningBalance += $move['debit'] - $move['credit'];
                     $rows[] = [
-                        '        '.$move['move_name'],
-                        Carbon::parse($move['date'])->format('M d, Y'),
+                        $move['move_name'],
+                        $this->exportDate($move['date']),
                         ($move['move_type'] ?? null) == 'entry' ? ($move['name'] ?? '') : '',
                         $move['partner_name'] ?? '',
                         $move['debit'] > 0 ? $move['debit'] : '',
@@ -101,7 +115,7 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         }
 
         $rows[] = [
-            'Total General Ledger',
+            __('accounting::filament/clusters/reporting.common.total-of', ['report' => __('accounting::filament/clusters/reporting.pages.general-ledger.navigation.title')]),
             '',
             '',
             '',
@@ -130,15 +144,17 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
 
     public function styles(Worksheet $sheet)
     {
+        $this->applyExportDirection($sheet);
+
         $sheet->getStyle('A1:G1')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 14],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
         ]);
         $sheet->mergeCells('A1:G1');
 
         $sheet->getStyle('A3:G3')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
             'borders'   => [
                 'bottom' => [
                     'borderStyle' => Border::BORDER_THICK,
@@ -150,7 +166,7 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         $styleMap = [
             'account_header' => [
                 'font'      => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
                 'borders'   => [
                     'bottom' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -160,11 +176,11 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
             ],
             'opening_balance' => [
                 'font'      => ['italic' => true, 'size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'move_line' => [
                 'font'      => ['size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'account_total' => [
                 'font'    => ['bold' => true],
@@ -193,8 +209,10 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         }
 
         $lastRow = count($this->rowMetadata) + 4;
-        $sheet->getStyle("E4:G{$lastRow}")->getNumberFormat()->setFormatCode('#,##0.00');
-        $sheet->getStyle("E4:G{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->getStyle("E4:G{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
+        $sheet->getStyle("E4:G{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
+
+        $this->applyExportIndents($sheet, $this->rowMetadata, ['opening_balance' => 1, 'move_line' => 1]);
 
         return [];
     }

@@ -2,11 +2,14 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build && npm run build:theme",
+        "build": "vite build && npm run build:theme && npm run build:jalali-picker && npm run build:jalali-range-picker",
+        "build:jalali-picker": "esbuild resources/js/filament/forms/components/jalali-date-time-picker.js --bundle --format=esm --target=es2020 --minify --legal-comments=none --outfile=public/js/filament/forms/components/jalali-date-time-picker.js",
+        "build:jalali-range-picker": "esbuild resources/js/filament/forms/components/jalali-date-range-picker.js --bundle --format=esm --target=es2020 --minify --legal-comments=none --outfile=public/js/filament/forms/components/jalali-date-range-picker.js",
         "build:theme": "tailwindcss -i resources/css/filament/admin/theme.css -o public/css/filament/admin/theme.css --minify && tailwindcss -i resources/css/filament/customer/theme.css -o public/css/filament/customer/theme.css --minify",
         "dev": "vite"
     },
     "devDependencies": {
+        "@floating-ui/dom": "^1.8.0",
         "@tailwindcss/cli": "^4.3.0",
         "@tailwindcss/postcss": "^4.1.12",
         "@tailwindcss/vite": "^4.3.0",
@@ -14,6 +17,8 @@
         "autoprefixer": "^10.4.20",
         "axios": "^1.7.4",
         "concurrently": "^9.0.1",
+        "dayjs": "^1.11.23",
+        "esbuild": "^0.21.5",
         "laravel-vite-plugin": "^1.0",
         "postcss": "^8.4.47",
         "tailwindcss": "^4.3.0",

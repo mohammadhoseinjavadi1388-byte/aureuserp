@@ -1,5 +1,5 @@
 <?php
 
 return [
-    'title' => 'Clients',
+    'title' => 'Nouveau client',
 ];

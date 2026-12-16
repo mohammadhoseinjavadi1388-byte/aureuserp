@@ -12,6 +12,7 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Webkul\Account\Exceptions\MissingJournalException;
+use Webkul\Support\Http\Middleware\SetLocaleFromAcceptLanguage;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -29,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (MissingJournalException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => $e->getMessage(),
                 ], 422);
@@ -46,7 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (ValidationException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => $e->getMessage(),
                     'errors'  => $e->errors(),
@@ -55,53 +56,65 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (AuthenticationException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
+                SetLocaleFromAcceptLanguage::applyTo($request);
+
                 return response()->json([
-                    'message' => 'Unauthenticated.',
+                    'message' => __('Unauthenticated.'),
                 ], 401);
             }
         });
 
         $exceptions->render(function (AuthorizationException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
+                SetLocaleFromAcceptLanguage::applyTo($request);
+
                 return response()->json([
-                    'message' => 'This action is unauthorized.',
+                    'message' => __('This action is unauthorized.'),
                 ], 403);
             }
         });
 
         $exceptions->render(function (AccessDeniedHttpException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
+                SetLocaleFromAcceptLanguage::applyTo($request);
+
                 return response()->json([
-                    'message' => 'This action is unauthorized.',
+                    'message' => __('This action is unauthorized.'),
                 ], 403);
             }
         });
 
         $exceptions->render(function (ModelNotFoundException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
+                SetLocaleFromAcceptLanguage::applyTo($request);
+
                 return response()->json([
-                    'message' => 'Resource not found.',
+                    'message' => __('Resource not found.'),
                 ], 404);
             }
         });
 
         $exceptions->render(function (NotFoundHttpException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
+                SetLocaleFromAcceptLanguage::applyTo($request);
+
                 return response()->json([
-                    'message' => 'The requested resource was not found.',
+                    'message' => __('The requested resource was not found.'),
                 ], 404);
             }
         });
 
         $exceptions->render(function (Throwable $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*', 'admin/api/*') || $request->expectsJson()) {
                 $statusCode = method_exists($e, 'getStatusCode') ? $e->getStatusCode() : 500;
 
                 if ($statusCode === 500) {
+                    SetLocaleFromAcceptLanguage::applyTo($request);
+
                     return response()->json([
                         'message' => app()->environment('production')
-                            ? 'Server error occurred.'
+                            ? __('Server error occurred.')
                             : $e->getMessage(),
                         'exception' => app()->environment('production') ? null : get_class($e),
                         'file'      => app()->environment('production') ? null : $e->getFile(),

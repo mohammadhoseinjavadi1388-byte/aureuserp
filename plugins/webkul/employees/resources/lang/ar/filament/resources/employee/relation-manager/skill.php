@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مهارة',
+    'plural-model-label' => 'مهارات',
+
     'form' => [
         'sections' => [
             'fields' => [

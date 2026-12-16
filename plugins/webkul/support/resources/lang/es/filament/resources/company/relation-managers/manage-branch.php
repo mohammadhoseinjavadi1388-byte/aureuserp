@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'title'              => 'Sucursales',
+    'model-label'        => 'sucursal',
+    'plural-model-label' => 'sucursales',
+    'unique-name'        => 'El nombre de la sucursal ya existe. Utilice un nombre único.',
+
     'form' => [
         'tabs' => [
             'general-information' => [

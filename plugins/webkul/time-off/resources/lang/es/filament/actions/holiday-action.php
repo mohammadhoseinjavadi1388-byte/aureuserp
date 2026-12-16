@@ -12,5 +12,10 @@ return [
             'public-holiday'    => 'No se encontraron días festivos públicos.',
             'mandatory-holiday' => 'No se encontraron días festivos obligatorios.',
         ],
+
+        'entries' => [
+            'name'       => 'Nombre',
+            'date-range' => 'Fechas',
+        ],
     ],
 ];

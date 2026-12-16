@@ -2,7 +2,8 @@
 
 return [
 
-    'title' => 'Plugin',
+    'title'        => 'Plugin',
+    'plural-title' => 'Plugins',
 
     'table' => [
         'version'             => 'Version',
@@ -99,9 +100,11 @@ return [
         'blogs'          => 'Blogs',
         'chatter'        => 'Chatter',
         'contacts'       => 'Contacts',
+        'crm'            => 'CRM',
         'employees'      => 'Employees',
         'fields'         => 'Custom Fields',
         'full-calendar'  => 'Calendar',
+        'gamification'   => 'Gamification',
         'inventories'    => 'Inventory',
         'invoices'       => 'Invoices',
         'maintenance'    => 'Maintenance',
@@ -109,6 +112,7 @@ return [
         'partners'       => 'Partners',
         'payments'       => 'Payments',
         'plugin-manager' => 'Plugin Manager',
+        'point-of-sale'  => 'Point of Sale',
         'products'       => 'Products',
         'projects'       => 'Projects',
         'purchases'      => 'Purchases',
@@ -130,9 +134,11 @@ return [
         'blogs'          => 'Manage blogs',
         'chatter'        => 'Activity log, messaging, and follow-ups on records',
         'contacts'       => 'Contact management for customers and vendors',
+        'crm'            => 'Customer relationship management',
         'employees'      => 'Employees management',
         'fields'         => 'Add custom fields to resources',
         'full-calendar'  => 'Calendar views and event scheduling',
+        'gamification'   => 'Today page, verified points, streaks, levels and team goals',
         'inventories'    => 'Inventory and warehouse management',
         'invoices'       => 'Invoice generation and management',
         'maintenance'    => 'Maintenance management',
@@ -140,6 +146,7 @@ return [
         'partners'       => 'Manage business partners',
         'payments'       => 'Manage payments and transactions',
         'plugin-manager' => 'Plugin Manager for Aureus ERP',
+        'point-of-sale'  => 'Point of sale terminal, sessions and orders',
         'products'       => 'Product catalog and variant management',
         'projects'       => 'Project planning and management',
         'purchases'      => 'Procurement and purchase order management',

@@ -8,6 +8,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Webkul\Account\Traits\FormatsGlobalSearchDates;
 use Webkul\Accounting\Filament\Clusters\Accounting;
 use Webkul\Accounting\Filament\Clusters\Accounting\Resources\JournalEntryResource\Pages\CreateJournalEntry;
 use Webkul\Accounting\Filament\Clusters\Accounting\Resources\JournalEntryResource\Pages\EditJournalEntry;
@@ -23,6 +24,7 @@ use Webkul\Field\Filament\Traits\HasCustomFields;
 
 class JournalEntryResource extends Resource
 {
+    use FormatsGlobalSearchDates;
     use HasCustomFields;
 
     protected static ?string $model = JournalEntry::class;
@@ -42,18 +44,42 @@ class JournalEntryResource extends Resource
         return __('accounting::filament/clusters/accounting/resources/journal-entry.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounting::filament/clusters/accounting/resources/journal-entry.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/accounting/resources/journal-entry.navigation.title');
     }
 
+    /**
+     * The partner and the dates of an entry in the global search. An invoice or a bill shows its
+     * invoice date; any other entry, which has none, shows the date it is booked on. The due
+     * date is shown only when the entry has one.
+     *
+     * @return array<string, string>
+     */
     public static function getGlobalSearchResultDetails(Model $record): array
     {
-        return [
-            __('accounting::filament/clusters/accounting/resources/journal-entry.global-search.partner')  => $record?->partner?->name ?? '—',
-            __('accounting::filament/clusters/accounting/resources/journal-entry.global-search.date')     => $record?->invoice_date ?? '—',
-            __('accounting::filament/clusters/accounting/resources/journal-entry.global-search.due-date') => $record?->invoice_date_due ?? '—',
+        $labels = 'accounting::filament/clusters/accounting/resources/journal-entry.global-search';
+
+        $details = [
+            __($labels.'.partner') => $record->partner?->name ?? '—',
         ];
+
+        if (filled($record->invoice_date)) {
+            $details[__($labels.'.date')] = static::formatGlobalSearchDate($record->invoice_date);
+        } else {
+            $details[__($labels.'.entry-date')] = static::formatGlobalSearchDate($record->date);
+        }
+
+        if (filled($record->invoice_date_due)) {
+            $details[__($labels.'.due-date')] = static::formatGlobalSearchDate($record->invoice_date_due);
+        }
+
+        return $details;
     }
 
     public static function form(Schema $schema): Schema

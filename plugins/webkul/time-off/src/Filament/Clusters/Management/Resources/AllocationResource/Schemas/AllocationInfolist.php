@@ -9,6 +9,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Webkul\Field\Filament\Infolists\Components\ProgressStepper as InfolistProgressStepper;
 use Webkul\TimeOff\Enums\State;
+use Webkul\TimeOff\Services\LeaveDuration;
 
 class AllocationInfolist
 {
@@ -21,6 +22,7 @@ class AllocationInfolist
                         Group::make()
                             ->schema([
                                 InfolistProgressStepper::make('state')
+                                    ->label(__('time-off::filament/clusters/management/resources/allocation.infolist.sections.allocation-status.entries.state'))
                                     ->hiddenLabel()
                                     ->inline()
                                     ->options(function ($record) {
@@ -75,7 +77,7 @@ class AllocationInfolist
                                         ->label(__('time-off::filament/clusters/management/resources/allocation.infolist.sections.allocation-status.entries.allocation'))
                                         ->placeholder('—')
                                         ->icon('heroicon-o-calculator')
-                                        ->numeric(),
+                                        ->formatStateUsing(fn ($state): string => LeaveDuration::formatDays($state)),
                                     TextEntry::make('state')
                                         ->placeholder('—')
                                         ->icon('heroicon-o-flag')

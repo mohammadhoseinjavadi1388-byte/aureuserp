@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'إجازة',
 
+    'plural-model-label' => 'الإجازات',
+
     'navigation' => [
         'title' => 'الإجازات',
     ],
@@ -67,6 +69,10 @@ return [
                     'title' => 'تمت الموافقة على الإجازة',
                     'body'  => 'تمت الموافقة على الإجازة بنجاح.',
                 ],
+                'first-approval' => [
+                    'title' => 'تم تسجيل الموافقة الأولى',
+                    'body'  => 'الإجازة الآن بانتظار الموافقة الثانية.',
+                ],
             ],
 
             'delete' => [
@@ -107,6 +113,8 @@ return [
             'description'       => 'الوصف',
             'period'            => 'الفترة',
             'half-day'          => 'نصف يوم',
+            'yes'               => 'نعم',
+            'no'                => 'لا',
             'requested-days'    => 'المطلوب (أيام/ساعات)',
             'attachment'        => 'المرفق',
             'day'               => ':day يوم',
@@ -114,6 +122,8 @@ return [
             'date-from'         => 'التاريخ من',
             'date-to'           => 'التاريخ إلى',
             'status'            => 'الحالة',
+            'first-approver'    => 'الموافق الأول',
+            'second-approver'   => 'الموافق الثاني',
         ],
     ],
 ];

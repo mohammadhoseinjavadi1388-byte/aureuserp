@@ -6,6 +6,8 @@ return [
         'title' => 'Leave Type',
     ],
 
+    'plural-model-label' => 'Leave Types',
+
     'form' => [
         'sections' => [
             'general' => [
@@ -140,6 +142,7 @@ return [
                     'allow-to-attach-supporting-document' => 'Allow to Attach Supporting Document',
                     'show-on-dashboard'                   => 'Show on Dashboard',
                     'kind-off-time'                       => 'Kind of Time',
+                    'allows-negative'                     => 'Allows negative',
                     'max-negative-cap'                    => 'Max Negative Cap',
                     'kind-of-time'                        => 'Kind of Time Off',
                 ],

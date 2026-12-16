@@ -4,6 +4,8 @@ namespace App\Providers\Filament;
 
 use App\Http\Middleware\ApplyBrandSettings;
 use App\Http\Middleware\SetLocale;
+use App\Support\BridgeAvatarProvider;
+use App\Support\BridgePalette;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -13,7 +15,6 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup as FilamentNavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\Tables\Table;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -41,15 +42,15 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->theme(asset('css/filament/admin/theme.css').'?v='.filemtime(public_path('css/filament/admin/theme.css')))
             ->login()
-            ->favicon(asset('images/favicon.ico'))
-            ->brandLogo(asset('images/logo.svg'))
-            ->brandLogoHeight('2rem')
+            ->favicon(asset(BridgePalette::FAVICON))
+            ->brandLogo(asset(BridgePalette::LIGHT_LOGO))
+            ->darkModeBrandLogo(asset(BridgePalette::DARK_LOGO))
+            ->brandLogoHeight(BridgePalette::LOGO_HEIGHT)
             ->passwordReset()
             ->emailVerification()
             ->profile()
-            ->colors([
-                'primary' => Color::Blue,
-            ])
+            ->colors(BridgePalette::colors())
+            ->defaultAvatarProvider(BridgeAvatarProvider::class)
             ->unsavedChangesAlerts()
             ->topNavigation()
             ->maxContentWidth(Width::Full)

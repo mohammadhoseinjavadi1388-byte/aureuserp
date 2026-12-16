@@ -28,4 +28,16 @@ return [
         'label' => 'التطبيقات',
         'close' => 'إغلاق',
     ],
+
+    'date-picker' => [
+        'year-range' => 'أدخل سنة بين :first و :last.',
+    ],
+
+    'dashboard-quick-links' => [
+        'label' => 'قوائم العمل',
+    ],
+    'file-upload' => [
+        'placeholder' => 'اسحب الملفات إلى هنا أو :action',
+        'choose'      => 'اخترها',
+    ],
 ];

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'cantidad de producto',
+    'plural-model-label' => 'cantidades de producto',
+
     'navigation' => [
         'title' => 'Cantidades',
         'group' => 'Ajustes',

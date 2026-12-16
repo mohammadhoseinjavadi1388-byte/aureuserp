@@ -31,6 +31,7 @@ class PaymentTermsTable
             ->columns([
                 TextColumn::make('name')
                     ->label(__('accounts::filament/resources/payment-term.table.columns.payment-term'))
+                    ->extraAttributes(['class' => 'bridge-auto-dir'])
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('company.name')

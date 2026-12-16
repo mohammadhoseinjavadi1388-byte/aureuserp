@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'Congé',
 
+    'plural-model-label' => 'Congés',
+
     'navigation' => [
         'title' => 'Congé',
     ],
@@ -67,6 +69,10 @@ return [
                     'title' => 'Congé approuvé',
                     'body'  => 'Le congé a été approuvé avec succès.',
                 ],
+                'first-approval' => [
+                    'title' => 'Première validation enregistrée',
+                    'body'  => 'Le congé attend maintenant la seconde validation.',
+                ],
             ],
 
             'delete' => [
@@ -107,6 +113,8 @@ return [
             'description'       => 'Description',
             'period'            => 'Période',
             'half-day'          => 'Demi-journée',
+            'yes'               => 'Oui',
+            'no'                => 'Non',
             'requested-days'    => 'Demandé (Jours/Heures)',
             'attachment'        => 'Pièce jointe',
             'day'               => ':day jour',
@@ -114,6 +122,8 @@ return [
             'date-from'         => 'Date de début',
             'date-to'           => 'Date de fin',
             'status'            => 'Statut',
+            'first-approver'    => 'Premier approbateur',
+            'second-approver'   => 'Second approbateur',
         ],
     ],
 ];

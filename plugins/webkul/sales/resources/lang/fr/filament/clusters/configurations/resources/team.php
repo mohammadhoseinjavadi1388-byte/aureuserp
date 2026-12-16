@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Équipes commerciales',
+    'title'       => 'Équipes commerciales',
+    'model-label' => 'Équipe commerciale',
 
     'navigation' => [
         'title' => 'Équipes commerciales',

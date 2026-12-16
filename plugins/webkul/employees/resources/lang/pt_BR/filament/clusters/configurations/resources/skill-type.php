@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Tipos de habilidade',
+    'title'       => 'Tipos de habilidade',
+    'model-label' => 'Tipo de habilidade',
 
     'navigation' => [
         'title' => 'Tipos de habilidade',

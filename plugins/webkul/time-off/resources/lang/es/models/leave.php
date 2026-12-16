@@ -29,4 +29,9 @@ return [
         'request_hour_from'        => 'Hora de inicio de la solicitud',
         'request_hour_to'          => 'Hora de fin de la solicitud',
     ],
+
+    'chatter-record-name' => [
+        'range' => ':employee, :type, del :from al :to',
+        'day'   => ':employee, :type, :date',
+    ],
 ];

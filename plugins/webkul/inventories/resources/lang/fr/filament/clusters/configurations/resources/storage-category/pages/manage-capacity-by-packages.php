@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'capacité',
+    'plural-model-label' => 'capacités',
+
     'title' => 'Capacité par colis',
 
     'form' => [

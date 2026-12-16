@@ -58,7 +58,7 @@ class AuthController extends Controller
         $token = $user->createToken('api-token')->plainTextToken;
 
         return response()->json([
-            'message'    => 'Login successful',
+            'message'    => __('Login successful'),
             'token'      => $token,
             'token_type' => 'Bearer',
             'user'       => [
@@ -78,7 +78,7 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json([
-            'message' => 'Logout successful',
+            'message' => __('Logout successful'),
         ]);
     }
 }

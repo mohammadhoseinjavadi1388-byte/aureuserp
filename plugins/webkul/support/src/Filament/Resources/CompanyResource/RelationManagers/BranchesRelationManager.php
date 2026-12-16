@@ -39,7 +39,9 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Webkul\Support\Filament\Tables\TranslatedName;
 use Webkul\Support\Models\Country;
 use Webkul\Support\Models\Currency;
 
@@ -48,6 +50,11 @@ class BranchesRelationManager extends RelationManager
     protected static string $relationship = 'branches';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('support::filament/resources/company/relation-managers/manage-branch.title');
+    }
 
     public function form(Schema $schema): Schema
     {
@@ -65,7 +72,7 @@ class BranchesRelationManager extends RelationManager
                                             ->maxLength(255)
                                             ->unique(table: 'companies', ignoreRecord: true)
                                             ->validationMessages([
-                                                'unique' => 'Branch name already exists. Please use a unique name.',
+                                                'unique' => __('support::filament/resources/company/relation-managers/manage-branch.unique-name'),
                                             ])
                                             ->live(onBlur: true),
                                         TextInput::make('registration_number')
@@ -119,6 +126,8 @@ class BranchesRelationManager extends RelationManager
                                                 Select::make('country_id')
                                                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.address-information.fields.country'))
                                                     ->relationship(name: 'country', titleAttribute: 'name')
+                                                    ->options(fn (): array => Country::selectOptions())
+                                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                     ->afterStateUpdated(fn (Set $set) => $set('state_id', null))
                                                     ->searchable()
                                                     ->preload()
@@ -145,6 +154,8 @@ class BranchesRelationManager extends RelationManager
                                                                 Select::make('country_id')
                                                                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.address-information.fields.country'))
                                                                     ->relationship('country', 'name')
+                                                                    ->options(fn (): array => Country::selectOptions())
+                                                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                                                                     ->searchable()
                                                                     ->preload()
                                                                     ->live()
@@ -165,6 +176,10 @@ class BranchesRelationManager extends RelationManager
                                                 titleAttribute: 'name',
                                                 modifyQueryUsing: fn (Builder $query) => $query->active(),
                                             )
+                                            ->getOptionLabelFromRecordUsing(fn (Currency $record): string => (string) ($record->display_name ?? $record->name))
+                                            ->getSearchResultsUsing(fn (?string $search): array => collect(Currency::selectOptions($search))
+                                                ->only(Currency::active()->pluck('id')->all())
+                                                ->all())
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.form.tabs.address-information.sections.additional-information.fields.default-currency'))
                                             ->searchable()
                                             ->required()
@@ -245,6 +260,8 @@ class BranchesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('support::filament/resources/company/relation-managers/manage-branch.model-label'))
+            ->pluralModelLabel(__('support::filament/resources/company/relation-managers/manage-branch.plural-model-label'))
             ->columns([
                 ImageColumn::make('partner.avatar')
                     ->size(50)
@@ -254,6 +271,7 @@ class BranchesRelationManager extends RelationManager
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('email')
+                    ->extraAttributes(['class' => 'bridge-latin'])
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.columns.email'))
                     ->sortable()
                     ->searchable(),
@@ -264,13 +282,14 @@ class BranchesRelationManager extends RelationManager
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('country.name')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.columns.country'))
-                    ->sortable()
-                    ->searchable()
+                    ->sortable(query: TranslatedName::sort('country'))
+                    ->searchable(query: TranslatedName::search('country'))
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('currency.full_name')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.columns.currency'))
-                    ->sortable()
-                    ->searchable(),
+                    ->formatStateUsing(fn (Model $record, ?string $state): ?string => $record->currency?->display_name ?? $state)
+                    ->sortable(query: TranslatedName::sort('currency'))
+                    ->searchable(query: TranslatedName::search('currency')),
                 IconColumn::make('is_active')
                     ->sortable()
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.columns.status'))
@@ -294,7 +313,7 @@ class BranchesRelationManager extends RelationManager
                 Tables\Grouping\Group::make('city')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.groups.city'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.groups.country'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('state.name')
@@ -306,7 +325,7 @@ class BranchesRelationManager extends RelationManager
                 Tables\Grouping\Group::make('phone')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.groups.phone'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('currency_id')
+                TranslatedName::group('currency', 'currency_id')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.groups.currency'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('created_at')
@@ -337,12 +356,10 @@ class BranchesRelationManager extends RelationManager
             ->filters([
                 TrashedFilter::make()
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.filters.trashed')),
-                SelectFilter::make('country')
+                SelectFilter::make('country_id')
                     ->label(__('support::filament/resources/company/relation-managers/manage-branch.table.filters.country'))
                     ->multiple()
-                    ->options(function () {
-                        return Country::pluck('name', 'name');
-                    }),
+                    ->options(fn (): array => Country::selectOptions()),
             ])
             ->filtersFormColumns(2)
             ->recordActions([
@@ -469,7 +486,7 @@ class BranchesRelationManager extends RelationManager
 
                                 Section::make(__('support::filament/resources/company/relation-managers/manage-branch.infolist.tabs.address-information.sections.additional-information.title'))
                                     ->schema([
-                                        TextEntry::make('currency.full_name')
+                                        TextEntry::make('currency.display_name')
                                             ->icon('heroicon-o-currency-dollar')
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.infolist.tabs.address-information.sections.additional-information.entries.default-currency')),
@@ -498,6 +515,7 @@ class BranchesRelationManager extends RelationManager
                                             ->placeholder('—')
                                             ->label(__('support::filament/resources/company/relation-managers/manage-branch.infolist.tabs.contact-information.sections.contact-information.entries.mobile-number')),
                                         TextEntry::make('email')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->icon('heroicon-o-envelope')
                                             ->placeholder('—')
                                             ->copyable()

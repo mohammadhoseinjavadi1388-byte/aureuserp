@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'Paiements',
+    'title' => 'Paiement',
 
     'navigation' => [
         'title' => 'Paiements',

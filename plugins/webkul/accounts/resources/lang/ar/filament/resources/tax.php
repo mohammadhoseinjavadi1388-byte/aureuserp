@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الضريبة',
+    'plural-model-label' => 'الضرائب',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -51,6 +54,23 @@ return [
                     'description' => 'الوصف',
                     'legal-notes' => 'الملاحظات القانونية',
                 ],
+            ],
+        ],
+
+        'tabs' => [
+            'repartition-lines' => [
+                'title' => 'بنود التقسيم',
+
+                'sections' => [
+                    'distribution' => [
+                        'title'       => 'توزيع الفاتورة والاسترداد',
+                        'description' => 'حدّد كيف تؤثر هذه الضريبة على الحسابات في الفواتير والمبالغ المستردة.',
+                    ],
+                ],
+            ],
+
+            'descriptions' => [
+                'title' => 'الأوصاف',
             ],
         ],
     ],

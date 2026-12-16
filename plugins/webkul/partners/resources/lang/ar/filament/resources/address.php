@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'عنوان',
+    'plural-model-label' => 'عناوين',
+
     'form' => [
         'partner' => 'الشريك',
         'name'    => 'الاسم',

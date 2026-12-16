@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Concerns;
 
+use App\Support\PeriodLabel;
 use BackedEnum;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
@@ -64,7 +65,7 @@ trait ShowsRecordsGraph
                 Carbon::createFromFormat('!Y-m', (string) $dated->keys()->first()),
                 '1 month',
                 Carbon::createFromFormat('!Y-m', (string) $dated->keys()->last()),
-            ))->mapWithKeys(fn (CarbonInterface $month): array => [$month->translatedFormat('M Y') => (int) ($dated->get($month->format('Y-m')) ?? 0)]);
+            ))->mapWithKeys(fn (CarbonInterface $month): array => [PeriodLabel::month($month, 'M Y', translated: true) => (int) ($dated->get($month->format('Y-m')) ?? 0)]);
 
             if ($months->has('')) {
                 $series = collect([Dimension::getNoneLabel() => (int) $months->get('')])->union($series);

@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Motivos de saída',
+    'title'       => 'Motivos de saída',
+    'model-label' => 'Motivo de saída',
 
     'navigation' => [
         'title' => 'Motivos de saída',

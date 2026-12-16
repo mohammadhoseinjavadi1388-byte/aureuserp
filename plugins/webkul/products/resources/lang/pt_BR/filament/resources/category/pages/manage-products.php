@@ -1,7 +1,9 @@
 <?php
 
 return [
-    'title' => 'Produtos',
+    'title'              => 'Produtos',
+    'model-label'        => 'produto',
+    'plural-model-label' => 'produtos',
 
     'table' => [
         'header-actions' => [

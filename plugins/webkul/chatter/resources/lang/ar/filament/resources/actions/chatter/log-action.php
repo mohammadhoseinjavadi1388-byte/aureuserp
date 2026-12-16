@@ -12,6 +12,8 @@ return [
                 'subject'                 => 'الموضوع',
                 'write-message-here'      => 'اكتب رسالتك هنا',
                 'attachments-helper-text' => 'الحد الأقصى لحجم الملف: 10 ميجابايت. الأنواع المسموحة: صور، PDF، Word، Excel، نص',
+                'body'                    => 'ملاحظة',
+                'attachments'             => 'المرفقات',
             ],
         ],
 

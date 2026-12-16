@@ -51,6 +51,10 @@ return [
                     'company'             => 'الشركة',
                     'company-placeholder' => 'كل الشركات',
                 ],
+
+                'notifications' => [
+                    'uom-changed' => 'تم تغيير وحدة القياس إلى :unit. يمكنك تغييرها في قسم التسعير.',
+                ],
             ],
 
             'pricing' => [

@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Horarios laborales',
+    'title'       => 'Horarios laborales',
+    'model-label' => 'Horario laboral',
 
     'navigation' => [
         'title' => 'Horarios laborales',

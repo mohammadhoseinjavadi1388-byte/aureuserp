@@ -11,6 +11,7 @@ return [
         'customer'  => 'Cliente',
         'reference' => 'Referencia',
         'amount'    => 'Importe',
+        'date'      => 'Fecha del presupuesto',
     ],
 
     'form' => [
@@ -316,6 +317,7 @@ return [
                     'customer'       => 'Cliente',
                     'expiration'     => 'Vencimiento',
                     'quotation-date' => 'Fecha del presupuesto',
+                    'order-date'     => 'Fecha del pedido',
                     'payment-term'   => 'Plazo de pago',
                 ],
             ],
@@ -338,6 +340,7 @@ return [
                             'qty-invoiced'        => 'Facturado',
                             'uom'                 => 'UdM',
                             'lead-time'           => 'Plazo de entrega',
+                            'lead-time-days'      => 'días',
                             'packaging-qty'       => 'Cantidad de empaquetado',
                             'packaging'           => 'Empaquetado',
                             'unit-price'          => 'Precio unitario',

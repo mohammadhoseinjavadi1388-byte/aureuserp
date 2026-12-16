@@ -9,8 +9,10 @@ return [
     ],
 
     'global-search' => [
-        'customer' => 'Cliente',
-        'stage'    => 'Etapa',
+        'customer'         => 'Cliente',
+        'stage'            => 'Etapa',
+        'expected-closing' => 'Fechamento previsto',
+        'lost-title'       => ':name (perdida)',
     ],
 
     'form' => [

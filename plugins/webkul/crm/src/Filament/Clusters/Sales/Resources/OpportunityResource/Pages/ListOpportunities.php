@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Clusters\Sales\Resources\OpportunityResource\Pages;
 
+use App\Support\PersianMoney;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
@@ -20,6 +21,7 @@ use Webkul\Crm\Filament\Actions\CRMExportAction;
 use Webkul\Crm\Filament\Actions\CRMImportAction;
 use Webkul\Crm\Filament\Clusters\Configurations\Resources\RecurringPlanResource;
 use Webkul\Crm\Filament\Clusters\Sales\Resources\OpportunityResource;
+use Webkul\Crm\Filament\Clusters\Sales\Resources\OpportunityResource\Schemas\OpportunityForm;
 use Webkul\Crm\Filament\Concerns\HasCRMKanbanBoard;
 use Webkul\Crm\Filament\Concerns\HasCRMTableViews;
 use Webkul\Crm\Filament\Concerns\HasKanbanLayout;
@@ -35,6 +37,9 @@ use Webkul\Crm\Filament\Support\Reports\Sql;
 use Webkul\Crm\Filament\Widgets\RecordsChart;
 use Webkul\Crm\Models\Lead;
 use Webkul\Crm\Models\Stage;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
+use Webkul\Security\Enums\PermissionType;
 use Webkul\Support\Models\Company;
 use Webkul\TableViews\Filament\Components\PresetView;
 use Wezlo\FilamentKanban\KanbanBoard;
@@ -64,7 +69,7 @@ class ListOpportunities extends ListRecords
         parent::mount();
 
         if ($teamId = request()->integer('team')) {
-            $this->activeTableView ??= 'my_pipeline';
+            $this->activeTableView ??= static::opensOnOwnPipeline() ? 'my_pipeline' : 'open';
 
             $this->tableFilters = [
                 'queryBuilder' => [
@@ -163,12 +168,13 @@ class ListOpportunities extends ListRecords
             'my_pipeline' => PresetView::make(__('crm::filament/clusters/sales/resources/opportunity/pages/list-opportunities.tabs.my-pipeline'))
                 ->icon('heroicon-s-user')
                 ->favorite()
-                ->setAsDefault()
+                ->setAsDefault(fn (): bool => static::opensOnOwnPipeline())
                 ->modifyQueryUsing(fn (Builder $query): Builder => static::withoutLost($query)->where('user_id', Auth::id())),
 
             'open' => PresetView::make(__('crm::filament/clusters/sales/resources/opportunity/pages/list-opportunities.tabs.open'))
                 ->icon('heroicon-s-funnel')
                 ->favorite()
+                ->setAsDefault(fn (): bool => ! static::opensOnOwnPipeline())
                 ->modifyQueryUsing(fn (Builder $query): Builder => static::withoutLost($query)->open()),
 
             'unassigned' => PresetView::make(__('crm::filament/clusters/sales/resources/opportunity/pages/list-opportunities.tabs.unassigned'))
@@ -185,6 +191,19 @@ class ListOpportunities extends ListRecords
                 ->favorite()
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->onlyTrashed()),
         ];
+    }
+
+    /**
+     * Someone who sees only their own records starts on «My Pipeline». Someone who sees a
+     * team's or everyone's records starts on all open opportunities, so an owner with no
+     * deals of their own does not land on an empty list. The pipeline analysis and forecast
+     * pages use the same views and so open the same way.
+     */
+    public static function opensOnOwnPipeline(): bool
+    {
+        $scope = Auth::user()?->resource_permission;
+
+        return $scope === null || $scope === PermissionType::INDIVIDUAL;
     }
 
     protected static function withoutLost(Builder $query): Builder
@@ -207,10 +226,10 @@ class ListOpportunities extends ListRecords
             ->cardDescription(fn (Lead $record): string => collect([
                 $record->partner?->name,
                 (float) $record->expected_revenue > 0
-                    ? Number::currency((float) $record->expected_revenue, $record->company?->currency?->code ?? $currencyCode)
+                    ? (PersianMoney::isActive() ? PersianMoney::format($record->expected_revenue, $record->company?->currency ?? $currencyCode) : Number::currency((float) $record->expected_revenue, $record->company?->currency?->code ?? $currencyCode))
                     : null,
                 RecurringPlanResource::isRecurringRevenueEnabled() && (float) $record->recurring_revenue > 0
-                    ? '+ '.Number::currency((float) $record->recurring_revenue, $record->company?->currency?->code ?? $currencyCode).($record->recurringPlan ? ' '.$record->recurringPlan->name : '')
+                    ? '+ '.(PersianMoney::isActive() ? PersianMoney::format($record->recurring_revenue, $record->company?->currency ?? $currencyCode) : Number::currency((float) $record->recurring_revenue, $record->company?->currency?->code ?? $currencyCode)).($record->recurringPlan ? ' '.$record->recurringPlan->name : '')
                     : null,
             ])->filter()->implode(' · '))
             ->cardBadges(fn (Lead $record): array => collect([
@@ -224,7 +243,7 @@ class ListOpportunities extends ListRecords
             ->columnSummary(function (Collection $records) use ($currencyCode): ?string {
                 $total = (float) $records->sum('expected_revenue');
 
-                return $total > 0 ? Number::currency($total, $currencyCode) : null;
+                return $total > 0 ? (PersianMoney::isActive() ? PersianMoney::format($total, $currencyCode) : Number::currency($total, $currencyCode)) : null;
             })
             ->columnHeaderAction(
                 Action::make('quickCreate')
@@ -241,12 +260,15 @@ class ListOpportunities extends ListRecords
                             ->maxLength(255),
                         Select::make('partner_id')
                             ->label(__('crm::filament/clusters/sales/resources/opportunity.form.sections.general.fields.customer'))
-                            ->relationship('partner', 'name')
+                            ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query): Builder => $query
+                                ->where(hide_deleted_unless_selected())
+                                ->where(ReachableRecord::ownedOrSelected()))
+                            ->rule(new ReachableRecord(Partner::class))
+                            ->validationMessages(ReachableRecord::selectMessages())
                             ->searchable()
                             ->preload(),
-                        TextInput::make('expected_revenue')
+                        OpportunityForm::moneyInput(TextInput::make('expected_revenue'))
                             ->label(__('crm::filament/clusters/sales/resources/opportunity.form.sections.general.fields.expected-revenue'))
-                            ->numeric()
                             ->minValue(0)
                             ->default(0),
                         Select::make('priority')

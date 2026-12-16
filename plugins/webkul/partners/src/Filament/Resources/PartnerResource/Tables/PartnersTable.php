@@ -2,6 +2,7 @@
 
 namespace Webkul\Partner\Filament\Resources\PartnerResource\Tables;
 
+use App\Support\BridgeAvatarProvider;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -13,7 +14,6 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
-use Filament\AvatarProviders\UiAvatarsProvider;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
@@ -37,6 +37,7 @@ use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegistry as Registry;
 use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 
 class PartnersTable
 {
@@ -49,11 +50,12 @@ class PartnersTable
                         ImageColumn::make('avatar')
                             ->circular()
                             ->imageSize(72)
-                            ->defaultImageUrl(fn (Partner $record): string => (new UiAvatarsProvider)->get($record))
+                            ->defaultImageUrl(fn (Partner $record): string => (new BridgeAvatarProvider)->get($record))
                             ->grow(false),
 
                         Stack::make([
                             TextColumn::make('name')
+                                ->label(__('partners::filament/resources/partner.table.columns.name'))
                                 ->weight(FontWeight::Bold)
                                 ->size(TextSize::Large)
                                 ->searchable()
@@ -89,7 +91,7 @@ class PartnersTable
                                     ->sortable()
                                     ->tooltip(fn (Partner $record): string => $record->email)
                                     ->lineClamp(1)
-                                    ->extraAttributes(['class' => 'break-all']),
+                                    ->extraAttributes(['class' => 'break-all bridge-latin']),
                             ])
                                 ->visible(fn ($record) => filled($record->email)),
 
@@ -285,7 +287,8 @@ class PartnersTable
                         ->titleAttribute('name')
                         ->searchable()
                         ->multiple()
-                        ->preload(),
+                        ->preload()
+                        ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected())),
                 )
                 ->icon('heroicon-o-user'),
             'creator' => RelationshipConstraint::make('creator')

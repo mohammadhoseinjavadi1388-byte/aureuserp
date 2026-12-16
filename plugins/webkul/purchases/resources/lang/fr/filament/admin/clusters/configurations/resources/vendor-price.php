@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'fournisseur du produit',
+    'plural-model-label' => 'fournisseurs du produit',
+
     'navigation' => [
         'title' => 'Listes de prix fournisseur',
     ],
@@ -71,6 +74,8 @@ return [
             'ends-before'   => 'Date de fin de validité',
             'created-from'  => 'Créé à partir de',
             'created-until' => 'Créé jusqu\'à',
+            'range-from'    => 'De',
+            'range-to'      => 'À',
         ],
 
         'groups' => [

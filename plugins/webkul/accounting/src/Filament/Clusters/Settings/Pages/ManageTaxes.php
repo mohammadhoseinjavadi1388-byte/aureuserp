@@ -16,19 +16,21 @@ use Webkul\Account\Models\Tax;
 use Webkul\Account\Settings\TaxesSettings;
 use Webkul\Accounting\Filament\Concerns\GatesAccountingSetup;
 use Webkul\Accounting\Models\Invoice;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 use Webkul\Support\Models\Country;
 
 class ManageTaxes extends SettingsPage
 {
     use GatesAccountingSetup;
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static ?string $slug = 'accounting/manage-taxes';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-currency-dollar';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Accounting';
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Accounting;
 
     protected static ?int $navigationSort = 9;
 
@@ -96,7 +98,8 @@ class ManageTaxes extends SettingsPage
 
                 Select::make('account_fiscal_country_id')
                     ->label(__('accounting::filament/clusters/settings/pages/manage-taxes.form.fiscal-country.label'))
-                    ->options(Country::all()->pluck('name', 'id'))
+                    ->options(fn (): array => Country::selectOptions())
+                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search))
                     ->searchable(),
             ]);
     }

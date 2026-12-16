@@ -5,6 +5,13 @@ return [
         'title' => 'Custom Fields',
     ],
 
+    'model-label' => 'Custom Field',
+
+    'plugin-names' => [
+        'crm'           => 'CRM',
+        'point-of-sale' => 'Point of Sale',
+    ],
+
     'form' => [
         'sections' => [
             'general' => [

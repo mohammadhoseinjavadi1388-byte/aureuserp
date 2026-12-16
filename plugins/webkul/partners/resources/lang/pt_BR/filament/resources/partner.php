@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'parceiro',
+    'plural-model-label' => 'parceiros',
+
     'global-search' => [
         'email' => 'E-mail',
         'phone' => 'Telefone',
@@ -12,19 +15,26 @@ return [
                 'title' => 'Geral',
 
                 'fields' => [
-                    'company'    => 'Empresa',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Identificação fiscal',
-                    'job-title'  => 'Cargo',
-                    'phone'      => 'Telefone',
-                    'mobile'     => 'Celular',
-                    'email'      => 'E-mail',
-                    'website'    => 'Site',
-                    'title'      => 'Título',
-                    'name'       => 'Nome',
-                    'short-name' => 'Nome curto',
-                    'tags'       => 'Tags',
-                    'color'      => 'Cor',
+                    'company'                     => 'Empresa',
+                    'account-type'                => 'Tipo de conta',
+                    'avatar'                      => 'Avatar',
+                    'tax-id'                      => 'Identificação fiscal',
+                    'tax-id-placeholder'          => 'ex.: 29ABCDE1234F1Z5',
+                    'job-title'                   => 'Cargo',
+                    'job-title-placeholder'       => 'ex.: CEO',
+                    'phone'                       => 'Telefone',
+                    'mobile'                      => 'Celular',
+                    'email'                       => 'E-mail',
+                    'website'                     => 'Site',
+                    'title'                       => 'Título',
+                    'name'                        => 'Nome',
+                    'name-placeholder-individual' => 'João Silva',
+                    'name-placeholder-company'    => 'ACME Ltda',
+                    'name-duplicate-hint'         => 'Já existe um contato com este nome.',
+                    'name-duplicate-open'         => 'Abrir',
+                    'short-name'                  => 'Nome curto',
+                    'tags'                        => 'Tags',
+                    'color'                       => 'Cor',
                 ],
 
                 'address' => [
@@ -56,12 +66,18 @@ return [
                     'reference'             => 'Referência',
                     'industry'              => 'Setor',
                 ],
+
+                'fieldsets' => [
+                    'sales'  => 'Vendas',
+                    'others' => 'Outros',
+                ],
             ],
         ],
     ],
 
     'table' => [
         'columns' => [
+            'name'       => 'Nome',
             'parent'     => 'Pai',
             'work-email' => 'E-mail de trabalho',
             'work-phone' => 'Telefone de trabalho',
@@ -176,18 +192,19 @@ return [
                 'title' => 'Geral',
 
                 'fields' => [
-                    'company'    => 'Empresa',
-                    'avatar'     => 'Avatar',
-                    'tax-id'     => 'Identificação fiscal',
-                    'job-title'  => 'Cargo',
-                    'phone'      => 'Telefone',
-                    'mobile'     => 'Celular',
-                    'email'      => 'E-mail',
-                    'website'    => 'Site',
-                    'title'      => 'Título',
-                    'name'       => 'Nome',
-                    'short-name' => 'Nome curto',
-                    'tags'       => 'Tags',
+                    'company'      => 'Empresa',
+                    'avatar'       => 'Avatar',
+                    'tax-id'       => 'Identificação fiscal',
+                    'job-title'    => 'Cargo',
+                    'phone'        => 'Telefone',
+                    'mobile'       => 'Celular',
+                    'email'        => 'E-mail',
+                    'website'      => 'Site',
+                    'title'        => 'Título',
+                    'name'         => 'Nome',
+                    'short-name'   => 'Nome curto',
+                    'tags'         => 'Tags',
+                    'account-type' => 'Tipo de conta',
                 ],
 
                 'address' => [
@@ -218,6 +235,11 @@ return [
                     'company-id-hint-text'  => 'O número de registro da empresa. Use-o se for diferente da identificação fiscal. Deve ser único entre todos os parceiros de um mesmo país',
                     'reference'             => 'Referência',
                     'industry'              => 'Setor',
+                ],
+
+                'sections' => [
+                    'sales'  => 'Vendas',
+                    'others' => 'Outros',
                 ],
             ],
         ],

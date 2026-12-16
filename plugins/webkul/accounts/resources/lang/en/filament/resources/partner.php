@@ -78,6 +78,10 @@ return [
 
             'internal-notes' => [
                 'title' => 'Internal Notes',
+
+                'fields' => [
+                    'comment' => 'Comment',
+                ],
             ],
         ],
     ],
@@ -154,6 +158,10 @@ return [
 
             'internal-notes' => [
                 'title' => 'Internal Notes',
+
+                'entries' => [
+                    'comment' => 'Comment',
+                ],
             ],
         ],
     ],

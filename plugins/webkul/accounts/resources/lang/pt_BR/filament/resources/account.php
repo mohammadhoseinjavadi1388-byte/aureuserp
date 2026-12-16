@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'conta',
+    'plural-model-label' => 'contas',
+
     'global-search' => [
         'code' => 'Código',
         'type' => 'Tipo',

@@ -122,6 +122,8 @@ class ManageTeamMembers extends ManageRelatedRecords
         $canEdit = fn (): bool => TeamResource::canEdit($this->getRecord());
 
         return $table
+            ->modelLabel(__('crm::filament/assignment.members.model-label'))
+            ->pluralModelLabel(__('crm::filament/assignment.members.plural-model-label'))
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('user.partner'))
             ->columns([
                 Stack::make([
@@ -136,6 +138,7 @@ class ManageTeamMembers extends ManageRelatedRecords
                             ->searchable(),
                         Stack::make([
                             TextColumn::make('user.email')
+                                ->extraAttributes(['class' => 'bridge-latin'])
                                 ->label(__('security::filament/resources/user.form.sections.general-information.fields.email'))
                                 ->icon('heroicon-o-envelope')
                                 ->color('gray')

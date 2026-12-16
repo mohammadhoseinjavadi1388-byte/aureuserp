@@ -23,6 +23,14 @@ class ManageRules extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('inventories::filament/clusters/configurations/resources/route/pages/manage-rules.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('inventories::filament/clusters/configurations/resources/route/pages/manage-rules.title');
@@ -36,6 +44,8 @@ class ManageRules extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return RuleResource::table($table)
+            ->modelLabel(RuleResource::getModelLabel())
+            ->pluralModelLabel(RuleResource::getPluralModelLabel())
             ->columns([
                 TextColumn::make('action')
                     ->searchable(),

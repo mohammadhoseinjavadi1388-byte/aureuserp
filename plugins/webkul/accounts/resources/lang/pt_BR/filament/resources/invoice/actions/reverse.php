@@ -3,6 +3,8 @@
 return [
     'title' => 'Estornar',
 
+    'reference' => 'Estorno de: :name, :reason',
+
     'modal' => [
         'heading' => 'Criar estorno',
 

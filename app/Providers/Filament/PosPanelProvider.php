@@ -4,6 +4,8 @@ namespace App\Providers\Filament;
 
 use App\Http\Middleware\ApplyBrandSettings;
 use App\Http\Middleware\SetLocale;
+use App\Support\BridgeAvatarProvider;
+use App\Support\BridgePalette;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -12,6 +14,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
+use Filament\Support\Facades\FilamentColor;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -34,12 +37,12 @@ class PosPanelProvider extends PanelProvider
             ->id('pos')
             ->path('pos')
             ->login()
-            ->favicon(asset('images/favicon.ico'))
-            ->brandLogo(asset('images/logo.svg'))
-            ->brandLogoHeight('2rem')
-            ->colors([
-                'primary' => Color::Blue,
-            ])
+            ->favicon(asset(BridgePalette::FAVICON))
+            ->brandLogo(asset(BridgePalette::LIGHT_LOGO))
+            ->darkModeBrandLogo(asset(BridgePalette::DARK_LOGO))
+            ->brandLogoHeight(BridgePalette::LOGO_HEIGHT)
+            ->colors(BridgePalette::colors())
+            ->defaultAvatarProvider(BridgeAvatarProvider::class)
             ->maxContentWidth(Width::Full)
             ->homeUrl(fn (): string => Pos::getUrl(panel: 'pos'))
             ->topbar(false)
@@ -94,6 +97,10 @@ class PosPanelProvider extends PanelProvider
                 ]),
             )
             ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => $this->inkDarkModeStyles(),
+            )
+            ->renderHook(
                 PanelsRenderHook::GLOBAL_SEARCH_AFTER,
                 fn (): View => view('point-of-sale::filament.pos.partials.status-slot'),
             )
@@ -114,5 +121,21 @@ class PosPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /**
+     * The till loads no Bridge stylesheet. It marks selected states with primary 500 and fills buttons with
+     * primary 600, and with ink those are the colours of the dark borders and surfaces. In dark mode they
+     * borrow the grey shade of the same number instead. A brand colour chosen on the branding page is left alone.
+     */
+    protected function inkDarkModeStyles(): string
+    {
+        $primary = FilamentColor::getColors()['primary'][600] ?? null;
+
+        if ($primary === null || Color::convertToHex($primary) !== BridgePalette::INK[600]) {
+            return '';
+        }
+
+        return '<style>html.dark{--primary-500:var(--gray-500);--primary-600:var(--gray-600);--primary-700:var(--gray-700)}</style>';
     }
 }

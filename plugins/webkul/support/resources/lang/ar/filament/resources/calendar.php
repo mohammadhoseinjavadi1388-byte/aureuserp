@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'جداول العمل',
+    'title'       => 'جداول العمل',
+    'model-label' => 'جدول العمل',
 
     'navigation' => [
         'title' => 'جداول العمل',

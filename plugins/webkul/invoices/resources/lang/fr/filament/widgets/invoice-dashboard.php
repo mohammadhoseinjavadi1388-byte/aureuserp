@@ -10,11 +10,13 @@ return [
     'decrease'          => ':percent% de diminution',
     'no-change'         => 'Aucun changement',
     'invoice-stats'     => [
-        'heading' => 'Factures',
-        'total'   => 'Total Facturé',
-        'count'   => 'Nombre de Factures',
-        'paid'    => 'Factures Payées',
-        'unpaid'  => 'Factures Impayées',
+        'heading'       => 'Factures',
+        'total'         => 'Total Facturé',
+        'count'         => 'Nombre de Factures',
+        'paid'          => 'Factures Payées',
+        'unpaid'        => 'Factures ouvertes (impayées ou payées en partie)',
+        'overdue'       => 'Solde échu (à ce jour)',
+        'overdue-count' => '{0} Aucune facture échue|{1} :count facture échue|[2,*] :count factures échues',
     ],
 
     'bill-stats'        => [
@@ -22,7 +24,7 @@ return [
         'total'   => 'Total Facturé',
         'count'   => 'Nombre de Factures',
         'paid'    => 'Factures Payées',
-        'unpaid'  => 'Factures Impayées',
+        'unpaid'  => 'Factures fournisseur ouvertes (impayées ou payées en partie)',
     ],
 
     'revenue-over-time' => [

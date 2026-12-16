@@ -31,4 +31,7 @@ return [
             'title' => ':causer publicó en :record',
         ],
     ],
+
+    'someone'         => 'Alguien',
+    'record-fallback' => ':model n.º :id',
 ];

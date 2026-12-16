@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'فئة وحدات القياس',
+    'plural-model-label' => 'فئات وحدات القياس',
+
     'navigation' => [
         'title' => 'فئات وحدات القياس',
     ],

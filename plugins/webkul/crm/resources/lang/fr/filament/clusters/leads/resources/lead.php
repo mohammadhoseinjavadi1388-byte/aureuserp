@@ -9,8 +9,10 @@ return [
     ],
 
     'global-search' => [
-        'contact' => 'Contact',
-        'company' => 'Société',
+        'contact'    => 'Contact',
+        'company'    => 'Société',
+        'created-at' => 'Créé le',
+        'lost-title' => ':name (perdu)',
     ],
 
     'form' => [
@@ -115,10 +117,20 @@ return [
                 'action'     => 'Action de conversion',
                 'duplicates' => 'Pistes et opportunités similaires à fusionner',
 
-                'customer'          => 'Client',
-                'existing-customer' => 'Client existant',
-                'salesperson'       => 'Vendeur',
-                'team'              => 'Équipe commerciale',
+                'customer'                => 'Client',
+                'existing-customer'       => 'Client existant',
+                'existing-customer-found' => [
+                    'name'  => 'Une société portant le même nom existe déjà et elle est sélectionnée. Choisissez «Créer un nouveau client» uniquement s’il s’agit d’un autre client.',
+                    'email' => 'Un client avec le même e-mail existe déjà et il est sélectionné. Choisissez «Créer un nouveau client» uniquement s’il s’agit d’un autre client.',
+                ],
+
+                'other-customer-found' => [
+                    'email' => 'Un autre client avec le même e-mail a été trouvé : «:name». S’il s’agit du même client, choisissez «Lier à un client existant».',
+                    'phone' => 'Un autre client avec le même numéro de téléphone a été trouvé : «:name». S’il s’agit du même client, choisissez «Lier à un client existant».',
+                ],
+
+                'salesperson' => 'Vendeur',
+                'team'        => 'Équipe commerciale',
             ],
 
             'notification' => [

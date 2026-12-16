@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'Ausencias',
 
+    'plural-model-label' => 'Ausencias',
+
     'navigation' => [
         'title' => 'Ausencias',
     ],
@@ -67,6 +69,10 @@ return [
                     'title' => 'Ausencia aprobada',
                     'body'  => 'La ausencia se ha aprobado correctamente.',
                 ],
+                'first-approval' => [
+                    'title' => 'Primera aprobación registrada',
+                    'body'  => 'La ausencia espera ahora la segunda aprobación.',
+                ],
             ],
 
             'delete' => [
@@ -107,6 +113,8 @@ return [
             'description'       => 'Descripción',
             'period'            => 'Período',
             'half-day'          => 'Medio día',
+            'yes'               => 'Sí',
+            'no'                => 'No',
             'requested-days'    => 'Solicitado (días/horas)',
             'attachment'        => 'Adjunto',
             'day'               => ':day día',
@@ -114,6 +122,8 @@ return [
             'date-from'         => 'Fecha desde',
             'date-to'           => 'Fecha hasta',
             'status'            => 'Estado',
+            'first-approver'    => 'Primer aprobador',
+            'second-approver'   => 'Segundo aprobador',
         ],
     ],
 ];

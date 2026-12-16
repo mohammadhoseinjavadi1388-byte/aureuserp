@@ -2,6 +2,7 @@
 
 namespace Webkul\Employee\Filament\Resources\EmployeeResource\Tables;
 
+use App\Support\BridgeAvatarProvider;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -11,7 +12,6 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
-use Filament\AvatarProviders\UiAvatarsProvider;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
@@ -33,7 +33,12 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
+use Webkul\Employee\Filament\Resources\EmployeeResource\Schemas\EmployeeForm;
 use Webkul\Employee\Models\Employee;
+use Webkul\Partner\Filament\Resources\BankAccountResource;
+use Webkul\Partner\Rules\ReachableRecord;
+use Webkul\Support\Filament\Tables\TranslatedName;
+use Webkul\Support\Models\Country;
 
 class EmployeesTable
 {
@@ -46,7 +51,7 @@ class EmployeesTable
                         ImageColumn::make('partner.avatar')
                             ->circular()
                             ->imageSize(72)
-                            ->defaultImageUrl(fn (Employee $record): string => (new UiAvatarsProvider)->get($record))
+                            ->defaultImageUrl(fn (Employee $record): string => (new BridgeAvatarProvider)->get($record))
                             ->grow(false),
 
                         Stack::make([
@@ -85,7 +90,7 @@ class EmployeesTable
                                     ->sortable()
                                     ->tooltip(fn (Employee $record): string => $record->work_email)
                                     ->lineClamp(1)
-                                    ->extraAttributes(['class' => 'break-all']),
+                                    ->extraAttributes(['class' => 'break-all bridge-latin']),
                             ])
                                 ->visible(fn ($record) => filled($record->work_email)),
 
@@ -140,11 +145,7 @@ class EmployeesTable
                     ->multiple()
                     ->preload(),
                 SelectFilter::make('time_zone')
-                    ->options(function () {
-                        return collect(timezone_identifiers_list())->mapWithKeys(function ($timezone) {
-                            return [$timezone => $timezone];
-                        });
-                    })
+                    ->options(fn (): array => EmployeeForm::timeZoneOptions())
                     ->searchable()
                     ->label(__('employees::filament/resources/employee.table.filters.timezone'))
                     ->multiple()
@@ -337,6 +338,7 @@ class EmployeesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => $query->where(ReachableRecord::ownedOrSelected()))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('leaveManager')
@@ -414,7 +416,7 @@ class EmployeesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
                             ),
                         RelationshipConstraint::make('country')
                             ->label(__('employees::filament/resources/employee.table.filters.country'))
@@ -425,7 +427,7 @@ class EmployeesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
                             ),
                         RelationshipConstraint::make('state')
                             ->label(__('employees::filament/resources/employee.table.filters.state'))
@@ -447,7 +449,7 @@ class EmployeesTable
                                     ->titleAttribute('name')
                                     ->searchable()
                                     ->multiple()
-                                    ->preload(),
+                                    ->getSearchResultsUsing(fn (?string $search): array => Country::selectOptions($search)),
                             ),
                         RelationshipConstraint::make('bankAccount')
                             ->label(__('employees::filament/resources/employee.table.filters.bank-account'))
@@ -458,6 +460,7 @@ class EmployeesTable
                                     ->titleAttribute('account_holder_name')
                                     ->searchable()
                                     ->multiple()
+                                    ->modifyRelationshipQueryUsing(fn (Builder $query): Builder => BankAccountResource::scopeToReachableHolders($query))
                                     ->preload(),
                             ),
                         RelationshipConstraint::make('departureReason')
@@ -523,10 +526,10 @@ class EmployeesTable
                 Tables\Grouping\Group::make('privateState.name')
                     ->label(__('employees::filament/resources/employee.table.groups.private-state'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('privateCountry.name')
+                TranslatedName::group('privateCountry')
                     ->label(__('employees::filament/resources/employee.table.groups.private-country'))
                     ->collapsible(),
-                Tables\Grouping\Group::make('country.name')
+                TranslatedName::group('country')
                     ->label(__('employees::filament/resources/employee.table.groups.country'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('state.name')

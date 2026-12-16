@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'title'              => 'قوالب خطة النشاط',
+    'model-label'        => 'قالب خطة النشاط',
+    'plural-model-label' => 'قوالب خطة النشاط',
+
     'form' => [
         'sections' => [
             'activity-details' => [

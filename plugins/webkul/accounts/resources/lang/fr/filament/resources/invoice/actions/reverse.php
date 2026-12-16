@@ -3,6 +3,8 @@
 return [
     'title' => 'Extourner',
 
+    'reference' => 'Extourne de : :name, :reason',
+
     'modal' => [
         'heading' => 'Créer une extourne',
 

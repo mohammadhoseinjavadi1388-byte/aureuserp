@@ -2,7 +2,6 @@
 
 namespace Webkul\TimeOff\Filament\Clusters\Management\Resources\TimeOffResource\Tables;
 
-use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -15,6 +14,9 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\TimeOff\Enums\State;
+use Webkul\TimeOff\Filament\Clusters\Management\Resources\TimeOffResource\Actions\ApproveTimeOffAction;
+use Webkul\TimeOff\Filament\Clusters\Management\Resources\TimeOffResource\Actions\RefuseTimeOffAction;
+use Webkul\TimeOff\Services\LeaveDuration;
 
 class TimeOffsTable
 {
@@ -40,11 +42,12 @@ class TimeOffsTable
                     ->searchable(),
                 TextColumn::make('date_to')
                     ->label(__('time-off::filament/clusters/management/resources/time-off.table.columns.date-to'))
+                    ->date()
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('duration_display')
-                    ->label(__('Duration'))
                     ->label(__('time-off::filament/clusters/management/resources/time-off.table.columns.duration'))
+                    ->formatStateUsing(fn ($record): string => LeaveDuration::describeLeave($record))
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('state')
@@ -74,44 +77,8 @@ class TimeOffsTable
             ->recordActions([
                 ActivityTableAction::make(),
                 ActionGroup::make([
-                    Action::make('approve')
-                        ->icon('heroicon-o-check-circle')
-                        ->color('success')
-                        ->hidden(fn ($record) => $record->state === State::VALIDATE_TWO->value)
-                        ->action(function ($record) {
-                            if ($record->state === State::VALIDATE_ONE->value) {
-                                $record->update(['state' => State::VALIDATE_TWO->value]);
-                            } else {
-                                $record->update(['state' => State::VALIDATE_TWO->value]);
-                            }
-
-                            Notification::make()
-                                ->success()
-                                ->title(__('time-off::filament/clusters/management/resources/time-off.table.actions.approve.notification.title'))
-                                ->body(__('time-off::filament/clusters/management/resources/time-off.table.actions.approve.notification.body'))
-                                ->send();
-                        })
-                        ->label(function ($record) {
-                            if ($record->state === State::VALIDATE_ONE->value) {
-                                return __('time-off::filament/clusters/management/resources/time-off.table.actions.approve.title.validate');
-                            } else {
-                                return __('time-off::filament/clusters/management/resources/time-off.table.actions.approve.title.approve');
-                            }
-                        }),
-                    Action::make('refuse')
-                        ->icon('heroicon-o-x-circle')
-                        ->hidden(fn ($record) => $record->state === State::REFUSE->value)
-                        ->color('danger')
-                        ->action(function ($record) {
-                            $record->update(['state' => State::REFUSE->value]);
-
-                            Notification::make()
-                                ->success()
-                                ->title(__('time-off::filament/clusters/management/resources/time-off.table.actions.refused.notification.title'))
-                                ->body(__('time-off::filament/clusters/management/resources/time-off.table.actions.refused.notification.body'))
-                                ->send();
-                        })
-                        ->label(__('time-off::filament/clusters/management/resources/time-off.table.actions.refused.title')),
+                    ApproveTimeOffAction::make(),
+                    RefuseTimeOffAction::make(),
                     ViewAction::make(),
                     EditAction::make(),
                     DeleteAction::make()

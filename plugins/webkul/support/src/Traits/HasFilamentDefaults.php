@@ -41,9 +41,19 @@ trait HasFilamentDefaults
                     <x-filament::dropdown.list.item>
                         <div class="flex items-center gap-2">
                             <img
-                                src="{{ url('cache/logo.png') }}"
+                                src="{{ asset(\App\Support\BridgePalette::LIGHT_LOGO) }}"
                                 width="24"
                                 height="24"
+                                alt=""
+                                class="dark:hidden"
+                            />
+
+                            <img
+                                src="{{ asset(\App\Support\BridgePalette::DARK_LOGO) }}"
+                                width="24"
+                                height="24"
+                                alt=""
+                                class="hidden dark:block"
                             />
 
                             {{ __('support::support.version', ['version' => $version]) }}

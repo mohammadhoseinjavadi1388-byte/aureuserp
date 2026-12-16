@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'secteur d\'activité',
+    'plural-model-label' => 'secteurs d\'activité',
+
     'navigation' => [
         'title' => 'Secteurs d\'activité',
     ],

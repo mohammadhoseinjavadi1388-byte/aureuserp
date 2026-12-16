@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'تخصيص',
 
+    'plural-model-label' => 'التخصيصات',
+
     'navigation' => [
         'title' => 'التخصيص',
     ],
@@ -30,6 +32,7 @@ return [
             'allocation'          => 'التخصيص',
             'allocation-suffix'   => 'عدد الأيام',
             'reason'              => 'السبب',
+            'state'               => 'الحالة',
         ],
     ],
 

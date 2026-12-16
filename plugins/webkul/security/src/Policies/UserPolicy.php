@@ -4,6 +4,7 @@ namespace Webkul\Security\Policies;
 
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Webkul\Security\Models\User;
+use Webkul\Security\Support\GrantableAccess;
 use Webkul\Security\Traits\HasScopedPermissions;
 
 class UserPolicy
@@ -39,11 +40,16 @@ class UserPolicy
     }
 
     /**
-     * Determine whether the user can update the model.
+     * Determine whether the user can update the model. A user who holds a role the editor
+     * could not assign, such as Admin, stays out of reach.
      */
     public function update(User $user, User $record): bool
     {
         if (! $user->can('update_security_user')) {
+            return false;
+        }
+
+        if (! GrantableAccess::canManageUser($record, $user)) {
             return false;
         }
 
@@ -56,6 +62,10 @@ class UserPolicy
     public function delete(User $user, User $record): bool
     {
         if (! $user->can('delete_security_user')) {
+            return false;
+        }
+
+        if (! GrantableAccess::canManageUser($record, $user)) {
             return false;
         }
 
@@ -80,6 +90,10 @@ class UserPolicy
         }
 
         if ($user->id === $record->id) {
+            return false;
+        }
+
+        if (! GrantableAccess::canManageUser($record, $user)) {
             return false;
         }
 

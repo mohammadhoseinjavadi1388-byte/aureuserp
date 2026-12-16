@@ -2,6 +2,7 @@
 
 namespace Webkul\Account\Models;
 
+use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,11 +24,13 @@ use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Field\Traits\HasCustomFields;
 use Webkul\Partner\Models\BankAccount;
+use Webkul\Security\Models\Scopes\OwnershipScope;
 use Webkul\Security\Models\User;
 use Webkul\Security\Support\OwnerSource;
 use Webkul\Security\Traits\HasOwnershipScope;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Currency;
+use Webkul\Support\Models\Sequence;
 use Webkul\Support\Models\UtmCampaign;
 use Webkul\Support\Models\UTMMedium;
 use Webkul\Support\Models\UTMSource;
@@ -456,6 +459,8 @@ class Move extends Model implements Sortable
 
             $move->computeCurrencyId();
 
+            $move->computeDate();
+
             $move->date ??= now();
         });
 
@@ -480,12 +485,39 @@ class Move extends Model implements Sortable
 
             $move->computeJournalId();
 
+            $move->computeDate();
+
             $move->computeInvoiceCurrencyRate();
 
             $move->computeInvoiceDateDue();
 
             $move->computePaymentState();
         });
+    }
+
+    /**
+     * The accounting date. A customer invoice, credit note or receipt follows its invoice date
+     * while it is a draft (the save that posts it included), so a backdated invoice is booked in
+     * its own period. A vendor bill keeps the accounting date the user chose and takes its bill
+     * date when none was chosen. A posted entry keeps its date.
+     */
+    public function computeDate(): void
+    {
+        if (! $this->invoice_date || ! $this->isInvoice(true)) {
+            return;
+        }
+
+        if ($this->isPurchaseDocument(true)) {
+            $this->date ??= $this->invoice_date;
+
+            return;
+        }
+
+        $storedState = $this->exists ? $this->getRawOriginal('state') : null;
+
+        if ($storedState === null || $storedState === MoveState::DRAFT->value) {
+            $this->date = $this->invoice_date;
+        }
     }
 
     public function computeCreatorId()
@@ -532,10 +564,10 @@ class Move extends Model implements Sortable
         $prefix = implode('', array_map(fn (string $variant): string => strtoupper($variant[0]), $variants));
 
         $this->sequence_prefix = sprintf(
-            '%s%s/%s',
+            '%s%s/%04d',
             $prefix,
             $this->journal->code,
-            $this->date?->format('Y') ?? now()->format('Y'),
+            Sequence::calendarPartsFor($this->date ?? now(), $this->company_id)[0],
         );
 
         $variant = implode('-', $variants);
@@ -558,19 +590,15 @@ class Move extends Model implements Sortable
         $this->currency_id = $this->journal->currency_id ?? $this->journal->company->currency_id;
     }
 
-    public function computePartnerDisplayInfo()
+    /**
+     * The partner name shown in lists and searched by. Without a partner it is the address the
+     * document came from, or empty: no wording is stored, so the lists can label an entry
+     * without a partner in the reader's language.
+     */
+    public function computePartnerDisplayInfo(): void
     {
-        $vendorDisplayName = $this->partner?->name;
-
-        if (! $vendorDisplayName) {
-            if ($this->invoice_source_email) {
-                $vendorDisplayName = "@From: {$this->invoice_source_email}";
-            } else {
-                $vendorDisplayName = "#Created by: {$this->creator->name}";
-            }
-        }
-
-        $this->invoice_partner_display_name = $vendorDisplayName;
+        $this->invoice_partner_display_name = $this->partner?->name
+            ?? ($this->invoice_source_email ?: null);
     }
 
     public function computeInvoiceCurrencyRate()
@@ -580,15 +608,46 @@ class Move extends Model implements Sortable
         }
 
         if ($this->currency_id) {
-            $this->invoice_currency_rate = $this->currency->getConversionRate(
+            $rate = static::typedCurrencyRate((float) $this->currency->getConversionRate(
                 fromCurrency: $this->company->currency,
                 toCurrency: $this->currency,
                 company: $this->company,
                 date: $this->invoice_date ?? now()->toDateString(),
-            );
+            ));
+
+            $this->invoice_currency_rate = number_format($rate, 30, '.', '');
         } else {
             $this->invoice_currency_rate = 1;
         }
+    }
+
+    /**
+     * A currency rate is typed as company currency per unit (1,150,000 rial per dollar) and kept
+     * as its inverse cut to eighteen decimals, so 1/1,150,000 comes back as 0.000000869565217391
+     * and 25,000,000 dollars would book 10 rial too many. When the inverse of the rate rounds to a
+     * typed rate of at most six decimals (what the currency form shows and saves) that gives the
+     * rate back within that cut, the exact inverse of the typed rate is used. Any other rate, such
+     * as one stored with all its digits, is returned unchanged.
+     */
+    public static function typedCurrencyRate(float $rate): float
+    {
+        if ($rate <= 0.0) {
+            return $rate;
+        }
+
+        $tolerance = 5.0e-19 + $rate * 4.0e-16;
+
+        $inverse = 1 / $rate;
+
+        for ($decimals = 0; $decimals <= 6; $decimals++) {
+            $typedRate = round($inverse, $decimals);
+
+            if ($typedRate > 0.0 && abs(1 / $typedRate - $rate) <= $tolerance) {
+                return 1 / $typedRate;
+            }
+        }
+
+        return $rate;
     }
 
     public function computePartnerShippingId()
@@ -874,10 +933,62 @@ class Move extends Model implements Sortable
         return $installments;
     }
 
+    /**
+     * The panel resource that shows this entry, picked by its move type among the resources of the installed modules (customer invoices, credit notes, vendor bills, refunds, otherwise journal entries). A resource of this exact model is preferred, so a chatter mail for an invoice names it «فاکتور» and links to its page instead of reading «Move».
+     *
+     * @param  array<class-string>  $resources
+     * @return array{0: class-string|null, 1: string|null}
+     */
+    protected function findChatterResource(array $resources): array
+    {
+        $panelId = (Filament::getCurrentPanel() ?? Filament::getPanel('admin'))?->getId();
+
+        if (! $panelId) {
+            return [null, null];
+        }
+
+        $resourceName = match ($this->move_type) {
+            MoveType::OUT_INVOICE => 'InvoiceResource',
+            MoveType::OUT_REFUND  => 'CreditNoteResource',
+            MoveType::IN_INVOICE  => 'BillResource',
+            MoveType::IN_REFUND   => 'RefundResource',
+            default               => 'JournalEntryResource',
+        };
+
+        $candidates = collect($resources)
+            ->filter(fn (string $resource): bool => class_basename($resource) === $resourceName && is_a($resource::getModel(), self::class, true))
+            ->sortByDesc(fn (string $resource): bool => $resource::getModel() === static::class);
+
+        foreach ($candidates as $resource) {
+            if ($page = $this->linkableChatterPage($resource, $panelId)) {
+                return [$resource, $page];
+            }
+        }
+
+        return [null, null];
+    }
+
+    /**
+     * The translated move type («فاکتور مشتری», «صورت‌حساب خرید» …) when no installed module has a page for this entry.
+     */
+    protected function chatterFallbackModelLabel(): string
+    {
+        return $this->move_type instanceof MoveType
+            ? (string) $this->move_type->getLabel()
+            : __('chatter::traits/has-chatter.model-label');
+    }
+
+    /**
+     * The outstanding credits or debits of the customer or vendor. Their moves load without
+     * the ownership scope: a user who may open this move also sees what can settle it, even
+     * when someone else recorded the payment.
+     */
     public function getReconcilablePayments()
     {
         $paymentVals = [
-            'title'       => $this->isInbound() ? 'Outstanding credits' : 'Outstanding debits',
+            'title'       => $this->isInbound()
+                ? __('accounts::filament/resources/invoice.summary.outstanding-credits')
+                : __('accounts::filament/resources/invoice.summary.outstanding-debits'),
             'move_id'     => $this->id,
             'outstanding' => false,
             'lines'       => [],
@@ -896,7 +1007,8 @@ class Move extends Model implements Sortable
             return in_array($line->account?->account_type, [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE]);
         });
 
-        $outstandingLines = MoveLine::whereIn('account_id', $paymentTermLines->pluck('account_id'))
+        $outstandingLines = MoveLine::with(['move' => fn ($query) => $query->withoutGlobalScope(OwnershipScope::class)])
+            ->whereIn('account_id', $paymentTermLines->pluck('account_id'))
             ->where('parent_state', MoveState::POSTED)
             ->where('partner_id', $this->commercial_partner_id)
             ->where('reconciled', false)
@@ -947,7 +1059,7 @@ class Move extends Model implements Sortable
     public function getReconciledPayments()
     {
         $paymentVals = [
-            'title'       => 'Less Payment',
+            'title'       => __('accounts::filament/resources/invoice.summary.less-payment'),
             'outstanding' => false,
             'lines'       => [],
         ];
@@ -1002,6 +1114,10 @@ class Move extends Model implements Sortable
         return $paymentVals;
     }
 
+    /**
+     * The payments reconciled against this move. Their moves load without the ownership
+     * scope, so a user who may open the invoice also sees how it was paid instead of an error.
+     */
     protected function getAllReconciledInvoicePartials()
     {
         $lineIds = $this->lines
@@ -1035,7 +1151,10 @@ class Move extends Model implements Sortable
             ];
         }
 
-        $counterpartLines = MoveLine::whereIn('id', array_unique($counterpartLineIds))->get()->keyBy('id');
+        $counterpartLines = MoveLine::with(['move' => fn ($query) => $query->withoutGlobalScope(OwnershipScope::class)])
+            ->whereIn('id', array_unique($counterpartLineIds))
+            ->get()
+            ->keyBy('id');
 
         return array_map(function (array $values) use ($counterpartLines, $exchangeMoveIds) {
             $values['line'] = $counterpartLines[$values['line_id']];

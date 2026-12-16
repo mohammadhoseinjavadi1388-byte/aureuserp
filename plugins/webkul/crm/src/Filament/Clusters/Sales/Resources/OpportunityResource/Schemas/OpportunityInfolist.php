@@ -89,6 +89,7 @@ class OpportunityInfolist
                                             ->label(__('crm::filament/clusters/sales/resources/opportunity.infolist.sections.general.entries.customer'))
                                             ->placeholder('—'),
                                         TextEntry::make('email')
+                                            ->extraAttributes(['class' => 'bridge-latin'])
                                             ->label(__('crm::filament/clusters/sales/resources/opportunity.infolist.sections.general.entries.email'))
                                             ->placeholder('—'),
                                         TextEntry::make('phone')

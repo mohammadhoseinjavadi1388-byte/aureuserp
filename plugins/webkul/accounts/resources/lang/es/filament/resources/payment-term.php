@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'condición de pago',
+    'plural-model-label' => 'condiciones de pago',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -8,6 +11,8 @@ return [
                 'company'              => 'Empresa',
                 'company-placeholder'  => 'Todas las empresas',
                 'early-discount'       => 'Descuento por pronto pago',
+                'discount-percentage'  => 'Porcentaje de descuento',
+                'discount-days'        => 'Días de descuento',
                 'discount-days-prefix' => 'si se paga dentro de',
                 'discount-days-suffix' => 'días',
                 'reduced-tax'          => 'Impuesto reducido',
@@ -23,13 +28,22 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'fields' => [
-                            'value'                  => 'Valor',
-                            'due'                    => 'Vencimiento',
+                            'value'                  => 'Tipo',
+                            'due'                    => 'Porcentaje o importe',
                             'delay-type'             => 'Tipo de retraso',
                             'days-on-the-next-month' => 'Días del mes siguiente',
                             'days'                   => 'Días',
                         ],
                     ],
+                ],
+
+                'preview' => [
+                    'label'                 => 'Vista previa de la condición de pago',
+                    'example'               => 'Factura de ejemplo de :amount con fecha :date',
+                    'title'                 => 'Vista previa de las condiciones de pago',
+                    'installment'           => 'Cuota de :amount con vencimiento el :date',
+                    'percent-total-warning' => 'Las líneas de porcentaje suman :total%. Deben sumar 100%.',
+                    'exceeds-total-warning' => 'Las líneas anteriores ya superan el total de la factura, por lo que el último plazo sería negativo.',
                 ],
             ],
         ],
@@ -135,8 +149,8 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'entries' => [
-                            'value'                  => 'Valor',
-                            'due'                    => 'Vencimiento',
+                            'value'                  => 'Tipo',
+                            'due'                    => 'Porcentaje o importe',
                             'delay-type'             => 'Tipo de retraso',
                             'days-on-the-next-month' => 'Días del mes siguiente',
                             'days'                   => 'Días',

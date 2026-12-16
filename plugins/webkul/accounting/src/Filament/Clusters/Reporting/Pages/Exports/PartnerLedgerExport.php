@@ -7,12 +7,14 @@ use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\FormatsExportCells;
 
 class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, WithStyles
 {
+    use FormatsExportCells;
+
     protected $partners;
 
     protected Carbon $dateFrom;
@@ -37,9 +39,22 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
     public function headings(): array
     {
         return [
-            ['Partner Ledger - From '.$this->dateFrom->format('M d, Y').' to '.$this->dateTo->format('M d, Y')],
+            [__('accounting::filament/clusters/reporting.common.from-to', [
+                'report' => __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title'),
+                'from'   => $this->exportDate($this->dateFrom),
+                'to'     => $this->exportDate($this->dateTo),
+            ])],
             [],
-            ['Partner', 'Journal', 'Account', 'Invoice Date', 'Due Date', 'Debit', 'Credit', 'Balance'],
+            [
+                __('accounting::filament/clusters/reporting.common.partner'),
+                __('accounting::filament/clusters/reporting.common.journal'),
+                __('accounting::filament/clusters/reporting.common.account'),
+                __('accounting::filament/clusters/reporting.common.invoice-date'),
+                __('accounting::filament/clusters/reporting.common.due-date'),
+                __('accounting::filament/clusters/reporting.common.debit'),
+                __('accounting::filament/clusters/reporting.common.credit'),
+                __('accounting::filament/clusters/reporting.common.balance'),
+            ],
         ];
     }
 
@@ -48,13 +63,14 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         $rows = [];
         $rowIndex = 4;
 
-        $totals = collect(['debit', 'credit'])
+        $totals = collect(['debit', 'credit', 'balance'])
             ->mapWithKeys(fn ($key) => [$key => 0])
             ->all();
 
         foreach ($this->partners as $partner) {
             $totals['debit'] += $partner['period_debit'];
             $totals['credit'] += $partner['period_credit'];
+            $totals['balance'] += $partner['ending_balance'];
 
             $rows[] = [
                 $partner['name'],
@@ -71,8 +87,8 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
             if (in_array($partner['id'], $this->expandedPartners)) {
                 if ($partner['opening_balance'] != 0) {
                     $rows[] = [
-                        '        Opening Balance',
-                        $this->dateFrom->format('M d, Y'),
+                        __('accounting::filament/clusters/reporting.common.opening-balance'),
+                        $this->exportDate($this->dateFrom),
                         '',
                         '',
                         '',
@@ -89,11 +105,11 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
                 collect($moves)->each(function ($move) use (&$rows, &$rowIndex, &$runningBalance) {
                     $runningBalance += $move['debit'] - $move['credit'];
                     $rows[] = [
-                        '        '.$move['move_name'].($move['ref'] ? ' ('.$move['ref'].')' : ''),
+                        $move['move_name'].($move['ref'] ? ' ('.$move['ref'].')' : ''),
                         $move['journal_name'] ?? '',
                         ($move['account_code'] ? $move['account_code'].' ' : '').$move['account_name'],
-                        Carbon::parse($move['invoice_date'])->format('M d, Y'),
-                        Carbon::parse($move['invoice_date_due'])->format('M d, Y'),
+                        $this->exportDate($move['invoice_date']),
+                        $this->exportDate($move['invoice_date_due']),
                         $move['debit'] > 0 ? $move['debit'] : '',
                         $move['credit'] > 0 ? $move['credit'] : '',
                         $runningBalance,
@@ -104,14 +120,14 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         }
 
         $rows[] = [
-            'Total Partner Ledger',
+            __('accounting::filament/clusters/reporting.common.total-of', ['report' => __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title')]),
             '',
             '',
             '',
             '',
             $totals['debit'],
             $totals['credit'],
-            '',
+            $totals['balance'],
         ];
         $this->rowMetadata[$rowIndex] = 'grand_total';
 
@@ -134,15 +150,17 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
 
     public function styles(Worksheet $sheet)
     {
+        $this->applyExportDirection($sheet);
+
         $sheet->getStyle('A1:H1')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 14],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
         ]);
         $sheet->mergeCells('A1:H1');
 
         $sheet->getStyle('A3:H3')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 12, 'color' => ['rgb' => '000000']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+            'alignment' => ['horizontal' => $this->exportStartAlignment()],
             'borders'   => [
                 'bottom' => [
                     'borderStyle' => Border::BORDER_THICK,
@@ -154,7 +172,7 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         $styleMap = [
             'partner_header' => [
                 'font'      => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
                 'borders'   => [
                     'bottom' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -164,11 +182,11 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
             ],
             'opening_balance' => [
                 'font'      => ['italic' => true, 'size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'move_line' => [
                 'font'      => ['size' => 12, 'color' => ['rgb' => '666666']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT],
+                'alignment' => ['horizontal' => $this->exportStartAlignment()],
             ],
             'grand_total' => [
                 'font'    => ['bold' => true, 'size' => 11],
@@ -188,8 +206,10 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         }
 
         $lastRow = count($this->rowMetadata) + 4;
-        $sheet->getStyle("F4:H{$lastRow}")->getNumberFormat()->setFormatCode('#,##0.00');
-        $sheet->getStyle("F4:H{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->getStyle("F4:H{$lastRow}")->getNumberFormat()->setFormatCode($this->exportAmountFormat());
+        $sheet->getStyle("F4:H{$lastRow}")->getAlignment()->setHorizontal($this->exportEndAlignment());
+
+        $this->applyExportIndents($sheet, $this->rowMetadata, ['opening_balance' => 1, 'move_line' => 1]);
 
         return [];
     }

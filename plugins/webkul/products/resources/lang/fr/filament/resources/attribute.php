@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'attribut',
+    'plural-model-label' => 'attributs',
+
     'form' => [
         'sections' => [
             'general' => [
@@ -14,6 +17,7 @@ return [
 
             'options' => [
                 'title'  => 'Options',
+                'add'    => 'Ajouter une option',
 
                 'fields' => [
                     'name'        => 'Nom',

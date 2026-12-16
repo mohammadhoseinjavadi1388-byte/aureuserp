@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'مستخدم',
+    'plural-model-label' => 'المستخدمون',
+
     'title' => 'المستخدمون',
 
     'navigation' => [
@@ -15,6 +18,7 @@ return [
         'validation' => [
             'cannot-remove-last-admin'   => 'لا يمكن إزالة دور المسؤول من آخر مستخدم مسؤول.',
             'first-user-must-be-admin'   => 'يجب تعيين دور المسؤول لأول مستخدم في النظام.',
+            'role-not-assignable'        => 'يمكنك تعيين الأدوار التي تملك جميع صلاحياتها بنفسك فقط.',
         ],
 
         'sections' => [

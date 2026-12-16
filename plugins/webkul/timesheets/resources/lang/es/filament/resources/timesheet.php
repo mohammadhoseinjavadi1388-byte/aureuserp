@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'parte de horas',
+    'plural-model-label' => 'partes de horas',
+
     'title' => 'Partes de horas',
 
     'navigation' => [

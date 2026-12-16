@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'الموظفون',
+    'title'       => 'الموظفون',
+    'model-label' => 'موظف',
 
     'navigation' => [
         'title' => 'الموظفون',
@@ -26,7 +27,14 @@ return [
                 'manager'       => 'المدير',
                 'coach'         => 'المدرب',
                 'employee-tags' => 'وسوم الموظف',
+                'avatar'        => 'الصورة',
             ],
+        ],
+
+        'suffix-actions' => [
+            'send-email'       => 'إرسال بريد إلكتروني',
+            'call'             => 'اتصال',
+            'generate-barcode' => 'إنشاء رقم البطاقة',
         ],
 
         'tabs' => [
@@ -152,6 +160,8 @@ return [
                     'fully-flexible-schedule'        => 'جدول مرن بالكامل',
                     'work-permit-scheduled-activity' => 'نشاط مجدول لتصريح العمل',
                     'related-user'                   => 'المستخدم المرتبط',
+                    'related-user-deleted'           => ':name (محذوف)',
+                    'related-user-assigned'          => ':name (مرتبط بموظف آخر)',
                     'create-user'                    => 'إنشاء مستخدم',
                     'departure-reason'               => 'سبب المغادرة',
                     'departure-date'                 => 'تاريخ المغادرة',
@@ -327,6 +337,7 @@ return [
                 'department'    => 'القسم',
                 'job-position'  => 'المنصب الوظيفي',
                 'employee-tags' => 'وسوم الموظف',
+                'avatar'        => 'الصورة',
                 'coach'         => 'المدرب',
             ],
         ],
@@ -337,16 +348,23 @@ return [
 
                 'entries' => [
                     'resume' => [
-                        'title'   => 'السيرة الذاتية',
-                        'empty'   => 'لا توجد سطور سيرة ذاتية بعد.',
-                        'untyped' => 'أخرى',
-                        'present' => 'حتى الآن',
+                        'title'       => 'السيرة الذاتية',
+                        'empty'       => 'لا توجد سطور سيرة ذاتية بعد.',
+                        'untyped'     => 'أخرى',
+                        'present'     => 'حتى الآن',
+                        'duration'    => 'المدة',
+                        'name'        => 'العنوان',
+                        'description' => 'الوصف',
+                        'attachments' => 'المرفقات',
                     ],
 
                     'skills' => [
-                        'title'   => 'المهارات',
-                        'empty'   => 'لا توجد مهارات بعد.',
-                        'untyped' => 'أخرى',
+                        'title'    => 'المهارات',
+                        'empty'    => 'لا توجد مهارات بعد.',
+                        'untyped'  => 'أخرى',
+                        'skill'    => 'المهارة',
+                        'level'    => 'المستوى',
+                        'progress' => 'الإتقان',
                     ],
                 ],
             ],
@@ -358,6 +376,7 @@ return [
                     'location'             => 'الموقع',
                     'work-address'         => 'عنوان العمل',
                     'work-location'        => 'موقع العمل',
+                    'approvers'            => 'المُعتمِدون',
                     'time-off'             => 'الإجازات',
                     'attendance-manager'   => 'مدير الحضور',
                     'working-hours'        => 'ساعات العمل',

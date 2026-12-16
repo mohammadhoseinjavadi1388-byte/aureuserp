@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الشريك',
+    'plural-model-label' => 'الشركاء',
+
     'global-search' => [
         'email' => 'البريد الإلكتروني',
         'phone' => 'الهاتف',
@@ -12,19 +15,26 @@ return [
                 'title' => 'عام',
 
                 'fields' => [
-                    'company'    => 'الشركة',
-                    'avatar'     => 'الصورة الرمزية',
-                    'tax-id'     => 'الرقم الضريبي',
-                    'job-title'  => 'المسمى الوظيفي',
-                    'phone'      => 'الهاتف',
-                    'mobile'     => 'الجوال',
-                    'email'      => 'البريد الإلكتروني',
-                    'website'    => 'الموقع الإلكتروني',
-                    'title'      => 'اللقب',
-                    'name'       => 'الاسم',
-                    'short-name' => 'الاسم المختصر',
-                    'tags'       => 'الوسوم',
-                    'color'      => 'اللون',
+                    'company'                     => 'الشركة',
+                    'account-type'                => 'نوع الحساب',
+                    'avatar'                      => 'الصورة الرمزية',
+                    'tax-id'                      => 'الرقم الضريبي',
+                    'tax-id-placeholder'          => 'مثال: 29ABCDE1234F1Z5',
+                    'job-title'                   => 'المسمى الوظيفي',
+                    'job-title-placeholder'       => 'مثال: المدير التنفيذي',
+                    'phone'                       => 'الهاتف',
+                    'mobile'                      => 'الجوال',
+                    'email'                       => 'البريد الإلكتروني',
+                    'website'                     => 'الموقع الإلكتروني',
+                    'title'                       => 'اللقب',
+                    'name'                        => 'الاسم',
+                    'name-placeholder-individual' => 'محمد أحمد',
+                    'name-placeholder-company'    => 'شركة النموذج',
+                    'name-duplicate-hint'         => 'توجد جهة اتصال بهذا الاسم بالفعل.',
+                    'name-duplicate-open'         => 'عرضها',
+                    'short-name'                  => 'الاسم المختصر',
+                    'tags'                        => 'الوسوم',
+                    'color'                       => 'اللون',
                 ],
 
                 'address' => [
@@ -56,12 +66,18 @@ return [
                     'reference'             => 'المرجع',
                     'industry'              => 'الصناعة',
                 ],
+
+                'fieldsets' => [
+                    'sales'  => 'المبيعات',
+                    'others' => 'أخرى',
+                ],
             ],
         ],
     ],
 
     'table' => [
         'columns' => [
+            'name'       => 'الاسم',
             'parent'     => 'الأصل',
             'work-email' => 'البريد الإلكتروني للعمل',
             'work-phone' => 'هاتف العمل',
@@ -176,18 +192,19 @@ return [
                 'title' => 'عام',
 
                 'fields' => [
-                    'company'    => 'الشركة',
-                    'avatar'     => 'الصورة الرمزية',
-                    'tax-id'     => 'الرقم الضريبي',
-                    'job-title'  => 'المسمى الوظيفي',
-                    'phone'      => 'الهاتف',
-                    'mobile'     => 'الجوال',
-                    'email'      => 'البريد الإلكتروني',
-                    'website'    => 'الموقع الإلكتروني',
-                    'title'      => 'اللقب',
-                    'name'       => 'الاسم',
-                    'short-name' => 'الاسم المختصر',
-                    'tags'       => 'الوسوم',
+                    'company'      => 'الشركة',
+                    'avatar'       => 'الصورة الرمزية',
+                    'tax-id'       => 'الرقم الضريبي',
+                    'job-title'    => 'المسمى الوظيفي',
+                    'phone'        => 'الهاتف',
+                    'mobile'       => 'الجوال',
+                    'email'        => 'البريد الإلكتروني',
+                    'website'      => 'الموقع الإلكتروني',
+                    'title'        => 'اللقب',
+                    'name'         => 'الاسم',
+                    'short-name'   => 'الاسم المختصر',
+                    'tags'         => 'الوسوم',
+                    'account-type' => 'نوع الحساب',
                 ],
 
                 'address' => [
@@ -218,6 +235,11 @@ return [
                     'company-id-hint-text'  => 'رقم سجل الشركة. استخدمه إذا كان مختلفاً عن الرقم الضريبي. يجب أن يكون فريداً بين جميع الشركاء في نفس الدولة',
                     'reference'             => 'المرجع',
                     'industry'              => 'الصناعة',
+                ],
+
+                'sections' => [
+                    'sales'  => 'المبيعات',
+                    'others' => 'أخرى',
                 ],
             ],
         ],

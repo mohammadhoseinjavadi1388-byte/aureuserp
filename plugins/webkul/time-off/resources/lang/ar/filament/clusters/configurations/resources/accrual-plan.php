@@ -6,6 +6,8 @@ return [
         'title' => 'خطة الاستحقاق',
     ],
 
+    'plural-model-label' => 'خطط الاستحقاق',
+
     'form' => [
         'fields' => [
             'name'                    => 'العنوان',
@@ -13,6 +15,8 @@ return [
             'accrued-gain-time'       => 'وقت اكتساب الاستحقاق',
             'carry-over-time'         => 'وقت الترحيل',
             'carry-over-date'         => 'تاريخ الترحيل',
+            'carry-over-day'          => 'يوم الترحيل',
+            'carry-over-month'        => 'شهر الترحيل',
             'status'                  => 'الحالة',
         ],
     ],

@@ -24,6 +24,11 @@ class ManageTaskStages extends ManageRelatedRecords
         return __('Task Stages');
     }
 
+    public static function getRelationshipTitle(): string
+    {
+        return static::getNavigationLabel();
+    }
+
     public static function getNavigationBadge($parameters = []): ?string
     {
         return (string) Livewire::current()->getRecord()->taskStages()->count();
@@ -37,6 +42,8 @@ class ManageTaskStages extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return TaskStageResource::table($table)
+            ->modelLabel(TaskStageResource::getModelLabel())
+            ->pluralModelLabel(TaskStageResource::getPluralModelLabel())
             ->filters([])
             ->groups([])
             ->headerActions([

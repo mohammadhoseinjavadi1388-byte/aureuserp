@@ -1,7 +1,9 @@
 <?php
 
 return [
-    'title' => 'جداول الوقت',
+    'title'              => 'جداول الوقت',
+    'model-label'        => 'جدول وقت',
+    'plural-model-label' => 'جداول الوقت',
 
     'form' => [
         'date'                   => 'التاريخ',

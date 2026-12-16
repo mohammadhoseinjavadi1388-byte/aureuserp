@@ -6,6 +6,8 @@ return [
         'title' => 'Plan d\'acquisition',
     ],
 
+    'plural-model-label' => 'Plans d\'acquisition',
+
     'form' => [
         'fields' => [
             'name'                    => 'Titre',
@@ -13,6 +15,8 @@ return [
             'accrued-gain-time'       => 'Temps de gain acquis',
             'carry-over-time'         => 'Temps de report',
             'carry-over-date'         => 'Date de report',
+            'carry-over-day'          => 'Jour de report',
+            'carry-over-month'        => 'Mois de report',
             'status'                  => 'Statut',
         ],
     ],

@@ -5,10 +5,10 @@ namespace Webkul\Support\Livewire;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
-use Illuminate\Support\Stringable;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Throwable;
+use Webkul\Support\GlobalSearchProvider;
 use Webkul\Support\Services\QuickNavigationFavorites;
 use Webkul\Support\Services\QuickNavigationRecents;
 use Webkul\Support\Services\QuickNavigator;
@@ -387,12 +387,11 @@ class QuickNavigation extends Component
         $groups = [];
 
         foreach ($results->getCategories() as $category => $entries) {
-            $plugin = Str::of((string) $category)->before('→')->squish()->toString();
-            $label = Str::of((string) $category)->afterLast('→')->squish()->ucfirst()->toString();
+            [$module, $label] = $this->splitRecordHeading((string) $category);
 
             foreach ($entries as $entry) {
-                $groups[$plugin] ??= ['label' => $plugin, 'items' => []];
-                $groups[$plugin]['items'][] = [
+                $groups[$module] ??= ['label' => $module, 'items' => []];
+                $groups[$module]['items'][] = [
                     'id'       => 'record.'.md5($category.'|'.$entry->url),
                     'title'    => (string) $entry->title,
                     'subtitle' => $this->recordSubtitle($label, $entry->details ?? []),
@@ -513,13 +512,33 @@ class QuickNavigation extends Component
         }
     }
 
+    /**
+     * Split a global search heading such as «حسابداری · مشتریان» into the module, which groups the rows,
+     * and the rest, «مشتریان», which each row shows. A heading without a module stays whole as the group.
+     *
+     * @return array{0: string, 1: string}
+     */
+    protected function splitRecordHeading(string $heading): array
+    {
+        $heading = Str::squish($heading);
+
+        if (! str_contains($heading, GlobalSearchProvider::HEADING_SEPARATOR)) {
+            return [$heading, ''];
+        }
+
+        return [
+            Str::of($heading)->before(GlobalSearchProvider::HEADING_SEPARATOR)->squish()->toString(),
+            Str::of($heading)->after(GlobalSearchProvider::HEADING_SEPARATOR)->squish()->ucfirst()->toString(),
+        ];
+    }
+
     protected function recordSubtitle(string $label, array $details): string
     {
         $detail = collect($details)->filter()->first();
 
-        return Str::of($label)
-            ->when($detail, fn (Stringable $string) => $string->append(' · '.$detail))
-            ->toString();
+        return collect([$label, $detail])
+            ->filter(fn (mixed $part): bool => filled($part))
+            ->implode(GlobalSearchProvider::HEADING_SEPARATOR);
     }
 
     protected function rank(string $query, string $label, string $context): ?int

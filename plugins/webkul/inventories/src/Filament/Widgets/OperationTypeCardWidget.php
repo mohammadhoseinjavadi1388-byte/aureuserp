@@ -12,9 +12,12 @@ use Webkul\Inventory\Filament\Clusters\Operations\Resources\InternalResource;
 use Webkul\Inventory\Filament\Clusters\Operations\Resources\ReceiptResource;
 use Webkul\Inventory\Models\Operation;
 use Webkul\Inventory\Models\OperationType;
+use Webkul\Support\Filament\Concerns\HasChartTheme;
 
 class OperationTypeCardWidget extends Component
 {
+    use HasChartTheme;
+
     public OperationType $operationType;
 
     public function mount(OperationType $operationType): void
@@ -214,9 +217,9 @@ class OperationTypeCardWidget extends Component
         $isEmpty = array_sum($totals) === 0;
 
         $colors = [
-            'past'    => '#ef4444',
-            'present' => '#3b82f6',
-            'future'  => '#22c55e',
+            'past'    => $this->brandColor('danger'),
+            'present' => $this->brandColor('info'),
+            'future'  => $this->brandColor('success'),
         ];
 
         return [
@@ -227,7 +230,7 @@ class OperationTypeCardWidget extends Component
                     : __('inventories::filament/widgets/operation-type-card-widget.chart.transfers'),
                 'data'            => array_values($totals),
                 'backgroundColor' => $isEmpty
-                    ? array_fill(0, count($categories), '#ebebeb')
+                    ? array_fill(0, count($categories), $this->brandColor('gray', 300, 0.4))
                     : array_map(fn (array $category): string => $colors[$category['type']], array_values($categories)),
             ]],
         ];

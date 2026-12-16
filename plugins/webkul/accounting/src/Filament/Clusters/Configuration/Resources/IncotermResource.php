@@ -22,6 +22,11 @@ class IncotermResource extends BaseIncotermResource
         return __('accounting::filament/clusters/configurations/resources/incoterm.model-label');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounting::filament/clusters/configurations/resources/incoterm.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/configurations/resources/incoterm.navigation.title');

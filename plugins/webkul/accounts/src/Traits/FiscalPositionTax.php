@@ -37,6 +37,8 @@ trait FiscalPositionTax
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('accounts::traits/fiscal-position-tax.model-label'))
+            ->pluralModelLabel(__('accounts::traits/fiscal-position-tax.plural-model-label'))
             ->columns([
                 TextColumn::make('taxSource.name')
                     ->searchable()

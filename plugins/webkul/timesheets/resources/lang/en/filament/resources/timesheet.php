@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'timesheet',
+    'plural-model-label' => 'timesheets',
+
     'title' => 'Timesheets',
 
     'navigation' => [

@@ -8,6 +8,8 @@ use Webkul\Security\Models\User;
 
 class PartnerLevelSeeder extends Seeder
 {
+    use MatchesTranslatedSeedNames;
+
     public function run(): void
     {
         $creator = User::find(1);
@@ -23,7 +25,7 @@ class PartnerLevelSeeder extends Seeder
         foreach ($levels as $name => $weight) {
             $sort++;
 
-            if (DB::table('crm_partner_levels')->where('name', $name)->exists()) {
+            if ($this->seededRecordId('crm_partner_levels', 'crm-partner-levels', $name)) {
                 continue;
             }
 

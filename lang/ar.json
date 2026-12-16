@@ -1,0 +1,21 @@
+{
+    "Unauthorized": "يلزم تسجيل الدخول",
+    "Payment Required": "الدفع مطلوب",
+    "Forbidden": "ليس لديك صلاحية الوصول",
+    "Not Found": "الصفحة غير موجودة",
+    "Page Expired": "انتهت صلاحية الصفحة",
+    "Too Many Requests": "طلبات كثيرة جدًا",
+    "Server Error": "خطأ في الخادم",
+    "Service Unavailable": "الخدمة غير متاحة",
+    "This action is unauthorized.": "غير مسموح لك بتنفيذ هذا الإجراء.",
+    "Back to the home page": "العودة إلى الصفحة الرئيسية",
+    "Deleted": "محذوف",
+    "(and :count more error)": "(و :count خطأ آخر)",
+    "(and :count more errors)": "(و :count أخطاء أخرى)",
+    "Unauthenticated.": "لم تقم بتسجيل الدخول.",
+    "Resource not found.": "لم يتم العثور على المورد.",
+    "The requested resource was not found.": "لم يتم العثور على المورد المطلوب.",
+    "Server error occurred.": "حدث خطأ في الخادم.",
+    "Login successful": "تم تسجيل الدخول بنجاح.",
+    "Logout successful": "تم تسجيل الخروج بنجاح."
+}

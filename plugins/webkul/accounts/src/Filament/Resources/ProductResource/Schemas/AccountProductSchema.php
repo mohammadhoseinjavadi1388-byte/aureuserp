@@ -13,6 +13,8 @@ use Webkul\Account\Enums\TypeTaxUse;
 use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Tax;
 use Webkul\Account\Settings\DefaultAccountSettings;
+use Webkul\Account\Settings\TaxesSettings;
+use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Scopes\CompaniesScope;
 
 /**
@@ -29,11 +31,13 @@ class AccountProductSchema
     {
         return [
             Select::make('accounts_product_taxes')
+                ->label(__('accounts::filament/resources/product.form.sections.pricing.fields.product-taxes'))
                 ->relationship(
                     'productTaxes',
                     'name',
                     modifyQueryUsing: fn ($query) => $query->where('type_tax_use', TypeTaxUse::SALE),
                 )
+                ->default(fn (TaxesSettings $settings): array => array_values(array_filter([$settings->account_sale_tax_id ?? null])))
                 ->multiple()
                 ->live()
                 ->searchable()
@@ -80,33 +84,46 @@ class AccountProductSchema
                     $parts = [];
 
                     if ($result['total_included'] != $price) {
-                        $parts[] = sprintf(
-                            '%s Incl. Taxes',
-                            number_format($result['total_included'], 2)
-                        );
+                        $parts[] = __('accounts::filament/resources/product.form.sections.pricing.fields.incl-taxes', [
+                            'amount' => money($result['total_included'], static::pricingCurrencyCode($get('company_id'))),
+                        ]);
                     }
 
                     if ($result['total_excluded'] != $price) {
-                        $parts[] = sprintf(
-                            '%s Excl. Taxes',
-                            number_format($result['total_excluded'], 2)
-                        );
+                        $parts[] = __('accounts::filament/resources/product.form.sections.pricing.fields.excl-taxes', [
+                            'amount' => money($result['total_excluded'], static::pricingCurrencyCode($get('company_id'))),
+                        ]);
                     }
 
                     return ! empty($parts) ? '(= '.implode(', ', $parts).')' : ' ';
                 }),
 
             Select::make('accounts_product_supplier_taxes')
+                ->label(__('accounts::filament/resources/product.form.sections.pricing.fields.supplier-taxes'))
                 ->relationship(
                     'supplierTaxes',
                     'name',
                     modifyQueryUsing: fn ($query) => $query->where('type_tax_use', TypeTaxUse::PURCHASE),
                 )
+                ->default(fn (TaxesSettings $settings): array => array_values(array_filter([$settings->account_purchase_tax_id ?? null])))
                 ->multiple()
                 ->live()
                 ->searchable()
                 ->preload(),
         ];
+    }
+
+    /**
+     * The currency a product price is written in: the currency of the product's company, or
+     * the default currency when the product is shared between companies.
+     */
+    protected static function pricingCurrencyCode(mixed $companyId): ?string
+    {
+        if (blank($companyId)) {
+            return null;
+        }
+
+        return once(fn (): ?string => Company::query()->whereKey($companyId)->first()?->currency?->name);
     }
 
     public static function policySection(): Section

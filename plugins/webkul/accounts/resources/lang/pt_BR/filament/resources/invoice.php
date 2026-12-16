@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'fatura',
+    'plural-model-label' => 'faturas',
+
     'title' => 'Fatura',
 
     'navigation' => [
@@ -20,13 +23,14 @@ return [
                 'title' => 'Geral',
 
                 'fields' => [
-                    'customer-invoice' => 'Fatura de cliente',
-                    'customer'         => 'Cliente',
-                    'invoice-date'     => 'Data da fatura',
-                    'due-date'         => 'Data de vencimento',
-                    'payment-term'     => 'Condição de pagamento',
-                    'journal'          => 'Diário',
-                    'currency'         => 'Moeda',
+                    'customer-invoice'   => 'Fatura de cliente',
+                    'customer'           => 'Cliente',
+                    'invoice-date'       => 'Data da fatura',
+                    'due-date'           => 'Data de vencimento',
+                    'due-date-from-term' => 'Calculada a partir da condição de pagamento ao salvar',
+                    'payment-term'       => 'Condição de pagamento',
+                    'journal'            => 'Diário',
+                    'currency'           => 'Moeda',
                 ],
             ],
         ],
@@ -123,6 +127,7 @@ return [
             'total'            => 'Total',
             'amount-due'       => 'Valor devido',
             'invoice-currency' => 'Moeda da fatura',
+            'due-today'        => 'Hoje',
         ],
 
         'summarizers' => [
@@ -173,8 +178,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagamento excluído',
-                    'body'  => 'O pagamento foi excluído com sucesso.',
+                    'title' => 'Fatura excluída',
+                    'body'  => 'A fatura foi excluída com sucesso.',
                 ],
             ],
         ],
@@ -182,8 +187,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'Pagamentos excluídos',
-                    'body'  => 'Os pagamentos foram excluídos com sucesso.',
+                    'title' => 'Faturas excluídas',
+                    'body'  => 'As faturas foram excluídas com sucesso.',
                 ],
             ],
         ],
@@ -200,13 +205,26 @@ return [
             'general' => [
                 'title'   => 'Geral',
                 'entries' => [
-                    'customer-invoice' => 'Fatura de cliente',
-                    'customer'         => 'Cliente',
-                    'invoice-date'     => 'Data da fatura',
-                    'due-date'         => 'Data de vencimento',
-                    'payment-term'     => 'Condição de pagamento',
-                    'journal'          => 'Diário',
-                    'currency'         => 'Moeda',
+                    'customer-invoice'       => 'Fatura de cliente',
+                    'payment-state'          => 'Status do pagamento',
+                    'customer'               => 'Cliente',
+                    'invoice-date'           => 'Data da fatura',
+                    'due-date'               => 'Data de vencimento',
+                    'payment-term'           => 'Condição de pagamento',
+                    'journal'                => 'Diário',
+                    'currency'               => 'Moeda',
+                    'source-document'        => 'Documento de origem',
+                    'original-invoice'       => 'Fatura original',
+                    'credit-notes'           => 'Notas de crédito',
+                    'credit-note-with-state' => ':name (:state)',
+                ],
+            ],
+
+            'installments' => [
+                'title'   => 'Parcelas',
+                'entries' => [
+                    'due-date' => 'Data de vencimento',
+                    'amount'   => 'Valor',
                 ],
             ],
         ],
@@ -288,6 +306,12 @@ return [
     ],
 
     'summary' => [
+        'paid-on'             => 'Pago em :date',
+        'amount-due'          => 'Valor devido',
+        'outstanding-credits' => 'Créditos em aberto',
+        'outstanding-debits'  => 'Débitos em aberto',
+        'less-payment'        => 'Menos pagamentos',
+
         'actions' => [
             'reconcile' => [
                 'label' => 'Adicionar',

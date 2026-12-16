@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Work Locations',
+    'title'       => 'Work Locations',
+    'model-label' => 'Work Location',
 
     'navigation' => [
         'title' => 'Work Locations',

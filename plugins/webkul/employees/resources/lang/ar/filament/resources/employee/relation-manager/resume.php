@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'سطر السيرة الذاتية',
+    'plural-model-label' => 'أسطر السيرة الذاتية',
+
     'form' => [
         'sections' => [
             'fields' => [

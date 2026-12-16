@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'impuesto',
+    'plural-model-label' => 'impuestos',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -51,6 +54,23 @@ return [
                     'description' => 'Descripción',
                     'legal-notes' => 'Notas legales',
                 ],
+            ],
+        ],
+
+        'tabs' => [
+            'repartition-lines' => [
+                'title' => 'Líneas de reparto',
+
+                'sections' => [
+                    'distribution' => [
+                        'title'       => 'Distribución de facturas y reembolsos',
+                        'description' => 'Defina cómo afecta este impuesto a las cuentas en facturas y reembolsos.',
+                    ],
+                ],
+            ],
+
+            'descriptions' => [
+                'title' => 'Descripciones',
             ],
         ],
     ],

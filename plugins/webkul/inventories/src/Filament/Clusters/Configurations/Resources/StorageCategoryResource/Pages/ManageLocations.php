@@ -26,6 +26,14 @@ class ManageLocations extends ManageRelatedRecords
     /**
      * @param  array<string, mixed>  $parameters
      */
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('inventories::filament/clusters/configurations/resources/storage-category/pages/manage-locations.title');
+    }
+
     public static function canAccess(array $parameters = []): bool
     {
         $canAccess = parent::canAccess($parameters);
@@ -50,6 +58,8 @@ class ManageLocations extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return LocationResource::table($table)
+            ->modelLabel(LocationResource::getModelLabel())
+            ->pluralModelLabel(LocationResource::getPluralModelLabel())
             ->headerActions([
                 CreateAction::make()
                     ->label(__('inventories::filament/clusters/configurations/resources/storage-category/pages/manage-locations.table.header-actions.create.label'))

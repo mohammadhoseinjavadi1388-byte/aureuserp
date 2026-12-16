@@ -8,14 +8,23 @@ return [
 
     'modal' => [
         'heading' => 'إرسال عرض السعر بالبريد الإلكتروني',
+        'submit'  => 'إرسال',
     ],
 
     'form' => [
         'fields' => [
-            'partners'    => 'الشركاء',
-            'subject'     => 'الموضوع',
-            'description' => 'الوصف',
-            'attachment'  => 'المرفق',
+            'partners'              => 'المستلمون',
+            'subject'               => 'الموضوع',
+            'description'           => 'الوصف',
+            'attachment'            => 'المرفق',
+            'attach-quotation'      => 'إرفاق ملف PDF لعرض السعر (:file)',
+            'attach-quotation-help' => 'يُنشأ ملف PDF من عرض السعر كما هو لحظة الإرسال.',
+            'extra-attachment'      => 'مرفق آخر',
+        ],
+
+        'defaults' => [
+            'subject'     => 'عرض سعر :partner (المرجع :name)',
+            'description' => 'مرحبًا،<br/><br/>عرض السعر <strong>:name</strong> بمبلغ <strong>:amount</strong> جاهز للمراجعة.<br/><br/>إذا كانت لديك أي أسئلة أو احتجت إلى مساعدة، فلا تتردد في التواصل معنا.',
         ],
     ],
 
@@ -24,7 +33,7 @@ return [
             'email' => [
                 'no_recipients' => [
                     'title' => 'لم يتم تحديد مستلمين',
-                    'body'  => 'يرجى تحديد شريك واحد على الأقل لإرسال عروض الأسعار إليه.',
+                    'body'  => 'يرجى تحديد مستلم واحد على الأقل لإرسال عروض الأسعار إليه.',
                 ],
 
                 'all_success' => [
@@ -44,6 +53,11 @@ return [
                 ],
 
                 'failure_item' => ':partner (:reason)',
+
+                'failure-reasons' => [
+                    'no-email-address' => 'لا يوجد عنوان بريد إلكتروني',
+                    'service-error'    => 'خطأ في خدمة البريد الإلكتروني: :message',
+                ],
             ],
         ],
     ],

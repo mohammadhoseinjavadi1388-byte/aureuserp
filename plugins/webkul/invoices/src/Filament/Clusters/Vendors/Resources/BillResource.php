@@ -40,6 +40,11 @@ class BillResource extends BaseBillResource
         return __('invoices::filament/clusters/vendors/resources/bill.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('invoices::filament/clusters/vendors/resources/bill.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('invoices::filament/clusters/vendors/resources/bill.navigation.title');
@@ -69,6 +74,8 @@ class BillResource extends BaseBillResource
         return parent::getProductRepeater()
             ->extraItemActions([
                 Action::make('openProduct')
+                    ->label(__('invoices::filament/clusters/vendors/resources/bill.actions.open-product.tooltip'))
+                    ->hiddenLabel()
                     ->tooltip(__('invoices::filament/clusters/vendors/resources/bill.actions.open-product.tooltip'))
                     ->icon('heroicon-m-arrow-top-right-on-square')
                     ->url(

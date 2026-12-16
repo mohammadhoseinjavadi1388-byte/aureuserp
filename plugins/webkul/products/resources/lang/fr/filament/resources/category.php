@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'catégorie',
+    'plural-model-label' => 'catégories',
+
     'form' => [
         'sections' => [
             'general' => [

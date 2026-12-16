@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'armazém',
+    'plural-model-label' => 'armazéns',
+
     'navigation' => [
         'title' => 'Armazéns',
         'group' => 'Gestão de armazéns',

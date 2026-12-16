@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'التغليف',
+    'plural-model-label' => 'التغليفات',
+
     'form' => [
         'name'    => 'الاسم',
         'barcode' => 'الباركود',

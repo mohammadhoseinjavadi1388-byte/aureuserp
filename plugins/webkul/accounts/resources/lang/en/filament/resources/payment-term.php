@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'payment term',
+    'plural-model-label' => 'payment terms',
+
     'form' => [
         'sections' => [
             'fields' => [
@@ -8,6 +11,8 @@ return [
                 'company'              => 'Company',
                 'company-placeholder'  => 'All Companies',
                 'early-discount'       => 'Early Discount',
+                'discount-percentage'  => 'Discount Percentage',
+                'discount-days'        => 'Discount Days',
                 'discount-days-prefix' => 'if paid within',
                 'discount-days-suffix' => 'days',
                 'reduced-tax'          => 'Reduced tax',
@@ -23,13 +28,22 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'fields' => [
-                            'value'                  => 'Value',
-                            'due'                    => 'Due',
+                            'value'                  => 'Type',
+                            'due'                    => 'Percent or amount',
                             'delay-type'             => 'Delay Type',
                             'days-on-the-next-month' => 'Days on the next month',
                             'days'                   => 'Days',
                         ],
                     ],
+                ],
+
+                'preview' => [
+                    'label'                 => 'Payment term preview',
+                    'example'               => 'Sample invoice of :amount dated :date',
+                    'title'                 => 'Payment terms preview',
+                    'installment'           => 'Installment of :amount due on :date',
+                    'percent-total-warning' => 'The percentage lines add up to :total%. They must add up to 100%.',
+                    'exceeds-total-warning' => 'The earlier lines already add up to more than the invoice total, so the last installment would be negative.',
                 ],
             ],
         ],
@@ -135,8 +149,8 @@ return [
                 'repeater' => [
                     'due-terms' => [
                         'entries' => [
-                            'value'                  => 'Value',
-                            'due'                    => 'Due',
+                            'value'                  => 'Type',
+                            'due'                    => 'Percent or amount',
                             'delay-type'             => 'Delay Type',
                             'days-on-the-next-month' => 'Days on the next month',
                             'days'                   => 'Days',

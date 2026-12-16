@@ -10,11 +10,13 @@ return [
     'decrease'          => ':percent% de redução',
     'no-change'         => 'Sem alteração',
     'invoice-stats'     => [
-        'heading' => 'Faturas',
-        'total'   => 'Total Faturado',
-        'count'   => 'Quantidade de Faturas',
-        'paid'    => 'Faturas Pagas',
-        'unpaid'  => 'Faturas em Aberto',
+        'heading'       => 'Faturas',
+        'total'         => 'Total Faturado',
+        'count'         => 'Quantidade de Faturas',
+        'paid'          => 'Faturas Pagas',
+        'unpaid'        => 'Faturas em aberto (não pagas ou pagas em parte)',
+        'overdue'       => 'Saldo vencido (até hoje)',
+        'overdue-count' => '{0} Nenhuma fatura vencida|{1} :count fatura vencida|[2,*] :count faturas vencidas',
     ],
 
     'bill-stats'        => [
@@ -22,7 +24,7 @@ return [
         'total'   => 'Total Faturado',
         'count'   => 'Quantidade de Faturas',
         'paid'    => 'Faturas Pagas',
-        'unpaid'  => 'Faturas em Aberto',
+        'unpaid'  => 'Faturas de fornecedor em aberto (não pagas ou pagas em parte)',
     ],
 
     'revenue-over-time' => [

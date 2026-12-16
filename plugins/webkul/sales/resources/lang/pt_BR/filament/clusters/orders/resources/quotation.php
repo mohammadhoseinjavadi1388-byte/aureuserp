@@ -11,6 +11,7 @@ return [
         'customer'  => 'Cliente',
         'reference' => 'Referência',
         'amount'    => 'Valor',
+        'date'      => 'Data da cotação',
     ],
 
     'form' => [
@@ -316,6 +317,7 @@ return [
                     'customer'       => 'Cliente',
                     'expiration'     => 'Expiração',
                     'quotation-date' => 'Data do orçamento',
+                    'order-date'     => 'Data do pedido',
                     'payment-term'   => 'Condição de pagamento',
                 ],
             ],
@@ -338,6 +340,7 @@ return [
                             'qty-invoiced'        => 'Faturado',
                             'uom'                 => 'Unidade de medida',
                             'lead-time'           => 'Prazo de entrega',
+                            'lead-time-days'      => 'dias',
                             'packaging-qty'       => 'Quantidade por embalagem',
                             'packaging'           => 'Embalagem',
                             'unit-price'          => 'Preço unitário',

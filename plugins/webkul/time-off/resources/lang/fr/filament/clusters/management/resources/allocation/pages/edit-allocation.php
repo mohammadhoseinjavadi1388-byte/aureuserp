@@ -14,7 +14,7 @@ return [
             ],
         ],
         'approved' => [
-            'title' => 'Approuvé',
+            'title' => 'Approuver',
 
             'notification' => [
                 'title' => 'Allocation approuvée',

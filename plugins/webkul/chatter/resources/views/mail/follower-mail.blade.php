@@ -1,11 +1,13 @@
 <x-support::emails.layout>
     <div class="breadcrumb">
-        <a
-            href="{{ $payload['record_url'] }}"
-            class="view-button"
-        >
-            {{ __('chatter::views/mail/follower-mail.view', ['model_name' => $payload['model_name']]) }}
-        </a>
+        @if (filled($payload['record_url'] ?? null))
+            <a
+                href="{{ $payload['record_url'] }}"
+                class="view-button"
+            >
+                {{ __('chatter::views/mail/follower-mail.view', ['model_name' => $payload['model_name']]) }}
+            </a>
+        @endif
 
         <p>{{ $payload['record_name'] }}</p>
     </div>

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'order',
+    'plural-model-label' => 'orders',
+
     'global-search' => [
         'vendor'    => 'Vendor',
         'reference' => 'Reference',

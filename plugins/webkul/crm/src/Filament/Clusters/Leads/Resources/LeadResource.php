@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Clusters\Leads\Resources;
 
+use App\Support\PeriodLabel;
 use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -95,11 +96,31 @@ class LeadResource extends Resource
         return ['name', 'contact_name', 'company_name', 'email'];
     }
 
+    /**
+     * Lost records stay findable, so a lost deal can be looked up and restored, but they are
+     * listed after the open ones and their title says that they were lost.
+     */
+    public static function modifyGlobalSearchQuery(Builder $query, string $search): void
+    {
+        $query->orderByRaw('CASE WHEN '.$query->getModel()->getQualifiedDeletedAtColumn().' IS NULL THEN 0 ELSE 1 END');
+    }
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return $record->trashed()
+            ? __('crm::filament/clusters/leads/resources/lead.global-search.lost-title', ['name' => $record->name])
+            : (string) $record->name;
+    }
+
+    /**
+     * @return array<string, string>
+     */
     public static function getGlobalSearchResultDetails(Model $record): array
     {
         return [
-            __('crm::filament/clusters/leads/resources/lead.global-search.contact') => $record->contact_name ?? '—',
-            __('crm::filament/clusters/leads/resources/lead.global-search.company') => $record->company_name ?? '—',
+            __('crm::filament/clusters/leads/resources/lead.global-search.contact')    => $record->contact_name ?? '—',
+            __('crm::filament/clusters/leads/resources/lead.global-search.company')    => $record->company_name ?? '—',
+            __('crm::filament/clusters/leads/resources/lead.global-search.created-at') => $record->created_at ? PeriodLabel::day($record->created_at, 'j F Y', translated: true) : '—',
         ];
     }
 

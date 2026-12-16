@@ -31,4 +31,7 @@ return [
             'title' => 'نشر :causer على :record',
         ],
     ],
+
+    'someone'         => 'شخص ما',
+    'record-fallback' => ':model رقم :id',
 ];

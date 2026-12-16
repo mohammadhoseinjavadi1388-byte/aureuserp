@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'movimiento',
+    'plural-model-label' => 'movimientos',
+
     'title' => 'ENT/SAL',
 
     'tabs' => [

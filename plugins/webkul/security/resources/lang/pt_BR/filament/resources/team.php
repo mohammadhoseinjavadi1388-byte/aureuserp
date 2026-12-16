@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'equipe',
+    'plural-model-label' => 'equipes',
+
     'title' => 'Equipes',
 
     'navigation' => [

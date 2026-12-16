@@ -8,8 +8,9 @@ use Webkul\Support\Http\Controllers\API\V1\CurrencyRateController;
 use Webkul\Support\Http\Controllers\API\V1\StateController;
 use Webkul\Support\Http\Controllers\API\V1\UOMCategoryController;
 use Webkul\Support\Http\Controllers\API\V1\UOMController;
+use Webkul\Support\Http\Middleware\SetLocaleFromAcceptLanguage;
 
-Route::name('admin.api.v1.support.')->prefix('admin/api/v1/support')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.support.')->prefix('admin/api/v1/support')->middleware(['auth:sanctum', SetLocaleFromAcceptLanguage::class])->group(function () {
     Route::apiResource('currencies', CurrencyController::class);
 
     Route::apiResource('currencies.rates', CurrencyRateController::class);

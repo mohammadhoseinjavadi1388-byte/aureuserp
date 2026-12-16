@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'embalagem',
+    'plural-model-label' => 'embalagens',
+
     'navigation' => [
         'title' => 'Embalagens',
         'group' => 'Estoque',

@@ -62,9 +62,11 @@ class FieldForm
                             ]))
                             ->schema([
                                 Repeater::make('options')
+                                    ->label(__('fields::filament/resources/field.form.sections.options.title'))
                                     ->hiddenLabel()
                                     ->simple(
                                         TextInput::make('name')
+                                            ->label(__('fields::filament/resources/field.form.sections.general.fields.name'))
                                             ->required()
                                             ->maxLength(255),
                                     )
@@ -174,6 +176,7 @@ class FieldForm
             Fieldset::make(__('fields::filament/resources/field.form.sections.form-settings.field-sets.validations.title'))
                 ->schema([
                     Repeater::make('validations')
+                        ->label(__('fields::filament/resources/field.form.sections.form-settings.field-sets.validations.title'))
                         ->hiddenLabel()
                         ->schema([
                             Select::make('validation')
@@ -247,6 +250,7 @@ class FieldForm
             Fieldset::make(__('fields::filament/resources/field.form.sections.form-settings.field-sets.additional-settings.title'))
                 ->schema([
                     Repeater::make('settings')
+                        ->label(__('fields::filament/resources/field.form.sections.form-settings.field-sets.additional-settings.title'))
                         ->hiddenLabel()
                         ->schema([
                             Select::make('setting')
@@ -699,6 +703,7 @@ class FieldForm
                 ->required()
                 ->live(),
             Repeater::make('table_settings')
+                ->label(__('fields::filament/resources/field.form.sections.table-settings.title'))
                 ->hiddenLabel()
                 ->visible(fn (Get $get): bool => $get('use_in_table'))
                 ->schema([
@@ -887,6 +892,7 @@ class FieldForm
     {
         return [
             Repeater::make('infolist_settings')
+                ->label(__('fields::filament/resources/field.form.sections.infolist-settings.title'))
                 ->hiddenLabel()
                 ->schema([
                     Select::make('setting')
@@ -1086,8 +1092,8 @@ class FieldForm
         return collect(FieldResource::customizableResources())
             ->map(fn ($resource) => FieldResource::resourcePluginDirectory($resource))
             ->unique()
+            ->mapWithKeys(fn ($plugin) => [$plugin => FieldResource::pluginLabel($plugin)])
             ->sort()
-            ->mapWithKeys(fn ($plugin) => [$plugin => str($plugin)->headline()->toString()])
             ->toArray();
     }
 

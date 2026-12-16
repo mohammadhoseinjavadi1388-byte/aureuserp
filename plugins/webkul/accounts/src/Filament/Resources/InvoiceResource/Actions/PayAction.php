@@ -14,6 +14,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\RawJs;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
@@ -23,13 +24,17 @@ use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\PaymentState;
 use Webkul\Account\Enums\PaymentType;
 use Webkul\Account\Facades\Account as AccountFacade;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\Concerns\AuthorizesByUpdatePermission;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\PaymentMethodLine;
 use Webkul\Account\Models\PaymentRegister;
 use Webkul\Accounting\Models\Journal;
+use Webkul\Support\Models\Currency;
 
 class PayAction extends Action
 {
+    use AuthorizesByUpdatePermission;
+
     protected bool|Closure $hasDatabaseTransactions = true;
 
     public static function getDefaultName(): ?string
@@ -63,9 +68,38 @@ class PayAction extends Action
         return $availablePartnerBanks->first()?->id;
     }
 
+    /**
+     * Bring the payment register in step with the amount typed in the form and return
+     * its installment switch values. An amount that is neither the full amount nor the
+     * suggested installment is kept as the user's own amount, so no hint is shown for it.
+     *
+     * @return array{installments_switch_amount: float, installments_switch_html: ?string, total_amounts?: array<string, mixed>}
+     */
+    protected function computeInstallmentsSwitch(PaymentRegister $paymentRegister, Get $get): array
+    {
+        $paymentRegister->amount = (float) ($get('amount') ?? $paymentRegister->amount);
+        $paymentRegister->installments_mode = $get('installments_mode') ?? $paymentRegister->installments_mode;
+        $paymentRegister->custom_user_amount = null;
+
+        if ($paymentRegister->journal_id && $paymentRegister->currency) {
+            $totalAmounts = $paymentRegister->getTotalAmountsToPay($paymentRegister->batches);
+
+            $isCustomAmount = $paymentRegister->currency->compareAmounts($paymentRegister->amount, $totalAmounts['full_amount']) != 0
+                && $paymentRegister->currency->compareAmounts($paymentRegister->amount, $totalAmounts['amount_by_default']) != 0;
+
+            if ($isCustomAmount) {
+                $paymentRegister->custom_user_amount = $paymentRegister->amount;
+            }
+        }
+
+        return $paymentRegister->computeInstallmentsSwitchValues();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->authorizeByUpdatePermission();
 
         $this
             ->label(__('accounts::filament/resources/invoice/actions/pay-action.title'))
@@ -168,10 +202,10 @@ class PayAction extends Action
                                     }
                                 )
                                 ->getOptionLabelFromRecordUsing(function ($record): string {
-                                    return $record->account_number.' - '.$record->bank?->name.($record->trashed() ? ' (Deleted)' : '');
+                                    return $record->account_number.' - '.$record->bank?->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                 })
                                 ->disableOptionWhen(function ($label) {
-                                    return str_contains($label, ' (Deleted)');
+                                    return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                 })
                                 ->label(__('accounts::filament/resources/invoice/actions/pay-action.form.fields.recipient-bank-account'))
                                 ->default(fn () => $this->resolvePartnerBankId($paymentRegister, $paymentRegister->journal_id))
@@ -229,6 +263,8 @@ class PayAction extends Action
                                         ->label(__('accounts::filament/resources/invoice/actions/pay-action.form.fields.amount'))
                                         ->prefix(fn ($record) => $record->currency->symbol ?? '')
                                         ->default($paymentRegister->amount)
+                                        ->mask(fn ($record): RawJs => RawJs::make('$money($input, \'.\', \',\', '.max(0, (int) ($record->currency->decimal_places ?? 2)).')'))
+                                        ->stripCharacters(',')
                                         ->required()
                                         ->live(onBlur: true)
                                         ->afterStateUpdated(function (Set $set, $state) use ($paymentRegister) {
@@ -237,10 +273,7 @@ class PayAction extends Action
                                             $set('installments_mode', $paymentRegister->installments_mode);
                                         })
                                         ->helperText(function (Get $get) use ($paymentRegister) {
-                                            $paymentRegister->amount = $get('amount') ?? $paymentRegister->amount;
-                                            $paymentRegister->installments_mode = $get('installments_mode') ?? $paymentRegister->installments_mode;
-
-                                            $switchValues = $paymentRegister->computeInstallmentsSwitchValues();
+                                            $switchValues = $this->computeInstallmentsSwitch($paymentRegister, $get);
 
                                             if (! $switchValues['installments_switch_html']) {
                                                 return null;
@@ -250,17 +283,29 @@ class PayAction extends Action
                                         })
                                         ->hintAction(
                                             Action::make('toggleInstallments')
-                                                ->label(function (Get $get) use ($paymentRegister) {
-                                                    $installmentsMode = $get('installments_mode') ?? $paymentRegister->installments_mode;
+                                                ->label(function (Get $get) use ($paymentRegister): string {
+                                                    $switchValues = $this->computeInstallmentsSwitch($paymentRegister, $get);
 
-                                                    return $installmentsMode === 'full' ? 'installments' : 'full amount';
+                                                    $fullAmount = $switchValues['total_amounts']['full_amount'] ?? null;
+
+                                                    return $fullAmount !== null && $paymentRegister->currency?->isZero($switchValues['installments_switch_amount'] - $fullAmount)
+                                                        ? __('accounts::filament/resources/invoice/actions/pay-action.form.actions.full-amount')
+                                                        : __('accounts::filament/resources/invoice/actions/pay-action.form.actions.installments');
+                                                })
+                                                ->visible(function (Get $get) use ($paymentRegister): bool {
+                                                    $switchValues = $this->computeInstallmentsSwitch($paymentRegister, $get);
+
+                                                    return $switchValues['installments_switch_amount'] > 0
+                                                        && $paymentRegister->currency
+                                                        && ! $paymentRegister->currency->isZero($switchValues['installments_switch_amount'] - (float) $paymentRegister->amount);
                                                 })
                                                 ->link()
                                                 ->action(function (Set $set, Get $get) use ($paymentRegister) {
-                                                    $switchValues = $paymentRegister->computeInstallmentsSwitchValues();
+                                                    $switchValues = $this->computeInstallmentsSwitch($paymentRegister, $get);
 
                                                     if ($switchValues['installments_switch_amount'] > 0) {
                                                         $paymentRegister->amount = $switchValues['installments_switch_amount'];
+                                                        $paymentRegister->custom_user_amount = null;
                                                         $paymentRegister->computeInstallmentsMode();
 
                                                         $set('amount', $paymentRegister->amount);
@@ -275,6 +320,8 @@ class PayAction extends Action
                                             titleAttribute: 'name',
                                             modifyQueryUsing: fn (Builder $query) => $query->active(),
                                         )
+                                        ->getOptionLabelFromRecordUsing(fn (Currency $record): string => (string) ($record->display_name ?? $record->name))
+                                        ->getSearchResultsUsing(fn (?string $search): array => collect(Currency::selectOptions($search))->only(Currency::active()->pluck('id')->all())->all())
                                         ->default(function ($record, Get $get) {
                                             $journal = Journal::find($get('journal_id'));
 
@@ -331,6 +378,15 @@ class PayAction extends Action
                     }
 
                     $livewire->dispatch('refreshInvoiceSummary');
+
+                    Notification::make()
+                        ->success()
+                        ->title(__('accounts::filament/resources/invoice/actions/pay-action.notifications.payment-registered.title'))
+                        ->body(__('accounts::filament/resources/invoice/actions/pay-action.notifications.payment-registered.body', [
+                            'amount' => money($paymentRegister->amount, $paymentRegister->currency?->name),
+                            'name'   => $record->name,
+                        ]))
+                        ->send();
                 } catch (Throwable $e) {
                     Notification::make()
                         ->danger()

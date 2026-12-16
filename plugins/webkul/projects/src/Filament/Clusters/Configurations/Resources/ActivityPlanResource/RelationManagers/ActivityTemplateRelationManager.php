@@ -24,6 +24,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Security\Models\User;
 use Webkul\Support\Enums\ActivityDelayInterval;
@@ -35,6 +36,11 @@ use Webkul\Support\Models\ActivityType;
 class ActivityTemplateRelationManager extends RelationManager
 {
     protected static string $relationship = 'activityPlanTemplates';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.title');
+    }
 
     public function form(Schema $schema): Schema
     {
@@ -128,6 +134,8 @@ class ActivityTemplateRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.model-label'))
+            ->pluralModelLabel(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.plural-model-label'))
             ->columns([
                 TextColumn::make('activityType.name')
                     ->label(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.activity-type'))
@@ -139,6 +147,7 @@ class ActivityTemplateRelationManager extends RelationManager
                     ->searchable(),
                 TextColumn::make('responsible_type')
                     ->label(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.assignment'))
+                    ->formatStateUsing(fn (?string $state): ?string => ActivityResponsibleType::options()[$state] ?? $state)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('responsible.name')
@@ -151,10 +160,12 @@ class ActivityTemplateRelationManager extends RelationManager
                     ->searchable(),
                 TextColumn::make('delay_unit')
                     ->label(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.delay-unit'))
+                    ->formatStateUsing(fn (?string $state): ?string => ActivityDelayUnit::options()[$state] ?? $state)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('delay_from')
                     ->label(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.columns.delay-from'))
+                    ->formatStateUsing(fn (?string $state): ?string => ActivityDelayInterval::options()[$state] ?? $state)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('creator.name')
@@ -183,14 +194,19 @@ class ActivityTemplateRelationManager extends RelationManager
                     ->query(fn ($query) => $query->whereNotNull('delay_count')),
             ])
             ->groups([
-                Tables\Grouping\Group::make('responsible.name')
+                Tables\Grouping\Group::make('activityType.name')
                     ->label(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.activity-type'))
+                    ->collapsible(),
+                Tables\Grouping\Group::make('responsible.name')
+                    ->label(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.assigned-to'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('responsible_type')
                     ->label(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.assignment'))
+                    ->getTitleFromRecordUsing(fn ($record): string => ActivityResponsibleType::options()[$record->responsible_type] ?? (string) $record->responsible_type)
                     ->collapsible(),
                 Tables\Grouping\Group::make('created_at')
                     ->label(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.created-at'))
+                    ->date()
                     ->collapsible(),
                 Tables\Grouping\Group::make('updated_at')
                     ->label(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.table.groups.updated-at'))

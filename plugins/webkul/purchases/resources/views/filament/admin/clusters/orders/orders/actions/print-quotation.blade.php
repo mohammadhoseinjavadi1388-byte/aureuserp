@@ -40,15 +40,15 @@
 
         .company-info {
             width: 50%;
-            float: left;
+            float: {{ $isRtl ? 'right' : 'left' }};
         }
 
         .vendor-info {
             width: 45%;
-            float: right;
-            text-align: right;
-            border-left: 2px solid #f0f0f0;
-            padding-left: 20px;
+            float: {{ $isRtl ? 'left' : 'right' }};
+            text-align: {{ $isRtl ? 'left' : 'right' }};
+            border-{{ $isRtl ? 'right' : 'left' }}: 2px solid #f0f0f0;
+            padding-{{ $isRtl ? 'right' : 'left' }}: 20px;
         }
 
         .clearfix {
@@ -84,7 +84,7 @@
             background: #1a4587;
             color: white;
             padding: 8px 10px;
-            text-align: left;
+            text-align: {{ $isRtl ? 'right' : 'left' }};
         }
 
         .items-table td {
@@ -98,7 +98,7 @@
 
         .summary-table {
             width: 300px;
-            float: right;
+            float: {{ $isRtl ? 'left' : 'right' }};
             margin-top: 15px;
             background: #f8f9fa;
             border-collapse: collapse;
@@ -164,14 +164,14 @@
                         
                         @if ($record->company->email)
                             <div>
-                                Email: 
+                                {{ __('support::support.documents.email') }}: 
                                 {{ $record->company->email }}
                             </div>
                         @endif
                         
                         @if ($record->company->phone)
                             <div>
-                                Phone: 
+                                {{ __('support::support.documents.phone') }}: 
                                 {{ $record->company->phone }}
                             </div>
                         @endif
@@ -207,14 +207,14 @@
                     
                     @if ($record->partner->email)
                         <div>
-                            Email: 
+                            {{ __('support::support.documents.email') }}: 
                             {{ $record->partner->email }}
                         </div>
                     @endif
                     
                     @if ($record->partner->phone)
                         <div>
-                            Phone: 
+                            {{ __('support::support.documents.phone') }}: 
                             {{ $record->partner->phone }}
                         </div>
                     @endif
@@ -225,7 +225,7 @@
 
             <!-- Quote Number -->
             <div class="quote-number">
-                Request for Quotation #{{ $record->name }}
+                {{ __('purchases::app.documents.quotation-title', ['name' => $record->name]) }}
             </div>
 
             <!-- Details Table -->
@@ -293,17 +293,17 @@
                 <table class="summary-table">
                     <tr>
                         <td>{{ __('purchases::app.documents.untaxed-amount') }}</td>
-                        <td style="text-align: right;">{{ money($record->untaxed_amount, $record->currency->name) }}</td>
+                        <td style="text-align: {{ $isRtl ? 'left' : 'right' }};">{{ money($record->untaxed_amount, $record->currency->name) }}</td>
                     </tr>
 
                     <tr>
                         <td>{{ __('purchases::app.documents.tax') }}</td>
-                        <td style="text-align: right;">{{ money($record->tax_amount, $record->currency->name) }}</td>
+                        <td style="text-align: {{ $isRtl ? 'left' : 'right' }};">{{ money($record->tax_amount, $record->currency->name) }}</td>
                     </tr>
 
                     <tr class="total-row">
                         <td>{{ __('purchases::app.documents.total') }}</td>
-                        <td style="text-align: right;">{{ money($record->total_amount, $record->currency->name) }}</td>
+                        <td style="text-align: {{ $isRtl ? 'left' : 'right' }};">{{ money($record->total_amount, $record->currency->name) }}</td>
                     </tr>
                 </table>
                 
@@ -319,7 +319,7 @@
             @endif
 
             <div class="note">
-                We look forward to your response. Please contact us for any clarifications.
+                {{ __('purchases::app.documents.quotation-note') }}
             </div>
         </div>
     @endforeach

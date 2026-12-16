@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'apontamento de horas',
+    'plural-model-label' => 'apontamentos de horas',
+
     'title' => 'Apontamentos de horas',
 
     'navigation' => [

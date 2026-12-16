@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'title' => 'Employees',
+    'title'       => 'Employees',
+    'model-label' => 'Employee',
 
     'navigation' => [
         'title' => 'Employees',
@@ -26,7 +27,14 @@ return [
                 'manager'       => 'Manager',
                 'coach'         => 'Coach',
                 'employee-tags' => 'Employee Tags',
+                'avatar'        => 'Photo',
             ],
+        ],
+
+        'suffix-actions' => [
+            'send-email'       => 'Send email',
+            'call'             => 'Call',
+            'generate-barcode' => 'Generate badge ID',
         ],
 
         'tabs' => [
@@ -152,6 +160,8 @@ return [
                     'fully-flexible-schedule'        => 'Fully Flexible Schedule',
                     'work-permit-scheduled-activity' => 'Work Permit Scheduled Activity',
                     'related-user'                   => 'Related User',
+                    'related-user-deleted'           => ':name (Deleted)',
+                    'related-user-assigned'          => ':name (Assigned)',
                     'create-user'                    => 'Create User',
                     'departure-reason'               => 'Departure Reason',
                     'departure-date'                 => 'Departure Date',
@@ -327,6 +337,7 @@ return [
                 'department'    => 'Department',
                 'job-position'  => 'Job Position',
                 'employee-tags' => 'Employee Tags',
+                'avatar'        => 'Photo',
                 'coach'         => 'Coach',
             ],
         ],
@@ -337,16 +348,23 @@ return [
 
                 'entries' => [
                     'resume' => [
-                        'title'   => 'Resume',
-                        'empty'   => 'No resume lines yet.',
-                        'untyped' => 'Other',
-                        'present' => 'Present',
+                        'title'       => 'Resume',
+                        'empty'       => 'No resume lines yet.',
+                        'untyped'     => 'Other',
+                        'present'     => 'Present',
+                        'duration'    => 'Period',
+                        'name'        => 'Title',
+                        'description' => 'Description',
+                        'attachments' => 'Attachments',
                     ],
 
                     'skills' => [
-                        'title'   => 'Skills',
-                        'empty'   => 'No skills yet.',
-                        'untyped' => 'Other',
+                        'title'    => 'Skills',
+                        'empty'    => 'No skills yet.',
+                        'untyped'  => 'Other',
+                        'skill'    => 'Skill',
+                        'level'    => 'Level',
+                        'progress' => 'Proficiency',
                     ],
                 ],
             ],
@@ -358,6 +376,7 @@ return [
                     'location'             => 'Location',
                     'work-address'         => 'Work Address',
                     'work-location'        => 'Work Location',
+                    'approvers'            => 'Approvers',
                     'time-off'             => 'Time Off',
                     'attendance-manager'   => 'Attendance Manager',
                     'working-hours'        => 'Working Hours',

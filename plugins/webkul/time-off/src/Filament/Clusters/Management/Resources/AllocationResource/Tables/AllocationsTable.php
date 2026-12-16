@@ -13,8 +13,10 @@ use Filament\Notifications\Notification;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\TimeOff\Enums\State;
+use Webkul\TimeOff\Services\LeaveDuration;
 
 class AllocationsTable
 {
@@ -32,6 +34,7 @@ class AllocationsTable
                     ->searchable(),
                 TextColumn::make('number_of_days')
                     ->label(__('time-off::filament/clusters/management/resources/allocation.table.columns.amount'))
+                    ->formatStateUsing(fn ($state): string => LeaveDuration::formatDays($state))
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('allocation_type')
@@ -80,11 +83,10 @@ class AllocationsTable
                         ->color('success')
                         ->hidden(fn ($record) => $record->state === State::VALIDATE_TWO->value)
                         ->action(function ($record) {
-                            if ($record->state === State::VALIDATE_ONE->value) {
-                                $record->update(['state' => State::VALIDATE_TWO->value]);
-                            } else {
-                                $record->update(['state' => State::VALIDATE_TWO->value]);
-                            }
+                            $record->update([
+                                'state'       => State::VALIDATE_TWO->value,
+                                'approver_id' => Auth::user()?->employee?->id,
+                            ]);
 
                             Notification::make()
                                 ->success()

@@ -63,6 +63,8 @@ trait EmployeeSkillRelation
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('employees::filament/resources/employee/relation-manager/skill.model-label'))
+            ->pluralModelLabel(__('employees::filament/resources/employee/relation-manager/skill.plural-model-label'))
             ->columns([
                 TextColumn::make('skillType.name')
                     ->label(__('employees::filament/resources/employee/relation-manager/skill.table.columns.skill-type'))

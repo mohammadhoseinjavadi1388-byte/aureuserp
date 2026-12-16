@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Account\Database\Factories\PaymentDueTermFactory;
+use Webkul\Account\Enums\DelayType;
 use Webkul\Security\Models\User;
 
 class PaymentDueTerm extends Model
@@ -40,11 +41,13 @@ class PaymentDueTerm extends Model
     {
         $dueDate = $dateRef ? Carbon::parse($dateRef) : Carbon::today();
 
-        if ($this->delay_type === 'days_after_end_of_month') {
+        $delayType = $this->delay_type instanceof DelayType ? $this->delay_type->value : $this->delay_type;
+
+        if ($delayType === DelayType::DAYS_AFTER_END_OF_MONTH->value) {
             return $dueDate->copy()->endOfMonth()->addDays($this->nb_days);
-        } elseif ($this->delay_type === 'days_after_end_of_next_month') {
+        } elseif ($delayType === DelayType::DAYS_AFTER_END_OF_NEXT_MONTH->value) {
             return $dueDate->copy()->addMonthNoOverflow(1)->endOfMonth()->addDays($this->nb_days);
-        } elseif ($this->delay_type === 'days_end_of_month_on_the') {
+        } elseif ($delayType === DelayType::DAYS_END_OF_MONTH_NO_THE->value) {
             $daysNextMonth = 1;
 
             if (is_numeric($this->days_next_month)) {

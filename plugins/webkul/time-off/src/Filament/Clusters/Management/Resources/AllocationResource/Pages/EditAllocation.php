@@ -6,6 +6,7 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Support\Facades\Auth;
 use Webkul\Chatter\Filament\Actions\ChatterAction;
 use Webkul\TimeOff\Enums\State;
 use Webkul\TimeOff\Filament\Clusters\Management\Resources\AllocationResource;
@@ -42,7 +43,10 @@ class EditAllocation extends EditRecord
                 ->color('gray')
                 ->hidden(fn ($record) => $record->state !== State::CONFIRM->value)
                 ->action(function ($record) {
-                    $record->update(['state' => State::VALIDATE_TWO->value]);
+                    $record->update([
+                        'state'       => State::VALIDATE_TWO->value,
+                        'approver_id' => Auth::user()?->employee?->id,
+                    ]);
 
                     $this->refreshFormData(['state']);
 

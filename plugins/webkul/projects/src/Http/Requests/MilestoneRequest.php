@@ -3,6 +3,9 @@
 namespace Webkul\Project\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Webkul\Partner\Rules\ReachableRecord;
+use Webkul\Project\Models\Milestone;
+use Webkul\Project\Models\Project;
 
 class MilestoneRequest extends FormRequest
 {
@@ -20,8 +23,18 @@ class MilestoneRequest extends FormRequest
             'name'         => [...$requiredRule, 'string', 'max:255'],
             'deadline'     => ['nullable', 'date'],
             'is_completed' => ['nullable', 'boolean'],
-            'project_id'   => [...$requiredRule, 'integer', 'exists:projects_projects,id'],
+            'project_id'   => [...$requiredRule, 'integer', new ReachableRecord(Project::class, [$this->storedMilestone()?->project_id])],
         ];
+    }
+
+    /**
+     * The milestone being updated, or null when one is created. Its project stays valid on an update.
+     */
+    protected function storedMilestone(): ?Milestone
+    {
+        $milestoneId = $this->route('milestone');
+
+        return filled($milestoneId) ? Milestone::query()->find($milestoneId) : null;
     }
 
     public function bodyParameters(): array

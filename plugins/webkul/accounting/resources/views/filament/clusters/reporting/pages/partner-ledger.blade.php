@@ -9,10 +9,14 @@
         <x-filament::section>
             @php
                 $data = $this->partnerLedgerData;
+                $currency = $this->reportCurrencyCode();
+                $reportDate = fn ($date, string $format): string => \App\Support\JalaliDate::isActive()
+                    ? \App\Support\JalaliDate::format(\Carbon\Carbon::parse($date), $format)
+                    : \Carbon\Carbon::parse($date)->format($format);
             @endphp
             
             <x-slot name="heading">
-                {{ __('accounting::filament/clusters/reporting.common.from-to', ['report' => __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title'), 'from' => \Carbon\Carbon::parse($data['date_from'])->format('M d, Y'), 'to' => \Carbon\Carbon::parse($data['date_to'])->format('M d, Y')]) }}
+                {{ __('accounting::filament/clusters/reporting.common.from-to', ['report' => __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title'), 'from' => $reportDate($data['date_from'], 'M d, Y'), 'to' => $reportDate($data['date_to'], 'M d, Y')]) }}
             </x-slot>
 
             <x-slot name="afterHeader">
@@ -56,21 +60,22 @@
 
                     <thead class="bg-gray-50/50 dark:bg-white/5">
                         <tr>
-                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"></th>
-                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.partner') }}</th>
-                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.journal') }}</th>
-                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.account') }}</th>
-                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.invoice-date') }}</th>
-                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.due-date') }}</th>
-                            <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.debit') }}</th>
-                            <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.credit') }}</th>
-                            <th scope="col" class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.balance') }}</th>
+                            <th scope="col" class="px-3 py-2 text-start text-xs font-medium text-gray-500 dark:text-gray-400"></th>
+                            <th scope="col" class="px-3 py-2 text-start text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.partner') }}</th>
+                            <th scope="col" class="px-3 py-2 text-start text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.journal') }}</th>
+                            <th scope="col" class="px-3 py-2 text-start text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.account') }}</th>
+                            <th scope="col" class="px-3 py-2 text-start text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.invoice-date') }}</th>
+                            <th scope="col" class="px-3 py-2 text-start text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.due-date') }}</th>
+                            <th scope="col" class="px-3 py-2 text-end text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.debit') }}</th>
+                            <th scope="col" class="px-3 py-2 text-end text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.credit') }}</th>
+                            <th scope="col" class="px-3 py-2 text-end text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('accounting::filament/clusters/reporting.common.balance') }}</th>
                         </tr>
                     </thead>
                     
                     @php
                         $totalDebit = 0;
                         $totalCredit = 0;
+                        $totalBalance = 0;
                     @endphp
 
                     @if($data['partners']->isNotEmpty())
@@ -78,6 +83,7 @@
                             @php
                                 $totalDebit += $partner->period_debit;
                                 $totalCredit += $partner->period_credit;
+                                $totalBalance += $partner->ending_balance;
                             @endphp
                             
                             <tbody wire:key="partner-{{ $partner->id }}" class="divide-y divide-gray-200 dark:divide-white/5!">
@@ -104,19 +110,19 @@
                                         <td class="px-3 py-2"></td>
                                         <td class="px-3 py-2"></td>
                                         <td class="px-3 py-2"></td>
-                                        <td class="px-3 py-2 text-right whitespace-nowrap">
+                                        <td class="px-3 py-2 text-end whitespace-nowrap">
                                             <span class="text-gray-900 dark:text-white">
-                                                {{ number_format($partner->period_debit, 2) }}
+                                                {{ money((float) $partner->period_debit, $currency) }}
                                             </span>
                                         </td>
-                                        <td class="px-3 py-2 text-right whitespace-nowrap">
+                                        <td class="px-3 py-2 text-end whitespace-nowrap">
                                             <span class="text-gray-900 dark:text-white">
-                                                {{ number_format($partner->period_credit, 2) }}
+                                                {{ money((float) $partner->period_credit, $currency) }}
                                             </span>
                                         </td>
-                                        <td class="px-3 py-2 text-right whitespace-nowrap font-semibold">
+                                        <td class="px-3 py-2 text-end whitespace-nowrap font-semibold">
                                             <span class="text-gray-900 dark:text-white">
-                                                {{ number_format($partner->ending_balance, 2) }}
+                                                {{ money((float) $partner->ending_balance, $currency) }}
                                             </span>
                                         </td>
                                     </tr>
@@ -125,29 +131,29 @@
                                     @if($partner->opening_balance != 0 && $this->isPartnerExpanded($partner->id))
                                         <tr class="bg-white dark:bg-gray-900">
                                             <td class="px-3 py-1.5"></td>
-                                            <td class="px-3 py-1.5 pl-8 whitespace-nowrap text-sm">
+                                            <td class="px-3 py-1.5 whitespace-nowrap text-sm" style="padding-inline-start: 2rem;">
                                                 <span class="italic text-gray-600 dark:text-gray-400">
-                                                    Opening Balance
+                                                    {{ __('accounting::filament/clusters/reporting.common.opening-balance') }}
                                                 </span>
                                             </td>
                                             <td class="px-3 py-1.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                                                {{ \Carbon\Carbon::parse($data['date_from'])->format('M d, Y') }}
+                                                {{ $reportDate($data['date_from'], 'M d, Y') }}
                                             </td>
                                             <td class="px-3 py-1.5"></td>
                                             <td class="px-3 py-1.5"></td>
                                             <td class="px-3 py-1.5"></td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="text-gray-600 dark:text-gray-400">
-                                                    {{ $partner->opening_balance > 0 ? number_format($partner->opening_balance, 2) : '' }}
+                                                    {{ $partner->opening_balance > 0 ? money((float) $partner->opening_balance, $currency) : '' }}
                                                 </span>
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="text-gray-600 dark:text-gray-400">
-                                                    {{ $partner->opening_balance < 0 ? number_format(abs($partner->opening_balance), 2) : '' }}
+                                                    {{ $partner->opening_balance < 0 ? money((float) abs($partner->opening_balance), $currency) : '' }}
                                                 </span>
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
-                                                <span class="font-semibold text-gray-600 dark:text-gray-400">{{ number_format($partner->opening_balance, 2) }}</span>
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
+                                                <span class="font-semibold text-gray-600 dark:text-gray-400">{{ money((float) $partner->opening_balance, $currency) }}</span>
                                             </td>
                                         </tr>
                                     @endif
@@ -164,7 +170,7 @@
                                             
                                             <tr class="bg-white dark:bg-gray-900">
                                             <td class="px-3 py-1.5"></td>
-                                            <td class="px-3 py-1.5 pl-8 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                                            <td class="px-3 py-1.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400" style="padding-inline-start: 2rem;">
                                                 {{ $move['move_name'] }}
 
                                                 @if($move['ref'])
@@ -182,24 +188,24 @@
                                                 @endif
                                             </td>
                                             <td class="px-3 py-1.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                                                {{ \Carbon\Carbon::parse($move['invoice_date'])->format('M d, Y') }}
+                                                {{ $reportDate($move['invoice_date'], 'M d, Y') }}
                                             </td>
                                             <td class="px-3 py-1.5 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                                                {{ \Carbon\Carbon::parse($move['invoice_date_due'])->format('M d, Y') }}
+                                                {{ $reportDate($move['invoice_date_due'], 'M d, Y') }}
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="text-gray-600 dark:text-gray-400">
-                                                    {{ $move['debit'] > 0 ? number_format($move['debit'], 2) : '' }}
+                                                    {{ $move['debit'] > 0 ? money((float) $move['debit'], $currency) : '' }}
                                                 </span>
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="text-gray-600 dark:text-gray-400">
-                                                    {{ $move['credit'] > 0 ? number_format($move['credit'], 2) : '' }}
+                                                    {{ $move['credit'] > 0 ? money((float) $move['credit'], $currency) : '' }}
                                                 </span>
                                             </td>
-                                            <td class="px-3 py-1.5 text-right text-sm whitespace-nowrap">
+                                            <td class="px-3 py-1.5 text-end text-sm whitespace-nowrap">
                                                 <span class="font-medium text-gray-600 dark:text-gray-400">
-                                                    {{ number_format($runningBalance, 2) }}
+                                                    {{ money((float) $runningBalance, $currency) }}
                                                 </span>
                                             </td>
                                         </tr>
@@ -213,26 +219,28 @@
                                 <tr class="bg-gray-100/80 dark:bg-white/5 font-semibold border-t-2 border-gray-300 dark:border-white/5!">
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2 text-gray-900 dark:text-white">
-                                        Total Partner Ledger
+                                        {{ __('accounting::filament/clusters/reporting.common.total-of', ['report' => __('accounting::filament/clusters/reporting.pages.partner-ledger.navigation.title')]) }}
                                     </td>
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2"></td>
                                     <td class="px-3 py-2"></td>
-                                    <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                        {{ number_format($totalDebit, 2) }}
+                                    <td class="px-3 py-2 text-end whitespace-nowrap text-gray-900 dark:text-white">
+                                        {{ money((float) $totalDebit, $currency) }}
                                     </td>
-                                    <td class="px-3 py-2 text-right whitespace-nowrap text-gray-900 dark:text-white">
-                                        {{ number_format($totalCredit, 2) }}
+                                    <td class="px-3 py-2 text-end whitespace-nowrap text-gray-900 dark:text-white">
+                                        {{ money((float) $totalCredit, $currency) }}
                                     </td>
-                                    <td class="px-3 py-2"></td>
+                                    <td class="px-3 py-2 text-end whitespace-nowrap text-gray-900 dark:text-white">
+                                        {{ money((float) $totalBalance, $currency) }}
+                                    </td>
                                 </tr>
                             </tbody>
                         @else
                             <tbody>
                                 <tr>
                                     <td colspan="9" class="px-3 py-6 text-center text-gray-500 dark:text-gray-400">
-                                        No partners with transactions in this period
+                                        {{ __('accounting::filament/clusters/reporting.common.no-partners-transactions') }}
                                     </td>
                                 </tr>
                             </tbody>

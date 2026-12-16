@@ -30,7 +30,7 @@ class TaxGroupSeeder extends Seeder
                 'id'                 => 1,
                 'sort'               => 1,
                 'company_id'         => $company?->id,
-                'country_id'         => 104,
+                'country_id'         => $company?->country_id,
                 'creator_id'         => $user?->id,
                 'name'               => 'Tax 15%',
                 'preceding_subtotal' => null,

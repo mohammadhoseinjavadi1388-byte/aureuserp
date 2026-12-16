@@ -3,12 +3,16 @@
 namespace Webkul\Chatter\Traits;
 
 use BackedEnum;
+use Carbon\CarbonInterface;
 use Exception;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Throwable;
+use UnitEnum;
+use Webkul\Chatter\Models\Message;
 
 trait HasLogActivity
 {
@@ -187,6 +191,13 @@ trait HasLogActivity
         return null;
     }
 
+    /**
+     * The change of a column, with its values stored the locale-neutral way (see
+     * formatAttributeValue()), the column it belongs to, and how the chatter formats it for
+     * the reader (see logAttributeFormat()).
+     *
+     * @return array{type: string, old_value: mixed, new_value: mixed, attribute: string, format?: string, enum?: class-string<BackedEnum>}|null
+     */
     protected function getDirectAttributeChanges(string $key, array $original, array $current): ?array
     {
         if (array_key_exists($key, $current)) {
@@ -198,6 +209,8 @@ trait HasLogActivity
                     'type'      => is_null($oldValue) ? 'added' : 'modified',
                     'old_value' => $oldValue,
                     'new_value' => $newValue,
+                    'attribute' => $key,
+                    ...$this->logAttributeFormat($key, $current[$key] ?? $original[$key] ?? null),
                 ];
             }
         }
@@ -250,45 +263,170 @@ trait HasLogActivity
     }
 
     /**
-     * Format attribute value
+     * The value of an attribute as the change log stores it: locale-neutral, so the chatter can
+     * show it to every reader in their own language and calendar (see Message::changeRows()).
+     * A yes/no attribute is stored as true or false, an enum as its backing value, a date as
+     * 2026-12-15, a date-time as ISO 8601 and a decimal amount as a plain number with a dot and
+     * no trailing zeros. The original attributes (cast) and the changed ones (raw) are written
+     * alike, so an unchanged value is not logged as a change.
      */
     protected function formatAttributeValue(string $key, $value): mixed
     {
-        if (is_bool($value)) {
-            return $value ? 'Yes' : 'No';
+        if ($value === null) {
+            return null;
+        }
+
+        $format = $this->logAttributeFormat($key, $value);
+
+        return match ($format['format'] ?? null) {
+            'boolean'  => is_bool($value) ? $value : filter_var($value, FILTER_VALIDATE_BOOLEAN),
+            'enum'     => static::logEnumValue($format['enum'], $value),
+            'date'     => static::logDateValue($value, isDateOnly: true),
+            'datetime' => static::logDateValue($value, isDateOnly: false),
+            'decimal'  => is_numeric($value) ? Message::plainNumber($value) : $value,
+            default    => static::logPlainValue($value),
+        };
+    }
+
+    /**
+     * How the chatter formats a logged attribute for the reader: as yes/no, as the label of an
+     * enum (whose class is stored with the change), as a date or a date-time in the reader's
+     * calendar, or as a grouped number. Nothing is returned for any other attribute.
+     *
+     * @return array{format?: 'boolean'|'enum'|'date'|'datetime'|'decimal', enum?: class-string<BackedEnum>}
+     */
+    protected function logAttributeFormat(string $key, mixed $value): array
+    {
+        if (is_bool($value) || $this->hasCast($key, ['bool', 'boolean'])) {
+            return ['format' => 'boolean'];
+        }
+
+        if ($enum = $this->logAttributeEnum($key)) {
+            return ['format' => 'enum', 'enum' => $enum];
+        }
+
+        if ($value instanceof CarbonInterface || $this->isDateAttribute($key) || $this->isDateCastableWithCustomFormat($key)) {
+            return ['format' => $this->isDateOnlyAttribute($key) ? 'date' : 'datetime'];
+        }
+
+        if ($this->hasCast($key, ['decimal', 'float', 'double', 'real'])) {
+            return ['format' => 'decimal'];
+        }
+
+        return [];
+    }
+
+    /**
+     * The labels of the logged attributes in the current language, keyed by attribute
+     * ("state", "partner.name"). The chatter reads them to name a logged change in the
+     * reader's language.
+     *
+     * @return array<string, string>
+     */
+    public function getChatterLogAttributeLabels(): array
+    {
+        return $this->getLogAttributes();
+    }
+
+    /**
+     * The enum of a logged attribute, for the chatter to read the label of a logged value.
+     *
+     * @return class-string<BackedEnum>|null
+     */
+    public function getChatterLogAttributeEnum(string $key): ?string
+    {
+        return $this->logAttributeEnum($key);
+    }
+
+    /**
+     * How a logged attribute's values are shown (boolean, enum, date, datetime or decimal), for
+     * the chatter to read changes that were logged before the format was stored with them.
+     */
+    public function getChatterLogAttributeFormat(string $key): ?string
+    {
+        return $this->logAttributeFormat($key, null)['format'] ?? null;
+    }
+
+    /**
+     * The enum of a logged attribute: its cast, or, for a column that is stored without an enum
+     * cast, the enum the model names in getLogAttributeEnums().
+     *
+     * @return class-string<BackedEnum>|null
+     */
+    protected function logAttributeEnum(string $key): ?string
+    {
+        $enums = method_exists($this, 'getLogAttributeEnums') ? $this->getLogAttributeEnums() : [];
+
+        $enum = $enums[$key] ?? $this->getCasts()[$key] ?? null;
+
+        if (! is_string($enum) || ! enum_exists($enum) || ! is_subclass_of($enum, BackedEnum::class)) {
+            return null;
+        }
+
+        return $enum;
+    }
+
+    /**
+     * Whether a date attribute holds a date without a time of day.
+     */
+    protected function isDateOnlyAttribute(string $key): bool
+    {
+        $cast = (string) ($this->getCasts()[$key] ?? '');
+
+        return $this->hasCast($key, ['date', 'immutable_date'])
+            || str_starts_with($cast, 'date:')
+            || str_starts_with($cast, 'immutable_date:');
+    }
+
+    /**
+     * The backing value of an enum case, or the stored value when no case matches it.
+     *
+     * @param  class-string<BackedEnum>  $enum
+     */
+    protected static function logEnumValue(string $enum, mixed $value): mixed
+    {
+        if ($value instanceof BackedEnum) {
+            return $value->value;
+        }
+
+        if ($value instanceof UnitEnum) {
+            return $value->name;
+        }
+
+        try {
+            return $enum::tryFrom($value)?->value ?? $value;
+        } catch (Throwable) {
+            return $value;
+        }
+    }
+
+    /**
+     * A date as 2026-12-15, or a date-time in ISO 8601 with its offset. The original value is
+     * a Carbon instance and the changed one a raw string, so both are read as dates first.
+     */
+    protected static function logDateValue(mixed $value, bool $isDateOnly): mixed
+    {
+        try {
+            $date = $value instanceof CarbonInterface ? $value : Carbon::parse($value);
+        } catch (Throwable) {
+            return $value;
+        }
+
+        return $isDateOnly ? $date->format('Y-m-d') : $date->toIso8601String();
+    }
+
+    /**
+     * Any other value as it is; a JSON string is stored as the data it holds, with its keys
+     * sorted.
+     */
+    protected static function logPlainValue(mixed $value): mixed
+    {
+        if ($value instanceof BackedEnum) {
+            return $value->value;
         }
 
         if (
-            $value !== null
-            && isset($this->casts[$key])
-        ) {
-            $castType = $this->casts[$key];
-
-            if (class_exists($castType) && is_subclass_of($castType, BackedEnum::class)) {
-                try {
-                    if ($value instanceof BackedEnum) {
-                        if (method_exists($value, 'getLabel')) {
-                            return $value->getLabel();
-                        }
-
-                        return $value->value;
-                    }
-
-                    $enumInstance = $castType::from($value);
-
-                    if (method_exists($enumInstance, 'getLabel')) {
-                        return $enumInstance->getLabel();
-                    }
-
-                    return $enumInstance->value;
-                } catch (Exception $e) {
-                    return $value;
-                }
-            }
-        }
-
-        if (
-            ! is_array($value)
+            is_string($value)
             && json_decode($value, true)
         ) {
             $value = json_decode($value, true);

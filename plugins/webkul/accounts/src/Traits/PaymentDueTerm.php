@@ -55,6 +55,8 @@ trait PaymentDueTerm
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('accounts::traits/payment-due-term.model-label'))
+            ->pluralModelLabel(__('accounts::traits/payment-due-term.plural-model-label'))
             ->columns([
                 TextColumn::make('value_amount')
                     ->label(__('accounts::traits/payment-due-term.table.columns.due'))

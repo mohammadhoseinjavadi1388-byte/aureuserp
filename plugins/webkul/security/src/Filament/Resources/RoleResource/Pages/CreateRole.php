@@ -7,6 +7,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Collection;
 use Webkul\Security\Filament\Resources\RoleResource;
+use Webkul\Security\Support\GrantableAccess;
 
 class CreateRole extends CreateRecord
 {
@@ -43,9 +44,19 @@ class CreateRole extends CreateRecord
         ];
     }
 
+    /**
+     * Permissions the editor does not hold, and permissions the form does not show, keep the
+     * state they had on the role.
+     */
     protected function afterCreate(): void
     {
-        $this->record->syncPermissionsByNames($this->permissions);
+        $this->record->syncPermissionsByNames(
+            GrantableAccess::resolveRolePermissions(
+                requested: $this->permissions,
+                role: $this->record,
+                shownInForm: RoleResource::getAllFormPermissions(),
+            ),
+        );
         $this->permissions = collect();
         $this->compactFormData();
     }

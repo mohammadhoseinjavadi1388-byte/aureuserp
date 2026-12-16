@@ -31,6 +31,11 @@ class LeaveTypeResource extends Resource
         return __('time-off::filament/clusters/configurations/resources/leave-type.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('time-off::filament/clusters/configurations/resources/leave-type.plural-model-label');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return LeaveTypeForm::configure($schema);

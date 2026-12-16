@@ -19,6 +19,13 @@ class LeadScoring
 
     protected const SMOOTHING = 0.1;
 
+    /**
+     * Below this many won and this many lost records, what a record looks like says too little
+     * about its odds: with two won leads that both had an e-mail address, every new lead with
+     * one would look almost certain. Until then a record is scored on its stage alone.
+     */
+    public const MIN_HISTORY = 5;
+
     protected array $frequencies = [];
 
     protected static bool $refreshScheduled = false;
@@ -86,14 +93,36 @@ class LeadScoring
         $this->frequencies = [];
     }
 
+    /**
+     * The record's odds of being won, with the details that raised or lowered them. While the
+     * history is shorter than MIN_HISTORY won and lost records (`limited`), the odds are the
+     * share of past records at the record's stage that were won, smoothed so that a handful
+     * of records never gives near-certain odds, and no details are used.
+     *
+     * @return array{probability: ?float, factors: list<array{variable: string, value: string, ratio: float}>, limited: bool, won: int, lost: int}
+     */
     public function score(Lead $lead): array
     {
         $frequencies = $this->frequenciesFor($lead->team_id);
 
         [$totalWon, $totalLost] = $frequencies[self::TOTAL][''] ?? [0, 0];
 
+        $history = ['won' => (int) $totalWon, 'lost' => (int) $totalLost];
+
         if ($totalWon + $totalLost <= 0) {
-            return ['probability' => null, 'factors' => []];
+            return ['probability' => null, 'factors' => [], 'limited' => false, ...$history];
+        }
+
+        if ($totalWon < self::MIN_HISTORY
+            || $totalLost < self::MIN_HISTORY) {
+            [$stageWon, $stageLost] = $frequencies[LeadScoringVariable::STAGE->value][(string) $lead->stage_id] ?? [$totalWon, $totalLost];
+
+            return [
+                'probability' => min(round(100 * ($stageWon + 1) / ($stageWon + $stageLost + 2), 2), 99.99),
+                'factors'     => [],
+                'limited'     => true,
+                ...$history,
+            ];
         }
 
         $won = ($totalWon + 1) / ($totalWon + $totalLost + 2);
@@ -109,6 +138,10 @@ class LeadScoring
 
             [$wonCount, $lostCount] = $frequencies[$variable][$value] ?? [0, 0];
 
+            if ($wonCount + $lostCount <= 0) {
+                continue;
+            }
+
             $wonShare = ($wonCount + self::SMOOTHING) / ($totalWon + self::SMOOTHING);
             $lostShare = ($lostCount + self::SMOOTHING) / ($totalLost + self::SMOOTHING);
 
@@ -122,7 +155,7 @@ class LeadScoring
 
         $probability = min($probability, 99.99);
 
-        return ['probability' => $probability, 'factors' => $factors];
+        return ['probability' => $probability, 'factors' => $factors, 'limited' => false, ...$history];
     }
 
     public function explain(Lead $lead): array
@@ -133,6 +166,9 @@ class LeadScoring
 
         return [
             'probability' => $score['probability'],
+            'limited'     => $score['limited'],
+            'won'         => $score['won'],
+            'lost'        => $score['lost'],
             'team'        => $lead->team_id ? Team::query()->withTrashed()->whereKey($lead->team_id)->value('name') : null,
             'positives'   => $factors->where('ratio', '>', 1.05)->sortByDesc('ratio')->take(3)->map(fn (array $factor): string => $this->factorLabel($factor))->values()->all(),
             'negatives'   => $factors->where('ratio', '<', 0.95)->sortBy('ratio')->take(3)->map(fn (array $factor): string => $this->factorLabel($factor))->values()->all(),
@@ -142,7 +178,7 @@ class LeadScoring
     public function refresh(Lead $lead): void
     {
         if ($lead->trashed()
-            || $lead->stage?->is_won) {
+            || $this->isWon($lead)) {
             return;
         }
 
@@ -184,7 +220,24 @@ class LeadScoring
     {
         $this->rebuild();
 
+        $this->settleWonLeads();
+
         return $this->rescoreOpenLeads();
+    }
+
+    /**
+     * A won record is certain: its automatic probability is 100, whatever an older
+     * score wrote over it.
+     */
+    public function settleWonLeads(): int
+    {
+        return Lead::query()
+            ->withoutGlobalScopes()
+            ->whereNull('deleted_at')
+            ->where('is_automated_probability', true)
+            ->where('probability', '<>', 100)
+            ->whereHas('stage', fn ($query) => $query->where('is_won', true))
+            ->update(['probability' => 100]);
     }
 
     public static function scheduleRefresh(): void
@@ -200,6 +253,26 @@ class LeadScoring
 
             app(static::class)->rebuildAndRescore();
         });
+    }
+
+    /**
+     * Reads the stage again when the loaded one is not the record's current stage,
+     * so a stage change made in the same request is seen.
+     */
+    protected function isWon(Lead $lead): bool
+    {
+        if (! $lead->stage_id) {
+            return false;
+        }
+
+        $stage = $lead->relationLoaded('stage') ? $lead->getRelation('stage') : null;
+
+        if ($stage instanceof Stage
+            && (int) $stage->getKey() === (int) $lead->stage_id) {
+            return (bool) $stage->is_won;
+        }
+
+        return (bool) Stage::query()->whereKey($lead->stage_id)->value('is_won');
     }
 
     protected function leadValues(Lead $lead, array $variables): array
@@ -218,6 +291,10 @@ class LeadScoring
         return $values;
     }
 
+    /**
+     * The won and lost counts of the team, or of all teams together while the team's own
+     * history is shorter than MIN_HISTORY won and lost records.
+     */
     protected function frequenciesFor(?int $teamId): array
     {
         $key = (string) ($teamId ?? 0);
@@ -230,7 +307,10 @@ class LeadScoring
             ->when($teamId, fn ($query) => $query->where('team_id', $teamId), fn ($query) => $query->whereNull('team_id'))
             ->get();
 
-        if ($rows->where('variable', self::TOTAL)->sum(fn ($row): float => $row->won_count + $row->lost_count) <= 0) {
+        $teamTotals = $rows->where('variable', self::TOTAL);
+
+        if ($teamTotals->sum('won_count') < self::MIN_HISTORY
+            || $teamTotals->sum('lost_count') < self::MIN_HISTORY) {
             $rows = DB::table('crm_lead_scoring_frequencies')
                 ->select('variable', 'value', DB::raw('SUM(won_count) as won_count'), DB::raw('SUM(lost_count) as lost_count'))
                 ->groupBy('variable', 'value')

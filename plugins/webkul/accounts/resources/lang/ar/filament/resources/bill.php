@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'الفاتورة',
+    'plural-model-label' => 'الفواتير',
+
     'title' => 'فاتورة مورد',
 
     'navigation' => [
@@ -19,17 +22,18 @@ return [
             'general' => [
                 'title'  => 'عام',
                 'fields' => [
-                    'vendor-bill'       => 'فاتورة المورد',
-                    'vendor'            => 'المورد',
-                    'bill-date'         => 'تاريخ الفاتورة',
-                    'bill-reference'    => 'مرجع الفاتورة',
-                    'accounting-date'   => 'تاريخ المحاسبة',
-                    'payment-reference' => 'مرجع الدفع',
-                    'recipient-bank'    => 'بنك المستلم',
-                    'due-date'          => 'تاريخ الاستحقاق',
-                    'payment-term'      => 'شروط الدفع',
-                    'journal'           => 'دفتر اليومية',
-                    'currency'          => 'العملة',
+                    'vendor-bill'        => 'فاتورة المورد',
+                    'vendor'             => 'المورد',
+                    'bill-date'          => 'تاريخ الفاتورة',
+                    'bill-reference'     => 'مرجع الفاتورة',
+                    'accounting-date'    => 'تاريخ المحاسبة',
+                    'payment-reference'  => 'مرجع الدفع',
+                    'recipient-bank'     => 'بنك المستلم',
+                    'due-date'           => 'تاريخ الاستحقاق',
+                    'due-date-from-term' => 'يُحسب من شروط الدفع عند الحفظ',
+                    'payment-term'       => 'شروط الدفع',
+                    'journal'            => 'دفتر اليومية',
+                    'currency'           => 'العملة',
                 ],
             ],
         ],
@@ -113,6 +117,7 @@ return [
             'total'            => 'الإجمالي',
             'amount-due'       => 'المبلغ المستحق',
             'bill-currency'    => 'عملة الفاتورة',
+            'due-today'        => 'اليوم',
         ],
 
         'summarizers' => [
@@ -163,8 +168,8 @@ return [
         'actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'تم حذف الدفعة',
-                    'body'  => 'تم حذف الدفعة بنجاح.',
+                    'title' => 'تم حذف فاتورة المورد',
+                    'body'  => 'تم حذف فاتورة المورد بنجاح.',
                 ],
             ],
         ],
@@ -172,8 +177,8 @@ return [
         'bulk-actions' => [
             'delete' => [
                 'notification' => [
-                    'title' => 'تم حذف الدفعات',
-                    'body'  => 'تم حذف الدفعات بنجاح.',
+                    'title' => 'تم حذف فواتير المورد',
+                    'body'  => 'تم حذف فواتير المورد بنجاح.',
                 ],
             ],
         ],
@@ -192,6 +197,7 @@ return [
 
                 'entries' => [
                     'vendor-invoice'    => 'فاتورة المورد',
+                    'payment-state'     => 'حالة الدفع',
                     'vendor'            => 'المورد',
                     'bill-date'         => 'تاريخ الفاتورة',
                     'bill-reference'    => 'مرجع الفاتورة',

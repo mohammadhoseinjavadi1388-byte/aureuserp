@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'scrap',
+    'plural-model-label' => 'scraps',
+
     'navigation' => [
         'title' => 'Scraps',
         'group' => 'Adjustments',

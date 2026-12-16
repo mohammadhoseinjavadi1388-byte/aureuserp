@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'point de commande',
+    'plural-model-label' => 'points de commande',
+
     'navigation' => [
         'title' => 'Réapprovisionnement',
         'group' => 'Approvisionnement',

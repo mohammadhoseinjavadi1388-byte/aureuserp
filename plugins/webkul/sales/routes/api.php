@@ -6,8 +6,9 @@ use Webkul\Sale\Http\Controllers\API\V1\OrderDeliveryController;
 use Webkul\Sale\Http\Controllers\API\V1\OrderInvoiceController;
 use Webkul\Sale\Http\Controllers\API\V1\OrderLineController;
 use Webkul\Sale\Http\Controllers\API\V1\TagController;
+use Webkul\Support\Http\Middleware\SetLocaleFromAcceptLanguage;
 
-Route::name('admin.api.v1.sales.')->prefix('admin/api/v1/sales')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.sales.')->prefix('admin/api/v1/sales')->middleware(['auth:sanctum', SetLocaleFromAcceptLanguage::class])->group(function () {
     Route::softDeletableApiResource('orders', OrderController::class);
 
     Route::prefix('orders/{id}')->name('orders.')->group(function () {

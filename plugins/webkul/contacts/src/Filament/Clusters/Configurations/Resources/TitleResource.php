@@ -19,6 +19,11 @@ class TitleResource extends BaseTitleResource
 
     protected static ?string $cluster = Configurations::class;
 
+    public static function getNavigationLabel(): string
+    {
+        return __('contacts::filament/clusters/configurations/resources/title.navigation.title');
+    }
+
     public static function getPages(): array
     {
         return [

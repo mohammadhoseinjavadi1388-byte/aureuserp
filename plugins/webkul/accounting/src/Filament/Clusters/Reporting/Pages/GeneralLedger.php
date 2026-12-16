@@ -15,12 +15,12 @@ use Filament\Schemas\Components\Section;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Maatwebsite\Excel\Facades\Excel;
-use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Journal;
 use Webkul\Account\Models\MoveLine;
 use Webkul\Accounting\Filament\Clusters\Reporting;
+use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NamesExportFiles;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\NormalizeDateFilter;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns\ShowsCurrencyNotice;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\Exports\GeneralLedgerExport;
@@ -29,7 +29,7 @@ use Webkul\Accounting\Support\CompanyRateMap;
 class GeneralLedger extends Page implements HasForms
 {
     use HasFiltersForm, HasPageShield, InteractsWithForms, NormalizeDateFilter;
-    use ShowsCurrencyNotice;
+    use NamesExportFiles, ShowsCurrencyNotice;
 
     protected string $view = 'accounting::filament.clusters.reporting.pages.general-ledger';
 
@@ -78,7 +78,7 @@ class GeneralLedger extends Page implements HasForms
             Action::make('excel')
                 ->label(__('accounting::filament/clusters/reporting.pages.general-ledger.actions.export-excel'))
                 ->icon('heroicon-o-document-arrow-down')
-                ->color('success')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->generalLedgerData;
 
@@ -90,13 +90,13 @@ class GeneralLedger extends Page implements HasForms
                             fn ($accountId) => $this->getAccountMoves($accountId),
                             $this->expandedAccounts
                         ),
-                        'general-ledger-'.$data['date_from']->format('Y-m-d').'-'.$data['date_to']->format('Y-m-d').'.xlsx'
+                        $this->exportFileName('general-ledger', $data['date_from'], $data['date_to'])
                     );
                 }),
             Action::make('pdf')
                 ->label(__('accounting::filament/clusters/reporting.pages.general-ledger.actions.export-pdf'))
                 ->icon('heroicon-o-document-text')
-                ->color('danger')
+                ->color('gray')
                 ->action(function () {
                     $data = $this->generalLedgerData;
                     $getAccountMoves = fn ($accountId) => $this->getAccountMoves($accountId);
@@ -105,11 +105,12 @@ class GeneralLedger extends Page implements HasForms
                         'data'             => $data,
                         'getAccountMoves'  => $getAccountMoves,
                         'expandedAccounts' => $this->expandedAccounts,
+                        'currency'         => $this->reportCurrencyCode(),
                     ])->setPaper('a4', 'landscape');
 
                     return response()->streamDownload(function () use ($pdf) {
                         echo $pdf->output();
-                    }, 'general-ledger-'.$data['date_from']->format('Y-m-d').'-'.$data['date_to']->format('Y-m-d').'.pdf');
+                    }, $this->exportFileName('general-ledger', $data['date_from'], $data['date_to'], 'pdf'));
                 }),
         ];
     }
@@ -123,22 +124,7 @@ class GeneralLedger extends Page implements HasForms
                     'sm'      => 2,
                 ])
                 ->schema([
-                    DateRangePicker::make('date_range')
-                        ->label(__('accounting::filament/clusters/reporting.pages.general-ledger.filters.date-range'))
-                        ->suffixIcon('heroicon-o-calendar')
-                        ->defaultThisMonth()
-                        ->ranges([
-                            'Today'        => [now()->startOfDay(), now()->endOfDay()],
-                            'Yesterday'    => [now()->subDay()->startOfDay(), now()->subDay()->endOfDay()],
-                            'This Month'   => [now()->startOfMonth(), now()->endOfMonth()],
-                            'Last Month'   => [now()->subMonth()->startOfMonth(), now()->subMonth()->endOfMonth()],
-                            'This Quarter' => [now()->startOfQuarter(), now()->endOfQuarter()],
-                            'Last Quarter' => [now()->subQuarter()->startOfQuarter(), now()->subQuarter()->endOfQuarter()],
-                            'This Year'    => [now()->startOfYear(), now()->endOfYear()],
-                            'Last Year'    => [now()->subYear()->startOfYear(), now()->subYear()->endOfYear()],
-                        ])
-                        ->alwaysShowCalendar()
-                        ->live()
+                    $this->reportDateRangePicker(__('accounting::filament/clusters/reporting.pages.general-ledger.filters.date-range'))
                         ->afterStateUpdated(fn () => $this->resetExpandedState()),
 
                     Select::make('journals')
@@ -162,7 +148,7 @@ class GeneralLedger extends Page implements HasForms
     public function generalLedgerData(): array
     {
         $dateRange = $this->parseDateRange();
-        $dateFrom = $dateRange ? Carbon::parse($dateRange[0]) : now()->startOfYear();
+        $dateFrom = $dateRange ? Carbon::parse($dateRange[0]) : $this->defaultReportPeriod('year')[0];
         $dateTo = $dateRange ? Carbon::parse($dateRange[1]) : now();
 
         $journalIds = $this->form->getState()['journals'] ?? [];
@@ -258,7 +244,7 @@ class GeneralLedger extends Page implements HasForms
     protected function fetchAccountMoves($accountId): array
     {
         $dateRange = $this->parseDateRange();
-        $dateFrom = $dateRange ? Carbon::parse($dateRange[0]) : now()->startOfYear();
+        $dateFrom = $dateRange ? Carbon::parse($dateRange[0]) : $this->defaultReportPeriod('year')[0];
         $dateTo = $dateRange ? Carbon::parse($dateRange[1]) : now();
         $journalIds = $this->form->getState()['journals'] ?? [];
         $rateMap = CompanyRateMap::make(date: $dateTo->toDateString());

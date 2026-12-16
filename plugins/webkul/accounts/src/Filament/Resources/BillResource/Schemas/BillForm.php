@@ -21,6 +21,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Size;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Webkul\Account\Enums\CommunicationStandard;
 use Webkul\Account\Enums\CommunicationType;
@@ -33,7 +34,9 @@ use Webkul\Account\Enums\TypeTaxUse;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Facades\Tax as TaxFacade;
 use Webkul\Account\Filament\Resources\BankAccountResource;
+use Webkul\Account\Filament\Resources\InvoiceResource\Schemas\InvoiceForm;
 use Webkul\Account\Filament\Resources\JournalResource;
+use Webkul\Account\Livewire\InvoiceSummary;
 use Webkul\Account\Models\Bill;
 use Webkul\Account\Models\CashRounding;
 use Webkul\Account\Models\FiscalPosition;
@@ -45,6 +48,7 @@ use Webkul\Account\Models\Product;
 use Webkul\Account\Models\Tax;
 use Webkul\Account\Settings\CustomerInvoiceSettings;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Product\Settings\ProductSettings;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
@@ -60,6 +64,7 @@ class BillForm
             ->components([
                 Hidden::make('move_type'),
                 FormProgressStepper::make('state')
+                    ->label(__('accounts::filament/resources/bill.table.columns.state'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -98,21 +103,26 @@ class BillForm
                                             ->relationship(
                                                 'partner',
                                                 'name',
-                                                fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
-                                                    ->where(hide_deleted_unless_selected($state)),
+                                                fn (Builder $query, ?Model $record) => $query->orderBy('id')->withTrashed()
+                                                    ->where(hide_deleted_unless_selected($record?->getAttribute('partner_id')))
+                                                    ->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id'))),
                                             )
+                                            ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                            ->validationMessages(ReachableRecord::selectMessages())
                                             ->required()
                                             ->searchable()
                                             ->preload()
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, $state) {
-                                                $partner = $state ? Partner::find($state) : null;
+                                            ->afterStateUpdated(function (Set $set, Get $get, $state, ?Model $record) {
+                                                $partner = ReachableRecord::findSelectable(Partner::class, $state, $record?->getAttribute('partner_id'));
 
                                                 $set('partner_bank_id', $partner?->bankAccounts->first()?->id);
 
                                                 $set('preferred_payment_method_line_id', $partner?->property_outbound_payment_method_line_id);
 
                                                 $set('invoice_payment_term_id', $partner?->property_supplier_payment_term_id);
+
+                                                InvoiceForm::refreshDueDate($set, $get);
                                             })
                                             ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         TextInput::make('reference')
@@ -126,10 +136,11 @@ class BillForm
                                             ->label(__('accounts::filament/resources/bill.form.section.general.fields.bill-date'))
                                             ->native(false)
                                             ->required()
+                                            ->live()
+                                            ->afterStateUpdated(fn (Set $set, Get $get) => InvoiceForm::refreshDueDate($set, $get))
                                             ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         DatePicker::make('date')
                                             ->label(__('accounts::filament/resources/bill.form.section.general.fields.accounting-date'))
-                                            ->default(now())
                                             ->native(false)
                                             ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         TextInput::make('payment_reference')
@@ -149,10 +160,10 @@ class BillForm
                                                     )),
                                             )
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->account_number.' - '.$record->bank->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->account_number.' - '.$record->bank->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                             })
                                             ->disableOptionWhen(function ($label) {
-                                                return str_contains($label, ' (Deleted)');
+                                                return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                             })
                                             ->searchable()
                                             ->preload()
@@ -165,11 +176,13 @@ class BillForm
                                         Group::make()
                                             ->schema([
                                                 DatePicker::make('invoice_date_due')
-                                                    ->required()
-                                                    ->default(now())
+                                                    ->required(fn (Get $get): bool => $get('invoice_payment_term_id') === null)
                                                     ->native(false)
                                                     ->live()
-                                                    ->hidden(fn (Get $get) => $get('invoice_payment_term_id') !== null)
+                                                    ->disabled(fn (Get $get): bool => $get('invoice_payment_term_id') !== null)
+                                                    ->placeholder(fn (Get $get): ?string => $get('invoice_payment_term_id') !== null
+                                                        ? __('accounts::filament/resources/bill.form.section.general.fields.due-date-from-term')
+                                                        : null)
                                                     ->label(__('accounts::filament/resources/bill.form.section.general.fields.due-date')),
                                                 Select::make('invoice_payment_term_id')
                                                     ->relationship(
@@ -179,6 +192,7 @@ class BillForm
                                                     )
                                                     ->required(fn (Get $get) => $get('invoice_date_due') === null)
                                                     ->live()
+                                                    ->afterStateUpdated(fn (Set $set, Get $get) => InvoiceForm::refreshDueDate($set, $get))
                                                     ->searchable()
                                                     ->preload()
                                                     ->label(__('accounts::filament/resources/bill.form.section.general.fields.payment-term'))
@@ -214,6 +228,7 @@ class BillForm
                                                     })
                                                     ->createOptionAction(
                                                         fn (Action $action, Get $get) => $action
+                                                            ->visible(fn (): bool => auth()->user()?->can('create', Journal::class) ?? false)
                                                             ->fillForm(fn () => [
                                                                 'type'                     => JournalType::PURCHASE,
                                                                 'invoice_reference_type'   => CommunicationType::INVOICE,
@@ -230,6 +245,8 @@ class BillForm
                                                         titleAttribute: 'name',
                                                         modifyQueryUsing: fn (Builder $query) => $query->active(),
                                                     )
+                                                    ->getOptionLabelFromRecordUsing(fn (Currency $record): string => (string) ($record->display_name ?? $record->name))
+                                                    ->getSearchResultsUsing(fn (?string $search): array => collect(Currency::selectOptions($search))->only(Currency::active()->pluck('id')->all())->all())
                                                     ->required()
                                                     ->searchable()
                                                     ->preload()
@@ -257,13 +274,14 @@ class BillForm
                                     $currency = Currency::find($get('currency_id'));
 
                                     return [
-                                        'record'     => $record,
-                                        'rounding'   => $totals['rounding'],
-                                        'amountTax'  => $totals['totalTax'],
-                                        'subtotal'   => $totals['subtotal'],
-                                        'totalTax'   => $totals['totalTax'],
-                                        'grandTotal' => $totals['grandTotal'] + $totals['rounding'],
-                                        'currency'   => $currency,
+                                        'record'       => $record,
+                                        'rounding'     => $totals['rounding'],
+                                        'amountTax'    => $totals['totalTax'],
+                                        'subtotal'     => $totals['subtotal'],
+                                        'totalTax'     => $totals['totalTax'],
+                                        'grandTotal'   => $totals['grandTotal'],
+                                        'currency'     => $currency,
+                                        'canReconcile' => InvoiceSummary::canReconcileOn($record, $livewire),
                                     ];
                                 })
                                     ->key('invoiceSummary')
@@ -351,6 +369,7 @@ class BillForm
                             ->icon('heroicon-o-clipboard-document-list')
                             ->schema([
                                 RichEditor::make('narration')
+                                    ->label(__('accounts::filament/resources/bill.form.tabs.term-and-conditions.title'))
                                     ->hiddenLabel(),
                             ]),
                     ]),
@@ -430,10 +449,10 @@ class BillForm
                     ->live()
                     ->wrapOptionLabels(false)
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                     })
                     ->disableOptionWhen(function ($value, $state, $component, $label) {
-                        if (str_contains($label, ' (Deleted)')) {
+                        if (str_contains($label, ' ('.__('accounts::system.deleted').')')) {
                             return true;
                         }
 
@@ -638,9 +657,13 @@ class BillForm
         return $fromUom->computeQuantity((float) ($quantity ?? 0), $referenceUom, false);
     }
 
+    /**
+     * The unit price of a vendor bill line: what the product costs us, not its sales
+     * price, converted to the chosen unit of measure.
+     */
     private static function calculateUnitPrice($uomId, $product)
     {
-        $price = $product->price ?? $product->cost;
+        $price = $product->cost ?? $product->price;
 
         if (! $uomId || ! $product->uom) {
             return $price;
@@ -825,7 +848,7 @@ class BillForm
         $defaultTotals = [
             'subtotal'   => round($subtotal, 2),
             'totalTax'   => round($grandTotal - $subtotal, 2),
-            'grandTotal' => round($grandTotal, 2),
+            'grandTotal' => round($grandTotal + $rounding, 2),
             'rounding'   => round($rounding, 2),
         ];
 

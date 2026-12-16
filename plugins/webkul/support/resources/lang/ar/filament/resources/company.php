@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'model-label'        => 'شركة',
+    'plural-model-label' => 'الشركات',
+    'unique-name'        => 'اسم الشركة موجود بالفعل. يرجى استخدام اسم فريد.',
+
     'title' => 'الشركات',
 
     'navigation' => [
@@ -19,6 +23,7 @@ return [
                     'name'                  => 'اسم الشركة',
                     'registration-number'   => 'رقم التسجيل',
                     'company-id'            => 'معرف الشركة',
+                    'company-id-tooltip'    => 'معرّف الشركة هو معرّف فريد لشركتك.',
                     'tax-id'                => 'معرف الضريبة',
                     'tax-id-tooltip'        => 'معرف الضريبة هو معرف فريد لشركتك.',
                     'website'               => 'الموقع الإلكتروني',

@@ -27,10 +27,12 @@ class EditTaxGroup extends EditRecord
         return [
             ViewAction::make(),
             DeleteAction::make()
-                ->action(function (TaxGroup $record) {
+                ->action(function (TaxGroup $record, DeleteAction $action) {
                     try {
                         $record->delete();
                     } catch (QueryException $e) {
+                        $action->failure();
+
                         Notification::make()
                             ->danger()
                             ->title(__('accounts::filament/resources/tax-group/pages/edit-tax-group.header-actions.delete.notification.error.title'))

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'descarte',
+    'plural-model-label' => 'descartes',
+
     'navigation' => [
         'title' => 'Descartes',
         'group' => 'Ajustes',

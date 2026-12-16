@@ -5,6 +5,7 @@ namespace Webkul\Security\Policies;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Webkul\Security\Models\Role;
 use Webkul\Security\Models\User;
+use Webkul\Security\Support\GrantableAccess;
 
 class RolePolicy
 {
@@ -35,19 +36,19 @@ class RolePolicy
     }
 
     /**
-     * Determine whether the user can update the model.
+     * Determine whether the user can update the model. Only Admin and super_admin edit the system roles.
      */
     public function update(User $user, Role $role): bool
     {
-        return $user->can('update_role');
+        return $user->can('update_role') && GrantableAccess::canManageRole($role, $user);
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * Determine whether the user can delete the model. Only Admin and super_admin delete the system roles.
      */
     public function delete(User $user, Role $role): bool
     {
-        return $user->can('delete_role');
+        return $user->can('delete_role') && GrantableAccess::canManageRole($role, $user);
     }
 
     /**

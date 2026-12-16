@@ -46,6 +46,11 @@ class DropshipResource extends Resource
         return __('inventories::filament/clusters/operations/resources/dropship.navigation.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('inventories::filament/clusters/operations/resources/dropship.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('inventories::filament/clusters/operations/resources/dropship.navigation.title');

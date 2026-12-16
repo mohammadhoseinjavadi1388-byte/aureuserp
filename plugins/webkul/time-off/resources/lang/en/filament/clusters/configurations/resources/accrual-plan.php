@@ -6,6 +6,8 @@ return [
         'title' => 'Accrual Plan',
     ],
 
+    'plural-model-label' => 'Accrual Plans',
+
     'form' => [
         'fields' => [
             'name'                    => 'Title',
@@ -13,6 +15,8 @@ return [
             'accrued-gain-time'       => 'Accrued Gain Time',
             'carry-over-time'         => 'Carry Over Time',
             'carry-over-date'         => 'Carry Over Date',
+            'carry-over-day'          => 'Carry Over Day',
+            'carry-over-month'        => 'Carry Over Month',
             'status'                  => 'Status',
         ],
     ],

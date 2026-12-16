@@ -18,6 +18,10 @@ use Webkul\Partner\Http\Resources\V1\BankAccountResource;
 use Webkul\Partner\Models\BankAccount;
 use Webkul\Partner\Models\Partner;
 
+/**
+ * The parent partner is looked up through its ownership scope, so bank accounts are
+ * reachable only under a partner the user may see in the panel.
+ */
 #[Group('Partner API Management')]
 #[Subgroup('Bank Accounts', 'Manage partner bank accounts')]
 #[Authenticated]
@@ -35,7 +39,7 @@ class BankAccountController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function index(string $partner)
     {
-        $partnerModel = Partner::findOrFail($partner);
+        $partnerModel = Partner::query()->ownership()->findOrFail($partner);
 
         Gate::authorize('view', $partnerModel);
 
@@ -62,7 +66,7 @@ class BankAccountController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function store(BankAccountRequest $request, string $partner)
     {
-        $partnerModel = Partner::findOrFail($partner);
+        $partnerModel = Partner::query()->ownership()->findOrFail($partner);
 
         Gate::authorize('update', $partnerModel);
 
@@ -86,7 +90,7 @@ class BankAccountController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function show(string $partner, string $bankAccount)
     {
-        $partnerModel = Partner::findOrFail($partner);
+        $partnerModel = Partner::query()->ownership()->findOrFail($partner);
 
         Gate::authorize('view', $partnerModel);
 
@@ -109,7 +113,7 @@ class BankAccountController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function update(BankAccountRequest $request, string $partner, string $bankAccount)
     {
-        $partnerModel = Partner::findOrFail($partner);
+        $partnerModel = Partner::query()->ownership()->findOrFail($partner);
 
         Gate::authorize('update', $partnerModel);
 
@@ -128,7 +132,7 @@ class BankAccountController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function destroy(string $partner, string $bankAccount)
     {
-        $partnerModel = Partner::findOrFail($partner);
+        $partnerModel = Partner::query()->ownership()->findOrFail($partner);
 
         Gate::authorize('update', $partnerModel);
 
@@ -148,7 +152,7 @@ class BankAccountController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function restore(string $partner, string $bankAccount)
     {
-        $partnerModel = Partner::findOrFail($partner);
+        $partnerModel = Partner::query()->ownership()->findOrFail($partner);
 
         Gate::authorize('update', $partnerModel);
 
@@ -172,7 +176,7 @@ class BankAccountController extends Controller
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function forceDestroy(string $partner, string $bankAccount)
     {
-        $partnerModel = Partner::findOrFail($partner);
+        $partnerModel = Partner::query()->ownership()->findOrFail($partner);
 
         Gate::authorize('update', $partnerModel);
 

@@ -28,6 +28,14 @@ class ManageCapacityByProducts extends ManageRelatedRecords
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('inventories::filament/clusters/configurations/resources/storage-category/pages/manage-capacity-by-products.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('inventories::filament/clusters/configurations/resources/storage-category/pages/manage-capacity-by-products.title');
@@ -47,10 +55,10 @@ class ManageCapacityByProducts extends ManageRelatedRecords
                             ->where(hide_deleted_unless_selected($state)),
                     )
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.($record->trashed() ? ' ('.__('Deleted').')' : '');
                     })
                     ->disableOptionWhen(function ($label) {
-                        return str_contains($label, ' (Deleted)');
+                        return str_contains($label, ' ('.__('Deleted').')');
                     })
                     ->required()
                     ->unique(modifyRuleUsing: function (Unique $rule) {
@@ -71,6 +79,8 @@ class ManageCapacityByProducts extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('inventories::filament/clusters/configurations/resources/storage-category/pages/manage-capacity-by-products.model-label'))
+            ->pluralModelLabel(__('inventories::filament/clusters/configurations/resources/storage-category/pages/manage-capacity-by-products.plural-model-label'))
             ->recordTitleAttribute('name')
             ->columns([
                 TextColumn::make('product.name')

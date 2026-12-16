@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Webkul\Security\Filament\Resources\RoleResource;
+use Webkul\Security\Models\Role;
 
 class RolesTable
 {
@@ -21,10 +22,15 @@ class RolesTable
             ->columns([
                 TextColumn::make('name')
                     ->label(__('filament-shield::filament-shield.column.name'))
-                    ->formatStateUsing(fn ($state): string => Str::headline($state))
+                    ->formatStateUsing(fn ($state): string => Str::headline((string) Role::displayName($state)))
                     ->searchable(),
                 TextColumn::make('guard_name')
-                    ->label(__('filament-shield::filament-shield.column.guard_name')),
+                    ->label(__('filament-shield::filament-shield.column.guard_name'))
+                    ->formatStateUsing(fn (?string $state): ?string => match ($state) {
+                        'web'     => __('security::filament/resources/role.form.fields.web'),
+                        'sanctum' => __('security::filament/resources/role.form.fields.sanctum'),
+                        default   => $state,
+                    }),
                 TextColumn::make('permissions_count')
                     ->badge()
                     ->label(__('filament-shield::filament-shield.column.permissions'))

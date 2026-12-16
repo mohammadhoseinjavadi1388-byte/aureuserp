@@ -8,4 +8,9 @@ return [
         'records'     => 'These records belong to a different company: :records. Change them or switch the company back.',
         'not-allowed' => 'الشركة المحددة ليست ضمن الشركات المسموح لك بها.',
     ],
+
+    'documents' => [
+        'email' => 'البريد الإلكتروني',
+        'phone' => 'الهاتف',
+    ],
 ];

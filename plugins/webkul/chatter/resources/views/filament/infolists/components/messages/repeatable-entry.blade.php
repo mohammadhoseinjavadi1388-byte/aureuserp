@@ -27,12 +27,14 @@
                             $dt = $createdAt instanceof \Carbon\CarbonInterface
                                 ? $createdAt
                                 : \Carbon\Carbon::parse($createdAt);
+                            $dt = \App\Support\JalaliDate::inDisplayTimezone($dt);
                         } catch (\Throwable $e) {}
                         $currentLabel = match (true) {
-                            $dt?->isToday() => __('chatter::views/filament/infolists/components/messages/repeatable-entry.today'),
-                            $dt?->isYesterday() => __('chatter::views/filament/infolists/components/messages/repeatable-entry.yesterday'),
-                            $dt => $dt->format('M j, Y'),
-                            default => null,
+                            $dt === null => null,
+                            $dt->isToday() => __('chatter::views/filament/infolists/components/messages/repeatable-entry.today'),
+                            $dt->isYesterday() => __('chatter::views/filament/infolists/components/messages/repeatable-entry.yesterday'),
+                            \App\Support\JalaliDate::isActive() => \App\Support\JalaliDate::format($dt, 'j F Y'),
+                            default => $dt->translatedFormat('M j, Y'),
                         };
                     @endphp
 
@@ -43,7 +45,7 @@
                             </div>
 
                             <div class="relative flex justify-center">
-                                <span class="inline-flex items-center px-2 py-0 text-[11px] font-medium uppercase tracking-wide text-gray-600 rounded-md bg-white/95 dark:bg-gray-950/80 dark:text-gray-300">
+                                <span class="inline-flex items-center px-2 py-0 text-[11px] font-medium text-gray-600 rounded-md bg-white/95 dark:bg-gray-950/80 dark:text-gray-300">
                                     {{ $currentLabel }}
                                 </span>
                             </div>

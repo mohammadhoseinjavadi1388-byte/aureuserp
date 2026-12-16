@@ -2,6 +2,7 @@
 
 namespace Webkul\Project\Filament\Resources\ProjectResource\Schemas;
 
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\RichEditor;
@@ -13,8 +14,12 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Partner\Filament\Resources\PartnerResource;
+use Webkul\Partner\Models\Partner;
+use Webkul\Partner\Rules\ReachableRecord;
 use Webkul\Project\Enums\ProjectVisibility;
 use Webkul\Project\Filament\Clusters\Configurations\Resources\TagResource;
 use Webkul\Project\Filament\Resources\ProjectResource;
@@ -31,6 +36,7 @@ class ProjectForm
                 Group::make()
                     ->schema([
                         FormProgressStepper::make('stage_id')
+                            ->label(__('projects::filament/resources/project.table.groups.stage'))
                             ->hiddenLabel()
                             ->inline()
                             ->required()
@@ -60,11 +66,14 @@ class ProjectForm
                                     ->createOptionForm(fn (Schema $schema) => UserResource::form($schema)),
                                 Select::make('partner_id')
                                     ->label(__('projects::filament/resources/project.form.sections.additional.fields.customer'))
-                                    ->relationship('partner', 'name')
+                                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $query->where(ReachableRecord::ownedOrSelected($record?->getAttribute('partner_id'))))
+                                    ->rule(fn (?Model $record): ReachableRecord => new ReachableRecord(Partner::class, [$record?->getAttribute('partner_id')]))
+                                    ->validationMessages(ReachableRecord::selectMessages())
                                     ->searchable()
                                     ->preload()
                                     ->createOptionForm(fn (Schema $schema) => PartnerResource::form($schema))
-                                    ->editOptionForm(fn (Schema $schema) => PartnerResource::form($schema)),
+                                    ->editOptionForm(fn (Schema $schema) => PartnerResource::form($schema))
+                                    ->editOptionAction(fn (Action $action): Action => $action->authorize(fn (Select $component): bool => ReachableRecord::reaches($component->getSelectedRecord()))),
                                 DatePicker::make('start_date')
                                     ->label(__('projects::filament/resources/project.form.sections.additional.fields.start-date'))
                                     ->native(false)

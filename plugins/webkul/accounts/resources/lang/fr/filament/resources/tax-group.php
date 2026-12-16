@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'groupe de taxes',
+    'plural-model-label' => 'groupes de taxes',
+
     'form' => [
         'sections' => [
             'fields' => [

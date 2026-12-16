@@ -36,4 +36,10 @@ return [
     'actions' => [
         'apply' => 'Aplicar filtros',
     ],
+    'chips' => [
+        'filter'    => ':field: :value',
+        'active'    => ':count activos',
+        'clear-all' => 'Borrar todo',
+        'count'     => ':filtered de :total',
+    ],
 ];

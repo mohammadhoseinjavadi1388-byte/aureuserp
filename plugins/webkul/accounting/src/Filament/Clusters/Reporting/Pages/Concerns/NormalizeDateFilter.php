@@ -4,9 +4,33 @@ namespace Webkul\Accounting\Filament\Clusters\Reporting\Pages\Concerns;
 
 use Carbon\Carbon;
 use Exception;
+use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
+use Webkul\Support\Filament\Forms\Components\DashboardDateRange;
 
 trait NormalizeDateFilter
 {
+    /**
+     * The date range field of a report. It opens on the current month, and its presets and
+     * default follow the calendar the user reads: Jalali months, seasons and years in
+     * Persian, Gregorian ones elsewhere.
+     */
+    protected function reportDateRangePicker(string $label): DateRangePicker
+    {
+        return DashboardDateRange::picker('date_range', 'month')
+            ->label($label);
+    }
+
+    /**
+     * The period a report shows when no range is picked, in the same calendar as the picker.
+     *
+     * @param  'month'|'quarter'|'year'  $unit
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    protected function defaultReportPeriod(string $unit = 'month'): array
+    {
+        return DashboardDateRange::period($unit);
+    }
+
     protected function parseDateRange(): ?array
     {
         $dateFilter = $this->form->getState()['date_range'] ?? null;

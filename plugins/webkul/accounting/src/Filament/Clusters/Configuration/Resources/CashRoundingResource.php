@@ -22,6 +22,11 @@ class CashRoundingResource extends BaseCashRoundingResource
         return __('accounting::filament/clusters/configurations/resources/cash-rounding.model-label');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('accounting::filament/clusters/configurations/resources/cash-rounding.navigation.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('accounting::filament/clusters/configurations/resources/cash-rounding.navigation.title');

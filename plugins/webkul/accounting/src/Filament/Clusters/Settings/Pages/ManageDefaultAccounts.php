@@ -7,23 +7,26 @@ use Filament\Forms\Components\Select;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Journal;
 use Webkul\Account\Settings\DefaultAccountSettings;
 use Webkul\Accounting\Filament\Concerns\GatesAccountingSetup;
+use Webkul\Support\Enums\NavigationGroup;
 use Webkul\Support\Filament\Clusters\Settings;
+use Webkul\Support\Filament\Concerns\HasTranslatedNavigationGroup;
 
 class ManageDefaultAccounts extends SettingsPage
 {
     use GatesAccountingSetup;
-    use HasPageShield;
+    use HasPageShield, HasTranslatedNavigationGroup;
 
     protected static ?string $slug = 'accounting/manage-default-accounts';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-circle';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Accounting';
+    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Accounting;
 
     protected static ?int $navigationSort = 11;
 
@@ -70,12 +73,12 @@ class ManageDefaultAccounts extends SettingsPage
                             ->searchable(),
                         Select::make('income_currency_exchange_account_id')
                             ->label(__('accounting::filament/clusters/settings/pages/manage-default-accounts.form.exchange-difference-entries.fields.gain.label'))
-                            ->options(Account::whereIn('account_type', [AccountType::INCOME, AccountType::INCOME_OTHER])->where('deprecated', false)->get()->pluck('name', 'id'))
+                            ->options(static::getAccountOptions(Account::whereIn('account_type', [AccountType::INCOME, AccountType::INCOME_OTHER])->where('deprecated', false)))
                             ->inlineLabel()
                             ->searchable(),
                         Select::make('expense_currency_exchange_account_id')
                             ->label(__('accounting::filament/clusters/settings/pages/manage-default-accounts.form.exchange-difference-entries.fields.loss.label'))
-                            ->options(Account::whereIn('account_type', [AccountType::EXPENSE, AccountType::EXPENSE_DEPRECIATION, AccountType::EXPENSE_DIRECT_COST])->where('deprecated', false)->get()->pluck('name', 'id'))
+                            ->options(static::getAccountOptions(Account::whereIn('account_type', [AccountType::EXPENSE, AccountType::EXPENSE_DEPRECIATION, AccountType::EXPENSE_DIRECT_COST])->where('deprecated', false)))
                             ->inlineLabel()
                             ->searchable(),
                     ])
@@ -85,12 +88,12 @@ class ManageDefaultAccounts extends SettingsPage
                     ->schema([
                         Select::make('account_journal_suspense_account_id')
                             ->label(__('accounting::filament/clusters/settings/pages/manage-default-accounts.form.bank-transfer-and-payments.fields.bank-suspense-account.label'))
-                            ->options(Account::whereIn('account_type', [AccountType::ASSET_CURRENT, AccountType::LIABILITY_CURRENT])->where('deprecated', false)->get()->pluck('name', 'id'))
+                            ->options(static::getAccountOptions(Account::whereIn('account_type', [AccountType::ASSET_CURRENT, AccountType::LIABILITY_CURRENT])->where('deprecated', false)))
                             ->inlineLabel()
                             ->searchable(),
                         Select::make('transfer_account_id')
                             ->label(__('accounting::filament/clusters/settings/pages/manage-default-accounts.form.bank-transfer-and-payments.fields.transfer-account.label'))
-                            ->options(Account::where('account_type', AccountType::ASSET_CURRENT)->where('deprecated', false)->where('reconcile', true)->get()->pluck('name', 'id'))
+                            ->options(static::getAccountOptions(Account::where('account_type', AccountType::ASSET_CURRENT)->where('deprecated', false)->where('reconcile', true)))
                             ->inlineLabel()
                             ->searchable(),
                     ])
@@ -100,16 +103,31 @@ class ManageDefaultAccounts extends SettingsPage
                     ->schema([
                         Select::make('income_account_id')
                             ->label(__('accounting::filament/clusters/settings/pages/manage-default-accounts.form.product-accounts.fields.income-account.label'))
-                            ->options(Account::whereNotIn('account_type', [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE, AccountType::ASSET_CASH, AccountType::LIABILITY_CREDIT_CARD, AccountType::OFF_BALANCE])->where('deprecated', false)->get()->pluck('name', 'id'))
+                            ->options(static::getAccountOptions(Account::whereNotIn('account_type', [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE, AccountType::ASSET_CASH, AccountType::LIABILITY_CREDIT_CARD, AccountType::OFF_BALANCE])->where('deprecated', false)))
                             ->inlineLabel()
                             ->searchable(),
                         Select::make('expense_account_id')
                             ->label(__('accounting::filament/clusters/settings/pages/manage-default-accounts.form.product-accounts.fields.expense-account.label'))
-                            ->options(Account::whereNotIn('account_type', [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE, AccountType::ASSET_CASH, AccountType::LIABILITY_CREDIT_CARD, AccountType::OFF_BALANCE])->where('deprecated', false)->get()->pluck('name', 'id'))
+                            ->options(static::getAccountOptions(Account::whereNotIn('account_type', [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE, AccountType::ASSET_CASH, AccountType::LIABILITY_CREDIT_CARD, AccountType::OFF_BALANCE])->where('deprecated', false)))
                             ->inlineLabel()
                             ->searchable(),
                     ])
                     ->columns(1),
             ]);
+    }
+
+    /**
+     * Accounts read «code name» and come in the order of the chart, so they can be found by
+     * code as well as by name.
+     *
+     * @return array<int, string>
+     */
+    protected static function getAccountOptions(Builder $query): array
+    {
+        return $query
+            ->orderBy('code')
+            ->get()
+            ->mapWithKeys(fn (Account $account): array => [$account->id => trim($account->code.' '.$account->name)])
+            ->all();
     }
 }

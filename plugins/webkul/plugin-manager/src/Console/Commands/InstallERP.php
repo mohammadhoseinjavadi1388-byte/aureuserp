@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Throwable;
 use Webkul\PluginManager\Package;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Country;
@@ -89,6 +90,8 @@ class InstallERP extends Command
         $this->markAsInstalled();
 
         Event::dispatch('aureus.installed');
+
+        $this->localizeSeededData();
 
         $this->warnOnEnvCurrencyMismatch();
 
@@ -289,12 +292,39 @@ class InstallERP extends Command
             ? Country::query()->whereRaw('LOWER(code) = ?', [strtolower($this->countryCode)])->first()
             : null;
 
+        if (! $currency->active) {
+            $currency->update(['active' => true]);
+        }
+
         $company->update([
             'country_id'  => $country?->id ?? $company->country_id,
             'currency_id' => $currency->id,
         ]);
 
         $this->defaultCurrencyId = $currency->id;
+    }
+
+    /**
+     * Translate the names the seeders wrote in English into the application locale, so a new install
+     * does not start with English stages, journals and payment terms. A failure here never undoes the install.
+     */
+    protected function localizeSeededData(): void
+    {
+        $locale = (string) config('app.locale');
+
+        if ($locale === '' || $locale === 'en') {
+            return;
+        }
+
+        $this->info("🌐 Translating the seeded names into {$locale}...");
+
+        try {
+            Artisan::call('erp:localize-data', ['--locale' => $locale], $this->getOutput());
+        } catch (Throwable $exception) {
+            $this->warn('⚠️  The seeded names could not be translated: '.$exception->getMessage());
+
+            $this->warn('   Run php artisan erp:localize-data once the installation has finished.');
+        }
     }
 
     /**

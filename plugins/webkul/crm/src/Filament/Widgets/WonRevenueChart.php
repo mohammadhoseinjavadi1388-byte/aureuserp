@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Widgets;
 
+use App\Support\PeriodLabel;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Illuminate\Contracts\Support\Htmlable;
 use Webkul\Crm\Filament\Widgets\Concerns\HasCRMDashboardFilters;
@@ -20,38 +21,44 @@ class WonRevenueChart extends DashboardChartWidget
         return __('crm::filament/widgets/crm-dashboard.won-revenue.heading');
     }
 
+    /**
+     * Won revenue per month of the dashboard period. Amounts are summed per day in the
+     * database and added into the months in PHP, so in Persian each point is one Jalali month.
+     */
     protected function getData(): array
     {
-        $bucket = db_dialect()->monthBucket('crm_leads.closed_at');
+        $day = 'DATE(crm_leads.closed_at)';
 
         $revenues = $this->wonOpportunities()
-            ->selectRaw("{$bucket} as period, SUM(crm_leads.expected_revenue) as revenue")
-            ->groupByRaw($bucket)
-            ->pluck('revenue', 'period');
+            ->selectRaw("{$day} as day, SUM(crm_leads.expected_revenue) as revenue")
+            ->groupByRaw($day)
+            ->pluck('revenue', 'day');
 
         [$start, $end] = $this->periodRange();
 
-        $labels = [];
-        $data = [];
-
-        for ($cursor = $start->copy()->startOfMonth(); $cursor <= $end; $cursor->addMonth()) {
-            $labels[] = $cursor->translatedFormat('M Y');
-            $data[] = round((float) ($revenues[$cursor->format('Y-m')] ?? 0), 2);
-        }
+        $months = PeriodLabel::months($start, $end, 'M Y', translated: true);
 
         return [
             'datasets' => [
-                $this->gradientLineDataset($data, __('crm::filament/widgets/crm-dashboard.won-revenue.revenue')),
+                $this->gradientLineDataset(
+                    array_map(fn (float $revenue): float => round($revenue, 2), PeriodLabel::sumByMonth($revenues, $months)),
+                    __('crm::filament/widgets/crm-dashboard.won-revenue.revenue'),
+                ),
             ],
-            'labels' => $labels,
+            'labels' => array_column($months, 'label'),
         ];
     }
 
+    /**
+     * One ink line, without the green-orange-red gradient: orange is kept for accents.
+     * Month names stay level and are thinned out instead of overlapping on a phone.
+     */
     protected function getOptions(): array
     {
         $options = $this->lineChartOptions(12);
 
-        $options['plugins']['lineGradient'] = $this->revenueLineGradient();
+        $options['scales']['x']['ticks']['maxRotation'] = 0;
+        $options['scales']['x']['ticks']['autoSkip'] = true;
 
         return $options;
     }

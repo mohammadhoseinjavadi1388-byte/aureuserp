@@ -22,6 +22,7 @@ class PaymentInfolist
                 Grid::make()
                     ->schema([
                         InfolistProgressStepper::make('state')
+                            ->label(__('accounts::filament/resources/payment.infolist.sections.payment-information.entries.state'))
                             ->hiddenLabel()
                             ->inline()
                             ->options(function ($record) {

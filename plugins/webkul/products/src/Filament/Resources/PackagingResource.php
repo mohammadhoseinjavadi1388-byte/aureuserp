@@ -16,6 +16,16 @@ class PackagingResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function getModelLabel(): string
+    {
+        return __('products::filament/resources/packaging.model-label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('products::filament/resources/packaging.plural-model-label');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return PackagingForm::configure($schema);

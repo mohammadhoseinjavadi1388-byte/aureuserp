@@ -5,6 +5,8 @@ return [
 
     'model-label' => 'My Time off',
 
+    'plural-model-label' => 'My Time offs',
+
     'navigation' => [
         'title' => 'My Time off',
     ],
@@ -96,6 +98,8 @@ return [
             'description'       => 'Description',
             'period'            => 'Period',
             'half-day'          => 'Half Day',
+            'yes'               => 'Yes',
+            'no'                => 'No',
             'requested-days'    => 'Requested (Days/Hours)',
             'description'       => 'Description',
             'attachment'        => 'Attachment',

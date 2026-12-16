@@ -29,6 +29,7 @@ class PaymentForm
             ->disabled(fn ($record) => $record && $record->state !== PaymentStatus::DRAFT)
             ->components([
                 FormProgressStepper::make('state')
+                    ->label(__('accounts::filament/resources/payment.table.columns.state'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -199,10 +200,10 @@ class PaymentForm
                                                 modifyQueryUsing: fn (Builder $query, Get $get, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state))->where('partner_id', $get('partner_id')),
                                             )
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->account_number.' - '.$record->bank->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->account_number.' - '.$record->bank->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                             })
                                             ->disableOptionWhen(function ($label) {
-                                                return str_contains($label, ' (Deleted)');
+                                                return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                             })
                                             ->required(function (Get $get) {
                                                 return static::computePayment($get)->require_partner_bank_account

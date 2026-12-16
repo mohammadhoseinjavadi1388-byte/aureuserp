@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'model-label'        => 'السمة',
+    'plural-model-label' => 'السمات',
+
     'form' => [
         'sections' => [
             'general' => [
@@ -14,6 +17,7 @@ return [
 
             'options' => [
                 'title'  => 'الخيارات',
+                'add'    => 'إضافة خيار',
 
                 'fields' => [
                     'name'        => 'الاسم',

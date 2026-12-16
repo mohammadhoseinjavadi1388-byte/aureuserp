@@ -30,6 +30,7 @@ class QuotationInfolist
         return $schema
             ->components([
                 InfolistProgressStepper::make('state')
+                    ->label(__('sales::filament/clusters/orders/resources/quotation.table.columns.status'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -70,7 +71,9 @@ class QuotationInfolist
                                     ->date(),
                                 TextEntry::make('date_order')
                                     ->placeholder('-')
-                                    ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.section.general.entries.quotation-date'))
+                                    ->label(fn ($record): string => $record?->state === OrderState::SALE
+                                        ? __('sales::filament/clusters/orders/resources/quotation.infolist.section.general.entries.order-date')
+                                        : __('sales::filament/clusters/orders/resources/quotation.infolist.section.general.entries.quotation-date'))
                                     ->icon('heroicon-o-calendar')
                                     ->date(),
                                 TextEntry::make('paymentTerm.name')
@@ -86,6 +89,7 @@ class QuotationInfolist
                             ->icon('heroicon-o-list-bullet')
                             ->schema([
                                 RepeatableEntry::make('lines')
+                                    ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.title'))
                                     ->hiddenLabel()
                                     ->live()
                                     ->columnManager()
@@ -148,7 +152,7 @@ class QuotationInfolist
                                             ->width(150),
                                         InfolistTableColumn::make('discount')
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.discount-percentage'))
-                                            ->toggleable(isToggledHiddenByDefault: true)
+                                            ->toggleable()
                                             ->width(100)
                                             ->visible(fn (PriceSettings $settings) => $settings->enable_discount),
                                         InfolistTableColumn::make('price_subtotal')
@@ -158,52 +162,62 @@ class QuotationInfolist
                                     ])
                                     ->schema([
                                         TextEntry::make('name')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.product'))
                                             ->placeholder('-')
                                             ->tooltip(fn ($record) => $record->product?->name)
                                             ->iconColor('primary'),
 
                                         TextEntry::make('product_uom_qty')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.quantity'))
                                             ->placeholder('-')
                                             ->numeric(),
 
                                         TextEntry::make('qty_delivered')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.qty-delivered'))
                                             ->placeholder('-')
                                             ->numeric()
                                             ->visible(fn ($record): bool => in_array($record?->state, [OrderState::SALE])),
 
                                         TextEntry::make('qty_invoiced')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.qty-invoiced'))
                                             ->placeholder('-')
                                             ->numeric()
                                             ->visible(fn ($record): bool => in_array($record?->state, [OrderState::SALE])),
 
                                         TextEntry::make('uom')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.uom'))
                                             ->formatStateUsing(function ($state, ProductSettings $settings) {
                                                 return $settings->enable_uom && $state ? $state['name'] : '-';
                                             })
                                             ->visible(fn (ProductSettings $settings) => $settings->enable_uom),
 
                                         TextEntry::make('customer_lead')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.lead-time'))
                                             ->placeholder('-')
                                             ->numeric()
-                                            ->suffix(' days'),
+                                            ->suffix(' '.__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.lead-time-days')),
 
                                         TextEntry::make('product_packaging_qty')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.packaging-qty'))
                                             ->formatStateUsing(function ($state, ProductSettings $settings) {
                                                 return $settings->enable_packagings && $state ? $state : '-';
                                             })
                                             ->visible(fn (ProductSettings $settings) => $settings->enable_packagings),
 
                                         TextEntry::make('productPackaging')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.packaging'))
                                             ->formatStateUsing(fn ($state) => $state['name'])
                                             ->placeholder('-')
                                             ->visible(fn (ProductSettings $settings) => $settings->enable_packagings),
 
                                         TextEntry::make('price_unit')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.unit-price'))
                                             ->placeholder('-')
                                             ->money(fn ($record) => $record->currency->code)
                                             ->weight(FontWeight::Medium),
 
                                         TextEntry::make('margin')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.margin'))
                                             ->formatStateUsing(function ($state, PriceSettings $settings) {
                                                 return $settings->enable_margin && $state ? $state : '-';
                                             })
@@ -211,11 +225,13 @@ class QuotationInfolist
                                             ->money(fn ($record) => $record->currency->code),
 
                                         TextEntry::make('margin_percent')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.margin-percentage'))
                                             ->formatStateUsing(function ($state, PriceSettings $settings) {
                                                 return $settings->enable_margin && $state ? $state : '-';
                                             })
                                             ->visible(fn (PriceSettings $settings) => $settings->enable_margin),
                                         TextEntry::make('taxes')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.taxes'))
                                             ->badge()
                                             ->state(function ($record): array {
                                                 return $record->taxes->map(fn ($tax) => ['name' => $tax->name])->toArray();
@@ -225,6 +241,7 @@ class QuotationInfolist
                                             ->placeholder('-'),
 
                                         TextEntry::make('discount')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.discount-percentage'))
                                             ->formatStateUsing(function ($state, PriceSettings $settings) {
                                                 return $settings->enable_discount && $state ? $state : '-';
                                             })
@@ -233,11 +250,13 @@ class QuotationInfolist
                                             ->suffix('%'),
 
                                         TextEntry::make('price_subtotal')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.amount'))
                                             ->placeholder('-')
                                             ->money(fn ($record) => $record->currency->code),
                                     ])
                                     ->extraItemActions([
                                         Action::make('viewProduct')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.actions.open-product.tooltip'))
                                             ->tooltip(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.actions.open-product.tooltip'))
                                             ->size(fn () => 'sm') // problematic if not evaluated
                                             ->iconButton()
@@ -289,6 +308,7 @@ class QuotationInfolist
                                 || ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT]))
                             ->schema([
                                 RepeatableEntry::make('optionalLines')
+                                    ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.product-optional.title'))
                                     ->hiddenLabel()
                                     ->columnManager()
                                     ->table([
@@ -427,6 +447,7 @@ class QuotationInfolist
                             ->icon('heroicon-o-clipboard-document-list')
                             ->schema([
                                 TextEntry::make('note')
+                                    ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.term-and-conditions.title'))
                                     ->html()
                                     ->placeholder('-')
                                     ->hiddenLabel(),

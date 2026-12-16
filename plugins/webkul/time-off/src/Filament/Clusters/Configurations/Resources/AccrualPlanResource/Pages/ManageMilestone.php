@@ -19,6 +19,14 @@ class ManageMilestone extends ManageRelatedRecords
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-bolt';
 
+    /**
+     * The translated name of the related records, shown in the page title and the breadcrumb.
+     */
+    public static function getRelationshipTitle(): string
+    {
+        return __('time-off::filament/clusters/configurations/resources/accrual-plan/pages/manage-milestone.title');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('time-off::filament/clusters/configurations/resources/accrual-plan/pages/manage-milestone.navigation.label');

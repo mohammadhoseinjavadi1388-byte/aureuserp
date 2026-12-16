@@ -10,4 +10,8 @@ return [
         'hours-spent' => 'Horas dedicadas',
         'tasks'       => 'Tareas',
     ],
+
+    'empty-state' => [
+        'heading' => 'Nadie ha registrado horas todavía',
+    ],
 ];

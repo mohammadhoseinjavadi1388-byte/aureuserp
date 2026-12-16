@@ -26,6 +26,11 @@ class QuotationResource extends OrderResource
         return __('purchases::filament/customer/clusters/account/resources/quotation.navigation.title');
     }
 
+    public static function getPluralModelLabel(): string
+    {
+        return __('purchases::filament/customer/clusters/account/resources/quotation.navigation.title');
+    }
+
     public static function getPages(): array
     {
         return [

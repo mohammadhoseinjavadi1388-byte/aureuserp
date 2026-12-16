@@ -2,6 +2,7 @@
 
 namespace Webkul\Accounting\Filament\Clusters\Accounting\Resources\JournalEntryResource\Schemas;
 
+use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
@@ -15,6 +16,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -32,7 +34,6 @@ use Webkul\Account\Models\Journal;
 use Webkul\Account\Models\Move as AccountMove;
 use Webkul\Account\Models\MoveLine;
 use Webkul\Account\Models\Tax;
-use Webkul\Account\Settings\DefaultAccountSettings;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressStepper;
 use Webkul\Partner\Models\Partner;
 use Webkul\Support\Filament\Forms\Components\Repeater;
@@ -43,15 +44,18 @@ use Webkul\Support\Models\Currency;
 
 class JournalEntryForm
 {
-    private const BALANCING_LINE_NAME = 'Automatic Balancing';
-
-    private const TAX_LINE_NAME_PREFIX = 'Tax:';
+    /**
+     * Tax lines used to be labelled «Tax: <name>». The prefix is still recognised so that
+     * such a line from an older entry is rebuilt like any other tax line.
+     */
+    private const LEGACY_TAX_LINE_NAME_PREFIX = 'Tax:';
 
     public static function configure(Schema $schema, array $customFormFields = []): Schema
     {
         return $schema
             ->components([
                 FormProgressStepper::make('state')
+                    ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.table.columns.state'))
                     ->hiddenLabel()
                     ->inline()
                     ->options(function ($record) {
@@ -122,6 +126,7 @@ class JournalEntryForm
                             ->icon('heroicon-o-list-bullet')
                             ->schema([
                                 static::getLineRepeater(),
+                                static::getBalanceStatus(),
                             ]),
 
                         Tab::make(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.other-information.title'))
@@ -131,10 +136,10 @@ class JournalEntryForm
                                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.other-information.fields.company'))
                                     ->relationship('company', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->name.($record->trashed() ? ' ('.__('accounts::system.deleted').')' : '');
                                     })
                                     ->disableOptionWhen(function ($label) {
-                                        return str_contains($label, ' (Deleted)');
+                                        return str_contains($label, ' ('.__('accounts::system.deleted').')');
                                     })
                                     ->searchable()
                                     ->preload()
@@ -173,6 +178,7 @@ class JournalEntryForm
                             ->icon('heroicon-o-clipboard-document-list')
                             ->schema([
                                 RichEditor::make('narration')
+                                    ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.term-and-conditions.title'))
                                     ->hiddenLabel(),
                             ]),
                     ]),
@@ -195,6 +201,7 @@ class JournalEntryForm
             ->addActionLabel(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.add-item'))
             ->collapsible()
             ->defaultItems(0)
+            ->summaryDecimalPlaces(fn (Get $get): int => (int) (self::getCompanyCurrency($get('company_id'))?->decimal_places ?? 2))
             ->deleteAction(function (Action $action) {
                 $action
                     ->requiresConfirmation()
@@ -258,9 +265,12 @@ class JournalEntryForm
                     ->relationship(
                         'account',
                         'name',
-                        modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id'))),
+                        modifyQueryUsing: fn (Builder $query, Get $get) => $query
+                            ->where(owned_by_company($get('../../company_id')))
+                            ->orderBy('code'),
                     )
-                    ->searchable()
+                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => self::getAccountLabel($record))
+                    ->searchable(['code', 'name'])
                     ->required()
                     ->preload()
                     ->live()
@@ -404,8 +414,22 @@ class JournalEntryForm
             return false;
         }
 
-        return ($item['display_type'] ?? null) === 'tax'
-            || ($item['name'] ?? null) === self::BALANCING_LINE_NAME;
+        return self::isTaxLine($item);
+    }
+
+    /**
+     * A tax line is built by the form from the taxes of the other lines.
+     */
+    private static function isTaxLine(array $item): bool
+    {
+        $displayType = $item['display_type'] ?? null;
+
+        if ($displayType instanceof BackedEnum) {
+            $displayType = $displayType->value;
+        }
+
+        return $displayType === 'tax'
+            || str_starts_with((string) ($item['name'] ?? ''), self::LEGACY_TAX_LINE_NAME_PREFIX);
     }
 
     private static function recalculateLinesAfterDeletion(FilamentRepeater $component, Get $get): void
@@ -482,17 +506,15 @@ class JournalEntryForm
         $set('../../lines', self::rebuildLines($lines, $currency, $company, $journalId));
     }
 
+    /**
+     * Rebuilds the tax lines from the taxes of the other lines. The entry is never balanced
+     * behind the accountant's back: a difference between debit and credit stays visible
+     * under the lines, and posting an unbalanced entry is refused.
+     */
     private static function rebuildLines(array $lines, Currency $currency, Company $company, ?int $journalId): array
     {
-        $journal = $journalId ? Journal::find($journalId) : null;
-        $suspenseAccountId = $journal?->suspense_account_id ?? (new DefaultAccountSettings)->account_journal_suspense_account_id;
-
         $lines = collect($lines)
-            ->reject(function ($line) {
-                $name = $line['name'] ?? '';
-
-                return str_starts_with($name, self::TAX_LINE_NAME_PREFIX) || $name === self::BALANCING_LINE_NAME;
-            })
+            ->reject(fn ($line): bool => is_array($line) && self::isTaxLine($line))
             ->values()
             ->all();
 
@@ -508,9 +530,6 @@ class JournalEntryForm
 
         $mockMove->setRelation('currency', $currency);
         $mockMove->setRelation('company', $company);
-
-        $totalDebit = collect($lines)->sum(fn ($lineData) => (float) ($lineData['debit'] ?? 0));
-        $totalCredit = collect($lines)->sum(fn ($lineData) => (float) ($lineData['credit'] ?? 0));
 
         $baseLines = [];
 
@@ -552,13 +571,11 @@ class JournalEntryForm
                     $key = $accountId.'_'.($partnerId ?? 'null');
 
                     if (! isset($taxLinesMap[$key])) {
-                        $taxName = $taxData['tax']->name ?? 'Tax';
-
                         $taxLinesMap[$key] = [
                             'display_type'             => 'tax',
                             'account_id'               => $accountId,
                             'partner_id'               => $partnerId,
-                            'name'                     => self::TAX_LINE_NAME_PREFIX.' '.$taxName,
+                            'name'                     => $taxData['tax']->name ?? null,
                             'amount_currency'          => 0,
                             'currency_id'              => $currency->id,
                             'taxes'                    => [],
@@ -591,15 +608,6 @@ class JournalEntryForm
             $taxLinesMap[$key] = $taxLine;
 
             $lines[] = $taxLine;
-
-            $totalDebit += $taxLine['debit'];
-            $totalCredit += $taxLine['credit'];
-        }
-
-        $balancingLine = self::calculateBalancingLine($totalDebit, $totalCredit, $company, $suspenseAccountId);
-
-        if ($balancingLine) {
-            $lines[] = $balancingLine;
         }
 
         $lines = array_map(function (array $line): array {
@@ -641,28 +649,68 @@ class JournalEntryForm
         return $mockLine;
     }
 
-    private static function calculateBalancingLine(float $totalDebit, float $totalCredit, Company $company, ?int $accountId = null): ?array
+    /**
+     * Under the lines: whether debit and credit agree, and by how much they differ when
+     * they do not. An unbalanced entry may be saved as a draft; it cannot be posted.
+     */
+    public static function getBalanceStatus(): Text
     {
-        $difference = round($totalDebit - $totalCredit, 2);
+        return Text::make(function (Get $get): string {
+            $totals = self::getLineTotals($get('lines'));
+            $currency = self::getCompanyCurrency($get('company_id'));
 
-        if (abs($difference) < 0.01) {
-            return null;
-        }
+            if (self::isBalanced($totals, $currency)) {
+                return __('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.balance.balanced');
+            }
 
-        if (! $accountId) {
-            return null;
-        }
+            return __('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.balance.unbalanced', [
+                'debit'      => money($totals['debit'], $currency?->name),
+                'credit'     => money($totals['credit'], $currency?->name),
+                'difference' => money(abs($totals['debit'] - $totals['credit']), $currency?->name),
+            ]);
+        })
+            ->color(fn (Get $get): string => self::isBalanced(self::getLineTotals($get('lines')), self::getCompanyCurrency($get('company_id'))) ? 'success' : 'danger')
+            ->visible(fn (Get $get): bool => self::getLineTotals($get('lines'))['count'] > 0);
+    }
+
+    /**
+     * @return array{debit: float, credit: float, count: int}
+     */
+    private static function getLineTotals(mixed $lines): array
+    {
+        $lines = collect(is_array($lines) ? $lines : [])->filter(fn ($line): bool => is_array($line));
 
         return [
-            'account_id'               => $accountId,
-            'partner_id'               => null,
-            'name'                     => self::BALANCING_LINE_NAME,
-            'amount_currency'          => -$difference,
-            'currency_id'              => $company->currency_id,
-            'taxes'                    => [],
-            'debit'                    => $difference < 0 ? abs($difference) : 0,
-            'credit'                   => $difference > 0 ? $difference : 0,
-            'discount_amount_currency' => 0,
+            'debit'  => (float) $lines->sum(fn (array $line): float => (float) ($line['debit'] ?? 0)),
+            'credit' => (float) $lines->sum(fn (array $line): float => (float) ($line['credit'] ?? 0)),
+            'count'  => $lines->count(),
         ];
+    }
+
+    /**
+     * Debit and credit agree within the rounding of the company currency (one rial, one cent).
+     *
+     * @param  array{debit: float, credit: float, count: int}  $totals
+     */
+    private static function isBalanced(array $totals, ?Currency $currency): bool
+    {
+        $decimalPlaces = (int) ($currency?->decimal_places ?? 2);
+
+        return round($totals['debit'] - $totals['credit'], $decimalPlaces) == 0;
+    }
+
+    private static function getCompanyCurrency(mixed $companyId): ?Currency
+    {
+        $company = filled($companyId) ? Company::find($companyId) : current_company();
+
+        return $company?->currency;
+    }
+
+    /**
+     * Accountants know their chart by code, so an account reads «630000 Rent» in the picker.
+     */
+    private static function getAccountLabel(Account $account): string
+    {
+        return trim($account->code.' '.$account->name);
     }
 }
