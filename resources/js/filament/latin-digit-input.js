@@ -43,6 +43,13 @@
         text.replace(LOCAL_DIGITS, (digit) => String(digit.charCodeAt(0) & 0xf))
 
     /**
+     * The Jalali date picker (resources/js/filament/forms/components/jalali-date-time-picker.js)
+     * rewrites what is typed into its own year and time boxes. Its root carries the name of its
+     * Alpine component (App\Filament\Forms\Components\Concerns\HasJalaliCalendar).
+     */
+    const OWN_DIGIT_HANDLER = '[x-data^="jalaliDateTimePickerFormComponent("]'
+
+    /**
      * @param {EventTarget | null} element
      * @returns {boolean}
      */
@@ -51,6 +58,20 @@
         !SKIPPED_TYPES.has((element.type || 'text').toLowerCase()) &&
         !element.readOnly &&
         !element.disabled
+
+    /**
+     * Typed, pasted or dropped text is rewritten once. An event another listener has already
+     * taken over (it called preventDefault() and inserts the text itself), and a number box of
+     * the Jalali picker, which rewrites its own digits, are left alone: rewriting them here as
+     * well would put every digit in twice.
+     *
+     * @param {Event} event
+     * @returns {boolean}
+     */
+    const isHandledElsewhere = (event) =>
+        event.defaultPrevented ||
+        (event.target.type === 'number' &&
+            event.target.closest(OWN_DIGIT_HANDLER) !== null)
 
     /**
      * Inserts the text where the caret is, the way typing would: through the browser's own
@@ -114,6 +135,7 @@
 
             if (
                 !isRewrittenInput(input) ||
+                isHandledElsewhere(event) ||
                 event.isComposing ||
                 !event.cancelable ||
                 typeof event.data !== 'string' ||
@@ -135,7 +157,11 @@
             const input = event.target
             const text = event.clipboardData?.getData('text/plain') ?? ''
 
-            if (!isRewrittenInput(input) || !LOCAL_DIGIT.test(text)) {
+            if (
+                !isRewrittenInput(input) ||
+                isHandledElsewhere(event) ||
+                !LOCAL_DIGIT.test(text)
+            ) {
                 return
             }
 

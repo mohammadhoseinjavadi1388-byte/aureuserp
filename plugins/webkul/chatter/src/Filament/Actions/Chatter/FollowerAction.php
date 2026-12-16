@@ -259,10 +259,17 @@ class FollowerAction extends Action
         return method_exists($record, 'getChatterResourceUrl') ? (string) $record->getChatterResourceUrl() : '';
     }
 
+    /**
+     * The mail to a new follower. It links to the record only when the follower can sign in to
+     * the panel: a partner without a user account (a customer) gets no link to a page they
+     * cannot open.
+     */
     public function preparePayload(Model $record, Partner $partner, $data): array
     {
+        $hasAccount = User::query()->where('partner_id', $partner->getKey())->exists();
+
         return [
-            'record_url'     => $this->prepareResourceUrl($record) ?? '',
+            'record_url'     => $hasAccount ? $this->prepareResourceUrl($record) : '',
             'record_name'    => $recordName = $record->{$record->recordTitleAttribute} ?? $record->name,
             'model_name'     => $modelName = method_exists($record, 'getChatterModelLabel') ? $record->getChatterModelLabel() : __('chatter::traits/has-chatter.model-label'),
             'subject'        => __('chatter::filament/resources/actions/chatter/follower-action.setup.actions.mail.subject', [

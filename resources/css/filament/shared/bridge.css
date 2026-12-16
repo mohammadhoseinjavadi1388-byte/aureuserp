@@ -911,10 +911,11 @@ input:checked + label.fi-btn:not(.fi-color) > .fi-icon {
 }
 
 /* A code, an identifier or a postcode reads left to right, like a phone number
-   or an email address. The value sits at the start side of its field, and a
-   Persian placeholder keeps its own direction. The selector outweighs the
+   or an email address, and so does a field the form marks `dir="ltr"` (an
+   amount). The value sits at the start side of its field, and a Persian
+   placeholder keeps its own direction. The selector outweighs the
    right-to-left input rule of support::rtl.styles. */
-[dir='rtl'] .fi-fo-field .fi-input-wrp input.fi-input:is([id$='.zip'], [id$='.code'], [id$='.reference'], [id$='.barcode'], [id$='.tax_id'], [id$='.registration_number'], [id$='.company_id'], [id$='.company_registry'], [id$='.account_number']) {
+[dir='rtl'] .fi-fo-field .fi-input-wrp input.fi-input:is([dir='ltr'], [id$='.zip'], [id$='.code'], [id$='.reference'], [id$='.barcode'], [id$='.tax_id'], [id$='.registration_number'], [id$='.company_id'], [id$='.company_registry'], [id$='.account_number']) {
     direction: ltr;
     text-align: start;
     unicode-bidi: plaintext;

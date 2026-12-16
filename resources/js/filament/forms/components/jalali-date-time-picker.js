@@ -895,12 +895,15 @@ export default function jalaliDateTimePickerFormComponent({
          * So what a Persian keyboard types, pastes or drops into the year and time boxes is
          * rewritten in Latin digits before the browser sees it, and the box keeps its stepper
          * and its own validation. Where the browser has no editing command to insert text at
-         * the caret, the digits go at the end of the box.
+         * the caret, the digits go at the end of the box. Text another listener has already
+         * taken over (the panel-wide script resources/js/filament/latin-digit-input.js) is left
+         * to it, so no digit is put in twice.
          */
         handleNumberBeforeInput(event) {
             const input = event.target
 
             if (
+                event.defaultPrevented ||
                 !event.cancelable ||
                 !(input instanceof HTMLInputElement) ||
                 input.type !== 'number'

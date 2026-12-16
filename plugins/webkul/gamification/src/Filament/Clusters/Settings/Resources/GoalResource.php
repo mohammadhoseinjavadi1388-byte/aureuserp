@@ -16,6 +16,8 @@ use Filament\Support\RawJs;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Throwable;
 use Webkul\Gamification\Enums\GoalMetric;
 use Webkul\Gamification\Filament\Clusters\Settings\Resources\GoalResource\Pages\ManageGoals;
 use Webkul\Gamification\Models\Goal;
@@ -115,6 +117,10 @@ class GoalResource extends Resource
                     ->native(false)
                     ->afterOrEqual('starts_on')
                     ->rule(fn (Get $get, ?Goal $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
+                        if (! static::movesGoal($record, $get('team_id'), $get('starts_on'), $value)) {
+                            return;
+                        }
+
                         $overlapping = static::overlappingGoal($record, $get('team_id'), $get('starts_on'), $value);
 
                         if ($overlapping !== null) {
@@ -188,6 +194,40 @@ class GoalResource extends Resource
     {
         return $record !== null
             && $record->starts_on->toDateString() <= app(Clock::class)->today()->toDateString();
+    }
+
+    /**
+     * Whether saving puts the goal on days or a team it was not on: always for a new goal, and
+     * for an existing one only when its first day, its last day or its team changes. So a goal
+     * that already shares days with another (one made before the overlap rule) can still get a
+     * new title.
+     */
+    protected static function movesGoal(?Goal $record, mixed $teamId, mixed $startsOn, mixed $endsOn): bool
+    {
+        if ($record === null) {
+            return true;
+        }
+
+        return static::dayOf($startsOn) !== $record->starts_on?->toDateString()
+            || static::dayOf($endsOn) !== $record->ends_on?->toDateString()
+            || (filled($teamId) ? (int) $teamId : null) !== ($record->team_id === null ? null : (int) $record->team_id);
+    }
+
+    /**
+     * A date field's state as a Y-m-d day, or null when it is empty. A value that is not a
+     * date is returned as it is, so it never reads as unchanged.
+     */
+    protected static function dayOf(mixed $value): ?string
+    {
+        if (blank($value)) {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($value)->toDateString();
+        } catch (Throwable) {
+            return (string) $value;
+        }
     }
 
     /**

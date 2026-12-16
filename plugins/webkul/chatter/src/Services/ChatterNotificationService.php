@@ -32,7 +32,8 @@ class ChatterNotificationService
 
     /**
      * Mails every follower with an e-mail address except the author. Each mail is written and
-     * rendered in its reader's language (see recipientLocale()).
+     * rendered in its reader's language (see recipientLocale()), and links to the record only
+     * for a reader who can sign in to the panel (see recordUrlFor()).
      */
     protected function viaEmail(Message $message): void
     {
@@ -58,6 +59,8 @@ class ChatterNotificationService
 
         $laterAssigneePartnerIds = $this->partnerIdsOfUsers($this->assigneesOfSameSave($message, $record));
 
+        $toldElsewhereUserIds = $this->usersToldElsewhere($message, $record, 'mail');
+
         foreach ($followers as $follower) {
             $partner = $follower->partner;
 
@@ -73,10 +76,16 @@ class ChatterNotificationService
                 continue;
             }
 
-            $locale = $this->recipientLocale($accounts->get($partner->id));
+            $account = $accounts->get($partner->id);
+
+            if ($account && in_array((int) $account->id, $toldElsewhereUserIds, true)) {
+                continue;
+            }
+
+            $locale = $this->recipientLocale($account);
 
             $payload = $this->withLocale($locale, fn (): array => [
-                'record_url'  => $recordUrl,
+                'record_url'  => $this->recordUrlFor($record, $account, $recordUrl),
                 'record_name' => $this->resolveRecordName($record),
                 'model_name'  => $this->resolveModelLabel($record),
                 'subject'     => __('chatter::filament/resources/actions/chatter/message-action.setup.actions.mail.subject', [
@@ -131,7 +140,12 @@ class ChatterNotificationService
             $this->sendAssignedNotification($message, $record, $assignedUserId, $recordUrl);
         }
 
-        $excludedIds = array_merge([$causerUserId, $assignedUserId], $mentionedUserIds, $this->assigneesOfSameSave($message, $record));
+        $excludedIds = array_merge(
+            [$causerUserId, $assignedUserId],
+            $mentionedUserIds,
+            $this->assigneesOfSameSave($message, $record),
+            $this->usersToldElsewhere($message, $record),
+        );
 
         $recipients = $this->resolveFollowerUsers($record, $excludedIds);
 
@@ -141,8 +155,48 @@ class ChatterNotificationService
                 $message->type === 'notification'
                     ? ($this->summarizeChanges($message) ?? $this->plainBody($message))
                     : $this->plainBody($message),
-            ], $icon, $color, $recordUrl);
+            ], $icon, $color, $this->recordUrlFor($record, $user, $recordUrl));
         }
+    }
+
+    /**
+     * The users the record leaves out of the follower notice of a message, in the bell
+     * (`database`) or by mail (`mail`), because they hear of it another way, such as the
+     * employee of a time-off request that was approved (Leave::getChatterNoticeSkippedUserIds()).
+     *
+     * @param  'database'|'mail'  $channel
+     * @return array<int, int>
+     */
+    protected function usersToldElsewhere(Message $message, Model $record, string $channel = 'database'): array
+    {
+        if (! method_exists($record, 'getChatterNoticeSkippedUserIds')) {
+            return [];
+        }
+
+        return array_map('intval', $record->getChatterNoticeSkippedUserIds($message, $channel));
+    }
+
+    /**
+     * The link a notice about the record gives its reader. A follower without a user account (a
+     * customer following an invoice or an order) cannot sign in to the panel, so their mail has
+     * no link. A record may send a user to a page of its own (getChatterRecordUrlFor()), such
+     * as the employee of a time-off request to My Time Off; anyone else gets its usual page.
+     */
+    protected function recordUrlFor(Model $record, ?User $user, string $recordUrl): string
+    {
+        if ($user === null) {
+            return '';
+        }
+
+        if (method_exists($record, 'getChatterRecordUrlFor')) {
+            $url = $record->getChatterRecordUrlFor($user);
+
+            if (filled($url)) {
+                return (string) $url;
+            }
+        }
+
+        return $recordUrl;
     }
 
     protected function resolveAssignedUserId(Message $message, Model $record): ?int
@@ -214,7 +268,7 @@ class ChatterNotificationService
         $this->notifyInLanguage($assignee, fn (): array => [
             __('chatter::notifications.database.assigned.title', ['causer' => $this->resolveCauserName($message), 'record' => $this->resolveRecordName($record)]),
             __('chatter::notifications.database.assigned.body', ['record' => $this->resolveRecordName($record)]),
-        ], 'heroicon-o-user-plus', 'info', $recordUrl);
+        ], 'heroicon-o-user-plus', 'info', $this->recordUrlFor($record, $assignee, $recordUrl));
     }
 
     /**
@@ -332,7 +386,7 @@ class ChatterNotificationService
             $this->notifyInLanguage($user, fn (): array => [
                 __('chatter::notifications.database.mention.title', ['causer' => $this->resolveCauserName($message), 'record' => $this->resolveRecordName($record)]),
                 $this->plainBody($message),
-            ], 'heroicon-o-at-symbol', 'warning', $recordUrl);
+            ], 'heroicon-o-at-symbol', 'warning', $this->recordUrlFor($record, $user, $recordUrl));
         }
 
         return $users->pluck('id')->all();
@@ -355,7 +409,7 @@ class ChatterNotificationService
         $this->notifyInLanguage($assignee, fn (): array => [
             __('chatter::notifications.database.activity.title', ['causer' => $this->resolveCauserName($message), 'record' => $this->resolveRecordName($record)]),
             $this->plainBody($message),
-        ], 'heroicon-o-clock', 'info', $recordUrl);
+        ], 'heroicon-o-clock', 'info', $this->recordUrlFor($record, $assignee, $recordUrl));
     }
 
     /**

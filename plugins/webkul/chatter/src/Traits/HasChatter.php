@@ -34,6 +34,51 @@ trait HasChatter
         static::updated(function (Model $model): void {
             $model->syncResponsibleChatterFollower();
         });
+
+        static::deleted(function (Model $model): void {
+            if (method_exists($model, 'isForceDeleting') && ! $model->isForceDeleting()) {
+                return;
+            }
+
+            $model->getConnection()->afterCommit(fn () => $model->purgeChatterRecords());
+        });
+    }
+
+    /**
+     * Deletes the chatter of a record that is gone for good (a hard delete, or a force delete
+     * of a record that can be trashed): its messages and activities with their attachments,
+     * its other attachments, and its followers. A stored file goes with its attachment unless
+     * another attachment still uses it (Attachment::deleteStoredFile()). Runs once the delete
+     * is committed, so a rolled-back delete keeps everything. A trashed record keeps its
+     * chatter, so restoring it brings the history back.
+     */
+    public function purgeChatterRecords(): void
+    {
+        try {
+            $owner = $this->resolveChatterMessageOwner();
+
+            $type = $owner->getMorphClass();
+            $id = $owner->getKey();
+
+            Message::query()
+                ->withoutGlobalScopes()
+                ->where('messageable_type', $type)
+                ->where('messageable_id', $id)
+                ->chunkById(100, fn (Collection $messages) => $messages->each->delete());
+
+            Attachment::query()
+                ->withoutGlobalScopes()
+                ->where('messageable_type', $type)
+                ->where('messageable_id', $id)
+                ->chunkById(100, fn (Collection $attachments) => $attachments->each->delete());
+
+            Follower::query()
+                ->where('followable_type', $type)
+                ->where('followable_id', $id)
+                ->delete();
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 
     public function syncResponsibleChatterFollower(): void

@@ -13,6 +13,7 @@ use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
+use IntlTimeZone;
 use Webkul\Gamification\Enums\PointRule;
 use Webkul\Gamification\Settings\GamificationSettings;
 use Webkul\Support\Filament\Clusters\Settings;
@@ -147,7 +148,7 @@ class ManageGame extends SettingsPage
                         Select::make('timezone')
                             ->label(__('gamification::filament/clusters/settings/pages/manage-game.form.timezone'))
                             ->helperText(__('gamification::filament/clusters/settings/pages/manage-game.form.timezone-helper-text'))
-                            ->options(fn (): array => array_combine(DateTimeZone::listIdentifiers(), DateTimeZone::listIdentifiers()))
+                            ->options(fn (): array => static::timeZoneOptions())
                             ->searchable()
                             ->native(false)
                             ->required(),
@@ -175,6 +176,30 @@ class ManageGame extends SettingsPage
             ->modalWidth(Width::Large)
             ->modalSubmitAction(false)
             ->modalCancelActionLabel(__('filament::components/modal.actions.close.label'));
+    }
+
+    /**
+     * Every time zone, named in the reader's language with its identifier beside it, the way
+     * the employee form names them («وقت ایران (Asia/Tehran)»). Without the intl extension
+     * a time zone is shown by its identifier alone.
+     *
+     * @return array<string, string>
+     */
+    protected static function timeZoneOptions(): array
+    {
+        static $options = [];
+
+        $locale = app()->getLocale();
+
+        return $options[$locale] ??= collect(DateTimeZone::listIdentifiers())
+            ->mapWithKeys(function (string $timeZone) use ($locale): array {
+                $name = class_exists(IntlTimeZone::class)
+                    ? IntlTimeZone::createTimeZone($timeZone)->getDisplayName(false, IntlTimeZone::DISPLAY_GENERIC_LOCATION, $locale)
+                    : false;
+
+                return [$timeZone => filled($name) ? $name.' ('.$timeZone.')' : $timeZone];
+            })
+            ->all();
     }
 
     /**
